@@ -1,0 +1,16 @@
+# Shared has no installed dependencies (peerDependencies only), see docs/ARCHITECTURE.md §2
+node_modules/
+# Local env / secrets
+.env
+.env.*
+!.env.*.example
+# Postman local environments
+postman/*.local.*
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+coverage/
