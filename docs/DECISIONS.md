@@ -82,9 +82,10 @@ chat would otherwise question.
 | @tanstack/react-query | 5.108.6 | |
 | babel-plugin-module-resolver (dev) | 5.0.3 | link-mode alias |
 | semver (dev) | 7.8.6 | used by `scripts/check-peers.js` |
+| lucide-react-native | 1.88.0 | added in C04; icons are deep-imported (`lucide-react-native/icons/<name>`) |
 
 The rest of the list is installed and pinned (and added here) by the card that first needs it:
-- C04: lucide
+- C04: lucide (done)
 - C05: i18next, date-fns-tz
 - C09: Storybook, Detox
 - C15: calendar-events, notifee
@@ -127,3 +128,24 @@ The rest of the list is installed and pinned (and added here) by the card that f
 
 **Why.** Three apps share one source tree and one junction (ADR-007). Version drift between them would show up as hard-to-trace native or type errors.
 
+## ADR-009: Theme values the blueprint does not give (2026-12-07)
+**Decision.** C04 fills the gaps in Blueprint §2 as follows. Hex values live only in `src/theme/tokens.ts` and `roleThemes.ts`.
+| Gap | Value |
+|---|---|
+| Status `…Soft` tints | Light: the status colour at 12 % over `surface` #FFFFFF. Dark: at 18 % over dark `surface` #1A2126. |
+| Dark accents | Same hue, HSL lightness +8 points: student #13C2B1, parent #EC8361, teacher #7A6DE2. |
+| Dark `accentSoft` | The dark accent at 18 % over dark `surface`: #193E3F, #403331, #2B2F48. |
+| `onAccent` | Light #FFFFFF (3.3–6.0:1). Dark #0F1417 (dark `bg`), because white on the lightened accents is only 2.2–4.1:1. |
+| Arabic type | Size +1 (blueprint), line height +4 px (ours, for diacritics). Overline has no caps and no letter spacing in Arabic (it would break letter joining). Plex Arabic stops at Bold, so weight 800 uses Bold. |
+| Subject colours | The prototypes' `SUBJ` map as the fallback; the CMS colour wins; unknown codes get a stable pick from the map. Text on them is `onSubject` #FFFFFF in both modes (the subject colours don't change in dark). |
+| Fonts | Static TTFs, one family name per weight (`PlusJakartaSans-Bold`), so no `fontWeight` is set. Files are in `SKL-Frontend-Shared/assets/fonts`; each app links them with `react-native.config.js` + `npx react-native-asset`. |
+
+**Known contrast gaps in blueprint values (not changed here).**
+- Light `textMuted` on `bg` is 4.27:1, under 4.5.
+- Light status colours on their Soft tints are 3.0–4.4:1, so StatusBadge text on a Soft fill is under 4.5.
+- Light parent `accent` on `accentSoft` is 2.9:1.
+- White on the subject colours Hi #F59E0B, PE #10B981 and Ph #0EA5E9 is only 2.1–2.8:1 (SubjectAvatar codes).
+- Before building StatusBadge (Blueprint C29), ask the designers whether to darken the status text or use a darker "on-soft" tone.
+- `tokens.test.ts` guards the current floors (4.2 and 3:1) so these values don't get worse.
+
+**Why.** Every component from C10 on needs these values, and the blueprint leaves them open. Deriving them with a fixed rule keeps the change easy to redo when the designers deliver Figma Variables (Blueprint §1.6.5).

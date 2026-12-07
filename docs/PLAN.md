@@ -68,7 +68,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
   - Editing the shared file hot-reloads.
   - typecheck, lint and test all pass.
 
-### C04: Theme and design tokens `[ ]`
+### C04: Theme and design tokens `[x]`
 - **Inputs:** `reference/blueprint-foundations.md`, the prototype `:root` CSS variables.
 - **Do:**
   - Write `theme/tokens.ts`: light and dark colours, status colours plus their soft versions, the type scale (display to overline), spacing 4–32, radius (8/12/16/20/28) and elevation.

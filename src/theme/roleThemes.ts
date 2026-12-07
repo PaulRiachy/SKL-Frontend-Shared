@@ -1,0 +1,64 @@
+// Role themes (Blueprint §2.1). Only accent, accentSoft and onAccent change per role.
+// Dark accents: HSL lightness +8 points, same hue (Blueprint §2.7). onAccent and dark accentSoft are
+// not in the blueprint: see DECISIONS.md ADR-009.
+import type { Appearance } from './tokens';
+
+export type Role = 'student' | 'parent' | 'teacher';
+
+export interface RoleColors {
+  accent: string;
+  accentSoft: string;
+  onAccent: string;
+}
+
+export const roleThemes: Record<Role, Record<Appearance, RoleColors>> = {
+  student: {
+    light: { accent: '#0F9D8F', accentSoft: '#E6F5F3', onAccent: '#FFFFFF' },
+    dark: { accent: '#13C2B1', accentSoft: '#193E3F', onAccent: '#0F1417' },
+  },
+  parent: {
+    light: { accent: '#E8663D', accentSoft: '#FDEEE8', onAccent: '#FFFFFF' },
+    dark: { accent: '#EC8361', accentSoft: '#403331', onAccent: '#0F1417' },
+  },
+  teacher: {
+    light: { accent: '#5B4BDB', accentSoft: '#EEECFC', onAccent: '#FFFFFF' },
+    dark: { accent: '#7A6DE2', accentSoft: '#2B2F48', onAccent: '#0F1417' },
+  },
+};
+
+/**
+ * Subject colours (Blueprint §2.2). The CMS subject list is the source; this map (from the prototypes'
+ * SUBJ table) is the fallback when a subject has no colour yet. Used only in SubjectAvatar, progress bars
+ * and calendar dots.
+ */
+export const subjectColors: Record<string, string> = {
+  M: '#0F9D8F',
+  Ar: '#7C3AED',
+  Fr: '#2563EB',
+  En: '#6366F1',
+  Ph: '#0EA5E9',
+  Bi: '#EF4444',
+  Hi: '#F59E0B',
+  PE: '#10B981',
+};
+
+/** Text on a subject colour. Subject colours don't change in dark mode, so neither does this. */
+export const onSubject = '#FFFFFF';
+
+const fallbackCycle = Object.values(subjectColors);
+
+/** CMS colour wins; else the known code; else a stable pick from the palette. */
+export function subjectColor(code: string, cmsColor?: string | null): string {
+  if (cmsColor) {
+    return cmsColor;
+  }
+  const known = subjectColors[code];
+  if (known) {
+    return known;
+  }
+  let hash = 0;
+  for (let i = 0; i < code.length; i++) {
+    hash = (hash * 31 + code.charCodeAt(i)) % 2147483647;
+  }
+  return fallbackCycle[hash % fallbackCycle.length];
+}

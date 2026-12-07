@@ -261,7 +261,7 @@ In the canonical clone `../SKL-Frontend-Shared` (never in `./shared`):
 - `package.json`: `@skl/shared`, private, `main`/`types` = `src/index.ts`, and `peerDependencies` = the **exact pinned versions** from ADR-004. `npm run check:peers` in each app compares its installed versions against this list.
 - `tsconfig.json` is for the editor only. It extends `./node_modules/@react-native/typescript-config/tsconfig.json` (through the junction, deviation 7).
 - `.gitignore` must contain `node_modules` **without** a trailing slash, because git sees the junction as a link, not a folder.
-- `src/index.ts` exports the public API. In C03 it is only the `SharedHello` smoke component (`src/dev/`), which C04 replaces.
+- `src/index.ts` exports the public API. Since C04 it exports the theme, `Text`, `Icon` and the temporary `ThemeGallery` (`src/dev/`, removed in C08).
 
 ### B6. Wire local link mode (ARCHITECTURE §2)
 Copy these files from `SKL-Frontend-Student`; they are role-agnostic.
@@ -330,19 +330,23 @@ module.exports = {
   preset: '@react-native/jest-preset',
   roots: ['<rootDir>', sharedSrc],                       // shared tests run in the app
   modulePaths: ['<rootDir>/node_modules'],
-  moduleNameMapper: { '^@skl/shared/(.*)$': `${sharedSrc}/$1` },
+  moduleNameMapper: {
+    '^@skl/shared/(.*)$': `${sharedSrc}/$1`,
+    // C04: lucide's exports give Jest the .mjs build; map deep icon imports to the CJS build
+    '^lucide-react-native/icons/(.*)$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
+  },
   modulePathIgnorePatterns: isLinkMode ? ['<rootDir>/shared/'] : [],
   setupFiles: ['<rootDir>/jest.setup.js'],
-  transformIgnorePatterns: ['node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-.*|@gorhom|@tanstack)/)'],
+  transformIgnorePatterns: ['node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-.*|nitro-core|lucide-react-native|@gorhom|@tanstack)/)'],
 };
 ```
 **ESLint.** `.eslintrc.js` extends `@react-native`. It adds the CONVENTIONS hex-colour ban (`no-restricted-syntax` on `#rgb[a]`/`#rrggbb[aa]` literals, switched off under `**/theme/**`) and unanchored `ignorePatterns` (`node_modules/`, `shared/`, `android/`, `ios/`, `coverage/`, `vendor/`).
 `npm run lint` = `node scripts/lint.js`. That script runs the ESLint API with cwd = the parent folder, `useEslintrc: false`, `overrideConfigFile` = the app's `.eslintrc.js`, and `resolvePluginsRelativeTo` = the app. It lints the app and `sharedRoot/src`, and `-- --fix` works.
 
-**Smoke test** (done in C03):
-1. `../SKL-Frontend-Shared/src/index.ts` exports `SharedHello`.
-2. `App.tsx` renders it with `import { SharedHello } from '@skl/shared/index'`.
-3. Reload, then edit the text in the shared file. The app hot-reloads.
+**Smoke test** (C03; since C04 the smoke screen is the theme gallery):
+1. `../SKL-Frontend-Shared/src/index.ts` exports `ThemeGallery`.
+2. `App.tsx` renders `<ThemeGallery initialRole={APP_ROLE} />` (imported from `'@skl/shared/index'`) inside `SafeAreaProvider`.
+3. Reload, then edit a label in `src/dev/ThemeGallery.tsx`. The app hot-reloads.
 4. Run `npm.cmd run typecheck`, `npm.cmd run lint` and `npm.cmd test`.
 
 Metro caches resolution. After changing metro, babel or the alias, restart with `npm.cmd run start:reset`.
@@ -361,7 +365,7 @@ npm.cmd i -D --save-exact semver@7.8.6
 - Add `'react-native-worklets/plugin'` as the **last** Babel plugin.
 - In `android/app/build.gradle`, right after `apply plugin: "com.facebook.react"`, add: `apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"`. namespace = applicationId, so `build_config_package` isn't needed.
 - `App.tsx`: wrap everything in `<GestureHandlerRootView style={{flex: 1}}>` (via `StyleSheet`), then `<SafeAreaProvider>`.
-- `jest.setup.js` (listed in `setupFiles`): `require('react-native-gesture-handler/jestSetup')`; `jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default)`; and a `react-native-config` mock that returns the `.env.mock` values.
+- `jest.setup.js` (listed in `setupFiles`): `require('react-native-gesture-handler/jestSetup')`; `jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default)`; a `react-native-config` mock that returns the `.env.mock` values; and (C04) an in-memory `react-native-mmkv` mock (`createMMKV`), because Nitro's native module throws under Jest. Copy it from the Student app.
 - Create `.env.mock`, `.env.hybrid`, `.env.live` (`APP_ROLE`, `API_MODE`, `API_BASE_URL`, `MOCK_SCENARIO`) and a `*.example` copy of each. `.env.live` is gitignored.
 - Scripts (npm runs them through cmd.exe, so `set X=..&&` works. The build log shows `Reading env from: .env.mock`):
   ```json
@@ -377,6 +381,7 @@ npm.cmd i -D --save-exact semver@7.8.6
   "shared:sync": "node scripts/shared-sync.js"
   ```
   Run on a given device with `npm.cmd run android:mock -- --device <serial>`.
+- **Fonts (C04).** Copy `react-native.config.js` from the Student app (`assets: [<sharedRoot>/assets/fonts]`), then run `npx.cmd react-native-asset`. It copies the TTFs into `android/app/src/main/assets/fonts` and adds them to the iOS project and Info.plist. Run it again when the fonts change, then rebuild.
 - Native libraries need a **full rebuild** (`npm.cmd run android:mock`); a Metro reload is not enough. Restart Metro with `start:reset` after the Babel change.
 - Install the other libraries with the module card that needs them (ADR-004 lists which). Fewer native libs early means faster builds.
 - Before adding any library, check its peer range against RN 0.88 (`npm view <pkg> peerDependencies`). Then add it to ADR-004 **and** to the shared `package.json` peers.
