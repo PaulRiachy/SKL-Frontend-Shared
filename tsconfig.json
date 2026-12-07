@@ -1,0 +1,10 @@
+{
+  // Editor support only. The real type-check runs from the active app (`npm run typecheck`).
+  // node_modules here is a junction to the active app's node_modules (app script scripts/link-shared.js).
+  "extends": "./node_modules/@react-native/typescript-config/tsconfig.json",
+  "compilerOptions": {
+    "strict": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["node_modules"]
+}

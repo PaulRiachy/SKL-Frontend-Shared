@@ -1,5 +1,6 @@
 # Shared has no installed dependencies (peerDependencies only), see docs/ARCHITECTURE.md §2
-node_modules/
+# No trailing slash: locally node_modules is a junction to the active app (app scripts/link-shared.js), which git sees as a link.
+node_modules
 # Local env / secrets
 .env
 .env.*
