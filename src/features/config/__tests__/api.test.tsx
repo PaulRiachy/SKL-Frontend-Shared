@@ -3,6 +3,10 @@ import { act } from 'react-test-renderer';
 import { ROLE_ACCENT } from '../../../mocks/seed/cms';
 import { DEMO_LOGINS, STUDENTS } from '../../../mocks/seed/people';
 import { db } from '../../../mocks/db';
+import { configureApi } from '../../../api/client';
+import { setMockScenario } from '../../../mocks/scenarios';
+import { createMmkvEtagStore } from '../../../store/etagStoreMmkv';
+import { userStorage } from '../../../store/mmkv';
 import { renderHook, signInAs, setupMockBackend, waitFor } from '../../../mocks/__testutils__/mockApi';
 import {
   useBadges,
@@ -15,6 +19,21 @@ import {
 } from '../api';
 
 setupMockBackend();
+
+describe('useCmsConfig cache (C08)', () => {
+  it('a restart shows the saved config at once (offline too) and still revalidates', async () => {
+    configureApi({ etagStore: createMmkvEtagStore() });
+    await signInAs(DEMO_LOGINS.student);
+    await settled(() => useCmsConfig('student', 'en'));
+
+    // New process: empty query cache, the server unreachable.
+    setMockScenario('offline');
+    const h = await renderHook(() => useCmsConfig('student', 'en'));
+    expect(h.current().data?.sidebar.length).toBeGreaterThan(0);
+    expect(h.current().isStale).toBe(true);
+    userStorage.clearAll();
+  });
+});
 
 async function settled<T extends { isSuccess: boolean; isError: boolean }>(hook: () => T) {
   const h = await renderHook(hook);

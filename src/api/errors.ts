@@ -121,6 +121,14 @@ export const KNOWN_ERROR_CODES = [
   'FIELD_MANAGED_BY_SCHOOL',
   'FILE_TOO_LARGE',
   'FILE_TYPE_NOT_ALLOWED',
+  // Auth (spec §6a, C08).
+  'INVALID_CREDENTIALS',
+  'ACCOUNT_LOCKED',
+  'ACCOUNT_DISABLED',
+  'NO_ROLE',
+  'WRONG_PASSWORD',
+  'PASSWORD_POLICY',
+  'INVALID_RESET_TOKEN',
 ] as const;
 
 /**
@@ -144,6 +152,10 @@ export function errorMessageKey(e: unknown): string {
   }
   const status = e.status ?? 0;
   // POST /files answers 413 / 415 without a code (spec §6g).
+  // Login answers 423 for a locked account (spec §6a), even without a code.
+  if (status === 423) {
+    return 'errors.ACCOUNT_LOCKED';
+  }
   if (status === 413) {
     return 'errors.FILE_TOO_LARGE';
   }

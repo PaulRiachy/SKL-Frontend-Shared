@@ -2,7 +2,7 @@
 export * from './theme';
 export { Text, MAX_FONT_SCALE } from './components/primitives/Text';
 export type { TextProps } from './components/primitives/Text';
-export { Icon } from './components/primitives/Icon';
+export { Icon, isIconName, iconOrFallback } from './components/primitives/Icon';
 export type { IconProps, IconName } from './components/primitives/Icon';
 export { prefs } from './store/mmkv';
 // i18n, RTL, dates and formatting (C05).
@@ -24,5 +24,18 @@ export { installMocks, setMockScenario, MOCK_SCENARIOS, DEMO_LOGINS } from './mo
 export * from './features/config/api';
 export * from './features/home/api';
 export * from './features/help/api';
-// Temporary (C04), removed in C08.
-export { ThemeGallery } from './dev/ThemeGallery';
+// Auth, session and navigation shell (C08).
+export { AuthProvider, useAuth, registerLogoutCleanup } from './auth/AuthProvider';
+export type { AuthState, AuthContextValue, SignInResult, SignOutReason } from './auth/AuthProvider';
+export { roleGate } from './auth/roleGate';
+export { loginErrorKey } from './auth/loginError';
+export { RoleProvider, useRole } from './hooks/useRole';
+export { AppRoot } from './navigation/AppRoot';
+export type { AppRootProps } from './navigation/AppRoot';
+export { createRoleDrawer } from './navigation/createRoleDrawer';
+export type { RoleDrawerOptions } from './navigation/createRoleDrawer';
+export { createPlaceholderScreen } from './navigation/PlaceholderScreen';
+export { buildDrawerModel, labelForKey } from './navigation/drawerModel';
+export { useBackHandler } from './navigation/useBackHandler';
+export { createLinking, routeForTarget } from './navigation/linking';
+// The C04 theme gallery stays importable for development: '@skl/shared/dev/ThemeGallery'.

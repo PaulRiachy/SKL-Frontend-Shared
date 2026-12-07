@@ -62,6 +62,51 @@
     "EXCUSE_ALREADY_REVIEWED": "Ce justificatif a déjà été traité.",
     "FIELD_MANAGED_BY_SCHOOL": "Seule l'école peut modifier ce champ.",
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux. La limite est de 10 Mo (200 Mo pour les vidéos).",
-    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas autorisé. Utilisez un fichier JPG, PNG, PDF ou MP4."
+    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas autorisé. Utilisez un fichier JPG, PNG, PDF ou MP4.",
+    "INVALID_CREDENTIALS": "E-mail ou mot de passe incorrect.",
+    "ACCOUNT_LOCKED": "Ce compte est bloqué après trop de tentatives. Réessayez plus tard ou contactez l'école.",
+    "ACCOUNT_DISABLED": "Ce compte est désactivé. Contactez le secrétariat de l'école.",
+    "NO_ROLE": "Ce compte n'a pas encore accès à l'application. Contactez le secrétariat de l'école.",
+    "WRONG_PASSWORD": "Le mot de passe actuel est incorrect.",
+    "PASSWORD_POLICY": "Ce mot de passe est trop faible. Utilisez au moins 8 caractères.",
+    "INVALID_RESET_TOKEN": "Ce lien est invalide ou a expiré. Demandez-en un nouveau."
+  },
+  "auth": {
+    "school": "École Al-Arz",
+    "portal": {
+      "student": "Portail élève",
+      "parent": "Portail parents",
+      "teacher": "Portail enseignant"
+    },
+    "greeting": "Bon retour 👋",
+    "subtitle": "Connectez-vous pour voir votre journée",
+    "email": "E-mail",
+    "emailPlaceholder": "nom@alarz.edu.lb",
+    "password": "Mot de passe",
+    "passwordPlaceholder": "Votre mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "forgot": "Mot de passe oublié ?",
+    "required": "Saisissez votre e-mail et votre mot de passe.",
+    "wrongRole": "Ce compte n'est pas un compte {{role}}.",
+    "roleName": {
+      "student": "élève",
+      "parent": "parent",
+      "teacher": "enseignant"
+    },
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "forgotTitle": "Réinitialiser le mot de passe",
+    "forgotSoon": "La réinitialisation arrive bientôt. En attendant, contactez le secrétariat de l'école."
+  },
+  "drawer": {
+    "open": "Ouvrir le menu",
+    "logout": "Se déconnecter",
+    "logoutTitle": "Se déconnecter ?",
+    "logoutBody": "Il faudra votre e-mail et votre mot de passe pour vous reconnecter.",
+    "menuError": "Impossible de charger le menu.",
+    "badge": "{{count}} nouveau(x)"
+  },
+  "placeholder": {
+    "body": "Cet écran arrive bientôt."
   }
 }

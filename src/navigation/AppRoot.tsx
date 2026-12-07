@@ -1,0 +1,81 @@
+// The whole app below `App.tsx` (ARCHITECTURE §4–5): `<AppRoot role="student" drawer={StudentDrawer} />`.
+// SafeArea → GestureHandler → I18n → Theme(role) → QueryClient → Auth → BottomSheetModal → Navigation.
+import React, { useMemo, useState } from 'react';
+import { StatusBar, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavTheme } from '@react-navigation/native';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { configureApi } from '../api/client';
+import { createQueryClient } from '../api/queryClient';
+import { AuthProvider } from '../auth/AuthProvider';
+import { RoleProvider } from '../hooks/useRole';
+import { I18nProvider } from '../i18n/I18nProvider';
+import { createMmkvEtagStore } from '../store/etagStoreMmkv';
+import { ThemeProvider, useTheme, type Role } from '../theme';
+import { createLinking } from './linking';
+import { RootNavigator } from './RootNavigator';
+
+export interface AppRootProps {
+  role: Role;
+  /** The app's signed-in navigator, from `createRoleDrawer`. */
+  drawer: React.ComponentType;
+}
+
+function ThemedNavigation({ role, drawer }: AppRootProps) {
+  const theme = useTheme();
+  const navTheme = useMemo<NavTheme>(() => {
+    const base = theme.isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: theme.colors.accent,
+        background: theme.colors.bg,
+        card: theme.colors.surface,
+        text: theme.colors.text,
+        border: theme.colors.border,
+        notification: theme.colors.danger,
+      },
+    };
+  }, [theme]);
+  const linking = useMemo(() => createLinking(`skl-${role}`), [role]);
+  return (
+    <NavigationContainer theme={navTheme} linking={linking}>
+      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
+      <RootNavigator drawer={drawer} />
+    </NavigationContainer>
+  );
+}
+
+export function AppRoot({ role, drawer }: AppRootProps) {
+  // One QueryClient for the app's lifetime: logout clears it (AuthProvider), never replaces it.
+  const [queryClient] = useState(() => {
+    configureApi({ etagStore: createMmkvEtagStore() });
+    return createQueryClient();
+  });
+  return (
+    <SafeAreaProvider>
+      <GestureHandlerRootView style={styles.root}>
+        <I18nProvider>
+          <RoleProvider role={role}>
+            <ThemeProvider role={role}>
+              <QueryClientProvider client={queryClient}>
+                <AuthProvider queryClient={queryClient}>
+                  <BottomSheetModalProvider>
+                    <ThemedNavigation role={role} drawer={drawer} />
+                  </BottomSheetModalProvider>
+                </AuthProvider>
+              </QueryClientProvider>
+            </ThemeProvider>
+          </RoleProvider>
+        </I18nProvider>
+      </GestureHandlerRootView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

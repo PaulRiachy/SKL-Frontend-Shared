@@ -132,4 +132,6 @@ export const layout = {
   maxContentWidth: 600,
   iconSize: 24,
   iconStroke: 1.75,
+  /** Pressed / busy feedback on filled buttons (ADR-009: the blueprint gives no value). */
+  pressedOpacity: 0.8,
 } as const;

@@ -1,5 +1,5 @@
 // Public API layer (C06). Feature hooks import from here; screens import hooks only.
-export { api, configureApi, transportKind } from './client';
+export { api, configureApi, etagStore, transportKind } from './client';
 export type { ApiConfig } from './client';
 export { endpoints } from './endpoints';
 export type { Endpoints, EndpointModule } from './endpoints';

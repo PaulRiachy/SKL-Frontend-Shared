@@ -3,7 +3,7 @@ import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
 import { getAccessToken } from '../../api/session';
 import { expireAccessTokens } from '../auth';
-import { db } from '../db';
+import { db, resetDb } from '../db';
 import { DEMO_LOGINS } from '../seed/people';
 import { signInAs, setupMockBackend } from '../__testutils__/mockApi';
 
@@ -84,6 +84,49 @@ describe('POST /auth/refresh', () => {
     expect(getAccessToken()).not.toBe(session.accessToken);
     // One rotation for both calls: the family is at generation 2.
     expect(db.sessions[0].gen).toBe(2);
+  });
+
+  // C08: the mock db is in memory, so killing the app forgets every family (ADR-012).
+  it('after an app restart, recreates the family a stored token names and rotates it', async () => {
+    const first = await login(DEMO_LOGINS.student);
+    resetDb();
+    const next = await api.call(endpoints.auth.refresh, { body: { refreshToken: first.refreshToken } });
+    expect(next.refreshToken).not.toBe(first.refreshToken);
+    expect(db.sessions).toEqual([expect.objectContaining({ userId: 'u-1041', gen: 2, revoked: false })]);
+    // Reuse detection still applies to the recreated family.
+    await expect(api.call(endpoints.auth.refresh, { body: { refreshToken: first.refreshToken } })).rejects.toMatchObject({
+      code: 'REFRESH_TOKEN_REUSED',
+    });
+  });
+
+  it('a new sign-in after a restart never reuses a recreated family id', async () => {
+    const first = await login(DEMO_LOGINS.student);
+    resetDb();
+    await api.call(endpoints.auth.refresh, { body: { refreshToken: first.refreshToken } });
+    await login(DEMO_LOGINS.teacher);
+    const ids = db.sessions.map(f => f.familyId);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it.each([
+    ['a malformed token', 'mock-rt.fam-0001.1'],
+    ['an unknown user', 'mock-rt.u-nobody.fam-0009.1'],
+    ['a locked user', 'mock-rt.u-locked.fam-0009.1'],
+  ])('refuses %s', async (_label, refreshToken) => {
+    const locked = db.users.find(u => u.status === 'locked');
+    const token = refreshToken.replace('u-locked', locked?.id ?? 'u-locked');
+    await expect(api.call(endpoints.auth.refresh, { body: { refreshToken: token } })).rejects.toMatchObject({
+      status: 401,
+      code: 'INVALID_REFRESH_TOKEN',
+    });
+  });
+
+  it('refuses a token whose user does not own the family', async () => {
+    const first = await login(DEMO_LOGINS.student);
+    const forged = first.refreshToken.replace('mock-rt.u-1041.', 'mock-rt.u-201.');
+    await expect(api.call(endpoints.auth.refresh, { body: { refreshToken: forged } })).rejects.toMatchObject({
+      code: 'INVALID_REFRESH_TOKEN',
+    });
   });
 });
 

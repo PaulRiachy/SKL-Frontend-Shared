@@ -3,21 +3,33 @@
 import type { LucideIcon } from 'lucide-react-native';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Bell from 'lucide-react-native/icons/bell';
+import Book from 'lucide-react-native/icons/book';
 import BookOpen from 'lucide-react-native/icons/book-open';
+import Calendar from 'lucide-react-native/icons/calendar';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import ChartColumn from 'lucide-react-native/icons/chart-column';
 import Check from 'lucide-react-native/icons/check';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import CircleAlert from 'lucide-react-native/icons/circle-alert';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import CircleHelp from 'lucide-react-native/icons/circle-help';
 import ClipboardList from 'lucide-react-native/icons/clipboard-list';
 import Clock from 'lucide-react-native/icons/clock';
+import Dot from 'lucide-react-native/icons/dot';
+import FileText from 'lucide-react-native/icons/file-text';
 import GraduationCap from 'lucide-react-native/icons/graduation-cap';
 import House from 'lucide-react-native/icons/house';
+import Library from 'lucide-react-native/icons/library';
+import LogOut from 'lucide-react-native/icons/log-out';
 import Menu from 'lucide-react-native/icons/menu';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Newspaper from 'lucide-react-native/icons/newspaper';
+import NotebookTabs from 'lucide-react-native/icons/notebook-tabs';
 import Search from 'lucide-react-native/icons/search';
 import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
 import Settings from 'lucide-react-native/icons/settings';
+import Star from 'lucide-react-native/icons/star';
 import User from 'lucide-react-native/icons/user';
 import Wallet from 'lucide-react-native/icons/wallet';
 import WifiOff from 'lucide-react-native/icons/wifi-off';
@@ -25,21 +37,33 @@ import WifiOff from 'lucide-react-native/icons/wifi-off';
 export const iconMap = {
   'arrow-left': ArrowLeft,
   bell: Bell,
+  book: Book,
   'book-open': BookOpen,
+  calendar: Calendar,
   'calendar-days': CalendarDays,
+  'chart-column': ChartColumn,
   check: Check,
   'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
   'circle-alert': CircleAlert,
+  'circle-check': CircleCheck,
+  'circle-help': CircleHelp,
   'clipboard-list': ClipboardList,
   clock: Clock,
+  dot: Dot,
+  'file-text': FileText,
   'graduation-cap': GraduationCap,
   house: House,
+  library: Library,
+  'log-out': LogOut,
   menu: Menu,
   'message-circle': MessageCircle,
+  newspaper: Newspaper,
+  'notebook-tabs': NotebookTabs,
   search: Search,
   'send-horizontal': SendHorizontal,
   settings: Settings,
+  star: Star,
   user: User,
   wallet: Wallet,
   'wifi-off': WifiOff,
@@ -47,10 +71,22 @@ export const iconMap = {
 
 export type IconName = keyof typeof iconMap;
 
+/** CMS icons are data: a name the app doesn't ship renders `FALLBACK_ICON` (a dot). */
+export const FALLBACK_ICON: IconName = 'dot';
+
+export function isIconName(name: string): name is IconName {
+  return Object.prototype.hasOwnProperty.call(iconMap, name);
+}
+
+export function iconOrFallback(name: string): IconName {
+  return isIconName(name) ? name : FALLBACK_ICON;
+}
+
 /** Direction icons flip in RTL (Blueprint §2.6). Clocks, media, check marks never do. */
 export const directionalIcons: ReadonlySet<IconName> = new Set<IconName>([
   'arrow-left',
   'chevron-left',
   'chevron-right',
+  'log-out',
   'send-horizontal',
 ]);

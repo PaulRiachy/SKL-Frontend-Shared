@@ -175,6 +175,23 @@ async function execute(entry: AnyEndpoint, args: RuntimeArgs): Promise<unknown> 
   return parse(entry, url, res, cached);
 }
 
+/**
+ * The body cached for an `etag: true` entry (e.g. the CMS config saved before a restart), or undefined.
+ * Lets a hook show the last known data at once (`initialData`) while it revalidates.
+ */
+function cachedBody<E extends AnyEndpoint>(entry: E, ...rest: CallRest<E>): ResOf<E> | undefined {
+  if (!entry.etag) {
+    return undefined;
+  }
+  const args = (rest[0] ?? {}) as RuntimeArgs;
+  return config.etagStore.get(buildUrl(entry.path, args.path, args.query))?.body as ResOf<E> | undefined;
+}
+
+/** The ETag store in use (logout clears it). */
+export function etagStore(): EtagStore {
+  return config.etagStore;
+}
+
 export const api = {
   /**
    * `api.call(endpoints.homework.forStudent, { path: { studentId }, query: { termId } })`.
@@ -183,6 +200,7 @@ export const api = {
   call<E extends AnyEndpoint>(entry: E, ...rest: CallRest<E>): Promise<ResOf<E>> {
     return execute(entry, (rest[0] ?? {}) as RuntimeArgs) as Promise<ResOf<E>>;
   },
+  cached: cachedBody,
 };
 
 // The shared refresh goes through the same pipeline (auth: false, so it never recurses) with its

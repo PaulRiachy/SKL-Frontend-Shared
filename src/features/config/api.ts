@@ -13,11 +13,17 @@ import type {
 } from '../../api/types/config';
 import type { Role } from '../../theme/roleThemes';
 
-/** Labels, drawer, quick access, terms. ETag-backed: a 304 returns the cached body. Reloaded per locale. */
+/**
+ * Labels, drawer, quick access, terms. ETag-backed: a 304 returns the cached body. Reloaded per locale.
+ * The body saved by the last run (MMKV ETag store) is shown at once and treated as stale, so a cold
+ * start, offline too, shows the real drawer while it revalidates.
+ */
 export function useCmsConfig(role: Role, locale: Locale) {
   return useQuery({
     queryKey: qk.config.cms(role, locale),
     queryFn: ({ signal }) => api.call(endpoints.config.cms, { query: { role, locale }, signal }),
+    initialData: () => api.cached(endpoints.config.cms, { query: { role, locale } }),
+    initialDataUpdatedAt: 0,
     staleTime: 60 * 60_000,
   });
 }

@@ -62,6 +62,51 @@
     "EXCUSE_ALREADY_REVIEWED": "This excuse has already been reviewed.",
     "FIELD_MANAGED_BY_SCHOOL": "Only the school can change this field.",
     "FILE_TOO_LARGE": "This file is too big. The limit is 10 MB (200 MB for videos).",
-    "FILE_TYPE_NOT_ALLOWED": "This file type isn't allowed. Use a JPG, PNG, PDF or MP4 file."
+    "FILE_TYPE_NOT_ALLOWED": "This file type isn't allowed. Use a JPG, PNG, PDF or MP4 file.",
+    "INVALID_CREDENTIALS": "Wrong email or password.",
+    "ACCOUNT_LOCKED": "This account is locked after too many attempts. Try again later or contact the school.",
+    "ACCOUNT_DISABLED": "This account is disabled. Contact the school office.",
+    "NO_ROLE": "This account has no access to the app yet. Contact the school office.",
+    "WRONG_PASSWORD": "The current password is wrong.",
+    "PASSWORD_POLICY": "This password is too weak. Use at least 8 characters.",
+    "INVALID_RESET_TOKEN": "This link is invalid or has expired. Ask for a new one."
+  },
+  "auth": {
+    "school": "Al-Arz School",
+    "portal": {
+      "student": "Student portal",
+      "parent": "Parent portal",
+      "teacher": "Teacher portal"
+    },
+    "greeting": "Hi again 👋",
+    "subtitle": "Sign in to see your day",
+    "email": "Email",
+    "emailPlaceholder": "name@alarz.edu.lb",
+    "password": "Password",
+    "passwordPlaceholder": "Your password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "forgot": "Forgot password?",
+    "required": "Enter your email and password.",
+    "wrongRole": "This account isn't a {{role}} account.",
+    "roleName": {
+      "student": "student",
+      "parent": "parent",
+      "teacher": "teacher"
+    },
+    "sessionExpired": "Your session has ended. Please sign in again.",
+    "forgotTitle": "Reset your password",
+    "forgotSoon": "Password reset is coming soon. Contact the school office for now."
+  },
+  "drawer": {
+    "open": "Open menu",
+    "logout": "Log out",
+    "logoutTitle": "Log out?",
+    "logoutBody": "You'll need your email and password to sign in again.",
+    "menuError": "Couldn't load the menu.",
+    "badge": "{{count}} new"
+  },
+  "placeholder": {
+    "body": "This screen is coming soon."
   }
 }

@@ -1,8 +1,13 @@
-// Device-only preferences (ARCHITECTURE §5): appearance, language; biometrics, active child later.
-// react-native-mmkv v4 swaps in an in-memory store under Jest automatically.
+// MMKV stores (ARCHITECTURE §5). Two instances, split by what survives a logout:
+// - `skl.prefs`: device preferences (appearance, language; biometrics later). Kept on logout.
+// - `skl.user`: data that belongs to the signed-in user (CMS config cache; active child and offline
+//   index later). Wiped on logout and on session expiry (AuthProvider).
+// Under Jest, jest.setup.js swaps in an in-memory store.
 import { createMMKV } from 'react-native-mmkv';
 
 export const prefsStorage = createMMKV({ id: 'skl.prefs' });
+
+export const userStorage = createMMKV({ id: 'skl.user' });
 
 export interface PrefValues {
   appearance: 'light' | 'dark' | 'system';

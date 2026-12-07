@@ -150,7 +150,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"accessToken\": \"mock-at.at-0004\",\n  \"expiresIn\": 900,\n  \"refreshToken\": \"mock-rt.fam-0003.1\",\n  \"user\": {\n    \"id\": \"u-201\",\n    \"fullName\": \"Fadi Haddad\",\n    \"roles\": [\n      \"parent\"\n    ],\n    \"children\": [\n      {\n        \"studentId\": \"stu-1041\",\n        \"fullName\": \"Omar Haddad\",\n        \"className\": \"EB9 B\"\n      },\n      {\n        \"studentId\": \"stu-3188\",\n        \"fullName\": \"Maya Haddad\",\n        \"className\": \"EB6 A\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"accessToken\": \"mock-at.at-0004\",\n  \"expiresIn\": 900,\n  \"refreshToken\": \"mock-rt.u-201.fam-0003.1\",\n  \"user\": {\n    \"id\": \"u-201\",\n    \"fullName\": \"Fadi Haddad\",\n    \"roles\": [\n      \"parent\"\n    ],\n    \"children\": [\n      {\n        \"studentId\": \"stu-1041\",\n        \"fullName\": \"Omar Haddad\",\n        \"className\": \"EB9 B\"\n      },\n      {\n        \"studentId\": \"stu-3188\",\n        \"fullName\": \"Maya Haddad\",\n        \"className\": \"EB6 A\"\n      }\n    ]\n  }\n}"
             }
           ],
           "event": [
@@ -268,7 +268,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"accessToken\": \"mock-at.at-0003\",\n  \"expiresIn\": 900,\n  \"refreshToken\": \"mock-rt.fam-0001.2\"\n}"
+              "body": "{\n  \"accessToken\": \"mock-at.at-0003\",\n  \"expiresIn\": 900,\n  \"refreshToken\": \"mock-rt.u-201.fam-0001.2\"\n}"
             }
           ],
           "event": [
