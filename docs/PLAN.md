@@ -98,7 +98,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
   - Write `idempotency.ts`, `files.ts` (multipart upload, signed-URL fetch with expiry refresh), the `queryClient` defaults (retry rules: never retry 4xx) and `queryKeys.ts`.
 - **Done when:** unit tests cover path building, refresh single-flight with concurrent 401s, error mapping and mode routing.
 
-### C07: Mock foundation and Postman export `[ ]`
+### C07: Mock foundation and Postman export `[x]`
 - **Inputs:** `reference/prototype-data.md`, `spec-config-me.md`, `spec-home.md`.
 - **Do:**
   - Write `mocks/clock.ts`, `db.ts` and `scenarios.ts`.

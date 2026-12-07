@@ -186,3 +186,22 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Uploads | `video/mp4` is accepted only for `purpose: material` (reading of §6g "video 200 MB (material only)"). MIME types are normalised (`image/jpg`, missing types fall back to the extension). |
 
 **Why.** These are the non-obvious parts. Without this note a later chat might simplify the refresh (dropping the epoch or the stale-token check), or move auth below the transport switch.
+
+## ADR-012: Mock backend and Postman export (2026-12-07)
+**Context.** C07 builds the mock backend every module card extends, and the Postman collection that becomes the backend contract. The spec leaves a few shapes open.
+**Decision.**
+| Topic | Choice |
+|---|---|
+| Node-safe mocks | The handler registry lives in `api/transport/mockRegistry.ts`. Nothing under `src/mocks/` may import a native module or an npm package, so the Postman export runs the real handlers in plain Node (`tsx`, an app devDependency, via each app's `scripts/postman-export.js`). |
+| Install | `installMocks()` registers every handler; each app's `index.js` calls it when `API_MODE` ≠ `live`. Jest uses `setupMockBackend()` (fresh db and handlers, latency 0). |
+| Tokens | Access tokens `mock-at.<n>` are rows in `db.accessTokens`. Refresh tokens `mock-rt.<family>.<gen>` rotate, and reusing an old generation revokes the whole family. Change and reset password revoke every family. Each device belongs to one sign-in (family), so logout removes only this device's push token (spec #3). |
+| Scenarios | `offline`, `slow` and `errors` are applied in the transport; `empty` in the handlers (`listOrEmpty`). In `errors`, GETs return 500 and mutations return their `onErrorScenario` 4xx or 500. `auth` and `files` are exempt so sign-in works. `setMockScenario()` wins over `MOCK_SCENARIO`. |
+| Shapes the spec leaves open | `sidebar` = blueprint C08 groups `{key, label?, items[{key, icon, label, sortOrder, isEnabled, badgeKey?}]}` (lucide icon names, route keys). `help.school.officeHours` is `string[]` (spec table; the example sends a string). `forChild` and `recentActivity` items: fields after `type`/`title` are assumed. forChild `type` values are camelCase as in the spec example. All need confirmation from the backend. |
+| Our error codes | `INVALID_CREDENTIALS` 401, `ACCOUNT_LOCKED` 423, `ACCOUNT_DISABLED` / `NO_ROLE` 403, `REFRESH_TOKEN_REUSED` / `INVALID_REFRESH_TOKEN` 401, `WRONG_PASSWORD` 400, `PASSWORD_POLICY` 422 (new password under 8 characters), `INVALID_RESET_TOKEN` 400. The spec only gives statuses. C08 adds their `errors.*` strings. |
+| Multi-role accounts | Allowed preference keys are the union of the account's roles. `/badges?studentId=` gives the parent shape to a teacher who is also a parent. |
+| FileAccess (mock) | The uploader, or files with `audience: 'all'`. Module cards widen the rule (teacher sees submissions, etc.). |
+| Accept-Language | `api.call` sends the app language on every request (`ApiConfig.acceptLanguage`, default `currentLanguage()`). |
+| Postman | Built from the registry. Examples are recorded by calling the handlers as the parent (teacher for `home.teacher` and `help.get`). Path params become environment variables (`{{studentId}}`). A collection pre-request script logs in once per token lifetime. Unmocked entries get a generic 2xx test. Output is committed in shared `postman/`. |
+| Seed colours | `src/mocks/seed/**` is exempt from the hex lint rule (server data, not styling). |
+
+**Why.** A later chat might import a library into a handler (breaking the Postman export), make `errors` fail sign-in, or "fix" the assumed shapes without checking with the backend.

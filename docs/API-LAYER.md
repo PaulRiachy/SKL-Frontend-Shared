@@ -104,18 +104,41 @@ Each has a translated message in `i18n/*.json` under `errors.<CODE>`. Raw codes 
 ## 4. Mock backend: `src/mocks/`
 ```
 mocks/
+  index.ts      installMocks(opts?): registers every handler, latency 200–600 ms, scenario resolver.
+                Called from each app's index.js when API_MODE ≠ live; Jest passes latencyMs [0, 0].
   clock.ts      now() pinned to 2026-11-16T09:41 Asia/Beirut in mock mode (matches the designs)
-  db.ts         typed, mutable in-memory store built from seed/; reset() between Detox tests
-  seed/         Al-Arz demo world: school, terms, classes, subjects, teachers, students
-                (Omar Haddad EB9 B, Maya Haddad EB6 A), parent Fadi Haddad, teacher Dana Khoury, homework,
-                grades, agenda, materials, messages, fees, slips, meetings…
+  db.ts         typed, mutable in-memory store built from seed/; resetDb() rebuilds it in place
+                (Jest beforeEach, Detox between tests). Also holds sessions, devices, files.
+  auth.ts       mock tokens: access `mock-at.<n>`, refresh `mock-rt.<family>.<gen>` (rotation; reusing
+                an old generation revokes the family); callerOf/withCaller → 401; expireAccessTokens() for tests
+  scenarios.ts  default | empty | errors | slow | offline; setMockScenario() override; listOrEmpty()
+  seed/         school.ts (school, terms, subjects + colours, classes), people.ts (users, students,
+                guardian links, teaching assignments, DEMO_LOGINS), cms.ts (drawer groups + quick access per
+                role, EN/FR/AR labels), state.ts (home numbers, badges, preference defaults), help.ts.
+                Module cards add their own seed files (homework, grades, agenda…).
                 Sources: inline data in al-arz-school/*.html (see SCREEN-MAP) + example JSON in the spec.
-  handlers/     <module>.ts: handler per registry entry, e.g.
-                registerMockHandler(endpoints.homework.handIn, ({ path, body, headers }) => ({ status: 201, body: {...} }))
-                (dispatch: api/transport/mock.ts, C06. No handler → 501 NOT_MOCKED; `problem(409, 'ALREADY_SUBMITTED')` for errors)
-  scenarios.ts  default | empty | errors | slow | offline
-  index.ts      mockTransport(entry, req): latency 200–600 ms, scenario, auth check, dispatch
+  handlers/     <module>.ts: registerXHandlers() with one handler per registry entry, e.g.
+                registerMockHandler(endpoints.homework.handIn, req => withCaller(req, user => ({ status: 201, body: {...} })),
+                  { onErrorScenario: () => problem(409, 'ALREADY_SUBMITTED') })
+                handlers/index.ts registers every module; access.ts has accessStudent (403 NOT_LINKED), localeOf.
+  postman/      buildCollection.ts: the pure Postman builder (§7)
+  __testutils__/mockApi.tsx: setupMockBackend(), signInAs(email), renderHook(), waitFor()
 ```
+The handler registry lives in `api/transport/mockRegistry.ts` (no native imports), and the dispatch happens in `api/transport/mock.ts`.
+An entry with no handler answers 501 NOT_MOCKED. **Nothing under `src/mocks/` may import a native module or an npm package**, because the Postman export runs it in plain Node.
+
+**Demo logins** (`seed/people.ts` `DEMO_LOGINS`). Any password of 6+ characters works until it is changed or reset (from then on, only the new one works):
+
+| Role | Email | Notes |
+|---|---|---|
+| student | `o.haddad@alarz.edu.lb` | Omar Haddad, EB9 B, `stu-1041` |
+| parent | `haddad.family@gmail.com` | Fadi Haddad, children Omar (primary) and Maya (`stu-3188`, EB6 A) |
+| teacher | `d.khoury@alarz.edu.lb` | Dana Khoury, Maths EB9 B / EB9 A / S1 B, homeroom EB9 B |
+| — | `locked@alarz.edu.lb` | 423 `ACCOUNT_LOCKED` |
+| — | `disabled@alarz.edu.lb` | 403 `ACCOUNT_DISABLED` |
+
+Other mock error codes: 401 `INVALID_CREDENTIALS` and 403 `NO_ROLE` (login), 401 `REFRESH_TOKEN_REUSED` / `INVALID_REFRESH_TOKEN`, 400 `WRONG_PASSWORD` (change-password), 422 `PASSWORD_POLICY` (new password under 8 characters), 400 `INVALID_RESET_TOKEN` (the reset token `bad`).
+
 **Rules for handlers:**
 - Return **exactly the spec shape for the caller's role.** For example, students never receive `rank`/`classSize` when `rankVisibleToStudents` is off, and fields the caller may not see are **omitted, not null**.
 - Enforce the spec's business rules and errors:
@@ -124,13 +147,12 @@ mocks/
   - 403 `REPORT_CARD_LOCKED` before the release date
   - 422 when weights add up to more than 100%
 - **Mutate `db`**, so the UI reflects actions within a session: signing the agenda clears the badge, a hand-in moves the homework to `submitted`, a payment marks the fee `paid`.
-- Use the demo logins for each role, defined in `seed/users.ts`. Any password of 6 or more characters works in mock mode.
 - `POST /files` in mock mode stores a fake `fileId` that points at the local URI. `GET /files/{id}` returns that URI.
 
-**Scenarios** (choose with the `MOCK_SCENARIO` env or a Detox launch arg `mockScenario`, or the dev menu):
-- `empty`: lists come back empty, so every EmptyState is visible.
-- `errors`: GETs return 500 with a traceId, and specific mutations return their documented 4xx.
-- `slow`: 2–4 s latency, so Skeletons are visible.
+**Scenarios** (`setMockScenario()` wins over the `MOCK_SCENARIO` env. The Detox launch arg `mockScenario` and the dev menu call it (wired in C09)):
+- `empty`: lists come back empty, so every EmptyState is visible. Handlers apply it with `listOrEmpty(req, list)`; objects keep their shape.
+- `errors`: GETs return 500 with a traceId. A mutation returns its documented 4xx (its handler's `onErrorScenario`), or 500 if it has none. The modules `auth` and `files` are exempt, so sign-in still works.
+- `slow`: 2–4 s latency (`slowLatencyMs`), so Skeletons are visible.
 - `offline`: the transport throws an offline error, so OfflineBanner and cached data are visible.
 
 **SignalR mock:** in mock mode `signalr.ts` uses an emitter. Sending a message triggers a fake reply after about 2 s and emits `BadgesChanged`.
@@ -154,7 +176,12 @@ mocks/
 6. Record the change in PROGRESS.md. When every entry is live, switch the default env to `live`.
 
 ## 7. Postman
-`scripts/postman-export.ts` (run as `npm run postman:export` from any app) reads the registry and the mock handlers' default fixtures, and writes `postman/SKL.postman_collection.json` and `postman/SKL.{mock,local,live}.postman_environment.json`.
+`scripts/postman-export.ts` reads the registry and the mock handlers' default fixtures (builder: `src/mocks/postman/buildCollection.ts`).
+It writes `postman/SKL.postman_collection.json` and `postman/SKL.{mock,local,live}.postman_environment.json`.
+- Run it as `npm run postman:export` from any app. The app's `scripts/postman-export.js` runs it with `tsx` (an app devDependency).
+- Re-run it after every module card (§5 step 7) and commit `postman/` with it.
+- Examples are recorded as the parent demo user, except `home.teacher` and `help.get`, which use the teacher.
+- Mock environment: after creating a Postman Mock Server from the collection, replace `YOUR-MOCK-ID` in `baseUrl`.
 - Requests are grouped by spec module. Path params become `{{studentId}}` and similar variables.
 - A pre-request script logs in and stores `{{accessToken}}`.
 - Each request has a **saved example** generated from the fixture, so the collection can back a **Postman Mock Server**.

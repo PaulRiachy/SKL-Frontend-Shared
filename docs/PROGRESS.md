@@ -4,18 +4,20 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C07 Mock foundation and Postman export
-- **Active app:** Student (`SKL-Frontend-Student`). It shows the temporary theme gallery (C04) with the EN/AR/FR switch and a dates/formats sample (C05). Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`.
+- **Next card:** C08 Auth, session and navigation shell
+- **Active app:** Student (`SKL-Frontend-Student`). It shows the temporary theme gallery (C04) with the EN/AR/FR switch and a dates/formats sample (C05). The mock backend (C07) is installed at start; demo logins are in API-LAYER §4. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`.
 
 ## Next (after the current card)
-C08 Auth and navigation → C09 Test harness → C10 components
+C09 Test harness → C10 components → C13 Student home
 
 ## Blockers / open questions
 - ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
 - O-3: payment gateway not chosen. Checkout uses a stub (C26).
 - O-1: teacher exam answers have no data source. Grading shows "not ready" (C37).
 - Contrast gaps in blueprint/prototype colours (ADR-009): light `textMuted`/`bg` 4.27:1, status on Soft 3.0–4.4:1, parent accent/accentSoft 2.9:1, white on Hi/PE/Ph subjects 2.1–2.8:1. Ask design before StatusBadge and SubjectAvatar.
-- Mention wire values are assumed (`excellent | veryGood | good | pass | belowPass`, ADR-010). Confirm with the backend when grades endpoints land (C07/C2x).
+- Mention wire values are assumed (`excellent | veryGood | good | pass | belowPass`, ADR-010). Confirm with the backend when grades endpoints land (C2x).
+- Assumed shapes to confirm with the backend (ADR-012): cms `sidebar` groups, `help.officeHours: string[]`, the parent-home `forChild`/`recentActivity` item fields, and our auth error codes.
+- C08: add `errors.*` strings for `INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`, `ACCOUNT_DISABLED`, `NO_ROLE`, `WRONG_PASSWORD`, `PASSWORD_POLICY`.
 - RTL and the language restart were verified on emulator-5554 only, not yet on the phone `RRCWA00ENVP`.
 - Review the AR/FR wording of the new `errors.FILE_TOO_LARGE` / `errors.FILE_TYPE_NOT_ALLOWED` strings (C06).
 - Server errors without a known code show a generic message: 409, 423 (account locked at login, C08) and 402 (payment declined, C26) need their own `errors.*` keys in those cards.
@@ -25,16 +27,31 @@ C08 Auth and navigation → C09 Test harness → C10 components
 |---|---|
 | Planning docs | done (C01) |
 | Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
-| Shared foundation (theme, i18n, API, mocks, auth, nav) | theme (C04), i18n/RTL/dates (C05) and API core (C06) done: typed registry, `api.call`, http + mock transports (dispatch only), single-flight refresh in `api/session.ts`, files, query client and keys |
+| Shared foundation (theme, i18n, API, mocks, auth, nav) | theme (C04), i18n/RTL/dates (C05), API core (C06) and mock backend (C07) done: db, tokens, scenarios, seed core, handlers for auth/config/home/help/files, hooks in `features/{config,home,help}`, Postman export. Auth and nav: C08 |
 | Component library | 0 / 67 (primitives `Text` and `Icon` aren't catalogue components) |
-| Student app | scaffolded (C03), fonts linked (C04), i18n wired in `index.js`/`App.tsx` (C05). Shows the theme gallery. typecheck, lint and 201 Jest tests are green |
+| Student app | scaffolded (C03), fonts linked (C04), i18n wired in `index.js`/`App.tsx` (C05). Shows the theme gallery. typecheck, lint and 249 Jest tests are green. `npm run postman:export` added |
 | Parent app | not scaffolded |
 | Teacher app | not scaffolded |
-| Endpoints registered / mocked / live | 112 / 0 / 0 of 112 (fully typed: 13; the rest carry `// TODO types: C<nn>`) |
+| Endpoints registered / mocked / live | 112 / 19 / 0 (fully typed: 23; the rest carry `// TODO types: C<nn>`) |
 
 ---
 
 ## Log (newest first)
+
+### 2026-12-07: C07 Mock foundation and Postman export
+- **Done (shared):**
+  - `mocks/`: `index.ts` (`installMocks`), `db.ts` (resettable store), `auth.ts` (rotating mock tokens), `scenarios.ts`.
+  - `mocks/seed/`: school, terms, subjects, classes, users, links, assignments, CMS drawer and quick access per role (from the prototypes, EN/FR/AR), home, badges, preferences, help.
+  - `mocks/handlers/`: auth ×7, config ×7, home ×2, `help.get`, files ×2.
+  - Types `types/{config,home,help}.ts`; `qk` factories; hooks `features/{config,home,help}/api.ts`.
+  - Postman builder `mocks/postman/buildCollection.ts` + `scripts/postman-export.ts` → `postman/` (112 requests, 19 examples, 3 environments).
+  - `transport/mockRegistry.ts` split out (Node-safe); the transport applies slow/errors/offline; `api.call` sends Accept-Language.
+- **App (Student):** `index.js` calls `installMocks()` unless live. `tsx` dev dependency and `npm run postman:export`. ESLint exempts `mocks/seed/**` from the hex rule. CLAUDE.md recipe updated.
+- **Reviews:** an Explore subagent extracted the drawers, tiles and FAQs from the prototypes. The contract-checker found the logout device bug, the missing no-role 403, multi-role badges/prefs and the missing FileAccess check; all are fixed and tested.
+- **Verified:** typecheck, lint 0/0, Jest 249/249 (+48). The Postman collection and environments import cleanly (checked by the user). On emulator-5554 (Hermes), a temporary probe signed in as each role and called cms (AR, RTL), badges, home, help and files upload/get: all returned the right shapes, about 330–450 ms per call. The probe was removed.
+- **Decisions:** ADR-012. API-LAYER §4 and §7 rewritten (layout, demo logins, codes, scenarios, runner).
+- **Not done / open:** no Detox (C09); the dev-menu and launch-arg scenario switches come in C09. No 429 simulation. The assumed shapes are listed in Blockers.
+- **Next:** C08 Auth, session and navigation shell.
 
 ### 2026-12-07: C06 API core
 - **Done (shared `src/api/`):**
