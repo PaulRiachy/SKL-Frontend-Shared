@@ -15,6 +15,17 @@ This is the single reference for setting up this Windows machine, creating each 
 
 ---
 
+## ✅ Part A was completed on 2026-12-07 (by Claude)
+- **Installed:** `platforms;android-37.0`, `build-tools;37.0.0`, `emulator` 37.3.10, and `system-images;android-36;google_apis_playstore;x86_64`. All SDK licenses were accepted.
+  - The platform folder is named `android-37.0`. If Gradle can't find "android-37" in C03, let AGP auto-download it, or check the template's `compileSdk`.
+- **Environment:** `ANDROID_HOME` was set for the user. The `emulator` and `cmdline-tools\latest\bin` folders were added to the user PATH (open a new terminal to pick them up). `git config --global core.longpaths true` was set.
+- **Acceleration:** `emulator -accel-check` reports "WHPX is installed and usable". **No admin step or reboot is needed**, so skip §A5.
+- **AVD:** `SKL_Pixel7_API36` (Pixel 7 profile, 3 GB RAM, 6 GB data, keyboard, GPU on, Play Store on). It boots in about 70 s as `emulator-5554` on Android 16.
+- **Not done (optional):** Android Studio (§A9), Defender exclusions (§A9) and phone pairing (§A7: plug in the phone when you start C03).
+- **JDK 17:** comes from the Gradle toolchain, already in `~\.gradle\jdks` (§A2). Each app's `gradle-daemon-jvm.properties` is created in Part B.
+
+The table below shows the state **before** that setup.
+
 ## 0. Machine status (checked 2026-12-07)
 
 | Item | Needed | This machine | Action |
