@@ -107,7 +107,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
   - Write `scripts/postman-export.ts` and the npm script.
 - **Done when:** the hooks for these endpoints return spec shapes in Jest, each scenario behaves as documented, and the Postman collection imports cleanly.
 
-### C08: Auth, session and navigation shell `[ ]`
+### C08: Auth, session and navigation shell `[x]`
 - **Do:**
   - Write `secureSession` (keychain), `AuthProvider` (bootstrap from the refresh token, signIn, signOut, the session-expired event) and `roleGate(APP_ROLE)`.
   - Write `RootNavigator`, `AuthStack` (placeholder screens) and `createRoleDrawer()`: items from `/cms/config`, badges from `/badges`, unknown keys hidden, a logout confirmation.

@@ -85,7 +85,8 @@ Auth and error mapping sit above the transport switch, so mock and HTTP behave t
 - A network failure (fetch `TypeError`) throws `AppError {kind: 'offline'}`. A timeout throws `kind: 'timeout'`. A caller's abort is re-thrown as an `AbortError` (a cancel).
 - `errorMessageKey(error)` gives the `errors.*` i18n key.
 - `transport/http.ts` only sends and reads (fetch against `API_BASE_URL`).
-- C08 plugs Keychain in with `configureSession({ getRefreshToken, saveTokens, clearTokens, onSessionExpired })`, and calls `setSession(pair)` after login and `endSession()` on logout.
+- C08 (`auth/AuthProvider.tsx` + `store/secureSession.ts`) plugs Keychain in with `configureSession({ getRefreshToken, saveTokens, clearTokens, onSessionExpired })`, calls `setSession(pair)` after login, and calls `endSession()` on logout AFTER `POST /auth/logout` (ADR-013).
+- `api.cached(entry, args)` returns the ETag-cached body of an `etag: true` entry (used as `initialData`); `etagStore()` gives the store in use.
 
 **Error UI mapping** (blueprint C48):
 
@@ -109,8 +110,9 @@ mocks/
   clock.ts      now() pinned to 2026-11-16T09:41 Asia/Beirut in mock mode (matches the designs)
   db.ts         typed, mutable in-memory store built from seed/; resetDb() rebuilds it in place
                 (Jest beforeEach, Detox between tests). Also holds sessions, devices, files.
-  auth.ts       mock tokens: access `mock-at.<n>`, refresh `mock-rt.<family>.<gen>` (rotation; reusing
-                an old generation revokes the family); callerOf/withCaller → 401; expireAccessTokens() for tests
+  auth.ts       mock tokens: access `mock-at.<n>`, refresh `mock-rt.<userId>.<family>.<gen>` (rotation; reusing
+                an old generation revokes the family; after an app restart an unknown family is recreated for
+                the token's active seed user, ADR-012); callerOf/withCaller → 401; expireAccessTokens() for tests
   scenarios.ts  default | empty | errors | slow | offline; setMockScenario() override; listOrEmpty()
   seed/         school.ts (school, terms, subjects + colours, classes), people.ts (users, students,
                 guardian links, teaching assignments, DEMO_LOGINS), cms.ts (drawer groups + quick access per

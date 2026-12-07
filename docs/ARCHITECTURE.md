@@ -53,9 +53,12 @@ src/
                files.ts · idempotency.ts · signalr.ts (C20) · types/<module>.ts · generated/ (OpenAPI, later)
   mocks/       db.ts (mutable in-memory store) · seed/*.ts (Al-Arz world) · handlers/<module>.ts
                scenarios.ts (default | empty | errors | slow | offline) · clock.ts (pinned 2026-11-16 09:41 Beirut)
-  store/       mmkv.ts · secureSession.ts (react-native-keychain) · offlineIndex.ts (fileId → local path)
-  auth/        AuthProvider.tsx · session.ts (access token in memory, single-flight refresh) · roleGate.ts
-  navigation/  createRoleDrawer.tsx (items from /cms/config, badges from /badges) · routes.ts · linking.ts
+  store/       mmkv.ts (skl.prefs kept · skl.user wiped on logout) · secureSession.ts (Keychain: refresh
+               token + user snapshot) · etagStoreMmkv.ts (CMS cache) · offlineIndex.ts (fileId → local path)
+  auth/        AuthProvider.tsx (boot, signIn, signOut, expiry, useAuth, registerLogoutCleanup) · roleGate.ts
+  navigation/  AppRoot.tsx · RootNavigator.tsx · AuthStack.tsx · createRoleDrawer.tsx + RoleDrawerContent.tsx
+               (items from /cms/config, badges from /badges) · drawerModel.ts · PlaceholderScreen.tsx ·
+               useBackHandler.ts · linking.ts
   components/  primitives/ navigation/ inputs/ data-display/ overlays/ feedback/ domain/
   features/    <module>/{screens,components,api.ts,types.ts,__tests__}
   hooks/       useRole · useActiveChild · useBadges · useNow · useAppConfig
@@ -97,8 +100,10 @@ AppRoot
   - If `roles` lacks APP_ROLE: show the "not a <role> account" error and call no further endpoints.
 - The access token is kept **in memory**. The refresh token goes in **Keychain/Keystore** (react-native-keychain).
 - On a 401, a **single-flight** `POST /auth/refresh` runs, then the original request is retried once. Rotation is on, so concurrent refreshes must share one promise. If the refresh is refused (400/401/403), the session is cleared and the app goes to sign-in (once, however many requests failed). Offline or 5xx during a refresh keeps the session.
-  - Lives in `api/session.ts` (C06). C08's `auth/session.ts` plugs Keychain in through `configureSession`. Details and races: ADR-011.
-- Logout calls `POST /auth/logout` (errors ignored). It clears tokens, the query cache, the SignalR connection and the offline index. Language and appearance are kept.
+  - Lives in `api/session.ts` (C06). C08's `store/secureSession.ts` plugs Keychain in through `configureSession` (AuthProvider). Details and races: ADR-011, ADR-013.
+- **Stored session (C08, ADR-013):** one Keychain entry `{refreshToken, user}`. The refresh response has no `user`, so the snapshot gives the roles and `studentId` on a cold start, offline too.
+- **Boot:** splash → Keychain → roleGate → shared refresh (4 s deadline). Refused → sign-in ("session ended"); offline/5xx/slow → signed in from the snapshot.
+- Logout calls `POST /auth/logout` with the token still set (errors ignored, 5 s), then `endSession()`, then the signed-in tree unmounts, then the wipe: query cache, file links, CMS/ETag cache, `skl.user` MMKV and every `registerLogoutCleanup` hook (SignalR, offline index, active child as their cards land). Language and appearance are kept.
 - Change password revokes all refresh tokens, which also sends the user to sign-in.
 
 ## 7. Navigation (blueprint §4)

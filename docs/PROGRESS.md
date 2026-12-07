@@ -4,11 +4,11 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C08 Auth, session and navigation shell
-- **Active app:** Student (`SKL-Frontend-Student`). It shows the temporary theme gallery (C04) with the EN/AR/FR switch and a dates/formats sample (C05). The mock backend (C07) is installed at start; demo logins are in API-LAYER §4. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`.
+- **Next card:** C09 Test harness and Storybook
+- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`.
 
 ## Next (after the current card)
-C09 Test harness → C10 components → C13 Student home
+C10 primitives → C11 layout/overlays/feedback → C12 navigation and home components → C13 Student access, home and notifications
 
 ## Blockers / open questions
 - ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
@@ -17,19 +17,21 @@ C09 Test harness → C10 components → C13 Student home
 - Contrast gaps in blueprint/prototype colours (ADR-009): light `textMuted`/`bg` 4.27:1, status on Soft 3.0–4.4:1, parent accent/accentSoft 2.9:1, white on Hi/PE/Ph subjects 2.1–2.8:1. Ask design before StatusBadge and SubjectAvatar.
 - Mention wire values are assumed (`excellent | veryGood | good | pass | belowPass`, ADR-010). Confirm with the backend when grades endpoints land (C2x).
 - Assumed shapes to confirm with the backend (ADR-012): cms `sidebar` groups, `help.officeHours: string[]`, the parent-home `forChild`/`recentActivity` item fields, and our auth error codes.
-- C08: add `errors.*` strings for `INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`, `ACCOUNT_DISABLED`, `NO_ROLE`, `WRONG_PASSWORD`, `PASSWORD_POLICY`.
+- Auth error codes are our proposal (ADR-012/013): the spec gives login statuses only. `loginErrorKey()` maps a bare 401/403 so sign-in reads right either way. Confirm the codes with the backend.
+- C08 not checked on device: the drawer in Arabic (should open from the right) and dark mode. Check them in C09/C13.
+- `PUT /me/devices` is not re-sent when the language changes (spec #7) → C39 with push.
 - RTL and the language restart were verified on emulator-5554 only, not yet on the phone `RRCWA00ENVP`.
-- Review the AR/FR wording of the new `errors.FILE_TOO_LARGE` / `errors.FILE_TYPE_NOT_ALLOWED` strings (C06).
-- Server errors without a known code show a generic message: 409, 423 (account locked at login, C08) and 402 (payment declined, C26) need their own `errors.*` keys in those cards.
+- Review the AR/FR wording of `errors.FILE_TOO_LARGE` / `errors.FILE_TYPE_NOT_ALLOWED` (C06) and of the C08 `auth.*`, `drawer.*` and auth `errors.*` strings.
+- Server errors without a known code show a generic message: 409 and 402 (payment declined, C26) need their own `errors.*` keys in those cards. (423 → `ACCOUNT_LOCKED` since C08.)
 
 ## State snapshot
 | Area | Status |
 |---|---|
 | Planning docs | done (C01) |
 | Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
-| Shared foundation (theme, i18n, API, mocks, auth, nav) | theme (C04), i18n/RTL/dates (C05), API core (C06) and mock backend (C07) done: db, tokens, scenarios, seed core, handlers for auth/config/home/help/files, hooks in `features/{config,home,help}`, Postman export. Auth and nav: C08 |
+| Shared foundation (theme, i18n, API, mocks, auth, nav) | done: theme (C04), i18n/RTL/dates (C05), API core (C06), mock backend (C07), auth + session + navigation shell (C08: Keychain session, AuthProvider, roleGate, AppRoot, RootNavigator, AuthStack, createRoleDrawer). Test harness/Storybook: C09 |
 | Component library | 0 / 67 (primitives `Text` and `Icon` aren't catalogue components) |
-| Student app | scaffolded (C03), fonts linked (C04), i18n wired in `index.js`/`App.tsx` (C05). Shows the theme gallery. typecheck, lint and 249 Jest tests are green. `npm run postman:export` added |
+| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. typecheck, lint and 286 Jest tests are green |
 | Parent app | not scaffolded |
 | Teacher app | not scaffolded |
 | Endpoints registered / mocked / live | 112 / 19 / 0 (fully typed: 23; the rest carry `// TODO types: C<nn>`) |
@@ -37,6 +39,16 @@ C09 Test harness → C10 components → C13 Student home
 ---
 
 ## Log (newest first)
+
+### 2026-12-08: C08 Auth, session and navigation shell
+- **Done (shared):** `store/secureSession.ts` (one Keychain entry `{refreshToken, user}`, serial queue, cached reads), `store/etagStoreMmkv.ts`, `skl.user` MMKV; `auth/AuthProvider.tsx` (boot with a 4 s refresh deadline, signIn → roleGate before storing, signOut: logout call → endSession → unmount → wipe, expiry, `registerLogoutCleanup`), `auth/roleGate.ts`, `auth/loginError.ts`, `hooks/useRole.ts`; `navigation/` AppRoot, RootNavigator (splash), AuthStack, createRoleDrawer + RoleDrawerContent + drawerModel, PlaceholderScreen, useBackHandler, linking stub; `features/auth/screens` SignIn (#01, working placeholder) and ForgotPassword (#02 stub).
+- **Also:** mock refresh tokens `mock-rt.<userId>.<family>.<gen>`, recreated after an app restart; `api.cached()` + CMS `initialData` from the ETag store; 7 auth `errors.*` codes; `auth.*`/`drawer.*`/`placeholder.*` strings (EN/AR/FR); 12 icons + dot fallback; `layout.pressedOpacity` token.
+- **App (Student):** `src/navigation/StudentDrawer.tsx` (18 keys); new `App.tsx`; Jest uses the Reanimated resolver and an in-memory Keychain mock.
+- **Reviews:** a Plan subagent reviewed the bootstrap/drawer (found the mock-restart and logout-order problems). The contract-checker matched all 14 auth/config endpoints; its sign-in 401 finding is fixed, the rest is deferred in ADR-013.
+- **Verified:** typecheck, lint 0/0, Jest 286/286 (+37). On emulator-5554: the parent account is refused, the student reaches the drawer (groups, icons, badges 1/4/2), back closes the drawer, force-stop + relaunch stays signed in, logout asks first and stays signed out after a restart.
+- **Decisions:** ADR-013 (session storage, boot, sign-out order, MMKV split, drawer rules); ADR-012 updated (token format, restarts).
+- **Not done / open:** Detox flow (C09); Arabic drawer and dark mode not checked on device; design-auditor skipped (placeholder screens, audited from C13).
+- **Next:** C09 Test harness and Storybook.
 
 ### 2026-12-07: C07 Mock foundation and Postman export
 - **Done (shared):**
