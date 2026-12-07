@@ -47,9 +47,10 @@ src/
   theme/       tokens.ts (blueprint §2) · roleThemes.ts · typography.ts · spacing.ts · shadows.ts
                ThemeProvider.tsx → useTheme(); appearance light | dark | system (device-only, MMKV)
   i18n/        index.ts (i18next) · en.json · ar.json · fr.json · rtl.ts (forceRTL + restart, isoLTR())
-  api/         endpoints.ts (registry) · client.ts (api.call) · transport/http.ts · transport/mock.ts
-               errors.ts (ProblemDetails → AppError) · queryKeys.ts · files.ts · signalr.ts
-               idempotency.ts · types/<module>.ts · generated/ (OpenAPI, later)
+  api/         endpoints.ts (registry) · def.ts (typed def()) · path.ts · client.ts (api.call)
+               session.ts (access token, single-flight refresh) · transport/{http,mock,types}.ts
+               errors.ts (ProblemDetails → AppError) · queryKeys.ts · queryClient.ts · etagStore.ts
+               files.ts · idempotency.ts · signalr.ts (C20) · types/<module>.ts · generated/ (OpenAPI, later)
   mocks/       db.ts (mutable in-memory store) · seed/*.ts (Al-Arz world) · handlers/<module>.ts
                scenarios.ts (default | empty | errors | slow | offline) · clock.ts (pinned 2026-11-16 09:41 Beirut)
   store/       mmkv.ts · secureSession.ts (react-native-keychain) · offlineIndex.ts (fileId → local path)
@@ -95,7 +96,8 @@ AppRoot
 - Login returns `{accessToken, expiresIn: 900, refreshToken, user{roles[]…}}`.
   - If `roles` lacks APP_ROLE: show the "not a <role> account" error and call no further endpoints.
 - The access token is kept **in memory**. The refresh token goes in **Keychain/Keystore** (react-native-keychain).
-- On a 401, a **single-flight** `POST /auth/refresh` runs, then the original request is retried once. Rotation is on, so concurrent refreshes must share one promise. If the refresh fails, the session is cleared and the app goes to sign-in.
+- On a 401, a **single-flight** `POST /auth/refresh` runs, then the original request is retried once. Rotation is on, so concurrent refreshes must share one promise. If the refresh is refused (400/401/403), the session is cleared and the app goes to sign-in (once, however many requests failed). Offline or 5xx during a refresh keeps the session.
+  - Lives in `api/session.ts` (C06). C08's `auth/session.ts` plugs Keychain in through `configureSession`. Details and races: ADR-011.
 - Logout calls `POST /auth/logout` (errors ignored). It clears tokens, the query cache, the SignalR connection and the offline index. Language and appearance are kept.
 - Change password revokes all refresh tokens, which also sends the user to sign-in.
 

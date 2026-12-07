@@ -167,3 +167,22 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Clock | `useNow()` returns the pinned mock clock (2026-11-16 09:41 Beirut) in `API_MODE=mock`, otherwise the device clock with a 60 s tick. |
 
 **Why.** Each was found or verified on emulator-5554. Without these notes a later chat might "fix" them back (for example by switching USD to `Intl`, or the theme back to `isRTL`).
+
+## ADR-011: API core design (2026-12-07)
+**Context.** C06 builds the registry, `api.call`, both transports and the session hook point before any backend exists. A Plan subagent reviewed the registry typing and the refresh design first.
+**Decision.**
+| Topic | Choice |
+|---|---|
+| Registry paths | The spec string verbatim, query hint included (`'/grades/{subjectId}?termId='`). Types derive the required `path` object and the optional `query` keys from it; the runtime splits it for the URL, Postman and a dev warning. The contract-checker diffs it as text. |
+| `def` | Curried `def<Req, Res, Q>()({...})` so explicit types don't block literal inference. GET/DELETE take no body. POST/PUT/PATCH require one unless `Req = NoBody`. Untyped entries: `Req = Todo` (an object, so the body can't be forgotten), `Res = unknown`, plus `// TODO types: C<nn>`. |
+| Pipeline | `api.call → withAuth (refresh) → transport (mock \| http, API_MODE read per call) → parse → AppError`. Auth is above the transport switch, so mock 401s take the real refresh path and one mapper serves both. |
+| Refresh | One shared promise. An `epoch` changes on sign-in, logout and expiry; a refresh that finishes in another epoch is dropped (no resurrected session). After a 401 a request first joins any in-flight refresh and retries with the new token if it changed (stale-token race). Expiry is single-flight per epoch. 400/401/403 from `/auth/refresh` expire the session; offline, timeout and 5xx keep it. A caller's abort never cancels the shared refresh. At app start (no access token, stored refresh token) the client refreshes before sending. Rotating refresh tokens apply to every role (spec §1.1). |
+| Known gap | If the server rotates the token but the response is lost, the next refresh reuses the old token and the family is revoked. Not fixable on the phone: the user signs in again. |
+| Errors | `AppError.kind`: `http \| offline \| timeout \| validation \| unknown`. A caller's abort is re-thrown as an `AbortError` (a cancel for TanStack), never an AppError. Unknown codes map by status; 413/415 map to the file messages. |
+| Idempotency | The key comes from the caller (`useIdempotencyKey()` → `idempotencyKey`), so re-taps reuse it; `api.call` generates one as a fallback and reuses it on its 401 retry. uuid v4 via `crypto.randomUUID`, then `getRandomValues`, then `Math.random`: no new native dependency (keys must be unique, not secret). |
+| ETag | Inside `api.call` through an injectable `EtagStore` keyed by full URL. `If-None-Match` only when a body is cached; a 304 returns it. `call` always returns `Res`. |
+| Mock transport | Handlers return `{status, body, headers}`, serialised through JSON like the wire (undefined fields vanish). No handler → 501 `NOT_MOCKED`. A throwing handler → 500. Latency 0 in C06 (C07 sets 200–600 ms). |
+| Retries | Queries retry offline, timeout and 5xx (not 501) at most twice; never 4xx or cancels. Mutations never retry. |
+| Uploads | `video/mp4` is accepted only for `purpose: material` (reading of §6g "video 200 MB (material only)"). MIME types are normalised (`image/jpg`, missing types fall back to the extension). |
+
+**Why.** These are the non-obvious parts. Without this note a later chat might simplify the refresh (dropping the epoch or the stale-token check), or move auth below the transport switch.

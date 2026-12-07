@@ -89,7 +89,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
   - Fill `common.*` and `errors.*` keys in all three languages.
 - **Done when:** switching language flips the layout and survives a restart, and the date and format unit tests pass.
 
-### C06: API core `[ ]`
+### C06: API core `[x]`
 - **Inputs:** `API-LAYER.md`, `reference/spec-00-conventions.md`, `spec-auth.md`, `spec-files.md`.
 - **Do:**
   - Write `endpoints.ts` with `def()` and typed path params. Register **all 112 endpoints** now with `live:false`. Use placeholder `unknown` types where a module's types aren't written yet, and mark them `// TODO types: C<nn>`.

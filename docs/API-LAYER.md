@@ -7,40 +7,61 @@ Source of truth for every endpoint: **Combined Specification v2.0 §6a–6t** (1
 `docs/reference/spec-<module>.md` in C02. Base URL: `https://api.alarz.edu.lb/api/v1`. Paths in the registry are relative to `/api/v1`.
 
 ## 1. The registry: `src/api/endpoints.ts`
-This file is the one place endpoints live.
+This file is the one place endpoints live. All 112 are registered (C06), all `live: false`.
 ```ts
-export const endpoints = {
+export const endpoints = defineRegistry({
   auth: {
-    login:   def({ method: 'POST', path: '/auth/login',   live: false, auth: false }),
-    refresh: def({ method: 'POST', path: '/auth/refresh', live: false, auth: false }),
+    login:   def<LoginRequest, LoginResponse>()({ method: 'POST', path: '/auth/login', live: false, auth: false }),
   },
   homework: {
-    forStudent: def({ method: 'GET',  path: '/students/{studentId}/homework',      live: false }),
-    handIn:     def({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: false, idempotent: true }),
+    // #30 SP · TODO types: C16
+    forStudent: def()({ method: 'GET',  path: '/students/{studentId}/homework?termId=', live: false }),
+    // #34 S · TODO types: C16
+    handIn:     def()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: false, idempotent: true }),
   },
-  // … every endpoint of §6a–6t, grouped by spec module
-} as const;
+  notifications: {
+    markAllRead: def<NoBody, void>()({ method: 'POST', path: '/notifications/read-all', live: false }),
+  },
+  // … every endpoint of §6a–6t, grouped by spec module (ADR-006 keys)
+});
 ```
-- `def<Req, Res>()` carries the request and response types (from `types/<module>.ts`). `{param}` placeholders are turned into a **required typed `path` object** through template-literal types.
+- **Paths are the spec string verbatim, query hint included** (ADR-011). `{param}` placeholders become a **required typed `path` object**, and the hint (`?termId=`) becomes the optional `query` keys, both through template-literal types. A fixed hint value (`?format=csv`) is always sent.
+- `def<Req, Res, Q>()` (curried) carries the types from `types/<module>.ts`. Defaults:
+  - GET and DELETE take no body.
+  - POST, PUT and PATCH require `body`, unless `Req = NoBody`.
+  - Untyped modules use `Req = Todo` and `Res = unknown` and carry `// TODO types: C<nn>`. **When writing a module's types, replace `def()` with `def<Req, Res>()` and delete the TODO.**
+- `defineRegistry` stamps `id` (`'homework.forStudent'`), `module` and `name` on each entry.
 - Flags:
 
 | Flag | Meaning |
 |---|---|
 | `live` | the backend has implemented it (used in `hybrid` mode) |
-| `auth` | defaults to `true` (adds the Bearer token) |
-| `idempotent` | adds an `Idempotency-Key: <uuid v4>` header, reused on retry |
-| `multipart` | for `POST /files` |
+| `auth` | defaults to `true` (adds the Bearer token, refreshes on 401) |
+| `idempotent` | adds an `Idempotency-Key: <uuid v4>` header, reused on retry. Set on handIn, pay, agenda.sign, messaging.send |
+| `multipart` | for `POST /files` (body is FormData) |
 | `etag` | for `/cms/config`, sends `If-None-Match` and handles 304 |
 
 ## 2. Calling it (only inside `features/<x>/api.ts`)
 ```ts
 export function useStudentHomework(studentId: string, termId?: string) {
   return useQuery({
-    queryKey: qk.homework.forStudent(studentId, termId),
-    queryFn: () => api.call(endpoints.homework.forStudent, { path: { studentId }, query: { termId } }),
+    queryKey: keyFor(endpoints.homework.forStudent, { path: { studentId }, query: { termId } }),
+    queryFn: ({ signal }) =>
+      api.call(endpoints.homework.forStudent, { path: { studentId }, query: { termId }, signal }),
   });
 }
+
+// Idempotent mutation: the key lives as long as the user action, so re-taps reuse it.
+const { key, rotate } = useIdempotencyKey();
+useMutation({
+  mutationFn: (fileIds: string[]) =>
+    api.call(endpoints.homework.handIn, { path: { homeworkId }, body: { fileIds }, idempotencyKey: key }),
+  onSuccess: rotate,
+});
 ```
+Call options: `path`, `query`, `body` (only where they apply), `signal`, `timeoutMs` (default 20 s), `idempotencyKey`.
+Query keys: `keyFor(entry, args)` → `[module, name, path, query]`; `qk.<module>.all` invalidates a module. Module cards may add named factories to `queryKeys.ts`.
+Files: `uploadFile(file, purpose)` (checks type and size first) and `getFileUrl(fileId)` / `fileUrlQueryOptions(fileId)` (signed link cached until 1 min before expiry).
 Screens use the hooks. **Screens never import `api`, transports or fetch.**
 
 ## 3. Transports and modes
@@ -57,11 +78,14 @@ Screens use the hooks. **Screens never import `api`, transports or fetch.**
 - Phone: `http://localhost:5000/api/v1` together with `adb reverse tcp:5000 tcp:5000`, or the PC's LAN IP.
 - Later: the deployed URL.
 
-**HTTP transport** (`transport/http.ts`):
-- fetch with a JSON body and `Authorization: Bearer`.
-- On a 401, a single-flight refresh, then one retry.
-- Non-2xx responses are parsed as RFC 7807 ProblemDetails and thrown as `AppError {status, code, title, errors, traceId}`.
-- A network failure throws `AppError {kind: 'offline'}`.
+**Pipeline** (`client.ts`, ADR-011): `api.call → withAuth (session.ts) → transport (mock | http) → parse → AppError`.
+Auth and error mapping sit above the transport switch, so mock and HTTP behave the same.
+- `Authorization: Bearer` from the in-memory access token. On a 401: a **single-flight** refresh (one shared `POST /auth/refresh`), then one retry. See ARCHITECTURE §6 and ADR-011 for the races it handles.
+- Non-2xx responses are parsed as RFC 7807 ProblemDetails and thrown as `AppError {kind: 'http', status, code, title, errors, traceId}`.
+- A network failure (fetch `TypeError`) throws `AppError {kind: 'offline'}`. A timeout throws `kind: 'timeout'`. A caller's abort is re-thrown as an `AbortError` (a cancel).
+- `errorMessageKey(error)` gives the `errors.*` i18n key.
+- `transport/http.ts` only sends and reads (fetch against `API_BASE_URL`).
+- C08 plugs Keychain in with `configureSession({ getRefreshToken, saveTokens, clearTokens, onSessionExpired })`, and calls `setSession(pair)` after login and `endSession()` on logout.
 
 **Error UI mapping** (blueprint C48):
 
@@ -87,7 +111,8 @@ mocks/
                 grades, agenda, materials, messages, fees, slips, meetings…
                 Sources: inline data in al-arz-school/*.html (see SCREEN-MAP) + example JSON in the spec.
   handlers/     <module>.ts: handler per registry entry, e.g.
-                handle(endpoints.homework.handIn, ({ path, body, db, user }) => {...})
+                registerMockHandler(endpoints.homework.handIn, ({ path, body, headers }) => ({ status: 201, body: {...} }))
+                (dispatch: api/transport/mock.ts, C06. No handler → 501 NOT_MOCKED; `problem(409, 'ALREADY_SUBMITTED')` for errors)
   scenarios.ts  default | empty | errors | slow | offline
   index.ts      mockTransport(entry, req): latency 200–600 ms, scenario, auth check, dispatch
 ```
