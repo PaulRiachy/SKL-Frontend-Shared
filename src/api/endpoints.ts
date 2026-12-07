@@ -1,0 +1,366 @@
+// The endpoint registry: the ONE place endpoints live (API-LAYER §1, ADR-003, ADR-006, ADR-011).
+// All 112 endpoints of Combined Spec v2.0 §6a–6t, keyed as in docs/reference/spec-<module>.md.
+// - Paths are relative to /api/v1 and copied verbatim from the spec, query hint included.
+// - `live: true` once the backend ships an endpoint (hybrid mode then sends it over HTTP).
+// - `// TODO types: C<nn>`: Req is `Todo` and Res is `unknown` until that card writes types/<module>.ts.
+// - Comment format: `#<spec row> <roles> <tag>`.
+import { def, defineRegistry } from './def';
+import type { NoBody } from './def';
+import type {
+  ChangePasswordRequest,
+  ForgotPasswordRequest,
+  ForgotPasswordResponse,
+  LoginRequest,
+  LoginResponse,
+  LogoutRequest,
+  RefreshRequest,
+  RefreshResponse,
+  RegisterDeviceRequest,
+  ResetPasswordRequest,
+} from './types/auth';
+import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
+
+export const endpoints = defineRegistry({
+  // §6a
+  auth: {
+    // #1 anon
+    login: def<LoginRequest, LoginResponse>()({ method: 'POST', path: '/auth/login', live: false, auth: false }),
+    // #2 anon NEW
+    refresh: def<RefreshRequest, RefreshResponse>()({ method: 'POST', path: '/auth/refresh', live: false, auth: false }),
+    // #3 any
+    logout: def<LogoutRequest, void>()({ method: 'POST', path: '/auth/logout', live: false }),
+    // #4 anon
+    forgotPassword: def<ForgotPasswordRequest, ForgotPasswordResponse>()({ method: 'POST', path: '/auth/forgot-password', live: false, auth: false }),
+    // #5 anon
+    resetPassword: def<ResetPasswordRequest, void>()({ method: 'POST', path: '/auth/reset-password', live: false, auth: false }),
+    // #6 any
+    changePassword: def<ChangePasswordRequest, void>()({ method: 'POST', path: '/auth/change-password', live: false }),
+    // #7 any NEW
+    registerDevice: def<RegisterDeviceRequest, void>()({ method: 'PUT', path: '/me/devices', live: false }),
+  },
+
+  // §6b
+  config: {
+    // #8 SPT · TODO types: C07
+    cms: def()({ method: 'GET', path: '/cms/config?role=&locale=', live: false, etag: true }),
+    // #9 SPT CHANGED · TODO types: C07
+    badges: def()({ method: 'GET', path: '/badges?studentId=', live: false }),
+    // #10 SPT · TODO types: C07
+    profile: def()({ method: 'GET', path: '/me/profile', live: false }),
+    // #11 SPT · TODO types: C07
+    updateProfile: def()({ method: 'PATCH', path: '/me/profile', live: false }),
+    // #12 SPT · TODO types: C07
+    preferences: def()({ method: 'GET', path: '/me/preferences', live: false }),
+    // #13 SPT CHANGED · TODO types: C07
+    updatePreferences: def()({ method: 'PATCH', path: '/me/preferences', live: false }),
+    // #14 P · TODO types: C07
+    children: def()({ method: 'GET', path: '/me/children', live: false }),
+  },
+
+  // §6c
+  home: {
+    // #15 SP CHANGED · TODO types: C07
+    student: def()({ method: 'GET', path: '/students/{studentId}/home', live: false }),
+    // #16 T · TODO types: C07
+    teacher: def()({ method: 'GET', path: '/teachers/me/home?date=', live: false }),
+  },
+
+  // §6d
+  timetable: {
+    // #17 SPT CHANGED · TODO types: C13
+    week: def()({ method: 'GET', path: '/timetable?studentId=&weekOf=', live: false }),
+  },
+
+  // §6d
+  calendar: {
+    // #18 SPT CHANGED · TODO types: C14
+    range: def()({ method: 'GET', path: '/calendar?from=&to=&studentId=', live: false }),
+  },
+
+  // §6e
+  announcements: {
+    // #19 SPT CHANGED · TODO types: C19
+    list: def()({ method: 'GET', path: '/announcements?studentId=&mine=&page=&pageSize=', live: false }),
+    // #20 T CHANGED · TODO types: C36
+    create: def()({ method: 'POST', path: '/announcements', live: false }),
+  },
+
+  // §6e
+  notifications: {
+    // #21 SPT · TODO types: C13
+    list: def()({ method: 'GET', path: '/notifications?page=&pageSize=', live: false }),
+    // #22 SPT · 204
+    markRead: def<NoBody, void>()({ method: 'POST', path: '/notifications/{id}/read', live: false }),
+    // #23 SPT · 204
+    markAllRead: def<NoBody, void>()({ method: 'POST', path: '/notifications/read-all', live: false }),
+  },
+
+  // §6f
+  messaging: {
+    // #24 SPT CHANGED · TODO types: C20
+    conversations: def()({ method: 'GET', path: '/conversations?studentId=&page=', live: false }),
+    // #25 SPT · TODO types: C20
+    startConversation: def()({ method: 'POST', path: '/conversations', live: false }),
+    // #26 participant · TODO types: C20
+    messages: def()({ method: 'GET', path: '/conversations/{id}/messages?before=&after=&limit=', live: false }),
+    // #27 participant · TODO types: C20
+    send: def()({ method: 'POST', path: '/conversations/{id}/messages', live: false, idempotent: true }),
+  },
+
+  // §6g
+  files: {
+    // #28 any
+    upload: def<UploadFileRequest, UploadFileResponse>()({ method: 'POST', path: '/files', live: false, multipart: true }),
+    // #29 FileAccess
+    get: def<NoBody, FileLink>()({ method: 'GET', path: '/files/{fileId}', live: false }),
+  },
+
+  // §6h
+  homework: {
+    // #30 SP · TODO types: C16
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/homework?termId=', live: false }),
+    // #31 SPT CHANGED · TODO types: C16
+    detail: def()({ method: 'GET', path: '/homework/{homeworkId}?studentId=', live: false }),
+    // #32 T · TODO types: C33
+    forClass: def()({ method: 'GET', path: '/classes/{classId}/homework', live: false }),
+    // #33 T · TODO types: C33
+    create: def()({ method: 'POST', path: '/homework', live: false }),
+    // #34 S · TODO types: C16
+    handIn: def()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: false, idempotent: true }),
+    // #35 T · TODO types: C33
+    studentSubmission: def()({ method: 'GET', path: '/homework/{homeworkId}/students/{studentId}', live: false }),
+    // #36 T · TODO types: C33
+    review: def()({ method: 'PUT', path: '/submissions/{submissionId}/review', live: false }),
+    // #37 T NEW · TODO types: C33
+    requestRedo: def()({ method: 'POST', path: '/submissions/{submissionId}/redo', live: false }),
+    // #38 T · TODO types: C33
+    remind: def()({ method: 'POST', path: '/homework/{homeworkId}/reminders', live: false }),
+  },
+
+  // §6i
+  grades: {
+    // #39 SPT · TODO types: C17
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/grades?termId=', live: false }),
+    // #40 SPT · TODO types: C17
+    subject: def()({ method: 'GET', path: '/students/{studentId}/grades/{subjectId}?termId=', live: false }),
+  },
+
+  // §6i
+  gradebook: {
+    // #41 T · TODO types: C31
+    forClass: def()({ method: 'GET', path: '/classes/{classId}/gradebook?termId=', live: false }),
+    // #42 T · TODO types: C31
+    createAssessment: def()({ method: 'POST', path: '/classes/{classId}/assessments', live: false }),
+    // #43 T · TODO types: C31
+    assessment: def()({ method: 'GET', path: '/assessments/{id}', live: false }),
+    // #44 T · TODO types: C31
+    updateAssessment: def()({ method: 'PATCH', path: '/assessments/{id}', live: false }),
+    // #45 T · TODO types: C31
+    deleteAssessment: def()({ method: 'DELETE', path: '/assessments/{id}', live: false }),
+    // #46 T · TODO types: C31
+    setScore: def()({ method: 'PUT', path: '/assessments/{id}/scores/{studentId}', live: false }),
+    // #47 T · TODO types: C31
+    publish: def()({ method: 'POST', path: '/assessments/{id}/publish', live: false }),
+    // #48 T CHANGED · TODO types: C31
+    export: def()({ method: 'GET', path: '/assessments/{id}/export?format=csv', live: false }),
+  },
+
+  // §6j
+  reportCards: {
+    // #49 SP · TODO types: C17
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/report-cards', live: false }),
+    // #50 SPT CHANGED · TODO types: C17
+    detail: def()({ method: 'GET', path: '/report-cards/{reportCardId}', live: false }),
+    // #51 SPT CHANGED · TODO types: C17
+    pdf: def()({ method: 'GET', path: '/report-cards/{reportCardId}/pdf', live: false }),
+    // #52 P · TODO types: C25
+    acknowledge: def()({ method: 'POST', path: '/report-cards/{reportCardId}/acknowledge', live: false }),
+    // #53 T · TODO types: C32
+    forClass: def()({ method: 'GET', path: '/classes/{classId}/report-cards?termId=', live: false }),
+    // #54 TH CHANGED · TODO types: C32
+    updateComments: def()({ method: 'PATCH', path: '/report-cards/{reportCardId}/comments', live: false }),
+    // #55 TH CHANGED · TODO types: C32
+    submit: def<NoBody>()({ method: 'POST', path: '/report-cards/{reportCardId}/submit', live: false }),
+  },
+
+  // §6k
+  exams: {
+    // #56 SPT CHANGED · TODO types: C15
+    timetable: def()({ method: 'GET', path: '/exam-timetable?studentId=&termId=', live: false }),
+    // #58 T(author) CHANGED · TODO types: C37
+    uploadPaper: def()({ method: 'POST', path: '/exam-timetable/{itemId}/paper', live: false }),
+    // #62 T · TODO types: C37
+    list: def()({ method: 'GET', path: '/exams?termId=', live: false }),
+    // #63 T · TODO types: C37
+    create: def()({ method: 'POST', path: '/exams', live: false }),
+    // #64 T · TODO types: C37
+    detail: def()({ method: 'GET', path: '/exams/{id}', live: false }),
+    // #65 T · TODO types: C37
+    publish: def<NoBody>()({ method: 'POST', path: '/exams/{id}/publish', live: false }),
+    // #66 T · TODO types: C37
+    autoGrade: def<NoBody>()({ method: 'POST', path: '/exams/{id}/auto-grade', live: false }),
+    // #67 T · TODO types: C37
+    submissions: def()({ method: 'GET', path: '/exams/{id}/submissions', live: false }),
+  },
+
+  // §6k
+  invigilation: {
+    // #57 T · TODO types: C37
+    mine: def()({ method: 'GET', path: '/teachers/me/invigilations?termId=', live: false }),
+    // #59 T · TODO types: C37
+    swapCandidates: def()({ method: 'GET', path: '/invigilations/{dutyId}/swap-candidates', live: false }),
+    // #60 T · TODO types: C37
+    requestSwap: def()({ method: 'POST', path: '/invigilations/{dutyId}/swap-requests', live: false }),
+    // #61 T(owner) · TODO types: C37
+    updateSwap: def()({ method: 'PUT', path: '/swap-requests/{id}', live: false }),
+  },
+
+  // §6l
+  attendance: {
+    // #68 SPT · TODO types: C15
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/attendance?termId=', live: false }),
+    // #69 T · TODO types: C30
+    rollCall: def()({ method: 'GET', path: '/classes/{classId}/attendance?date=&period=', live: false }),
+    // #70 T NEW · TODO types: C30
+    saveRollCall: def()({ method: 'PUT', path: '/classes/{classId}/attendance?date=&period=', live: false }),
+    // #71 P CHANGED · TODO types: C25
+    excuse: def()({ method: 'POST', path: '/attendance-records/{id}/excuse', live: false }),
+  },
+
+  // §6m
+  agenda: {
+    // #72 SP · TODO types: C15
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/agenda?weekOf=', live: false }),
+    // #73 P CHANGED · TODO types: C25
+    sign: def()({ method: 'POST', path: '/students/{studentId}/agenda/signatures', live: false, idempotent: true }),
+    // #74 T CHANGED · TODO types: C34
+    forClass: def()({ method: 'GET', path: '/classes/{classId}/agenda?weekOf=', live: false }),
+    // #75 T NEW · TODO types: C34
+    addNote: def()({ method: 'POST', path: '/classes/{classId}/agenda/notes', live: false }),
+    // #76 H · TODO types: C34
+    remind: def()({ method: 'POST', path: '/classes/{classId}/agenda/reminders', live: false }),
+  },
+
+  // §6m
+  lessonLog: {
+    // #77 T · TODO types: C34
+    list: def()({ method: 'GET', path: '/teachers/me/lesson-log?from=&to=', live: false }),
+    // #78 T CHANGED · TODO types: C34
+    save: def()({ method: 'PUT', path: '/classes/{classId}/lessons/{date}/{period}', live: false }),
+  },
+
+  // §6n
+  materials: {
+    // #79 SP CHANGED · TODO types: C18
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/materials?view=&subjectId=&before=', live: false }),
+    // #80 SPT · 204
+    markViewed: def<NoBody, void>()({ method: 'POST', path: '/materials/{materialId}/views', live: false }),
+    // #81 T · TODO types: C35
+    forClass: def()({ method: 'GET', path: '/classes/{classId}/materials', live: false }),
+    // #82 T CHANGED · TODO types: C35
+    create: def()({ method: 'POST', path: '/materials', live: false }),
+    // #83 T · TODO types: C35
+    update: def()({ method: 'PATCH', path: '/materials/{materialId}', live: false }),
+    // #84 T · TODO types: C35
+    remove: def()({ method: 'DELETE', path: '/materials/{materialId}', live: false }),
+    // #85 T CHANGED · TODO types: C35
+    views: def()({ method: 'GET', path: '/materials/{materialId}/views', live: false }),
+  },
+
+  // §6n
+  library: {
+    // #86 S · TODO types: C18
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/library', live: false }),
+  },
+
+  // §6o
+  conduct: {
+    // #87 SP · TODO types: C19
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/conduct-notes?termId=', live: false }),
+    // #88 T · TODO types: C36
+    forClass: def()({ method: 'GET', path: '/conduct-notes?classId=&termId=', live: false }),
+    // #89 T · TODO types: C36
+    create: def()({ method: 'POST', path: '/conduct-notes', live: false }),
+    // #90 P · 204
+    acknowledge: def<NoBody, void>()({ method: 'POST', path: '/conduct-notes/{id}/acknowledge', live: false }),
+    // #91 P · TODO types: C25
+    reply: def()({ method: 'POST', path: '/conduct-notes/{id}/reply', live: false }),
+  },
+
+  // §6p
+  fees: {
+    // #92 SP · TODO types: C21
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/fees', live: false }),
+    // #93 P NEW · TODO types: C26
+    saveCard: def()({ method: 'POST', path: '/me/cards', live: false }),
+    // #94 P CHANGED · TODO types: C26
+    pay: def()({ method: 'POST', path: '/students/{studentId}/payments', live: false, idempotent: true }),
+    // #95 SP CHANGED · TODO types: C21
+    receipt: def()({ method: 'GET', path: '/payments/{receiptId}/receipt', live: false }),
+  },
+
+  // §6q
+  slips: {
+    // #96 P · TODO types: C26
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/permission-slips', live: false }),
+    // #97 P · TODO types: C26
+    respond: def()({ method: 'POST', path: '/permission-slips/{slipId}/response?studentId=', live: false }),
+  },
+
+  // §6q
+  meetings: {
+    // #98 P · TODO types: C27
+    forStudent: def()({ method: 'GET', path: '/students/{studentId}/meetings', live: false }),
+    // #99 P · TODO types: C27
+    book: def()({ method: 'POST', path: '/meetings/bookings', live: false }),
+    // #100 P · TODO types: C27
+    cancel: def()({ method: 'DELETE', path: '/meetings/bookings/{bookingId}', live: false }),
+  },
+
+  // §6q
+  documentRequests: {
+    // #101 P · TODO types: C27
+    list: def()({ method: 'GET', path: '/document-requests', live: false }),
+    // #102 P · TODO types: C27
+    create: def()({ method: 'POST', path: '/document-requests', live: false }),
+  },
+
+  // §6r
+  profiles: {
+    // #103 SP CHANGED · TODO types: C28
+    student: def()({ method: 'GET', path: '/students/{studentId}/profile', live: false }),
+    // #104 P · TODO types: C28
+    requestMedicalUpdate: def()({ method: 'POST', path: '/students/{studentId}/medical-update-requests', live: false }),
+    // #105 P · TODO types: C28
+    addPickup: def()({ method: 'POST', path: '/students/{studentId}/authorized-pickups', live: false }),
+    // #106 P · TODO types: C28
+    removePickup: def()({ method: 'DELETE', path: '/students/{studentId}/authorized-pickups/{pickupId}', live: false }),
+  },
+
+  // §6s
+  teacherClasses: {
+    // #107 T CHANGED · TODO types: C29
+    list: def()({ method: 'GET', path: '/teachers/me/classes?filter=&termId=', live: false }),
+    // #108 T · TODO types: C29
+    detail: def()({ method: 'GET', path: '/classes/{classId}?date=', live: false }),
+  },
+
+  // §6s
+  reports: {
+    // #109 T · TODO types: C37
+    teacher: def()({ method: 'GET', path: '/teachers/me/reports?termId=&classId=', live: false }),
+    // #110 T CHANGED · TODO types: C37
+    export: def()({ method: 'GET', path: '/teachers/me/reports/export?termId=&classId=', live: false }),
+  },
+
+  // §6t
+  help: {
+    // #111 SPT CHANGED · TODO types: C07
+    get: def()({ method: 'GET', path: '/help', live: false }),
+    // #112 T · TODO types: C37
+    contactSupport: def()({ method: 'POST', path: '/support-requests', live: false }),
+  },
+});
+
+export type Endpoints = typeof endpoints;
+export type EndpointModule = keyof Endpoints;

@@ -12,8 +12,10 @@ export type { LanguageContextValue, SetLanguageResult } from './i18n/LanguageCon
 export { setLanguage, applyDirectionOnBoot } from './i18n/rtl';
 export * from './utils/dates';
 export * from './utils/format';
-export { apiMode, isMockMode } from './utils/env';
-export type { ApiMode } from './utils/env';
+export { apiMode, isMockMode, apiBaseUrl } from './utils/env';
+export type { ApiMode, MockScenario } from './utils/env';
+// API layer (C06).
+export * from './api';
 export { useNow, currentNow } from './hooks/useNow';
 export { mockClock, MOCK_NOW_ISO } from './mocks/clock';
 // Temporary (C04), removed in C08.

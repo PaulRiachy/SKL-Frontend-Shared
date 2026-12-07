@@ -1,0 +1,68 @@
+import { endpoints } from '../endpoints';
+import type { AnyEndpoint } from '../def';
+import { pathParamNames, splitPath } from '../path';
+
+const all: AnyEndpoint[] = Object.values(endpoints).flatMap(m => Object.values(m) as AnyEndpoint[]);
+const byId = (id: string) => all.find(e => e.id === id);
+
+describe('endpoint registry', () => {
+  it('registers all 112 endpoints of spec §6a–6t', () => {
+    expect(all).toHaveLength(112);
+  });
+
+  it('stamps id, module and name', () => {
+    for (const [module, entries] of Object.entries(endpoints)) {
+      for (const [name, e] of Object.entries(entries) as [string, AnyEndpoint][]) {
+        expect(e.id).toBe(`${module}.${name}`);
+        expect(e.module).toBe(module);
+        expect(e.name).toBe(name);
+      }
+    }
+  });
+
+  it('has unique ids and unique method + path', () => {
+    expect(new Set(all.map(e => e.id)).size).toBe(all.length);
+    expect(new Set(all.map(e => `${e.method} ${splitPath(e.path).basePath}`)).size).toBe(all.length);
+  });
+
+  it('is entirely mocked for now (live: false)', () => {
+    expect(all.filter(e => e.live)).toEqual([]);
+  });
+
+  it('has well-formed spec paths', () => {
+    for (const e of all) {
+      expect(e.path).toMatch(/^\/[a-z]/);
+      expect(e.path).not.toMatch(/^\/api/);
+      expect(splitPath(e.path).basePath).not.toMatch(/[?&=]/);
+      for (const p of pathParamNames(e.path)) {
+        expect(p).toMatch(/^[a-z][A-Za-z]*$/);
+      }
+    }
+  });
+
+  it('sets the flags where the spec says', () => {
+    const ids = (pred: (e: AnyEndpoint) => boolean) => all.filter(pred).map(e => e.id).sort();
+    expect(ids(e => e.idempotent)).toEqual(['agenda.sign', 'fees.pay', 'homework.handIn', 'messaging.send']);
+    expect(ids(e => e.multipart)).toEqual(['files.upload']);
+    expect(ids(e => e.etag)).toEqual(['config.cms']);
+    expect(ids(e => !e.auth)).toEqual([
+      'auth.forgotPassword',
+      'auth.login',
+      'auth.refresh',
+      'auth.resetPassword',
+    ]);
+  });
+
+  it('keeps the spec paths of key entries verbatim', () => {
+    expect(byId('auth.refresh')).toMatchObject({ method: 'POST', path: '/auth/refresh' });
+    expect(byId('files.get')).toMatchObject({ method: 'GET', path: '/files/{fileId}' });
+    expect(byId('grades.subject')?.path).toBe('/students/{studentId}/grades/{subjectId}?termId=');
+    expect(byId('lessonLog.save')).toMatchObject({ method: 'PUT', path: '/classes/{classId}/lessons/{date}/{period}' });
+    expect(byId('config.cms')?.path).toBe('/cms/config?role=&locale=');
+  });
+
+  it('is frozen', () => {
+    expect(Object.isFrozen(endpoints)).toBe(true);
+    expect(Object.isFrozen(endpoints.auth.login)).toBe(true);
+  });
+});

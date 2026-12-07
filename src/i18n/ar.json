@@ -60,6 +60,8 @@
     "ALREADY_SUBMITTED": "تم الإرسال مسبقًا.",
     "SLOT_TAKEN_OR_CLASH": "هذا الموعد محجوز أو يتعارض مع موعد آخر.",
     "EXCUSE_ALREADY_REVIEWED": "تمت مراجعة هذا العذر مسبقًا.",
-    "FIELD_MANAGED_BY_SCHOOL": "المدرسة وحدها يمكنها تعديل هذا الحقل."
+    "FIELD_MANAGED_BY_SCHOOL": "المدرسة وحدها يمكنها تعديل هذا الحقل.",
+    "FILE_TOO_LARGE": "هذا الملف كبير جدًا. الحد الأقصى 10 ميغابايت (200 ميغابايت للفيديو).",
+    "FILE_TYPE_NOT_ALLOWED": "نوع الملف غير مسموح. استخدم ملف JPG أو PNG أو PDF أو MP4."
   }
 }

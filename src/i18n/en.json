@@ -60,6 +60,8 @@
     "ALREADY_SUBMITTED": "This was already submitted.",
     "SLOT_TAKEN_OR_CLASH": "That slot is taken or clashes with another one.",
     "EXCUSE_ALREADY_REVIEWED": "This excuse has already been reviewed.",
-    "FIELD_MANAGED_BY_SCHOOL": "Only the school can change this field."
+    "FIELD_MANAGED_BY_SCHOOL": "Only the school can change this field.",
+    "FILE_TOO_LARGE": "This file is too big. The limit is 10 MB (200 MB for videos).",
+    "FILE_TYPE_NOT_ALLOWED": "This file type isn't allowed. Use a JPG, PNG, PDF or MP4 file."
   }
 }

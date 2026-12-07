@@ -60,6 +60,8 @@
     "ALREADY_SUBMITTED": "Déjà envoyé.",
     "SLOT_TAKEN_OR_CLASH": "Ce créneau est pris ou en conflit avec un autre.",
     "EXCUSE_ALREADY_REVIEWED": "Ce justificatif a déjà été traité.",
-    "FIELD_MANAGED_BY_SCHOOL": "Seule l'école peut modifier ce champ."
+    "FIELD_MANAGED_BY_SCHOOL": "Seule l'école peut modifier ce champ.",
+    "FILE_TOO_LARGE": "Ce fichier est trop volumineux. La limite est de 10 Mo (200 Mo pour les vidéos).",
+    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas autorisé. Utilisez un fichier JPG, PNG, PDF ou MP4."
   }
 }

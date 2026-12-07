@@ -1,4 +1,5 @@
 // Build-time environment (react-native-config, .env.mock | .env.hybrid | .env.live).
+// Read on every call (not cached at module load) so tests can switch modes.
 import Config from 'react-native-config';
 
 export type ApiMode = 'mock' | 'hybrid' | 'live';
@@ -10,4 +11,20 @@ export function apiMode(): ApiMode {
 
 export function isMockMode(): boolean {
   return apiMode() === 'mock';
+}
+
+/** Emulator: http://10.0.2.2:5000/api/v1 · phone: http://localhost:5000/api/v1 + adb reverse (API-LAYER §3). */
+export const DEFAULT_API_BASE_URL = 'http://localhost:5000/api/v1';
+
+export function apiBaseUrl(): string {
+  return (Config.API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
+}
+
+export type MockScenario = 'default' | 'empty' | 'errors' | 'slow' | 'offline';
+const SCENARIOS: readonly MockScenario[] = ['default', 'empty', 'errors', 'slow', 'offline'];
+
+/** `MOCK_SCENARIO` from the env file. C07 adds the Detox launch-arg and dev-menu overrides. */
+export function envMockScenario(): MockScenario {
+  const s = Config.MOCK_SCENARIO as MockScenario | undefined;
+  return s && SCENARIOS.includes(s) ? s : 'default';
 }

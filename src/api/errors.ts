@@ -1,0 +1,185 @@
+// ProblemDetails → AppError (API-LAYER §3, spec §3). One mapper for the http and mock transports.
+import type { ProblemDetails } from './types/common';
+
+/**
+ * - `http`: the server answered with a non-2xx status (ProblemDetails when it can).
+ * - `offline`: the request never reached the server (fetch TypeError).
+ * - `timeout`: no answer within the request timeout.
+ * - `validation`: refused on the phone before sending (e.g. a file over the upload limit).
+ * - `unknown`: anything else (e.g. a 2xx with a body that isn't JSON).
+ * A caller's own abort is NOT an AppError: the AbortError is re-thrown so TanStack treats it as a cancel.
+ */
+export type AppErrorKind = 'http' | 'offline' | 'timeout' | 'validation' | 'unknown';
+
+export interface AppErrorInit {
+  kind: AppErrorKind;
+  status?: number;
+  code?: string;
+  title?: string;
+  detail?: string;
+  errors?: Record<string, string[]>;
+  traceId?: string;
+  cause?: unknown;
+}
+
+export class AppError extends Error {
+  readonly kind: AppErrorKind;
+  readonly status?: number;
+  readonly code?: string;
+  readonly title?: string;
+  readonly detail?: string;
+  readonly errors?: Record<string, string[]>;
+  readonly traceId?: string;
+  readonly cause?: unknown;
+  /** Brand checked by `isAppError` (instanceof is unreliable across transpiled Error subclasses). */
+  readonly isAppError = true;
+
+  constructor(init: AppErrorInit) {
+    super(init.title ?? init.code ?? `${init.kind}${init.status ? ` ${init.status}` : ''}`);
+    Object.setPrototypeOf(this, AppError.prototype);
+    this.name = 'AppError';
+    this.kind = init.kind;
+    this.status = init.status;
+    this.code = init.code;
+    this.title = init.title;
+    this.detail = init.detail;
+    this.errors = init.errors;
+    this.traceId = init.traceId;
+    this.cause = init.cause;
+  }
+}
+
+export function isAppError(e: unknown): e is AppError {
+  return typeof e === 'object' && e !== null && (e as { isAppError?: unknown }).isAppError === true;
+}
+
+/** The session ended (refresh failed or a 401 after the retry). Mapped to `errors.UNAUTHORIZED`. */
+export const SESSION_EXPIRED = 'SESSION_EXPIRED';
+
+export function sessionExpiredError(cause?: unknown): AppError {
+  return new AppError({ kind: 'http', status: 401, code: SESSION_EXPIRED, cause });
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function asStringRecord(v: unknown): Record<string, string[]> | undefined {
+  if (!isRecord(v)) {
+    return undefined;
+  }
+  const out: Record<string, string[]> = {};
+  for (const [k, val] of Object.entries(v)) {
+    out[k] = Array.isArray(val) ? val.map(String) : [String(val)];
+  }
+  return out;
+}
+
+function str(v: unknown): string | undefined {
+  return typeof v === 'string' && v ? v : undefined;
+}
+
+/** Parses a non-2xx response. Works for ProblemDetails, plain JSON, HTML proxy pages and empty bodies. */
+export function fromResponse(status: number, text: string, headers: Record<string, string> = {}): AppError {
+  let problem: Partial<ProblemDetails> = {};
+  if (text) {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      if (isRecord(parsed)) {
+        problem = {
+          title: str(parsed.title),
+          detail: str(parsed.detail),
+          code: str(parsed.code),
+          traceId: str(parsed.traceId),
+          errors: asStringRecord(parsed.errors),
+        };
+      }
+    } catch {
+      // Not JSON (e.g. an HTML 502 from a proxy): keep the status only.
+    }
+  }
+  return new AppError({
+    kind: 'http',
+    status,
+    code: problem.code,
+    title: problem.title,
+    detail: problem.detail,
+    errors: problem.errors,
+    traceId: problem.traceId ?? str(headers['x-trace-id']) ?? str(headers.traceparent),
+  });
+}
+
+/** Codes that have their own `errors.<CODE>` string in i18n/*.json (spec §3 + API-LAYER §3). */
+export const KNOWN_ERROR_CODES = [
+  'NOT_LINKED',
+  'CLASS_NOT_ASSIGNED',
+  'TERM_LOCKED',
+  'REPORT_CARD_LOCKED',
+  'ALREADY_SUBMITTED',
+  'SLOT_TAKEN_OR_CLASH',
+  'EXCUSE_ALREADY_REVIEWED',
+  'FIELD_MANAGED_BY_SCHOOL',
+  'FILE_TOO_LARGE',
+  'FILE_TYPE_NOT_ALLOWED',
+] as const;
+
+/**
+ * The i18n key for an error message (`errors.*`). Raw codes are never shown: unknown codes fall back
+ * to a status-based message. 5xx screens also show `traceId` as the reference (blueprint C48).
+ */
+export function errorMessageKey(e: unknown): string {
+  if (!isAppError(e)) {
+    return 'errors.UNKNOWN';
+  }
+  switch (e.kind) {
+    case 'offline':
+      return 'errors.NETWORK';
+    case 'timeout':
+      return 'errors.TIMEOUT';
+    case 'unknown':
+      return 'errors.UNKNOWN';
+  }
+  if (e.code && (KNOWN_ERROR_CODES as readonly string[]).includes(e.code)) {
+    return `errors.${e.code}`;
+  }
+  const status = e.status ?? 0;
+  // POST /files answers 413 / 415 without a code (spec §6g).
+  if (status === 413) {
+    return 'errors.FILE_TOO_LARGE';
+  }
+  if (status === 415) {
+    return 'errors.FILE_TYPE_NOT_ALLOWED';
+  }
+  if (e.kind === 'validation' || status === 400 || status === 422) {
+    return 'errors.VALIDATION';
+  }
+  if (status === 401) {
+    return 'errors.UNAUTHORIZED';
+  }
+  if (status === 403) {
+    return 'errors.FORBIDDEN';
+  }
+  if (status === 404) {
+    return 'errors.NOT_FOUND';
+  }
+  if (status === 429) {
+    return 'errors.RATE_LIMITED';
+  }
+  if (status >= 500) {
+    return 'errors.SERVER';
+  }
+  return 'errors.UNKNOWN';
+}
+
+// ---- aborts -------------------------------------------------------------------------------------
+
+/** Hermes may lack DOMException: an Error named AbortError is what fetch and TanStack check for. */
+export function abortError(): Error {
+  const e = new Error('Aborted');
+  e.name = 'AbortError';
+  return e;
+}
+
+export function isAbortError(e: unknown): boolean {
+  return typeof e === 'object' && e !== null && (e as { name?: unknown }).name === 'AbortError';
+}
