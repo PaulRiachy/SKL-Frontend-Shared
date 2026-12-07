@@ -83,10 +83,13 @@ chat would otherwise question.
 | babel-plugin-module-resolver (dev) | 5.0.3 | link-mode alias |
 | semver (dev) | 7.8.6 | used by `scripts/check-peers.js` |
 | lucide-react-native | 1.88.0 | added in C04; icons are deep-imported (`lucide-react-native/icons/<name>`) |
+| i18next · react-i18next | 27.2.11 · 18.0.3 | added in C05 |
+| date-fns · date-fns-tz | 4.4.0 · 3.2.0 | added in C05 |
+| react-native-restart | 0.0.30 | added in C05; new-arch TurboModule (codegen `RNRestartSpec`) |
 
 The rest of the list is installed and pinned (and added here) by the card that first needs it:
 - C04: lucide (done)
-- C05: i18next, date-fns-tz
+- C05: i18next, react-i18next, date-fns + date-fns-tz, react-native-restart (done)
 - C09: Storybook, Detox
 - C15: calendar-events, notifee
 - C18: pdf, video, blob-util
@@ -149,3 +152,18 @@ The rest of the list is installed and pinned (and added here) by the card that f
 - `tokens.test.ts` guards the current floors (4.2 and 3:1) so these values don't get worse.
 
 **Why.** Every component from C10 on needs these values, and the blueprint leaves them open. Deriving them with a fixed rule keeps the change easy to redo when the designers deliver Figma Variables (Blueprint §1.6.5).
+
+## ADR-010: Language, direction and number formats (2026-12-07)
+**Decision.** C05 settles these points the spec and blueprint leave open:
+| Topic | Choice |
+|---|---|
+| Device language | `I18nManager.getConstants().localeIdentifier`, then Hermes `Intl`. No react-native-localize. |
+| Direction | `allowRTL` and `forceRTL` are both set from the app language, so an Arabic *device* does not flip the English/French app. Boot fixes a mismatch with one restart; the MMKV key `directionFixFor` stops a restart loop. |
+| Theme script | Follows the i18n language (`LanguageContext`), not `I18nManager.isRTL`. |
+| Arabic numbers | Latin digits and '.' decimal (`15.5/20`, `$1,770`), wrapped in LRI…PDI (`isoLTR`). Time ranges use `formatTimeRange()` so they don't reverse in RTL. |
+| French numbers | Comma decimal (`15,5/20`); money `1 770 $` (NBSP). |
+| USD | Built by hand, not `Intl` currency: Hermes ignores `currencyDisplay: 'narrowSymbol'` and printed `$US` on the emulator. |
+| Mentions | Assumed wire enum `excellent · veryGood · good · pass · belowPass` (the spec gives the thresholds, not the values). `mentionFor()` is for mocks/seeds only; screens show the API's value. |
+| Clock | `useNow()` returns the pinned mock clock (2026-11-16 09:41 Beirut) in `API_MODE=mock`, otherwise the device clock with a 60 s tick. |
+
+**Why.** Each was found or verified on emulator-5554. Without these notes a later chat might "fix" them back (for example by switching USD to `Intl`, or the theme back to `isRTL`).

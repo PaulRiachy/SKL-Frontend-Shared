@@ -1,0 +1,65 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "done": "Terminé",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "close": "Fermer",
+    "next": "Suivant",
+    "seeAll": "Tout voir",
+    "search": "Rechercher",
+    "loading": "Chargement…",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "tomorrow": "Demain",
+    "now": "Maintenant",
+    "offline": "Vous êtes hors ligne. Données enregistrées affichées.",
+    "emptyTitle": "Rien pour l'instant",
+    "emptyBody": "Les éléments apparaîtront ici dès qu'il y en aura.",
+    "reference": "Référence : {{traceId}}",
+    "language": {
+      "title": "Langue",
+      "en": "English",
+      "ar": "العربية",
+      "fr": "Français",
+      "restartNotice": "L'application va redémarrer pour changer le sens de l'affichage."
+    },
+    "mention": {
+      "excellent": "Excellent",
+      "veryGood": "Très bien",
+      "good": "Bien",
+      "pass": "Passable",
+      "belowPass": "Insuffisant"
+    },
+    "attendance": {
+      "present": "Présent",
+      "late": "En retard",
+      "absent": "Absent",
+      "excused": "Excusé",
+      "letter": { "present": "P", "late": "R", "absent": "A", "excused": "E" }
+    }
+  },
+  "errors": {
+    "titleGeneric": "Un problème est survenu",
+    "NETWORK": "Impossible de joindre le serveur de l'école. Vérifiez votre connexion et réessayez.",
+    "OFFLINE": "Vous êtes hors ligne. Une connexion est nécessaire.",
+    "TIMEOUT": "Le serveur a mis trop de temps à répondre. Réessayez.",
+    "SERVER": "Le serveur de l'école a rencontré un problème. Réessayez plus tard.",
+    "UNKNOWN": "Une erreur inattendue s'est produite. Réessayez.",
+    "UNAUTHORIZED": "Votre session a expiré. Veuillez vous reconnecter.",
+    "FORBIDDEN": "Vous n'avez pas accès à ce contenu.",
+    "NOT_FOUND": "Élément introuvable. Il a peut-être été supprimé.",
+    "VALIDATION": "Certains champs sont à vérifier.",
+    "RATE_LIMITED": "Trop de tentatives. Patientez un instant puis réessayez.",
+    "NOT_LINKED": "Cet élève n'est pas lié à votre compte.",
+    "CLASS_NOT_ASSIGNED": "Vous n'enseignez pas dans cette classe.",
+    "TERM_LOCKED": "Ce trimestre est verrouillé. Les modifications ne sont plus possibles.",
+    "REPORT_CARD_LOCKED": "Ce bulletin est verrouillé.",
+    "ALREADY_SUBMITTED": "Déjà envoyé.",
+    "SLOT_TAKEN_OR_CLASH": "Ce créneau est pris ou en conflit avec un autre.",
+    "EXCUSE_ALREADY_REVIEWED": "Ce justificatif a déjà été traité.",
+    "FIELD_MANAGED_BY_SCHOOL": "Seule l'école peut modifier ce champ."
+  }
+}

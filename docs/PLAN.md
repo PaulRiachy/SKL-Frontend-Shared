@@ -79,7 +79,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
   - Add `lucide-react-native` and an `Icon` wrapper that mirrors in RTL.
 - **Done when:** a temporary theme gallery screen shows every token in light and dark, Latin and Arabic.
 
-### C05: i18n, RTL and dates `[ ]`
+### C05: i18n, RTL and dates `[x]`
 - **Do:**
   - Set up i18next (en/ar/fr), with the device language as the default and an MMKV override.
   - Write `setLanguage()`, which calls forceRTL and then restarts (react-native-restart). Arabic sizes are one step larger.

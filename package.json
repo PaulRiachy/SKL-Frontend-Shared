@@ -23,6 +23,11 @@
     "react-native-config": "1.7.2",
     "@gorhom/bottom-sheet": "5.2.14",
     "@tanstack/react-query": "5.108.6",
-    "lucide-react-native": "1.88.0"
+    "lucide-react-native": "1.88.0",
+    "i18next": "27.2.11",
+    "react-i18next": "18.0.3",
+    "date-fns": "4.4.0",
+    "date-fns-tz": "3.2.0",
+    "react-native-restart": "0.0.30"
   }
 }

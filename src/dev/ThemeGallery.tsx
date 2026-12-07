@@ -1,10 +1,25 @@
-// TEMPORARY (C04 "done when"): shows every token in light/dark, Latin/Arabic, for each role.
+// TEMPORARY (C04/C05 "done when"): every token in light/dark for each role, plus the EN/AR/FR switch
+// (C05: Arabic restarts the app in RTL) and sample dates and formats.
 // Removed in C08 when AppRoot and navigation replace the smoke screen.
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, iconMap, type IconName } from '../components/primitives/Icon';
 import { Text } from '../components/primitives/Text';
+import { useNow } from '../hooks/useNow';
+import { useLanguage } from '../i18n/I18nProvider';
+import { isoLTR } from '../i18n/isoLTR';
+import { LANGUAGES, type Language } from '../i18n/languages';
+import { formatDay, formatTime, formatTimeRange, relativeDay, weekOf } from '../utils/dates';
+import {
+  ATTENDANCE_STATUSES,
+  attendanceLetterKey,
+  formatMark,
+  formatUSD,
+  mentionFor,
+  mentionKey,
+} from '../utils/format';
 import {
   ThemeProvider,
   onSubject,
@@ -35,12 +50,12 @@ export interface ThemeGalleryProps {
   initialRole: Role;
 }
 
+/** Needs an <I18nProvider> above it: the script follows the language. */
 export function ThemeGallery({ initialRole }: ThemeGalleryProps) {
   const [role, setRole] = useState<Role>(initialRole);
-  const [script, setScript] = useState<Script>('latin');
   return (
-    <ThemeProvider role={role} script={script}>
-      <GalleryBody role={role} setRole={setRole} script={script} setScript={setScript} />
+    <ThemeProvider role={role}>
+      <GalleryBody role={role} setRole={setRole} />
     </ThemeProvider>
   );
 }
@@ -48,12 +63,12 @@ export function ThemeGallery({ initialRole }: ThemeGalleryProps) {
 interface BodyProps {
   role: Role;
   setRole: (r: Role) => void;
-  script: Script;
-  setScript: (s: Script) => void;
 }
 
-function GalleryBody({ role, setRole, script, setScript }: BodyProps) {
+function GalleryBody({ role, setRole }: BodyProps) {
   const t = useTheme();
+  const script: Script = t.script;
+  const { language, setLanguage } = useLanguage();
   const insets = useSafeAreaInsets();
   const s = styles(t);
   return (
@@ -74,9 +89,18 @@ function GalleryBody({ role, setRole, script, setScript }: BodyProps) {
         <Section title="Role">
           <ChipRow<Role> values={['student', 'parent', 'teacher']} current={role} onPick={setRole} id="role" />
         </Section>
-        <Section title="Script">
-          <ChipRow<Script> values={['latin', 'arabic']} current={script} onPick={setScript} id="script" />
+        <Section title="Language (Arabic restarts in RTL)">
+          <ChipRow<Language>
+            values={[...LANGUAGES]}
+            current={language}
+            onPick={lang => {
+              setLanguage(lang);
+            }}
+            id="lang"
+          />
         </Section>
+
+        <FormatsSection />
 
         <Section title="Colours">
           <View style={s.wrap}>
@@ -164,6 +188,33 @@ function GalleryBody({ role, setRole, script, setScript }: BodyProps) {
         </View>
       </ScrollView>
     </View>
+  );
+}
+
+function FormatsSection() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const now = useNow();
+  const rel = relativeDay(now, now);
+  const week = weekOf(now);
+  const rows: [string, string][] = [
+    ['now', `${rel ? t(`common.${rel}`) : ''} · ${formatDay(now, language, 'long')} · ${isoLTR(formatTime(now))}`],
+    ['week', `${formatDay(week.start, language, 'short')} – ${formatDay(week.end, language, 'short')}`],
+    ['bell', formatTimeRange('08:05', '08:55', language)],
+    ['mark', `${formatMark(15.5, language)} · ${t(mentionKey(mentionFor(15.5)))}`],
+    ['fees', formatUSD(1770, language)],
+    ['attendance', ATTENDANCE_STATUSES.map(st => t(attendanceLetterKey(st))).join(' ')],
+    ['error', t('errors.TERM_LOCKED')],
+  ];
+  return (
+    <Section title="Dates and formats (C05)">
+      {rows.map(([k, v]) => (
+        <View key={k} testID={`themeGallery.format.${k}`}>
+          <Text variant="caption" color="textMuted">{k}</Text>
+          <Text tabular>{v}</Text>
+        </View>
+      ))}
+    </Section>
   );
 }
 

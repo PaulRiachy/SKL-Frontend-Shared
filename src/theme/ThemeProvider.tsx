@@ -1,6 +1,7 @@
 // Theme context (ARCHITECTURE §8). Appearance is a device-only setting (Blueprint §2.7), stored in MMKV.
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { I18nManager, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
+import { LanguageContext } from '../i18n/LanguageContext';
 import { prefs } from '../store/mmkv';
 import { roleThemes, type Role, type RoleColors } from './roleThemes';
 import {
@@ -31,7 +32,7 @@ export interface Theme {
   elevation: Record<ElevationLevel, ElevationStyle>;
   motion: typeof motion;
   layout: typeof layout;
-  /** Type styles for the active script. C05 ties the script to the i18n language. */
+  /** Type styles for the active script, which follows the i18n language. */
   type: TypeStyles;
   script: Script;
 }
@@ -63,7 +64,7 @@ export interface ThemeProviderProps {
   role: Role;
   /** Override for tests and the gallery; otherwise read from MMKV (default 'system'). */
   initialAppearance?: AppearancePref;
-  /** Defaults to Arabic when the layout is RTL. C05 passes the i18n language's script. */
+  /** Override for tests and the gallery. Default: the I18nProvider language's script (Latin without one). */
   script?: Script;
   children: React.ReactNode;
 }
@@ -81,7 +82,8 @@ export function ThemeProvider({ role, initialAppearance, script, children }: The
 
   const mode: Appearance =
     appearance === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : appearance;
-  const activeScript: Script = script ?? (I18nManager.isRTL ? 'arabic' : 'latin');
+  const language = useContext(LanguageContext);
+  const activeScript: Script = script ?? language?.script ?? 'latin';
 
   const value = useMemo<ThemeContextValue>(
     () => ({ ...buildTheme(role, mode, activeScript), appearance, setAppearance }),

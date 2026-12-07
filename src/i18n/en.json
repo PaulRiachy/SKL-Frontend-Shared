@@ -1,0 +1,65 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "save": "Save",
+    "done": "Done",
+    "retry": "Try again",
+    "back": "Back",
+    "close": "Close",
+    "next": "Next",
+    "seeAll": "See all",
+    "search": "Search",
+    "loading": "Loading…",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "now": "Now",
+    "offline": "You're offline. Showing saved data.",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "When there is something to show, it will appear here.",
+    "reference": "Reference: {{traceId}}",
+    "language": {
+      "title": "Language",
+      "en": "English",
+      "ar": "العربية",
+      "fr": "Français",
+      "restartNotice": "The app will restart to change the layout direction."
+    },
+    "mention": {
+      "excellent": "Excellent",
+      "veryGood": "Very good",
+      "good": "Good",
+      "pass": "Pass",
+      "belowPass": "Below pass"
+    },
+    "attendance": {
+      "present": "Present",
+      "late": "Late",
+      "absent": "Absent",
+      "excused": "Excused",
+      "letter": { "present": "P", "late": "L", "absent": "A", "excused": "E" }
+    }
+  },
+  "errors": {
+    "titleGeneric": "Something went wrong",
+    "NETWORK": "We couldn't reach the school server. Check your connection and try again.",
+    "OFFLINE": "You're offline. This needs a connection.",
+    "TIMEOUT": "The server took too long to answer. Try again.",
+    "SERVER": "The school server had a problem. Try again later.",
+    "UNKNOWN": "Something unexpected happened. Try again.",
+    "UNAUTHORIZED": "Your session has ended. Please sign in again.",
+    "FORBIDDEN": "You don't have access to this.",
+    "NOT_FOUND": "We couldn't find this. It may have been removed.",
+    "VALIDATION": "Some fields need your attention.",
+    "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
+    "NOT_LINKED": "This student isn't linked to your account.",
+    "CLASS_NOT_ASSIGNED": "You don't teach this class.",
+    "TERM_LOCKED": "This term is locked. Changes are no longer allowed.",
+    "REPORT_CARD_LOCKED": "This report card is locked.",
+    "ALREADY_SUBMITTED": "This was already submitted.",
+    "SLOT_TAKEN_OR_CLASH": "That slot is taken or clashes with another one.",
+    "EXCUSE_ALREADY_REVIEWED": "This excuse has already been reviewed.",
+    "FIELD_MANAGED_BY_SCHOOL": "Only the school can change this field."
+  }
+}
