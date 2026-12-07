@@ -15,13 +15,14 @@ This is the single reference for setting up this Windows machine, creating each 
 
 ---
 
-## ✅ Part A was completed on 2026-12-07 (by Claude)
+## ✅ Part A was completed on 2026-12-07 (by Claude). Part B for Student was completed in C03 the same day
 - **Installed:** `platforms;android-37.0`, `build-tools;37.0.0`, `emulator` 37.3.10, and `system-images;android-36;google_apis_playstore;x86_64`. All SDK licenses were accepted.
-  - The platform folder is named `android-37.0`. If Gradle can't find "android-37" in C03, let AGP auto-download it, or check the template's `compileSdk`.
+  - The platform folder is named `android-37.0`. C03 confirmed that Gradle finds it for `compileSdk 37` without help.
 - **Environment:** `ANDROID_HOME` was set for the user. The `emulator` and `cmdline-tools\latest\bin` folders were added to the user PATH (open a new terminal to pick them up). `git config --global core.longpaths true` was set.
 - **Acceleration:** `emulator -accel-check` reports "WHPX is installed and usable". **No admin step or reboot is needed**, so skip §A5.
 - **AVD:** `SKL_Pixel7_API36` (Pixel 7 profile, 3 GB RAM, 6 GB data, keyboard, GPU on, Play Store on). It boots in about 70 s as `emulator-5554` on Android 16.
-- **Not done (optional):** Android Studio (§A9), Defender exclusions (§A9) and phone pairing (§A7: plug in the phone when you start C03).
+- **Not done (optional):** Android Studio (§A9) and Defender exclusions (§A9).
+- **Phone (C03):** Samsung Galaxy A54 `SM-A546E`, serial `RRCWA00ENVP`, Android 17, arm64-v8a. USB debugging is authorised. Run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after every reconnect.
 - **JDK 17:** comes from the Gradle toolchain, already in `~\.gradle\jdks` (§A2). Each app's `gradle-daemon-jvm.properties` is created in Part B.
 
 The table below shows the state **before** that setup.
@@ -176,41 +177,67 @@ node -v; java -version; adb devices; emulator -list-avds
 
 > Prerequisite: **SKL-Frontend-Shared must have at least one pushed commit** before it can be a submodule. Commit and push the C01 docs first.
 
+> **Done for Student in C03 (2026-12-07).** The snippets below are the versions that actually worked. For C23 and C29, the fastest route is to **copy the config files from `SKL-Frontend-Student`** (§B9).
+> Deviations from the first draft of this guide, found in C03:
+> 1. `init --title` is ignored, so you set the display name yourself (B3).
+> 2. `init --package-name` puts the Kotlin files in a single folder literally named `java/com/lb.edu.alarz.skl.student/`. Move them to `java/lb/edu/alarz/skl/student/` (B3).
+> 3. `init` sets the npm `name` to the package id. Rename it to `skl-frontend-student` (B3).
+> 4. **The `run-android` Metro check is broken for paths with spaces.** The CLI compares Metro's URL-encoded `X-React-Native-Project-Root` (`Apex%20Internship`) with the raw path, then offers port 8082, which fails without a TTY. Always start Metro yourself; the run scripts pass `--no-packager` (B4, B7).
+> 5. Metro needs `extraNodeModules` for react and react-native (ARCHITECTURE §2 lists it; the first draft's snippet missed it) (B6).
+> 6. Babel `module-resolver` needs `extensions: ['.ts', '.tsx', …]`; its defaults have no TS extensions, so `@skl/shared/...` did not resolve (B6).
+> 7. **TypeScript, ESLint and Jest can't resolve `react-native` from files in `../SKL-Frontend-Shared`** (no `node_modules` above them, and react-native exposes its types only through `exports`, which tsconfig `paths` ignores). Fix: `scripts/link-shared.js` makes `../SKL-Frontend-Shared/node_modules` a **junction** to the app's `node_modules`. It is gitignored, needs no admin rights, and runs from `postinstall`/`prestart`/`pretypecheck`/`prelint`/`pretest`. Realpaths are identical, so there is still one React, and Metro still blocks that folder (B6).
+> 8. tsconfig excludes `shared` (the stale submodule copy in link mode), and Jest ignores `<rootDir>/shared/` in link mode (B6).
+> 9. ESLint 8 skips files outside its cwd, so `npm run lint` is `node scripts/lint.js` (cwd = the parent folder, app config) (B6).
+> 10. Jest: `SafeAreaProvider` renders nothing without the library's mock. gesture-handler needs its `jestSetup`, and react-native-config needs a mock (B7).
+> 11. `react-native-mmkv` 4 needs `react-native-nitro-modules` (B7).
+> 12. Build times in C03: the template's first build took **26 min**, mostly Maven downloads at about 0.5 MB/s. It isn't hung while `~\.gradle\.tmp\gradle_download*bin` keeps growing. The rebuild with all B7 native libraries took **15m 42s** on the emulator (x86_64; C++ for nitro, worklets, reanimated, gesture-handler, mmkv and screens). The first phone build took **7m 24s** (arm64-v8a, a second ABI). After that only changed modules rebuild.
+
 ### B1. Generate the RN project in a temp folder
-The app repo already has `.git` and `CLAUDE.md`, and `init` wants an empty folder, so generate the project elsewhere and copy it in.
+The app repo already has `.git`, `CLAUDE.md`, `README.md` and the `shared` submodule, and `init` wants an empty folder, so generate the project elsewhere and copy it in.
 ```powershell
 $tmp = Join-Path $env:TEMP 'skl-init'; New-Item -ItemType Directory -Force $tmp | Out-Null
 Set-Location $tmp
-npx.cmd @react-native-community/cli@latest init SklStudent `
+npx.cmd --yes @react-native-community/cli@latest init SklStudent `
   --version 0.88.2 `
   --package-name lb.edu.alarz.skl.student `
   --title "Al-Arz Student" `
   --skip-git-init --skip-install --pm npm
 ```
-If `--package-name` isn't accepted by your CLI version, drop it and rename manually in B3.
+`--package-name` works (namespace and applicationId are correct), but see B3 for the folder layout. `--title` has no effect.
 
 ### B2. Copy the project into the repo and install
 ```powershell
 $repo = 'D:\Programming\Apex Internship\School Project\Frontend Repos\SKL-Frontend-Student'
-robocopy "$tmp\SklStudent" $repo /E /XD node_modules .git   # exit code 1 = files copied OK
+robocopy "$tmp\SklStudent" $repo /E /XD node_modules .git /XF README.md   # keep the repo's README. Exit code 1 or 3 = OK (<8)
 Set-Location $repo
 npm.cmd install
 Remove-Item -Recurse -Force $tmp
 ```
-Check `android/build.gradle`. It shows compileSdk, buildTools and NDK, and they must be installed (§A3).
+`android/build.gradle` of the 0.88.2 template: buildTools 37.0.0, compileSdk 37, targetSdk 36, minSdk 24, NDK 27.1.12297006, Kotlin 2.2.0. All of these are installed (§A3). The installed platform folder is named `android-37.0`, and Gradle found it without help.
 
-### B3. Android adjustments (copied from what worked in the exercise)
-1. **JDK 17 for Gradle.** Create `android/gradle/gradle-daemon-jvm.properties` containing `toolchainVersion=17` (§A2).
-2. **`android/local.properties`.** It is gitignored. Create it:
+### B3. Android adjustments
+1. **JDK 17 for Gradle.** Create `android/gradle/gradle-daemon-jvm.properties` containing `toolchainVersion=17` (§A2). Verified: the daemon runs from `~\.gradle\jdks\eclipse_adoptium-17…` while `JAVA_HOME` stays on 25.
+2. **`android/local.properties`.** It is gitignored by the template. Create it:
    ```properties
    sdk.dir=C:/Users/TT/AppData/Local/Android/Sdk
    cmake.dir=C:/Users/TT/AppData/Local/Android/Sdk/cmake/3.31.6
    ```
    `cmake.dir` 3.31.6 avoids the Windows "build.ninja still dirty" loop with Reanimated and new-architecture C++ builds.
-3. **Package and name.** Check `namespace` and `applicationId` in `android/app/build.gradle` (`lb.edu.alarz.skl.student`) and `app_name` in `android/app/src/main/res/values/strings.xml` ("Al-Arz Student").
-   - If init didn't rename the package, move `android/app/src/main/java/com/sklstudent/*` to `lb/edu/alarz/skl/student/` and fix the `package` lines in `MainActivity.kt` and `MainApplication.kt`.
-4. **Gradle memory.** In `android/gradle.properties`, set `org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m`. Keep `newArchEnabled=true` and `hermesEnabled=true`.
-5. **.gitignore.** Add `.env`, `.env.live`, `android/app/google-services.json`, `*.keystore` (except `debug.keystore`) and `postman/*.local.*`.
+3. **Package, folder and names. `init` gets these wrong:**
+   - Move `android/app/src/main/java/com/lb.edu.alarz.skl.student/*` (one folder whose name contains dots) to `android/app/src/main/java/lb/edu/alarz/skl/student/`, then delete `java/com`. The `package lb.edu.alarz.skl.student` lines are already correct.
+   - `android/app/src/main/res/values/strings.xml`: set `app_name` to `Al-Arz Student`.
+   - `app.json`: set `"displayName": "Al-Arz Student"`. Keep `"name": "SklStudent"`, the registered component name that `MainActivity` uses.
+   - `package.json`: set `"name": "skl-frontend-student"`. init writes the package id there.
+   - `android/app/build.gradle` already has `namespace` and `applicationId` set to `lb.edu.alarz.skl.student`.
+4. **Gradle memory.** In `android/gradle.properties`, set `org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m`. Keep `newArchEnabled=true`, `hermesEnabled=true` and the template's `edgeToEdgeEnabled=true`, `android.builtInKotlin=false` and `android.newDsl=false`.
+5. **.gitignore.** The template already ignores `local.properties` and `*.keystore` (except `debug.keystore`). Append:
+   ```
+   # SKL
+   .env
+   .env.live
+   android/app/google-services.json
+   postman/*.local.*
+   ```
 
 ### B4. First run (before any SKL code)
 Terminal 1:
@@ -220,59 +247,60 @@ npm.cmd start
 Terminal 2:
 ```powershell
 emulator -avd SKL_Pixel7_API36          # or plug in the phone
-npm.cmd run android -- --active-arch-only
+npm.cmd run android -- --active-arch-only --no-packager --device emulator-5554
 ```
-- The first build takes 5–15 minutes; later ones take about 1 minute. `--active-arch-only` builds only the ABI of the connected device.
-- **Phone and emulator both connected:** run `adb devices`, then `npm.cmd run android -- --active-arch-only --device <serial>`.
-- **Success** means the RN welcome screen appears. Press `r` in Metro to reload and `d` to open the dev menu.
+- **Pass `--no-packager`** (deviation 4). Without it the CLI says "Another process is running on port 8081" even though our Metro is the one running, and then it stops at a prompt. The `android*` scripts from B7 already include it.
+- The first build can take a long time (26 min in C03 because of downloads). Each new ABI or new native lib adds a C++ build (see deviation 12). `--active-arch-only` builds only the ABI of the connected device.
+- **Phone and emulator both connected:** always pass `--device <serial>` (`adb devices`).
+- **Success** means the RN welcome screen appears. Press `r` in Metro to reload and `d` to open the dev menu. Metro in a non-interactive shell has no key commands; use `adb shell input keyevent 82` for the dev menu.
 
-### B5. Add the shared submodule
-```powershell
-git submodule add https://github.com/PaulRiachy/SKL-Frontend-Shared shared
-git submodule update --init
-```
-The shared repo needs a minimal `package.json`. Write it in the canonical clone `../SKL-Frontend-Shared`, never in `./shared`:
-```json
-{ "name": "@skl/shared", "version": "0.1.0", "private": true, "main": "src/index.ts",
-  "peerDependencies": { "react": "*", "react-native": "*" } }
-```
+### B5. The shared package
+The submodule was added when the app repos were created (`git submodule add https://github.com/PaulRiachy/SKL-Frontend-Shared shared`). On a fresh clone, run `git submodule update --init`.
+
+In the canonical clone `../SKL-Frontend-Shared` (never in `./shared`):
+- `package.json`: `@skl/shared`, private, `main`/`types` = `src/index.ts`, and `peerDependencies` = the **exact pinned versions** from ADR-004. `npm run check:peers` in each app compares its installed versions against this list.
+- `tsconfig.json` is for the editor only. It extends `./node_modules/@react-native/typescript-config/tsconfig.json` (through the junction, deviation 7).
+- `.gitignore` must contain `node_modules` **without** a trailing slash, because git sees the junction as a link, not a folder.
+- `src/index.ts` exports the public API. In C03 it is only the `SharedHello` smoke component (`src/dev/`), which C04 replaces.
 
 ### B6. Wire local link mode (ARCHITECTURE §2)
-`shared-path.js` (app root):
+Copy these files from `SKL-Frontend-Student`; they are role-agnostic.
+
+`shared-path.js` (app root) exports a plain path string. Link mode means the path lies outside the app:
 ```js
 const fs = require('fs');
 const path = require('path');
 const sibling = path.resolve(__dirname, '../SKL-Frontend-Shared');
-module.exports = fs.existsSync(path.join(sibling, 'src')) ? sibling : path.resolve(__dirname, 'shared');
+const submodule = path.resolve(__dirname, 'shared');
+module.exports = fs.existsSync(path.join(sibling, 'src')) ? sibling : submodule;
 ```
 `metro.config.js`:
 ```js
-const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
-const path = require('path');
-const sharedRoot = require('./shared-path');
-
-module.exports = mergeConfig(getDefaultConfig(__dirname), {
+const appModules = path.resolve(__dirname, 'node_modules');
+const config = {
   watchFolders: [sharedRoot],
   resolver: {
-    // shared has no node_modules: resolve every package from the app, so there is ONE React
-    nodeModulesPaths: [path.resolve(__dirname, 'node_modules')],
+    nodeModulesPaths: [appModules],                       // shared has no deps: ONE React
+    extraNodeModules: {
+      react: path.join(appModules, 'react'),
+      'react-native': path.join(appModules, 'react-native'),
+    },
     blockList: [/SKL-Frontend-Shared[\\/]node_modules[\\/].*/, /[\\/]shared[\\/]node_modules[\\/].*/],
   },
-});
-```
-`babel.config.js`. First run `npm.cmd i -D babel-plugin-module-resolver`.
-```js
-const path = require('path');
-const sharedRoot = require('./shared-path');
-module.exports = {
-  presets: ['module:@react-native/babel-preset'],
-  plugins: [
-    ['module-resolver', { alias: { '@skl/shared': path.join(sharedRoot, 'src') } }],
-    // 'react-native-worklets/plugin' MUST stay last (added with Reanimated in B7)
-  ],
 };
+module.exports = mergeConfig(getDefaultConfig(__dirname), config);
 ```
-`tsconfig.json`. Add `paths`. The first existing path wins, so link mode works and a fresh clone falls back to the submodule.
+`babel.config.js` (`npm.cmd i -D --save-exact babel-plugin-module-resolver@5.0.3`):
+```js
+plugins: [
+  ['module-resolver', {
+    extensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],   // required: the defaults have no TS extensions
+    alias: { '@skl/shared': path.join(sharedRoot, 'src') },
+  }],
+  'react-native-worklets/plugin',                          // MUST stay last (added in B7)
+],
+```
+`tsconfig.json`:
 ```json
 {
   "extends": "@react-native/typescript-config",
@@ -281,51 +309,89 @@ module.exports = {
     "paths": { "@skl/shared/*": ["../SKL-Frontend-Shared/src/*", "./shared/src/*"] }
   },
   "include": ["**/*.ts", "**/*.tsx", "../SKL-Frontend-Shared/src/**/*"],
-  "exclude": ["node_modules", "shared/node_modules"]
+  "exclude": ["**/node_modules", "**/Pods", "shared"]
 }
 ```
-`jest.config.js`. Keep the template's preset and add:
+Don't add a `"*": ["./node_modules/*"]` path to make shared files resolve. It breaks every `exports`-only package (react-native) for the app too. The junction below is the fix.
+
+`scripts/link-shared.js` creates the junction `../SKL-Frontend-Shared/node_modules` → `<app>/node_modules` (`fs.symlinkSync(target, link, 'junction')`). It does nothing in submodule mode, refuses to touch a real folder, and re-targets the junction when you switch to another app. package.json hooks:
+```json
+"postinstall": "node scripts/link-shared.js",
+"prestart": "node scripts/link-shared.js",
+"pretypecheck": "node scripts/link-shared.js",
+"prelint": "node scripts/link-shared.js",
+"pretest": "node scripts/link-shared.js"
+```
+`jest.config.js`:
 ```js
-const path = require('path');
-const sharedRoot = require('./shared-path');
+const isLinkMode = path.relative(__dirname, sharedRoot).startsWith('..');
+const sharedSrc = path.join(sharedRoot, 'src');
 module.exports = {
-  preset: '@react-native/jest-preset',            // as generated by the template
-  roots: ['<rootDir>', path.join(sharedRoot, 'src')],
-  moduleNameMapper: { '^@skl/shared/(.*)$': path.join(sharedRoot, 'src') + '/$1' },
-  // transformIgnorePatterns: extend here when native libs ship untranspiled code
+  preset: '@react-native/jest-preset',
+  roots: ['<rootDir>', sharedSrc],                       // shared tests run in the app
+  modulePaths: ['<rootDir>/node_modules'],
+  moduleNameMapper: { '^@skl/shared/(.*)$': `${sharedSrc}/$1` },
+  modulePathIgnorePatterns: isLinkMode ? ['<rootDir>/shared/'] : [],
+  setupFiles: ['<rootDir>/jest.setup.js'],
+  transformIgnorePatterns: ['node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-.*|@gorhom|@tanstack)/)'],
 };
 ```
-**Smoke test.**
-1. Create `../SKL-Frontend-Shared/src/index.ts` exporting a `SharedHello` component.
-2. Render it from `App.tsx` with `import { SharedHello } from '@skl/shared/index'`.
-3. Reload. Edit the text in the shared file, and the app should hot-reload.
-4. Run `npm.cmd run typecheck` (add the script `"typecheck": "tsc --noEmit"`) and `npm.cmd test`.
+**ESLint.** `.eslintrc.js` extends `@react-native`. It adds the CONVENTIONS hex-colour ban (`no-restricted-syntax` on `#rgb[a]`/`#rrggbb[aa]` literals, switched off under `**/theme/**`) and unanchored `ignorePatterns` (`node_modules/`, `shared/`, `android/`, `ios/`, `coverage/`, `vendor/`).
+`npm run lint` = `node scripts/lint.js`. That script runs the ESLint API with cwd = the parent folder, `useEslintrc: false`, `overrideConfigFile` = the app's `.eslintrc.js`, and `resolvePluginsRelativeTo` = the app. It lints the app and `sharedRoot/src`, and `-- --fix` works.
 
-Metro caches resolution. After changing metro, babel or the alias, restart with `npm.cmd start -- --reset-cache`.
+**Smoke test** (done in C03):
+1. `../SKL-Frontend-Shared/src/index.ts` exports `SharedHello`.
+2. `App.tsx` renders it with `import { SharedHello } from '@skl/shared/index'`.
+3. Reload, then edit the text in the shared file. The app hot-reloads.
+4. Run `npm.cmd run typecheck`, `npm.cmd run lint` and `npm.cmd test`.
+
+Metro caches resolution. After changing metro, babel or the alias, restart with `npm.cmd run start:reset`.
 
 ### B7. Install the core native libraries (C03 scope), then rebuild
+Exact versions (ADR-004). `@react-native/new-app-screen` is only used by the template's welcome screen; remove it.
 ```powershell
-npm.cmd i @react-navigation/native @react-navigation/native-stack @react-navigation/drawer `
-  react-native-screens react-native-safe-area-context react-native-gesture-handler `
-  react-native-reanimated react-native-worklets react-native-svg react-native-mmkv `
-  react-native-keychain react-native-config @gorhom/bottom-sheet @tanstack/react-query
+npm.cmd uninstall @react-native/new-app-screen
+npm.cmd i --save-exact @react-navigation/native@7.5.3 @react-navigation/native-stack@7.21.2 @react-navigation/drawer@7.14.6 `
+  react-native-screens@4.31.0 react-native-safe-area-context@5.11.1 react-native-gesture-handler@3.5.1 `
+  react-native-reanimated@4.8.1 react-native-worklets@0.14.1 react-native-svg@15.16.2 `
+  react-native-mmkv@4.3.2 react-native-nitro-modules@0.37.2 react-native-keychain@11.0.0 `
+  react-native-config@1.7.2 @gorhom/bottom-sheet@5.2.14 @tanstack/react-query@5.108.6
+npm.cmd i -D --save-exact semver@7.8.6
 ```
 - Add `'react-native-worklets/plugin'` as the **last** Babel plugin.
-- react-native-config needs one line in `android/app/build.gradle`: `apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"`.
-- Create `.env.mock`, `.env.hybrid`, `.env.live` and their `*.example` files. Add the scripts:
+- In `android/app/build.gradle`, right after `apply plugin: "com.facebook.react"`, add: `apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"`. namespace = applicationId, so `build_config_package` isn't needed.
+- `App.tsx`: wrap everything in `<GestureHandlerRootView style={{flex: 1}}>` (via `StyleSheet`), then `<SafeAreaProvider>`.
+- `jest.setup.js` (listed in `setupFiles`): `require('react-native-gesture-handler/jestSetup')`; `jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default)`; and a `react-native-config` mock that returns the `.env.mock` values.
+- Create `.env.mock`, `.env.hybrid`, `.env.live` (`APP_ROLE`, `API_MODE`, `API_BASE_URL`, `MOCK_SCENARIO`) and a `*.example` copy of each. `.env.live` is gitignored.
+- Scripts (npm runs them through cmd.exe, so `set X=..&&` works. The build log shows `Reading env from: .env.mock`):
   ```json
-  "android:mock":   "set ENVFILE=.env.mock&& react-native run-android --active-arch-only",
-  "android:hybrid": "set ENVFILE=.env.hybrid&& react-native run-android --active-arch-only"
+  "android": "react-native run-android --active-arch-only --no-packager",
+  "android:mock": "set ENVFILE=.env.mock&& react-native run-android --active-arch-only --no-packager",
+  "android:hybrid": "set ENVFILE=.env.hybrid&& react-native run-android --active-arch-only --no-packager",
+  "start": "react-native start",
+  "start:reset": "react-native start --reset-cache",
+  "typecheck": "tsc --noEmit",
+  "lint": "node scripts/lint.js",
+  "test": "jest",
+  "check:peers": "node scripts/check-peers.js",
+  "shared:sync": "node scripts/shared-sync.js"
   ```
-- Native libraries need a **full rebuild** (`npm.cmd run android:mock`); a Metro reload is not enough.
-- Install the other libraries with the module card that needs them (PDF and video in C18, SignalR in C20, Firebase in C39, and so on). Fewer native libs early means faster builds.
-- Before adding any library, check its peer range against RN 0.88 (`npm view <pkg> peerDependencies`). Record the versions in ADR-004.
+  Run on a given device with `npm.cmd run android:mock -- --device <serial>`.
+- Native libraries need a **full rebuild** (`npm.cmd run android:mock`); a Metro reload is not enough. Restart Metro with `start:reset` after the Babel change.
+- Install the other libraries with the module card that needs them (ADR-004 lists which). Fewer native libs early means faster builds.
+- Before adding any library, check its peer range against RN 0.88 (`npm view <pkg> peerDependencies`). Then add it to ADR-004 **and** to the shared `package.json` peers.
+
+**Scripts** (copy them from Student):
+- `scripts/shared-sync.js`: refuses if `../SKL-Frontend-Shared` is dirty or unpushed, runs `git submodule update --init --remote shared`, then stages `shared`.
+- `scripts/check-peers.js`: compares the shared peers with the app's installed versions using semver.
+- `scripts/link-shared.js`: B6.
+- `scripts/lint.js`: B6.
 
 ### B8. "Setup done" checklist for an app
-- [ ] It runs on the **emulator** and on the **phone** (`adb reverse tcp:8081 tcp:8081`).
+- [ ] It runs on the **emulator** and on the **phone** (`adb -s <serial> reverse tcp:8081 tcp:8081`).
 - [ ] `@skl/shared` hot-reloads from `../SKL-Frontend-Shared`.
-- [ ] `npm.cmd run typecheck`, `npm.cmd run lint` and `npm.cmd test` pass.
-- [ ] `git status` shows no `local.properties`, `.env`, keystores or `google-services.json` staged.
+- [ ] `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` and `npm.cmd run check:peers` pass.
+- [ ] `git status` shows no `local.properties`, `.env`, `.env.live`, keystores (except `debug.keystore`) or `google-services.json`.
 - [ ] The app's `CLAUDE.md` "Commands" and "Scaffold recipe" sections are filled in (the Student app records the recipe for the others).
 
 ### B9. Parent and Teacher: what differs
@@ -333,11 +399,19 @@ npm.cmd i @react-navigation/native @react-navigation/native-stack @react-navigat
 |---|---|---|---|
 | init name | `SklStudent` | `SklParent` | `SklTeacher` |
 | `--package-name` | `lb.edu.alarz.skl.student` | `lb.edu.alarz.skl.parent` | `lb.edu.alarz.skl.teacher` |
-| `--title` | Al-Arz Student | Al-Arz Parent | Al-Arz Teacher |
-| `APP_ROLE` | student | parent | teacher |
+| display name (`strings.xml` `app_name`, `app.json` `displayName`) | Al-Arz Student | Al-Arz Parent | Al-Arz Teacher |
+| Kotlin folder after the B3 move | `java/lb/edu/alarz/skl/student` | `java/lb/edu/alarz/skl/parent` | `java/lb/edu/alarz/skl/teacher` |
+| npm `name` | `skl-frontend-student` | `skl-frontend-parent` | `skl-frontend-teacher` |
+| `APP_ROLE` (`src/config.ts`, `.env.*`) | student | parent | teacher |
 | Card | C03 | C23 | C29 |
 
-Everything else is identical. The three apps install side by side on one device because their package names differ. Copy the config files (metro, babel, tsconfig, jest, gradle-daemon-jvm, scripts) from the Student app rather than retyping them.
+Everything else is identical. The three apps install side by side on one device because their package names differ.
+**Copy these files from the Student app** rather than retyping them:
+- `shared-path.js`, `metro.config.js`, `babel.config.js`, `tsconfig.json`, `jest.config.js`, `jest.setup.js`, `.eslintrc.js`
+- `scripts/*.js`, `.env.*` (change `APP_ROLE`), `android/gradle/gradle-daemon-jvm.properties`, `android/local.properties`
+- the B3 `.gitignore` lines and the npm `scripts` block
+
+`android:*` scripts always need Metro started first (`--no-packager`).
 
 ---
 
@@ -346,10 +420,10 @@ Everything else is identical. The three apps install side by side on one device 
 ```powershell
 # 1. device
 emulator -avd SKL_Pixel7_API36            # or: plug in phone → adb reverse tcp:8081 tcp:8081
-# 2. Metro (terminal 1, inside the app folder)
+# 2. Metro (terminal 1, inside the app folder). ALWAYS start it yourself: the run scripts use --no-packager (§B4)
 npm.cmd start
 # 3. build + install (terminal 2). Only needed after native changes or a fresh clone
-npm.cmd run android:mock
+npm.cmd run android:mock -- --device emulator-5554     # phone: --device <serial> (adb devices)
 ```
 
 | Task | How |
@@ -358,12 +432,12 @@ npm.cmd run android:mock
 | Dev menu | `d` in Metro, `Ctrl+M` on the emulator, or `adb shell input keyevent 82` |
 | JS logs | they appear in the Metro terminal; or React Native DevTools (`j` in Metro) |
 | Native logs | `adb logcat *:S ReactNative:V ReactNativeJS:V AndroidRuntime:E` |
-| Clear Metro cache | `npm.cmd start -- --reset-cache` |
+| Clear Metro cache | `npm.cmd run start:reset` |
 | Clean native build | `cd android; .\gradlew.bat clean; cd ..` then rebuild |
 | Uninstall app | `adb uninstall lb.edu.alarz.skl.student` |
 | Clear app data | `adb shell pm clear lb.edu.alarz.skl.student` |
 | Talk to a local backend later | emulator: `http://10.0.2.2:5000`; phone: `adb reverse tcp:5000 tcp:5000`, then `http://localhost:5000` |
-| Second Metro (two apps at once) | `npm.cmd start -- --port 8082`, then `npm.cmd run android -- --port 8082` and `adb reverse tcp:8082 tcp:8082` |
+| Second Metro (two apps at once) | `npm.cmd start -- --port 8082`, then `npm.cmd run android -- --port 8082` and `adb reverse tcp:8082 tcp:8082`. Remember: `../SKL-Frontend-Shared/node_modules` points at whichever app last ran `link-shared` (versions are equal when `check:peers` passes) |
 
 ---
 
@@ -406,9 +480,14 @@ cd android
 | `adb devices` shows `unauthorized` | Unlock the phone and accept the RSA prompt. If needed, run `adb kill-server`, then `adb devices` |
 | App shows "Unable to load script" / red screen on the phone | `adb reverse tcp:8081 tcp:8081`, and make sure Metro is running |
 | Port 8081 already in use | Another Metro is running. Close it, or use `--port 8082` (Part C) |
+| `run-android` says "Another process is running on port 8081. Use port 8082 instead?" while **our** Metro runs | CLI bug with spaces in the path (it compares a URL-encoded project root). Pass `--no-packager` (the `android*` scripts do) (§B4) |
+| tsc/ESLint: `Cannot find module 'react-native'` in a `../SKL-Frontend-Shared/src` file | The junction is missing. Run `node scripts/link-shared.js` (it also runs before start, typecheck, lint and test) (§B6) |
+| Jest/Babel: `Could not resolve "...SKL-Frontend-Shared\src/index"` | `module-resolver` needs `extensions: ['.ts', '.tsx', …]` (§B6) |
+| Jest renders nothing inside `SafeAreaProvider` | Mock it with `react-native-safe-area-context/jest/mock` in `jest.setup.js` (§B7) |
+| First Gradle build seems stuck at `processDebugNavigationResources` | It's downloading `react-android`/Hermes. Watch `~\.gradle\.tmp\gradle_download*bin` grow (§B, deviation 12) |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | `adb uninstall <package>` and rebuild |
 | `Unable to resolve module @skl/shared/...` | Run `npm.cmd start -- --reset-cache`. Check that `shared-path.js` resolves, and that the Babel alias and Metro `watchFolders` are set (§B6) |
-| `Invalid hook call` / two copies of React | Shared resolved its own `react`. Make sure `../SKL-Frontend-Shared/node_modules` doesn't exist and `nodeModulesPaths` is set (§B6) |
+| `Invalid hook call` / two copies of React | Shared resolved its own `react`. `../SKL-Frontend-Shared/node_modules` must be the **junction** to the app (never a real folder), and Metro needs `nodeModulesPaths`, `extraNodeModules` and `blockList` (§B6) |
 | Reanimated: "worklets plugin" or "native part not initialized" | The worklets Babel plugin must be last. Reset the Metro cache, then do a full native rebuild |
 | Emulator very slow, or "x86 emulation requires hardware acceleration" | §A5 (WHPX), and close other VMs. A cold boot (`-no-snapshot-load`) helps |
 | Gradle build out of memory | Raise `org.gradle.jvmargs` (§B3) and close the emulator during the very first build |

@@ -51,7 +51,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
 
 ## Phase 1: Foundation (Student app + shared)
 
-### C03: Toolchain and Student scaffold `[ ]`
+### C03: Toolchain and Student scaffold `[x]`
 - **Guide:** follow `docs/ANDROID-SETUP.md`: Part A (machine, if not already done) and Part B (app). Record any deviation back into the guide.
 - **Do:**
   - Machine (Part A): install SDK platform 37, build-tools 37.0.0, the emulator and the API 36 Play image. Create the AVD `SKL_Pixel7_API36`. Check WHPX and that the phone shows in `adb devices`. JDK 17 comes from the Gradle daemon toolchain, so there's no need to change `JAVA_HOME`.

@@ -60,7 +60,38 @@ chat would otherwise question.
 - react-native-pdf, react-native-video, react-native-blob-util, react-native-calendar-events
 - Storybook RN, Jest + RNTL, Detox
 
-Exact versions are pinned in C03 and recorded here.
+**Pinned versions (C03, 2026-12-07).** These are the latest stable releases on that date. They are installed with `--save-exact`. `SKL-Frontend-Shared/package.json` `peerDependencies` carries the same list, and each app checks it with `npm run check:peers`.
+
+| Package | Version | Note |
+|---|---|---|
+| react-native | 0.88.2 | template: React 19.3.0, TypeScript 6, Gradle 9.4.1, compileSdk 37, targetSdk 36, minSdk 24, NDK 27.1.12297006, Kotlin 2.2.0 |
+| react | 19.3.0 | |
+| @react-native-community/cli | 20.2.0 | as pinned by the 0.88.2 template (`init` itself ran with CLI 21.1.1) |
+| @react-navigation/native · native-stack · drawer | 7.5.3 · 7.21.2 · 7.14.6 | |
+| react-native-screens | 4.31.0 | |
+| react-native-safe-area-context | 5.11.1 | |
+| react-native-gesture-handler | 3.5.1 | |
+| react-native-reanimated | 4.8.1 | peer: RN 0.87–0.89, worklets 0.14.x |
+| react-native-worklets | 0.14.1 | its Babel plugin goes last |
+| react-native-svg | 15.16.2 | |
+| react-native-mmkv | 4.3.2 | v4 needs **react-native-nitro-modules** |
+| react-native-nitro-modules | 0.37.2 | peer of mmkv 4 |
+| react-native-keychain | 11.0.0 | |
+| react-native-config | 1.7.2 | |
+| @gorhom/bottom-sheet | 5.2.14 | |
+| @tanstack/react-query | 5.108.6 | |
+| babel-plugin-module-resolver (dev) | 5.0.3 | link-mode alias |
+| semver (dev) | 7.8.6 | used by `scripts/check-peers.js` |
+
+The rest of the list is installed and pinned (and added here) by the card that first needs it:
+- C04: lucide
+- C05: i18next, date-fns-tz
+- C09: Storybook, Detox
+- C15: calendar-events, notifee
+- C18: pdf, video, blob-util
+- C20: signalr
+- C39: firebase
+- the first form card: react-hook-form + zod
 
 ## ADR-005: Android-first; scope is the mobile apps only (2026-12-07)
 **Decision.**
@@ -76,3 +107,23 @@ Exact versions are pinned in C03 and recorded here.
 - A module card may rename a key. If it does, it updates the spec file and SCREEN-MAP in the same commit.
 
 **Why.** One naming source keeps screens, hooks, mocks and the contract-checker in step.
+
+## ADR-007: Link mode uses a node_modules junction in the canonical shared clone (2026-12-07)
+**Context.** In C03, TypeScript, ESLint, Jest and the editor could not resolve `react-native` (or any package) from files in `../SKL-Frontend-Shared/src`: no `node_modules` exists above them. tsconfig `paths` can't fix it, because react-native exposes its types only through package `exports`, which path-mapped lookups ignore, and a `"*"` mapping also breaks the app's own imports.
+**Decision.**
+- Each app has `scripts/link-shared.js`, run from `postinstall`, `prestart`, `prestart:reset`, `pretypecheck`, `prelint` and `pretest`. In link mode it makes `SKL-Frontend-Shared/node_modules` a **directory junction** to that app's `node_modules`.
+- The junction is gitignored in shared (`node_modules`, no trailing slash). It is never a real folder, and the script refuses to replace one.
+- Metro keeps blocking that folder and resolves through `nodeModulesPaths`/`extraNodeModules`, so there is one React.
+- This amends ADR-002's "shared has no node_modules": shared still installs nothing. It borrows the active app's packages. `npm run check:peers` keeps the three apps' versions equal, so it doesn't matter which app the junction points at.
+- In submodule mode (fresh clone or CI) nothing is linked: `./shared` already sits under the app.
+
+**Why.** It is the only option that makes tsc, ESLint, Jest and VS Code behave the same for shared files without per-package config. Realpaths stay identical, so there is no duplicate React and there are no duplicate types.
+
+## ADR-008: Exact version pins, mirrored as shared peerDependencies (2026-12-07)
+**Decision.**
+- Apps install libraries with `--save-exact`.
+- `SKL-Frontend-Shared/package.json` `peerDependencies` lists the same exact versions and is the single list that `scripts/check-peers.js` (semver) verifies in each app.
+- A card that adds a library updates ADR-004's table, the shared peers and every app that already exists.
+
+**Why.** Three apps share one source tree and one junction (ADR-007). Version drift between them would show up as hard-to-trace native or type errors.
+

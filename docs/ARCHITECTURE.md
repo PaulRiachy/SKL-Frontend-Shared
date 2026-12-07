@@ -39,6 +39,7 @@ Frontend Repos/
 `/end-task` warns when `shared/` is behind the canonical clone.
 
 **Shared has no node_modules.** Its `package.json` only declares `peerDependencies` and the versions the apps must install. `scripts/check-peers.js` in each app verifies them.
+Locally, `SKL-Frontend-Shared/node_modules` is a gitignored **junction** to the active app's `node_modules`, made by the app's `scripts/link-shared.js`. That lets tsc, ESLint, Jest and the editor resolve packages from shared files (ADR-007). Versions are pinned exactly (ADR-008).
 
 ## 3. Shared repo layout (blueprint §5.2, adapted)
 ```

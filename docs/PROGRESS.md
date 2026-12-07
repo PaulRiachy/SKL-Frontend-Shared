@@ -4,15 +4,14 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C03 Toolchain and Student scaffold
-- **Active app:** none yet. Student comes first, from C03.
+- **Next card:** C04 Theme and design tokens
+- **Active app:** Student (`SKL-Frontend-Student`), scaffolded in C03. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`.
 
 ## Next (after the current card)
-C04 Theme → C05 i18n → C06 API core → C07 Mocks → C08 Auth and navigation → C09 Test harness
+C05 i18n → C06 API core → C07 Mocks → C08 Auth and navigation → C09 Test harness
 
 ## Blockers / open questions
-- Before C03, the machine needs: SDK platform 37 and build-tools 37.0.0, the emulator package and the API 36 Play image, the AVD `SKL_Pixel7_API36`, WHPX checked, and git `core.longpaths`. See `ANDROID-SETUP.md` Part A. JDK 17 is already handled by the Gradle toolchain.
-- C03 needs SKL-Frontend-Shared to have a pushed commit before it can be added as a submodule.
+- ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
 - O-3: payment gateway not chosen. Checkout uses a stub (C26).
 - O-1: teacher exam answers have no data source. Grading shows "not ready" (C37).
 - C04 needs values the blueprint doesn't give: `onAccent`, the soft status tints, the dark-mode accent colours and Arabic line heights. See `reference/blueprint-foundations.md`.
@@ -22,9 +21,9 @@ C04 Theme → C05 i18n → C06 API core → C07 Mocks → C08 Auth and navigatio
 |---|---|
 | Planning docs | done (C01) |
 | Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
-| Shared foundation (theme, i18n, API, mocks, auth, nav) | not started |
+| Shared foundation (theme, i18n, API, mocks, auth, nav) | package.json (pinned peers) + `SharedHello` smoke component only (C03) |
 | Component library | 0 / 67 |
-| Student app | not scaffolded |
+| Student app | scaffolded (C03): RN 0.88.2, link mode, core native libs, runs on the emulator and the phone. typecheck, lint and test are green |
 | Parent app | not scaffolded |
 | Teacher app | not scaffolded |
 | Endpoints registered / mocked / live | 0 / 0 / 0 of 112 |
@@ -32,6 +31,28 @@ C04 Theme → C05 i18n → C06 API core → C07 Mocks → C08 Auth and navigatio
 ---
 
 ## Log (newest first)
+
+### 2026-12-07: C03 Toolchain and Student scaffold
+- **Done:**
+  - Student app on RN 0.88.2 (TS strict), app id `lb.edu.alarz.skl.student`, display name "Al-Arz Student".
+  - Link mode wired: `shared-path.js`, metro, babel, tsconfig, jest, ESLint via `scripts/lint.js`.
+  - Core native libs installed at exact versions (ADR-004 table), with react-native-config and `.env.mock`/`.env.hybrid`/`.env.live`.
+  - Scripts: `link-shared`, `check-peers`, `shared-sync`, `lint`.
+  - Shared: `package.json` (`@skl/shared`, pinned peers), `tsconfig.json`, `src/index.ts` + `src/dev/SharedHello.tsx` (temporary; C04 replaces it).
+- **Verified:**
+  - "Hello from @skl/shared (student, mock)" shows on emulator-5554 and on the phone (SM-A546E, Android 17).
+  - One shared edit hot-reloaded both devices.
+  - typecheck, lint (16 files), Jest (1 test) and check:peers (17/17) pass. JAVA_HOME stayed on 25 and Gradle used JDK 17.
+- **Builds:** 26 min first (downloads), 15m 42s with all native libs (emulator), 7m 24s for the phone.
+- **12 deviations** recorded in `ANDROID-SETUP.md` Part B (top box, snippets, Part F) and in the Student `CLAUDE.md` Scaffold recipe. The main ones:
+  - init ignores `--title` and puts the Kotlin files in a `com/lb.edu…` folder
+  - `--no-packager` (a CLI bug with spaces in the path)
+  - module-resolver needs TS extensions
+  - mmkv 4 needs nitro-modules
+  - the TS-resolution junction
+- **Decisions:** ADR-007 (`SKL-Frontend-Shared/node_modules` is a junction to the active app), ADR-008 (exact pins mirrored as shared peers). ADR-004 versions pinned.
+- **Open:** the phone is in dark mode, so the unthemed smoke text is dark on dark until C04. No Detox yet (C09).
+- **Next:** C04.
 
 ### 2026-12-07: C02 Reference extraction and screen map
 - **Done:** ran pdftotext on both PDFs, then had three parallel Explore agents work on the spec, the blueprint and the prototypes. The main chat merged their results.
