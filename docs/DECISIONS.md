@@ -67,3 +67,12 @@ Exact versions are pinned in C03 and recorded here.
 - Development and Detox runs use the Android emulator and a physical Android phone. The code stays iOS-safe; there is no iOS build until a Mac or macOS CI is available.
 - The CMS and admin dashboard are out of scope for this plan and will get their own plan.
 - Build order: shared foundation → Student → Parent → Teacher.
+
+## ADR-006: Registry key names come from the C02 reference files (2026-12-07)
+**Context.** The spec names paths, not client-side names. C02 gave each of the 112 endpoints a key, `endpoints.<module>.<name>`, in the `#`/`Registry key` columns of `reference/spec-<module>.md`. SCREEN-MAP uses the same keys.
+**Decision.**
+- These keys are the canonical starting list for `src/api/endpoints.ts`, query keys and mock handlers.
+- Module groups: `config` (cms, badges, me/profile, preferences, children), `gradebook` separate from `grades`, `invigilation` separate from `exams`, `lessonLog` separate from `agenda`, and `slips`/`meetings`/`documentRequests` for §6q.
+- A module card may rename a key. If it does, it updates the spec file and SCREEN-MAP in the same commit.
+
+**Why.** One naming source keeps screens, hooks, mocks and the contract-checker in step.

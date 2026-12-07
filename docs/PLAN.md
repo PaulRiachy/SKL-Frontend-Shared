@@ -18,13 +18,13 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
 ### C01: Bootstrap the workspace `[x]`
 - **Output:**
   - root `CLAUDE.md`
-  - `.claude/commands/{start-task,end-task}.md`
+  - `.claude/skills/{start-task,end-task}/SKILL.md`
   - `.claude/agents/{design-auditor,contract-checker}.md`
   - shared `CLAUDE.md` and `docs/*`
   - app `CLAUDE.md`s
   - Claude memory
 
-### C02: Reference extraction and screen map `[ ]`
+### C02: Reference extraction and screen map `[x]`
 - **Why:** future chats grep small markdown files instead of 100-page PDFs and 300 KB HTML files.
 - **Do:**
   - Use `pdftotext -layout` on both PDFs, writing to a scratch folder. Split the result into `docs/reference/`:
@@ -226,7 +226,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 
 ### C24: Shared screens in the parent variant `[ ]`
 - **Do:**
-  - Add parent routes for #05, #06, #07, #12–#17, #19, #20, #22, #25, #27, #28 and #30 using the shared screens.
+  - Add parent routes for #05, #06, #07, #10, #12–#17, #19, #20, #22, #25, #27, #28, #30 and #33–#37 using the shared screens. (#10 and #33–#37 were added in C02: no card covered their parent variants.)
   - Check each shared hook and mock against the parent response shape. Parent-only fields include `acknowledged`, `pendingAlerts`, `signature.note` and `savedCards`.
   - Make sure every request passes `studentId=activeChild`.
   - Notifications for another child switch to that child first ("Now viewing Maya").
@@ -295,7 +295,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Notes:** Add entry calls only the endpoints for the parts that are filled in (lesson, homework, note, conduct).
 
 ### C35: Materials (teacher) `[ ]`
-- **Screens:** #27 Class materials (teacher), #67 Post a material, #68 Manage a material, #69 Seen by students.
+- **Screens:** #27 Class materials (teacher), #28 Material viewer (teacher variant, added in C02), #67 Post a material, #68 Manage a material, #69 Seen by students.
 - **Endpoints:** class materials, `files.upload` (purpose material, video up to 200 MB, slides as PDF), materials post/patch/delete, materials views (§6n).
 
 ### C36: Conduct and announcements (teacher) `[ ]`

@@ -4,23 +4,24 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C02 Reference extraction and screen map
+- **Next card:** C03 Toolchain and Student scaffold
 - **Active app:** none yet. Student comes first, from C03.
 
 ## Next (after the current card)
-C03 Toolchain and Student scaffold → C04 Theme → C05 i18n → C06 API core → C07 Mocks → C08 Auth and navigation → C09 Test harness
+C04 Theme → C05 i18n → C06 API core → C07 Mocks → C08 Auth and navigation → C09 Test harness
 
 ## Blockers / open questions
 - Before C03, the machine needs: SDK platform 37 and build-tools 37.0.0, the emulator package and the API 36 Play image, the AVD `SKL_Pixel7_API36`, WHPX checked, and git `core.longpaths`. See `ANDROID-SETUP.md` Part A. JDK 17 is already handled by the Gradle toolchain.
 - C03 needs SKL-Frontend-Shared to have a pushed commit before it can be added as a submodule.
 - O-3: payment gateway not chosen. Checkout uses a stub (C26).
 - O-1: teacher exam answers have no data source. Grading shows "not ready" (C37).
+- C04 needs values the blueprint doesn't give: `onAccent`, the soft status tints, the dark-mode accent colours and Arabic line heights. See `reference/blueprint-foundations.md`.
 
 ## State snapshot
 | Area | Status |
 |---|---|
 | Planning docs | done (C01) |
-| Reference extracts / SCREEN-MAP | not started |
+| Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
 | Shared foundation (theme, i18n, API, mocks, auth, nav) | not started |
 | Component library | 0 / 67 |
 | Student app | not scaffolded |
@@ -31,6 +32,21 @@ C03 Toolchain and Student scaffold → C04 Theme → C05 i18n → C06 API core �
 ---
 
 ## Log (newest first)
+
+### 2026-12-07: C02 Reference extraction and screen map
+- **Done:** ran pdftotext on both PDFs, then had three parallel Explore agents work on the spec, the blueprint and the prototypes. The main chat merged their results.
+  - `docs/reference/`: 20 `spec-<module>.md` endpoint tables with registry keys and rules copied word for word, plus `spec-00-conventions`, `spec-screens` (#01–#79 with full examples), `spec-consolidation-map`, `spec-data-model`, `spec-open-items`, `blueprint-foundations`, `blueprint-components` (C01–C67), `blueprint-structure`, `prototype-data.md` and the README index.
+  - `docs/SCREEN-MAP.md`: 79 rows, each with the prototype key and line, gallery shots, registry keys, components and cards, and a "Known gaps" list.
+- **Verified:**
+  - All 112 endpoints are present and no registry key is duplicated. Every screen has keys or "no request" (#52, #64), and every endpoint is used by at least one screen.
+  - Three endpoints were compared word for word with the PDF text.
+- **Decisions:** ADR-006 (the registry key names in the reference files are the starting list).
+- **PLAN fixes:** C24 now also routes parent #10 and #33–#37. C35 now includes teacher #28.
+- **Open:**
+  - C04 token gaps (see Blockers).
+  - #02 Forgot password has no prototype.
+  - Confirm in C33 that teacher `homework` maps to #58 and `hwreview` to #60.
+- **Next:** C03.
 
 ### 2026-12-07: Android setup guide (between C01 and C02)
 - **Done:** wrote `docs/ANDROID-SETUP.md`:
