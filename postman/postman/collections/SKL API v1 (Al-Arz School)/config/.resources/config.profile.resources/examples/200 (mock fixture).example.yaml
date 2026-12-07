@@ -1,0 +1,39 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/me/profile"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "userId": "u-201",
+        "fullName": "Fadi Haddad",
+        "displayName": "Mr. Fadi Haddad",
+        "email": "haddad.family@gmail.com",
+        "phone": "+9613445908",
+        "roles": [
+          "parent"
+        ],
+        "schoolName": "Al-Arz School",
+        "children": [
+          {
+            "studentId": "stu-1041",
+            "fullName": "Omar Haddad",
+            "className": "EB9 B"
+          },
+          {
+            "studentId": "stu-3188",
+            "fullName": "Maya Haddad",
+            "className": "EB6 A"
+          }
+        ]
+      }
+order: 1000

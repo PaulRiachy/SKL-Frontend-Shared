@@ -1,0 +1,81 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/teachers/me/home?date={{date}}"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+  queryParams:
+    date: "{{date}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "termLabel": "1st term",
+        "teacher": {
+          "id": "u-301",
+          "fullName": "Dana Khoury",
+          "displayName": "Ms. Dana Khoury"
+        },
+        "kpis": {
+          "classesToday": 3,
+          "totalStudents": 78,
+          "toGrade": 28,
+          "newMessages": 2
+        },
+        "todaysClasses": [
+          {
+            "classId": "cls-eb9b",
+            "subject": "Mathematics",
+            "group": "EB9 B",
+            "period": "P2",
+            "time": "08:40",
+            "room": "204",
+            "studentsCount": 28,
+            "attendanceSubmitted": false
+          },
+          {
+            "classId": "cls-eb9a",
+            "subject": "Mathematics",
+            "group": "EB9 A",
+            "period": "P4",
+            "time": "10:40",
+            "room": "203",
+            "studentsCount": 26,
+            "attendanceSubmitted": false
+          },
+          {
+            "classId": "cls-s1b",
+            "subject": "Mathematics",
+            "group": "S1 B",
+            "period": "P6",
+            "time": "12:40",
+            "room": "301",
+            "studentsCount": 24,
+            "attendanceSubmitted": false
+          }
+        ],
+        "needsAttention": [
+          {
+            "type": "lessonLogMissing",
+            "title": "Lesson log missing · EB9 B P2",
+            "classId": "cls-eb9b"
+          },
+          {
+            "type": "agendaUnsigned",
+            "title": "Agenda not signed by 7 parents · EB9 B",
+            "classId": "cls-eb9b"
+          },
+          {
+            "type": "toGrade",
+            "title": "28 submissions to grade · EB9 B",
+            "classId": "cls-eb9b"
+          }
+        ]
+      }
+order: 1000

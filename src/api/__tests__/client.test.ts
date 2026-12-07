@@ -6,6 +6,9 @@ import { resetSessionForTests, setSession } from '../session';
 import { clearMockHandlers, mockTransport, registerMockHandler, resetMockOptions, configureMock } from '../transport/mock';
 import { fakeTransport, json, setEnv } from '../__testutils__/fakeTransport';
 import type { Transport } from '../transport/types';
+import type { HelpSchool } from '../types/help';
+
+const helpSchool: HelpSchool = { name: 'S', location: 'L', officeHours: [], phone: '+9611', email: 'a@b.c' };
 
 // A live entry for hybrid routing.
 const extra = defineRegistry({
@@ -174,7 +177,7 @@ describe('ETag (config.cms)', () => {
       req.headers['If-None-Match'] === '"v7"' ? json(304) : json(200, body, { etag: '"v7"' }),
     );
     configureApi({ transports: { http: t.transport, mock: t.transport }, etagStore: createMemoryEtagStore() });
-    const args = { query: { role: 'student', locale: 'en' } };
+    const args = { query: { role: 'student', locale: 'en' } } as const;
     await expect(api.call(endpoints.config.cms, args)).resolves.toEqual(body);
     await expect(api.call(endpoints.config.cms, args)).resolves.toEqual(body);
     expect(t.calls[0].headers['If-None-Match']).toBeUndefined();
@@ -236,14 +239,14 @@ describe('mock transport (dispatch only in C06)', () => {
   });
 
   it('throws offline in the offline scenario', async () => {
-    registerMockHandler(endpoints.help.get, () => ({ body: {} }));
+    registerMockHandler(endpoints.help.get, () => ({ body: { school: helpSchool, faqs: [] } }));
     setEnv({ MOCK_SCENARIO: 'offline' });
     await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ kind: 'offline' });
   });
 
   it('applies latency and can be aborted during it', async () => {
     configureMock({ latencyMs: [50, 50] });
-    registerMockHandler(endpoints.help.get, () => ({ body: {} }));
+    registerMockHandler(endpoints.help.get, () => ({ body: { school: helpSchool, faqs: [] } }));
     const ctrl = new AbortController();
     const p = api.call(endpoints.help.get, { signal: ctrl.signal });
     ctrl.abort();

@@ -1,0 +1,388 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/cms/config?role={{role}}&locale={{locale}}"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+  queryParams:
+    role: "{{role}}"
+    locale: "{{locale}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "cmsVersion": 42,
+        "direction": "ltr",
+        "academicConfig": {
+          "academicYear": "2026-2027",
+          "activeTermId": "term-1",
+          "terms": [
+            {
+              "termId": "term-1",
+              "number": 1,
+              "label": "1st term",
+              "startDate": "2026-09-14",
+              "endDate": "2026-12-18",
+              "gradesDueAt": "2026-12-04T13:00:00Z",
+              "reportCardReleaseAt": "2026-12-11",
+              "isLocked": false
+            },
+            {
+              "termId": "term-2",
+              "number": 2,
+              "label": "2nd term",
+              "startDate": "2027-01-05",
+              "endDate": "2027-03-26",
+              "gradesDueAt": "2027-03-19T13:00:00Z",
+              "reportCardReleaseAt": "2027-04-02",
+              "isLocked": false
+            },
+            {
+              "termId": "term-3",
+              "number": 3,
+              "label": "3rd term",
+              "startDate": "2027-04-12",
+              "endDate": "2027-06-11",
+              "gradesDueAt": "2027-06-04T13:00:00Z",
+              "reportCardReleaseAt": "2027-06-18",
+              "isLocked": false
+            }
+          ]
+        },
+        "settings": {
+          "rankVisibleToStudents": false
+        },
+        "theme": {
+          "accent": "#E8663D"
+        },
+        "labels": {},
+        "quickAccess": {
+          "columns": 4,
+          "rowsPerPage": 2,
+          "alignment": "start",
+          "items": [
+            {
+              "key": "children",
+              "icon": "baby",
+              "label": "Children",
+              "sortOrder": 1,
+              "isEnabled": true
+            },
+            {
+              "key": "agenda",
+              "icon": "notebook-tabs",
+              "label": "Agenda",
+              "sortOrder": 2,
+              "isEnabled": true,
+              "badgeKey": "agendaUnsigned"
+            },
+            {
+              "key": "reportCards",
+              "icon": "file-text",
+              "label": "Report cards",
+              "sortOrder": 3,
+              "isEnabled": true,
+              "badgeKey": "unackedReportCards"
+            },
+            {
+              "key": "homework",
+              "icon": "book",
+              "label": "Homework",
+              "sortOrder": 4,
+              "isEnabled": true,
+              "badgeKey": "missingHomework"
+            },
+            {
+              "key": "examTimetable",
+              "icon": "clipboard-list",
+              "label": "Exams",
+              "sortOrder": 5,
+              "isEnabled": true
+            },
+            {
+              "key": "materials",
+              "icon": "book-open",
+              "label": "Class materials",
+              "sortOrder": 6,
+              "isEnabled": true,
+              "badgeKey": "newMaterials"
+            },
+            {
+              "key": "messages",
+              "icon": "message-circle",
+              "label": "Messages",
+              "sortOrder": 7,
+              "isEnabled": true,
+              "badgeKey": "messages"
+            },
+            {
+              "key": "meetings",
+              "icon": "users",
+              "label": "Meetings",
+              "sortOrder": 8,
+              "isEnabled": true
+            },
+            {
+              "key": "slips",
+              "icon": "file-signature",
+              "label": "Slips",
+              "sortOrder": 9,
+              "isEnabled": true,
+              "badgeKey": "pendingSlips"
+            },
+            {
+              "key": "timetable",
+              "icon": "calendar-days",
+              "label": "Timetable",
+              "sortOrder": 10,
+              "isEnabled": true
+            },
+            {
+              "key": "conduct",
+              "icon": "star",
+              "label": "Conduct",
+              "sortOrder": 11,
+              "isEnabled": true,
+              "badgeKey": "unackedConductNotes"
+            },
+            {
+              "key": "fees",
+              "icon": "wallet",
+              "label": "Fees",
+              "sortOrder": 12,
+              "isEnabled": true
+            },
+            {
+              "key": "documents",
+              "icon": "file-badge",
+              "label": "Documents",
+              "sortOrder": 13,
+              "isEnabled": true
+            },
+            {
+              "key": "calendar",
+              "icon": "calendar",
+              "label": "Calendar",
+              "sortOrder": 14,
+              "isEnabled": true
+            },
+            {
+              "key": "attendance",
+              "icon": "circle-check",
+              "label": "Attendance",
+              "sortOrder": 15,
+              "isEnabled": true
+            }
+          ]
+        },
+        "sidebar": [
+          {
+            "key": "main",
+            "items": [
+              {
+                "key": "home",
+                "icon": "house",
+                "label": "Home",
+                "sortOrder": 1,
+                "isEnabled": true
+              }
+            ]
+          },
+          {
+            "key": "academics",
+            "label": "Academics",
+            "items": [
+              {
+                "key": "agenda",
+                "icon": "notebook-tabs",
+                "label": "Agenda",
+                "sortOrder": 1,
+                "isEnabled": true,
+                "badgeKey": "agendaUnsigned"
+              },
+              {
+                "key": "attendance",
+                "icon": "circle-check",
+                "label": "Attendance",
+                "sortOrder": 2,
+                "isEnabled": true
+              },
+              {
+                "key": "grades",
+                "icon": "chart-column",
+                "label": "Grades",
+                "sortOrder": 3,
+                "isEnabled": true
+              },
+              {
+                "key": "materials",
+                "icon": "book-open",
+                "label": "Class materials",
+                "sortOrder": 4,
+                "isEnabled": true,
+                "badgeKey": "newMaterials"
+              },
+              {
+                "key": "reportCards",
+                "icon": "file-text",
+                "label": "Report cards",
+                "sortOrder": 5,
+                "isEnabled": true,
+                "badgeKey": "unackedReportCards"
+              },
+              {
+                "key": "homework",
+                "icon": "book",
+                "label": "Homework",
+                "sortOrder": 6,
+                "isEnabled": true,
+                "badgeKey": "missingHomework"
+              },
+              {
+                "key": "examTimetable",
+                "icon": "clipboard-list",
+                "label": "Exam timetable",
+                "sortOrder": 7,
+                "isEnabled": true
+              },
+              {
+                "key": "timetable",
+                "icon": "calendar-days",
+                "label": "Timetable",
+                "sortOrder": 8,
+                "isEnabled": true
+              },
+              {
+                "key": "conduct",
+                "icon": "star",
+                "label": "Conduct notes",
+                "sortOrder": 9,
+                "isEnabled": true,
+                "badgeKey": "unackedConductNotes"
+              }
+            ]
+          },
+          {
+            "key": "communication",
+            "label": "Communication",
+            "items": [
+              {
+                "key": "messages",
+                "icon": "message-circle",
+                "label": "Messages",
+                "sortOrder": 1,
+                "isEnabled": true,
+                "badgeKey": "messages"
+              },
+              {
+                "key": "notifications",
+                "icon": "bell",
+                "label": "Notifications",
+                "sortOrder": 2,
+                "isEnabled": true,
+                "badgeKey": "notifications"
+              },
+              {
+                "key": "news",
+                "icon": "newspaper",
+                "label": "School news",
+                "sortOrder": 3,
+                "isEnabled": true
+              },
+              {
+                "key": "meetings",
+                "icon": "users",
+                "label": "Parent–teacher meetings",
+                "sortOrder": 4,
+                "isEnabled": true
+              }
+            ]
+          },
+          {
+            "key": "schoolLife",
+            "label": "School life",
+            "items": [
+              {
+                "key": "calendar",
+                "icon": "calendar",
+                "label": "Calendar",
+                "sortOrder": 1,
+                "isEnabled": true
+              },
+              {
+                "key": "slips",
+                "icon": "file-signature",
+                "label": "Permission slips",
+                "sortOrder": 2,
+                "isEnabled": true,
+                "badgeKey": "pendingSlips"
+              },
+              {
+                "key": "fees",
+                "icon": "wallet",
+                "label": "Fees & payments",
+                "sortOrder": 3,
+                "isEnabled": true
+              },
+              {
+                "key": "documents",
+                "icon": "file-badge",
+                "label": "Document requests",
+                "sortOrder": 4,
+                "isEnabled": true
+              }
+            ]
+          },
+          {
+            "key": "account",
+            "label": "Account",
+            "items": [
+              {
+                "key": "profile",
+                "icon": "user",
+                "label": "My profile",
+                "sortOrder": 1,
+                "isEnabled": true
+              },
+              {
+                "key": "children",
+                "icon": "baby",
+                "label": "My children",
+                "sortOrder": 2,
+                "isEnabled": true
+              },
+              {
+                "key": "childProfile",
+                "icon": "id-card",
+                "label": "Child profile",
+                "sortOrder": 3,
+                "isEnabled": true
+              },
+              {
+                "key": "settings",
+                "icon": "settings",
+                "label": "Settings",
+                "sortOrder": 4,
+                "isEnabled": true
+              },
+              {
+                "key": "help",
+                "icon": "circle-help",
+                "label": "Help & support",
+                "sortOrder": 5,
+                "isEnabled": true
+              }
+            ]
+          }
+        ],
+        "links": {
+          "privacyPolicy": "https://alarz.edu.lb/privacy"
+        }
+      }
+order: 1000

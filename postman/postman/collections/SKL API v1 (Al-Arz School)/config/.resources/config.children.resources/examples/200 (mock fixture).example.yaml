@@ -1,0 +1,40 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/me/children"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "studentId": "stu-1041",
+          "fullName": "Omar Haddad",
+          "firstName": "Omar",
+          "className": "EB9 B",
+          "studentNumber": "ARZ-S-1041",
+          "avatarColor": "#0f9d8f",
+          "attendanceToday": "present",
+          "termAverage": 15.6,
+          "isPrimary": true
+        },
+        {
+          "studentId": "stu-3188",
+          "fullName": "Maya Haddad",
+          "firstName": "Maya",
+          "className": "EB6 A",
+          "studentNumber": "ARZ-S-3188",
+          "avatarColor": "#7c3aed",
+          "attendanceToday": "present",
+          "termAverage": 16.4,
+          "isPrimary": false
+        }
+      ]
+order: 1000

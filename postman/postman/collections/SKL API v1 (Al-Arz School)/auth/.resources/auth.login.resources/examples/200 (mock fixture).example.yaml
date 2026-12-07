@@ -1,0 +1,53 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/auth/login"
+  method: POST
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "email": "{{demoEmail}}",
+        "password": "{{demoPassword}}",
+        "device": {
+          "pushToken": "",
+          "platform": "android",
+          "locale": "en"
+        }
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "accessToken": "mock-at.at-0004",
+        "expiresIn": 900,
+        "refreshToken": "mock-rt.fam-0003.1",
+        "user": {
+          "id": "u-201",
+          "fullName": "Fadi Haddad",
+          "roles": [
+            "parent"
+          ],
+          "children": [
+            {
+              "studentId": "stu-1041",
+              "fullName": "Omar Haddad",
+              "className": "EB9 B"
+            },
+            {
+              "studentId": "stu-3188",
+              "fullName": "Maya Haddad",
+              "className": "EB6 A"
+            }
+          ]
+        }
+      }
+order: 1000

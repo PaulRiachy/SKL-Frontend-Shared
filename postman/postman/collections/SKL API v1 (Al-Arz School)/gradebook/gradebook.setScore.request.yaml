@@ -1,0 +1,12 @@
+$kind: http-request
+description: PUT /assessments/{id}/scores/{studentId}
+url: "{{baseUrl}}/assessments/{{id}}/scores/{{studentId}}"
+method: PUT
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));
+    language: text/javascript
+order: 6000

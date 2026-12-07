@@ -1,0 +1,28 @@
+$kind: http-request
+description: POST /files
+url: "{{baseUrl}}/files"
+method: POST
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - ""
+    - type: text
+      key: purpose
+      value: submission
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 201', () => pm.response.to.have.status(201));
+      pm.test('has the required keys', () => {
+        const json = pm.response.json();
+        ["fileId","contentType","sizeKb"].forEach(k => pm.expect(json).to.have.property(k));
+      });
+    language: text/javascript
+examples: ./.resources/files.upload.resources/examples
+order: 1000

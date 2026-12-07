@@ -1,0 +1,18 @@
+$kind: http-request
+description: GET /files/{fileId}
+url: "{{baseUrl}}/files/{{fileId}}"
+method: GET
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('has the required keys', () => {
+        const json = pm.response.json();
+        ["url","expiresAt","contentType","name","sizeBytes","captionsUrl"].forEach(k => pm.expect(json).to.have.property(k));
+      });
+    language: text/javascript
+examples: ./.resources/files.get.resources/examples
+order: 2000

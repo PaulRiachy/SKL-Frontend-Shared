@@ -1,0 +1,21 @@
+$kind: http-request
+description: GET /cms/config?role=&locale=
+url: "{{baseUrl}}/cms/config?role={{role}}&locale={{locale}}"
+method: GET
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+queryParams:
+  role: "{{role}}"
+  locale: "{{locale}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('has the required keys', () => {
+        const json = pm.response.json();
+        ["cmsVersion","direction","academicConfig","settings","theme","labels","quickAccess","sidebar","links"].forEach(k => pm.expect(json).to.have.property(k));
+      });
+    language: text/javascript
+examples: ./.resources/config.cms.resources/examples
+order: 1000

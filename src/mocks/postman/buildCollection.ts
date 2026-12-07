@@ -1,0 +1,356 @@
+// Postman export (API-LAYER §7): builds a v2.1 collection + 3 environments from the endpoint registry
+// and the mock handlers' default fixtures. Pure (no fs, no native imports): scripts/postman-export.ts
+// writes the files; Jest checks the structure (mocks/__tests__/postman.test.ts).
+import { endpoints } from '../../api/endpoints';
+import type { AnyEndpoint } from '../../api/def';
+import { getMockHandler } from '../../api/transport/mockRegistry';
+import type { MockResult } from '../../api/transport/mockRegistry';
+import { startSession } from '../auth';
+import { db, resetDb } from '../db';
+import { registerAllHandlers } from '../handlers';
+import { DEMO_LOGINS } from '../seed/people';
+
+export const POSTMAN_SCHEMA = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json';
+
+/** Sample values for path params and query hints; also the environment defaults. */
+export const SAMPLE_VARS: Record<string, string> = {
+  studentId: 'stu-1041',
+  classId: 'cls-eb9b',
+  teacherId: 'u-301',
+  termId: 'term-1',
+  role: 'parent',
+  locale: 'en',
+  date: '2026-11-16',
+  weekOf: '2026-11-16',
+  from: '2026-11-01',
+  to: '2026-11-30',
+  page: '1',
+  pageSize: '20',
+};
+
+/** Request bodies for the mocked mutations (and the login used by the pre-request script). */
+const SAMPLE_BODIES: Record<string, unknown> = {
+  'auth.login': { email: '{{demoEmail}}', password: '{{demoPassword}}', device: { pushToken: '', platform: 'android', locale: 'en' } },
+  'auth.refresh': { refreshToken: '{{refreshToken}}' },
+  'auth.logout': { refreshToken: '{{refreshToken}}' },
+  'auth.forgotPassword': { email: '{{demoEmail}}', locale: 'en' },
+  'auth.resetPassword': { email: '{{demoEmail}}', token: 'token-from-the-email', newPassword: 'NewPass123' },
+  'auth.changePassword': { currentPassword: '{{demoPassword}}', newPassword: 'NewPass123' },
+  'auth.registerDevice': { pushToken: 'fcm-token', platform: 'android', locale: 'en' },
+  'config.updateProfile': { phone: '+961 3 445 908' },
+  'config.updatePreferences': { notify: { grades: false } },
+};
+
+/** Which demo user the example is recorded as (default: the parent, whose shapes are the richest). */
+const EXAMPLE_CALLER: Record<string, string> = {
+  'home.teacher': DEMO_LOGINS.teacher,
+  'help.get': DEMO_LOGINS.teacher,
+};
+
+// ---- Postman v2.1 types (the subset we write) ----------------------------------------------------
+
+export interface PmKV {
+  key: string;
+  value: string;
+  disabled?: boolean;
+  type?: string;
+}
+export interface PmScript {
+  listen: 'prerequest' | 'test';
+  script: { type: 'text/javascript'; exec: string[] };
+}
+export interface PmUrl {
+  raw: string;
+  host: string[];
+  path: string[];
+  query?: PmKV[];
+}
+export interface PmRequest {
+  method: string;
+  header: PmKV[];
+  url: PmUrl;
+  body?:
+    | { mode: 'raw'; raw: string; options: { raw: { language: 'json' } } }
+    | { mode: 'formdata'; formdata: { key: string; type: 'file' | 'text'; src?: string; value?: string }[] };
+  auth?: { type: 'noauth' };
+  description?: string;
+}
+export interface PmResponse {
+  name: string;
+  originalRequest: PmRequest;
+  status: string;
+  code: number;
+  _postman_previewlanguage: 'json' | 'text';
+  header: PmKV[];
+  body: string;
+}
+export interface PmItem {
+  name: string;
+  request: PmRequest;
+  response: PmResponse[];
+  event: PmScript[];
+}
+export interface PmFolder {
+  name: string;
+  item: PmItem[];
+}
+export interface PmCollection {
+  info: { name: string; description: string; schema: string };
+  auth: { type: 'bearer'; bearer: PmKV[] };
+  event: PmScript[];
+  variable: PmKV[];
+  item: PmFolder[];
+}
+export interface PmEnvironment {
+  name: string;
+  values: (PmKV & { enabled: boolean })[];
+  _postman_variable_scope: 'environment';
+}
+
+// ---- helpers ------------------------------------------------------------------------------------
+
+const STATUS_TEXT: Record<number, string> = { 200: 'OK', 201: 'Created', 202: 'Accepted', 204: 'No Content' };
+
+function splitPath(path: string): { segments: string[]; queryKeys: string[] } {
+  const [base, hint = ''] = path.split('?');
+  const segments = base
+    .split('/')
+    .filter(Boolean)
+    .map(s => s.replace(/^\{(\w+)\}$/, '{{$1}}'));
+  const queryKeys = hint
+    .split('&')
+    .map(p => p.split('=')[0])
+    .filter(Boolean);
+  return { segments, queryKeys };
+}
+
+function paramNames(path: string): string[] {
+  return [...path.split('?')[0].matchAll(/\{(\w+)\}/g)].map(m => m[1]);
+}
+
+function buildRequest(entry: AnyEndpoint): PmRequest {
+  const { segments, queryKeys } = splitPath(entry.path);
+  const query: PmKV[] = queryKeys.map(key =>
+    SAMPLE_VARS[key] !== undefined ? { key, value: `{{${key}}}` } : { key, value: '', disabled: true },
+  );
+  const rawQuery = query.filter(q => !q.disabled).map(q => `${q.key}=${q.value}`).join('&');
+  const req: PmRequest = {
+    method: entry.method,
+    header: [
+      { key: 'Accept', value: 'application/json' },
+      { key: 'Accept-Language', value: '{{locale}}' },
+    ],
+    url: {
+      raw: `{{baseUrl}}/${segments.join('/')}${rawQuery ? `?${rawQuery}` : ''}`,
+      host: ['{{baseUrl}}'],
+      path: segments,
+      ...(query.length ? { query } : {}),
+    },
+  };
+  if (entry.multipart) {
+    req.body = {
+      mode: 'formdata',
+      formdata: [
+        { key: 'file', type: 'file', src: '' },
+        { key: 'purpose', type: 'text', value: 'submission' },
+      ],
+    };
+  } else if (entry.method !== 'GET' && entry.method !== 'DELETE') {
+    const body = SAMPLE_BODIES[entry.id];
+    if (body !== undefined) {
+      req.header.push({ key: 'Content-Type', value: 'application/json' });
+      req.body = { mode: 'raw', raw: JSON.stringify(body, null, 2), options: { raw: { language: 'json' } } };
+    }
+  }
+  if (entry.idempotent) {
+    req.header.push({ key: 'Idempotency-Key', value: '{{$guid}}' });
+  }
+  if (!entry.auth) {
+    req.auth = { type: 'noauth' };
+  }
+  return req;
+}
+
+/** Fills `{{var}}` placeholders inside sample bodies with real values for the mock call. */
+function resolveSample(value: unknown, vars: Record<string, string>): unknown {
+  return JSON.parse(JSON.stringify(value ?? null).replace(/\{\{(\w+)\}\}/g, (_m, k: string) => vars[k] ?? ''));
+}
+
+async function recordExample(entry: AnyEndpoint): Promise<MockResult | undefined> {
+  const handler = getMockHandler(entry);
+  if (!handler) {
+    return undefined;
+  }
+  resetDb();
+  const email = EXAMPLE_CALLER[entry.id] ?? DEMO_LOGINS.parent;
+  const user = db.users.find(u => u.email === email)!;
+  const pair = startSession(user.id);
+  const vars: Record<string, string> = { ...SAMPLE_VARS, demoEmail: email, demoPassword: 'secret123', refreshToken: pair.refreshToken };
+  if (entry.id === 'files.get') {
+    db.files.push({ fileId: 'file-0001', ownerId: user.id, purpose: 'submission', uri: 'https://files.example/hw.pdf', name: 'hw.pdf', contentType: 'application/pdf', sizeBytes: 245_000 });
+    vars.fileId = 'file-0001';
+  }
+  const path = Object.fromEntries(paramNames(entry.path).map(p => [p, vars[p] ?? `sample-${p}`]));
+  const query = Object.fromEntries(splitPath(entry.path).queryKeys.filter(k => vars[k] !== undefined).map(k => [k, vars[k]]));
+  if (entry.id === 'home.teacher') {
+    query.date = '2026-11-16';
+  }
+  const body = entry.multipart
+    ? { file: { uri: 'https://files.example/hw.pdf', name: 'hw.pdf', type: 'application/pdf' }, purpose: 'submission' }
+    : resolveSample(SAMPLE_BODIES[entry.id], vars) ?? undefined;
+  const result = await handler({
+    endpoint: entry,
+    path,
+    query,
+    body: body as never,
+    headers: { authorization: `Bearer ${pair.accessToken}`, 'accept-language': 'en' },
+    scenario: 'default',
+  });
+  // Through JSON like the wire: undefined fields disappear.
+  return result.body === undefined ? result : { ...result, body: JSON.parse(JSON.stringify(result.body)) };
+}
+
+function testScript(entry: AnyEndpoint, example: MockResult | undefined): PmScript {
+  const exec: string[] = [];
+  if (example) {
+    const status = example.status ?? (example.body === undefined ? 204 : 200);
+    exec.push(`pm.test('status is ${status}', () => pm.response.to.have.status(${status}));`);
+    const body = example.body;
+    if (body && typeof body === 'object' && !Array.isArray(body)) {
+      const keys = Object.keys(body as object);
+      exec.push(
+        `pm.test('has the required keys', () => {`,
+        `  const json = pm.response.json();`,
+        `  ${JSON.stringify(keys)}.forEach(k => pm.expect(json).to.have.property(k));`,
+        `});`,
+      );
+    } else if (Array.isArray(body)) {
+      exec.push(`pm.test('is an array', () => pm.expect(pm.response.json()).to.be.an('array'));`);
+    }
+  } else {
+    exec.push(`pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));`);
+  }
+  if (entry.id === 'auth.login' || entry.id === 'auth.refresh') {
+    exec.push(
+      `if (pm.response.code === 200) {`,
+      `  const json = pm.response.json();`,
+      `  pm.collectionVariables.set('accessToken', json.accessToken);`,
+      `  pm.collectionVariables.set('refreshToken', json.refreshToken);`,
+      `  pm.collectionVariables.set('accessTokenExpiresAt', String(Date.now() + (json.expiresIn - 30) * 1000));`,
+      `}`,
+    );
+  }
+  return { listen: 'test', script: { type: 'text/javascript', exec } };
+}
+
+/** Logs in once per token lifetime and stores {{accessToken}} (skipped by anonymous requests). */
+const PRE_REQUEST: string[] = [
+  `if (pm.request.auth && pm.request.auth.type === 'noauth') { return; }`,
+  `const exp = Number(pm.collectionVariables.get('accessTokenExpiresAt') || 0);`,
+  `if (pm.collectionVariables.get('accessToken') && Date.now() < exp) { return; }`,
+  `pm.sendRequest({`,
+  `  url: pm.variables.replaceIn('{{baseUrl}}/auth/login'),`,
+  `  method: 'POST',`,
+  `  header: { 'Content-Type': 'application/json' },`,
+  `  body: { mode: 'raw', raw: JSON.stringify({ email: pm.variables.get('demoEmail'), password: pm.variables.get('demoPassword'), device: { pushToken: '', platform: 'android', locale: 'en' } }) },`,
+  `}, (err, res) => {`,
+  `  if (err || res.code !== 200) { console.warn('SKL login failed', err || res.code); return; }`,
+  `  const json = res.json();`,
+  `  pm.collectionVariables.set('accessToken', json.accessToken);`,
+  `  pm.collectionVariables.set('refreshToken', json.refreshToken);`,
+  `  pm.collectionVariables.set('accessTokenExpiresAt', String(Date.now() + (json.expiresIn - 30) * 1000));`,
+  `});`,
+];
+
+// ---- the export ---------------------------------------------------------------------------------
+
+export interface PostmanExport {
+  collection: PmCollection;
+  environments: Record<'mock' | 'local' | 'live', PmEnvironment>;
+  /** Registry ids that got a saved example (have a mock handler). */
+  mocked: string[];
+}
+
+export const ENV_BASE_URLS = {
+  /** Replace with the Postman Mock Server URL after creating it from this collection. */
+  mock: 'https://YOUR-MOCK-ID.mock.pstmn.io/api/v1',
+  local: 'http://localhost:5000/api/v1',
+  live: 'https://api.alarz.edu.lb/api/v1',
+} as const;
+
+export async function buildPostmanExport(): Promise<PostmanExport> {
+  registerAllHandlers();
+  const folders: PmFolder[] = [];
+  const mocked: string[] = [];
+  const pathVars = new Set<string>();
+
+  for (const [module, entries] of Object.entries(endpoints)) {
+    const items: PmItem[] = [];
+    for (const entry of Object.values(entries) as AnyEndpoint[]) {
+      paramNames(entry.path).forEach(p => pathVars.add(p));
+      const request = buildRequest(entry);
+      const example = await recordExample(entry);
+      const response: PmResponse[] = [];
+      if (example) {
+        mocked.push(entry.id);
+        const code = example.status ?? (example.body === undefined ? 204 : 200);
+        response.push({
+          name: `${code} (mock fixture)`,
+          originalRequest: request,
+          status: STATUS_TEXT[code] ?? String(code),
+          code,
+          _postman_previewlanguage: example.body === undefined ? 'text' : 'json',
+          header: example.body === undefined ? [] : [{ key: 'Content-Type', value: 'application/json' }],
+          body: example.body === undefined ? '' : JSON.stringify(example.body, null, 2),
+        });
+      }
+      items.push({
+        name: entry.id,
+        request: { ...request, description: `${entry.method} ${entry.path}${entry.live ? ' · live' : ''}` },
+        response,
+        event: [testScript(entry, example)],
+      });
+    }
+    folders.push({ name: module, item: items });
+  }
+  resetDb();
+
+  const varNames = [...new Set([...Object.keys(SAMPLE_VARS), ...pathVars])].sort();
+  const sharedValues = varNames.map(key => ({ key, value: SAMPLE_VARS[key] ?? '', enabled: true }));
+  const env = (name: keyof typeof ENV_BASE_URLS, email: string): PmEnvironment => ({
+    name: `SKL ${name}`,
+    values: [
+      { key: 'baseUrl', value: ENV_BASE_URLS[name], enabled: true },
+      { key: 'demoEmail', value: email, enabled: true },
+      { key: 'demoPassword', value: name === 'live' ? '' : 'secret123', type: 'secret', enabled: true },
+      ...sharedValues,
+    ],
+    _postman_variable_scope: 'environment',
+  });
+
+  return {
+    collection: {
+      info: {
+        name: 'SKL API v1 (Al-Arz School)',
+        description:
+          'Generated from SKL-Frontend-Shared/src/api/endpoints.ts by `npm run postman:export` (API-LAYER §7). ' +
+          'Saved examples are the mock fixtures; tests check the status and the required top-level keys. Do not edit by hand.',
+        schema: POSTMAN_SCHEMA,
+      },
+      auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{accessToken}}', type: 'string' }] },
+      event: [{ listen: 'prerequest', script: { type: 'text/javascript', exec: PRE_REQUEST } }],
+      variable: [
+        { key: 'accessToken', value: '' },
+        { key: 'refreshToken', value: '' },
+        { key: 'accessTokenExpiresAt', value: '0' },
+      ],
+      item: folders,
+    },
+    environments: {
+      mock: env('mock', DEMO_LOGINS.parent),
+      local: env('local', DEMO_LOGINS.parent),
+      live: env('live', ''),
+    },
+    mocked,
+  };
+}

@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/me/profile"
+  method: PATCH
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "phone": "+961 3 445 908"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "fullName": "Fadi Haddad",
+        "email": "haddad.family@gmail.com",
+        "phone": "+9613445908"
+      }
+order: 1000

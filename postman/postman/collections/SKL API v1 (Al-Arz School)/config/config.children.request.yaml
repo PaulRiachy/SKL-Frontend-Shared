@@ -1,0 +1,15 @@
+$kind: http-request
+description: GET /me/children
+url: "{{baseUrl}}/me/children"
+method: GET
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('is an array', () => pm.expect(pm.response.json()).to.be.an('array'));
+    language: text/javascript
+examples: ./.resources/config.children.resources/examples
+order: 7000

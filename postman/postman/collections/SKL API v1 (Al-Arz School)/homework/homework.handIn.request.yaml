@@ -1,0 +1,13 @@
+$kind: http-request
+description: POST /homework/{homeworkId}/submissions
+url: "{{baseUrl}}/homework/{{homeworkId}}/submissions"
+method: POST
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+  Idempotency-Key: "{{$guid}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));
+    language: text/javascript
+order: 5000

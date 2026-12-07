@@ -18,7 +18,21 @@ import type {
   RegisterDeviceRequest,
   ResetPasswordRequest,
 } from './types/auth';
+import type {
+  Badges,
+  BadgesQuery,
+  ChildSummary,
+  CmsConfig,
+  CmsConfigQuery,
+  Preferences,
+  Profile,
+  UpdatePreferencesRequest,
+  UpdateProfileRequest,
+  UpdateProfileResponse,
+} from './types/config';
 import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
+import type { HelpContent } from './types/help';
+import type { StudentHomeResponse, TeacherHome } from './types/home';
 
 export const endpoints = defineRegistry({
   // §6a
@@ -41,28 +55,28 @@ export const endpoints = defineRegistry({
 
   // §6b
   config: {
-    // #8 SPT · TODO types: C07
-    cms: def()({ method: 'GET', path: '/cms/config?role=&locale=', live: false, etag: true }),
-    // #9 SPT CHANGED · TODO types: C07
-    badges: def()({ method: 'GET', path: '/badges?studentId=', live: false }),
-    // #10 SPT · TODO types: C07
-    profile: def()({ method: 'GET', path: '/me/profile', live: false }),
-    // #11 SPT · TODO types: C07
-    updateProfile: def()({ method: 'PATCH', path: '/me/profile', live: false }),
-    // #12 SPT · TODO types: C07
-    preferences: def()({ method: 'GET', path: '/me/preferences', live: false }),
-    // #13 SPT CHANGED · TODO types: C07
-    updatePreferences: def()({ method: 'PATCH', path: '/me/preferences', live: false }),
-    // #14 P · TODO types: C07
-    children: def()({ method: 'GET', path: '/me/children', live: false }),
+    // #8 SPT
+    cms: def<NoBody, CmsConfig, CmsConfigQuery>()({ method: 'GET', path: '/cms/config?role=&locale=', live: false, etag: true }),
+    // #9 SPT CHANGED
+    badges: def<NoBody, Badges, BadgesQuery>()({ method: 'GET', path: '/badges?studentId=', live: false }),
+    // #10 SPT
+    profile: def<NoBody, Profile>()({ method: 'GET', path: '/me/profile', live: false }),
+    // #11 SPT
+    updateProfile: def<UpdateProfileRequest, UpdateProfileResponse>()({ method: 'PATCH', path: '/me/profile', live: false }),
+    // #12 SPT
+    preferences: def<NoBody, Preferences>()({ method: 'GET', path: '/me/preferences', live: false }),
+    // #13 SPT CHANGED
+    updatePreferences: def<UpdatePreferencesRequest, Preferences>()({ method: 'PATCH', path: '/me/preferences', live: false }),
+    // #14 P
+    children: def<NoBody, ChildSummary[]>()({ method: 'GET', path: '/me/children', live: false }),
   },
 
   // §6c
   home: {
-    // #15 SP CHANGED · TODO types: C07
-    student: def()({ method: 'GET', path: '/students/{studentId}/home', live: false }),
-    // #16 T · TODO types: C07
-    teacher: def()({ method: 'GET', path: '/teachers/me/home?date=', live: false }),
+    // #15 SP CHANGED (parent-only keys omitted for students)
+    student: def<NoBody, StudentHomeResponse>()({ method: 'GET', path: '/students/{studentId}/home', live: false }),
+    // #16 T
+    teacher: def<NoBody, TeacherHome>()({ method: 'GET', path: '/teachers/me/home?date=', live: false }),
   },
 
   // §6d
@@ -355,8 +369,8 @@ export const endpoints = defineRegistry({
 
   // §6t
   help: {
-    // #111 SPT CHANGED · TODO types: C07
-    get: def()({ method: 'GET', path: '/help', live: false }),
+    // #111 SPT CHANGED (Accept-Language)
+    get: def<NoBody, HelpContent>()({ method: 'GET', path: '/help', live: false }),
     // #112 T · TODO types: C37
     contactSupport: def()({ method: 'POST', path: '/support-requests', live: false }),
   },

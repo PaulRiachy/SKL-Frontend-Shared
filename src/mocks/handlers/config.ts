@@ -1,0 +1,192 @@
+// §6b Config, badges and me handlers (spec-config-me.md #8–#14).
+import { endpoints } from '../../api/endpoints';
+import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
+import type { AcademicTerm, Badges, CmsConfig, Preferences, ProfileChild } from '../../api/types/config';
+import type { Locale } from '../../api/types/common';
+import type { Role } from '../../theme/roleThemes';
+import { withCaller } from '../auth';
+import { db, find } from '../db';
+import { CMS_VERSION, ROLE_ACCENT, quickAccessFor, sidebarFor } from '../seed/cms';
+import { notifyKeysFor } from '../seed/state';
+import { accessStudent, isLocale } from './access';
+
+const ROLES: readonly Role[] = ['student', 'parent', 'teacher'];
+export const CMS_ETAG = `"cms-v${CMS_VERSION}"`;
+
+const TERM_LABELS: Record<Locale, string[]> = {
+  en: ['1st term', '2nd term', '3rd term'],
+  fr: ['1er trimestre', '2e trimestre', '3e trimestre'],
+  ar: ['الفصل الأول', 'الفصل الثاني', 'الفصل الثالث'],
+};
+
+function cmsConfig(role: Role, locale: Locale): CmsConfig {
+  const terms: AcademicTerm[] = db.terms.map(t => ({ ...t, label: TERM_LABELS[locale][t.number - 1] ?? t.label }));
+  return {
+    cmsVersion: CMS_VERSION,
+    direction: locale === 'ar' ? 'rtl' : 'ltr',
+    academicConfig: { academicYear: db.school.academicYear, activeTermId: db.school.activeTermId, terms },
+    settings: { rankVisibleToStudents: db.school.rankVisibleToStudents },
+    theme: { accent: ROLE_ACCENT[role] },
+    labels: {},
+    quickAccess: quickAccessFor(role, locale),
+    sidebar: sidebarFor(role, locale),
+    links: { privacyPolicy: db.school.privacyPolicy },
+  };
+}
+
+/** E.164 after removing spaces, dashes, dots and brackets ("+961 70 204 041" → "+96170204041"). */
+export function normalizePhone(raw: string): string | null {
+  const phone = raw.replace(/[\s\-.()]/g, '');
+  return /^\+[1-9]\d{6,14}$/.test(phone) ? phone : null;
+}
+
+export function registerConfigHandlers(): void {
+  registerMockHandler(endpoints.config.cms, req =>
+    withCaller(req, user => {
+      const role = req.query.role ?? user.roles[0];
+      const locale = req.query.locale ?? 'en';
+      if (!(ROLES as readonly unknown[]).includes(role) || !isLocale(locale)) {
+        return problem(400, 'VALIDATION', 'Unknown role or locale');
+      }
+      if (req.headers['if-none-match'] === CMS_ETAG) {
+        return { status: 304, headers: { etag: CMS_ETAG } };
+      }
+      return { body: cmsConfig(role as Role, locale), headers: { etag: CMS_ETAG } };
+    }),
+  );
+
+  registerMockHandler(endpoints.config.badges, req =>
+    withCaller<Badges>(req, user => {
+      const studentId = req.query.studentId ? String(req.query.studentId) : undefined;
+      // A teacher who is also a parent: ?studentId= asks for the parent workspace (per child).
+      if (user.roles.includes('teacher') && !(studentId && user.roles.includes('parent'))) {
+        return { body: db.teacherBadges[user.id] ?? zeroTeacher() };
+      }
+      if (user.roles.includes('parent')) {
+        const access = accessStudent(user, studentId);
+        if (!access.ok) {
+          return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required for parents');
+        }
+        return { body: db.parentBadges[user.id]?.[access.student.id] ?? zeroParent() };
+      }
+      if (studentId && studentId !== user.studentId) {
+        return problem(403, 'NOT_LINKED', 'Not your student record');
+      }
+      return { body: db.studentBadges[user.id] ?? { agenda: 0, notifications: 0, messages: 0 } };
+    }),
+  );
+
+  registerMockHandler(endpoints.config.profile, req =>
+    withCaller(req, user => {
+      const children: ProfileChild[] | undefined = user.roles.includes('parent')
+        ? find.childrenOf(user.id).flatMap(l => {
+            const s = find.student(l.studentId);
+            return s ? [{ studentId: s.id, fullName: s.fullName, className: find.class(s.classId)?.name ?? '' }] : [];
+          })
+        : undefined;
+      return {
+        body: {
+          userId: user.id,
+          fullName: user.fullName,
+          displayName: user.displayName,
+          email: user.email,
+          phone: user.phone,
+          roles: user.roles,
+          schoolName: db.school.name,
+          children,
+        },
+      };
+    }),
+  );
+
+  registerMockHandler(
+    endpoints.config.updateProfile,
+    req =>
+      withCaller(req, user => {
+        const body = (req.body ?? {}) as unknown as Record<string, unknown>;
+        const managed = Object.keys(body).filter(k => k !== 'phone');
+        if (managed.length > 0) {
+          return problem(403, 'FIELD_MANAGED_BY_SCHOOL', 'Only the school can change this field');
+        }
+        const phone = typeof body.phone === 'string' ? normalizePhone(body.phone) : null;
+        if (!phone) {
+          return problem(400, 'VALIDATION', 'Invalid phone number', { phone: ['Use the international format, e.g. +961 70 123 456.'] });
+        }
+        user.phone = phone;
+        return { body: { fullName: user.fullName, email: user.email, phone: user.phone } };
+      }),
+    { onErrorScenario: () => problem(403, 'FIELD_MANAGED_BY_SCHOOL', 'Only the school can change this field') },
+  );
+
+  registerMockHandler(endpoints.config.preferences, req =>
+    withCaller(req, user => ({ body: { notify: { ...db.preferences[user.id] } } satisfies Preferences })),
+  );
+
+  registerMockHandler(
+    endpoints.config.updatePreferences,
+    req =>
+      withCaller(req, user => {
+        const patch = req.body?.notify;
+        if (!patch || typeof patch !== 'object') {
+          return problem(400, 'VALIDATION', 'notify is required');
+        }
+        const allowed = notifyKeysFor(user.roles);
+        const bad = Object.entries(patch).filter(([k, v]) => !allowed.includes(k) || typeof v !== 'boolean');
+        if (bad.length > 0) {
+          return problem(400, 'VALIDATION', 'Key not allowed for this role', {
+            notify: bad.map(([k]) => `${k} is not a preference of this account.`),
+          });
+        }
+        db.preferences[user.id] = { ...db.preferences[user.id], ...patch };
+        return { body: { notify: { ...db.preferences[user.id] } } };
+      }),
+    { onErrorScenario: () => problem(400, 'VALIDATION', 'Key not allowed for this role') },
+  );
+
+  registerMockHandler(endpoints.config.children, req =>
+    withCaller(req, user => {
+      if (!user.roles.includes('parent')) {
+        return problem(403, 'FORBIDDEN', 'Parents only');
+      }
+      return {
+        body: find.childrenOf(user.id).flatMap(link => {
+          const s = find.student(link.studentId);
+          if (!s) {
+            return [];
+          }
+          const stats = db.studentStats[s.id];
+          return [
+            {
+              studentId: s.id,
+              fullName: s.fullName,
+              firstName: s.firstName,
+              className: find.class(s.classId)?.name ?? '',
+              studentNumber: s.studentNumber,
+              avatarColor: s.avatarColor,
+              attendanceToday: stats?.attendanceToday ?? null,
+              termAverage: stats?.termAverage ?? null,
+              isPrimary: link.isPrimary,
+            },
+          ];
+        }),
+      };
+    }),
+  );
+}
+
+function zeroTeacher() {
+  return { notifications: 0, messages: 0, reportCardsPending: 0, agendaUnsigned: 0, lessonLogMissing: 0, toGrade: 0 };
+}
+
+function zeroParent() {
+  return {
+    notifications: 0,
+    messages: 0,
+    agendaUnsigned: 0,
+    missingHomework: 0,
+    newMaterials: 0,
+    pendingSlips: 0,
+    unackedReportCards: 0,
+    unackedConductNotes: 0,
+  };
+}

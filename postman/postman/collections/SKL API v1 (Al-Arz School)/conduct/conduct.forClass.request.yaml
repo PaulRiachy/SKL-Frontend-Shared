@@ -1,0 +1,15 @@
+$kind: http-request
+description: GET /conduct-notes?classId=&termId=
+url: "{{baseUrl}}/conduct-notes?classId={{classId}}&termId={{termId}}"
+method: GET
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+queryParams:
+  classId: "{{classId}}"
+  termId: "{{termId}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));
+    language: text/javascript
+order: 2000

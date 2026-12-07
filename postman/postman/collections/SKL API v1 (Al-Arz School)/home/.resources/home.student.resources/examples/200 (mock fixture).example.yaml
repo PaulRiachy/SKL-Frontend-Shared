@@ -1,0 +1,108 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/students/{{studentId}}/home"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "student": {
+          "id": "stu-1041",
+          "fullName": "Omar Haddad",
+          "class": "EB9 B"
+        },
+        "termAverage": 15.6,
+        "homeworkDue": 2,
+        "nextExam": {
+          "subject": "French",
+          "date": "2026-11-26",
+          "start": "08:00"
+        },
+        "cards": [
+          {
+            "type": "newMaterials",
+            "count": 3
+          },
+          {
+            "type": "agenda",
+            "homeworkToDo": 2,
+            "lastUnsigned": "2026-11-13"
+          },
+          {
+            "type": "attendance",
+            "rate": 97,
+            "late": 1,
+            "excused": 1
+          },
+          {
+            "type": "positiveNote",
+            "by": "Mr. Nehme",
+            "text": "Great teamwork and fair play in the basketball tournament."
+          }
+        ],
+        "kpis": {
+          "attendancePct": 97,
+          "termAverage": 15.6
+        },
+        "forChild": [
+          {
+            "type": "nextExam",
+            "title": "French exam",
+            "detail": "Thu 26 Nov · 08:00 · Hall A",
+            "date": "2026-11-26"
+          },
+          {
+            "type": "agendaUnsigned",
+            "title": "Agenda to sign",
+            "detail": "Fri 13 Nov and Mon 16 Nov",
+            "count": 2
+          },
+          {
+            "type": "missingHomework",
+            "title": "Missing homework",
+            "detail": "Arabic · Essay outline",
+            "count": 1
+          },
+          {
+            "type": "classMaterials",
+            "title": "New class materials",
+            "count": 3
+          },
+          {
+            "type": "permissionSlip",
+            "title": "Permission slip to sign",
+            "detail": "Science museum trip · by Fri 4 Dec",
+            "count": 1
+          }
+        ],
+        "recentActivity": [
+          {
+            "type": "checkIn",
+            "title": "Checked in · 07:41",
+            "at": "2026-11-16T05:41:00Z"
+          },
+          {
+            "type": "grade",
+            "title": "Mathematics · Quiz — Radicals · 18/20",
+            "at": "2026-11-16T07:00:00Z"
+          },
+          {
+            "type": "conduct",
+            "title": "Positive note from Mr. Nehme",
+            "at": "2026-11-13T12:10:00Z"
+          }
+        ],
+        "feesSummary": {
+          "totalDue": 1770,
+          "nextDueDate": "2026-11-30"
+        }
+      }
+order: 1000

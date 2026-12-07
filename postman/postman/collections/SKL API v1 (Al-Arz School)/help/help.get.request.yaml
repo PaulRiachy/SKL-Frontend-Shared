@@ -1,0 +1,18 @@
+$kind: http-request
+description: GET /help
+url: "{{baseUrl}}/help"
+method: GET
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('has the required keys', () => {
+        const json = pm.response.json();
+        ["school","faqs","supportCategories"].forEach(k => pm.expect(json).to.have.property(k));
+      });
+    language: text/javascript
+examples: ./.resources/help.get.resources/examples
+order: 1000

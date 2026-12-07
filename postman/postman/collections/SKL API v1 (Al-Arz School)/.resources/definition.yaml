@@ -1,0 +1,31 @@
+$kind: collection
+description: Generated from SKL-Frontend-Shared/src/api/endpoints.ts by `npm run postman:export` (API-LAYER §7). Saved examples are the mock fixtures; tests check the status and the required top-level keys. Do not edit by hand.
+variables:
+  accessToken: ""
+  refreshToken: ""
+  accessTokenExpiresAt: "0"
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      if (pm.request.auth && pm.request.auth.type === 'noauth') { return; }
+      const exp = Number(pm.collectionVariables.get('accessTokenExpiresAt') || 0);
+      if (pm.collectionVariables.get('accessToken') && Date.now() < exp) { return; }
+      pm.sendRequest({
+        url: pm.variables.replaceIn('{{baseUrl}}/auth/login'),
+        method: 'POST',
+        header: { 'Content-Type': 'application/json' },
+        body: { mode: 'raw', raw: JSON.stringify({ email: pm.variables.get('demoEmail'), password: pm.variables.get('demoPassword'), device: { pushToken: '', platform: 'android', locale: 'en' } }) },
+      }, (err, res) => {
+        if (err || res.code !== 200) { console.warn('SKL login failed', err || res.code); return; }
+        const json = res.json();
+        pm.collectionVariables.set('accessToken', json.accessToken);
+        pm.collectionVariables.set('refreshToken', json.refreshToken);
+        pm.collectionVariables.set('accessTokenExpiresAt', String(Date.now() + (json.expiresIn - 30) * 1000));
+      });
+    language: text/javascript
+auth:
+  - id: f1609336-e368-4022-97dc-564ca6315255
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{accessToken}}"

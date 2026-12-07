@@ -1,0 +1,112 @@
+// The mock database (API-LAYER §4): a typed, mutable in-memory store built from seed/.
+// Handlers read and MUTATE it so the UI reflects actions within a session. `resetDb()` rebuilds it in
+// place (Jest beforeEach, Detox between tests), so modules holding `db` keep a valid reference.
+// Must stay free of native imports: the Postman export loads it in Node.
+import type { Platform, Locale } from '../api/types/common';
+import { CLASSES, SCHOOL, SUBJECTS, TERMS } from './seed/school';
+import { GUARDIAN_LINKS, STUDENTS, TEACHING_ASSIGNMENTS, USERS } from './seed/people';
+import {
+  defaultPrefs,
+  PARENT_BADGES,
+  STUDENT_BADGES,
+  STUDENT_STATS,
+  TEACHER_BADGES,
+  TEACHER_STATS,
+} from './seed/state';
+import type { NotifyPrefs } from './seed/types';
+
+/** One refresh-token family (rotation; reuse of an old generation revokes the family). */
+export interface SessionFamily {
+  familyId: string;
+  userId: string;
+  /** Current refresh generation. */
+  gen: number;
+  revoked: boolean;
+}
+
+export interface AccessTokenRow {
+  userId: string;
+  familyId: string;
+  expired: boolean;
+}
+
+export interface DeviceRow {
+  userId: string;
+  /** The sign-in (refresh family) that registered it: logout removes only this device. */
+  familyId: string;
+  pushToken: string;
+  platform: Platform;
+  locale: Locale;
+}
+
+export interface FileRow {
+  fileId: string;
+  ownerId: string;
+  purpose: string;
+  /** In mock mode the "storage URL" is the local URI the app uploaded. */
+  uri: string;
+  name: string;
+  contentType: string;
+  sizeBytes: number;
+  /** Files any signed-in user may open (materials, announcements). Default: the owner only. */
+  audience?: 'all';
+}
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+export function buildDb() {
+  return {
+    school: clone(SCHOOL),
+    terms: clone(TERMS),
+    subjects: clone(SUBJECTS),
+    classes: clone(CLASSES),
+    users: clone(USERS),
+    students: clone(STUDENTS),
+    guardianLinks: clone(GUARDIAN_LINKS),
+    teachingAssignments: clone(TEACHING_ASSIGNMENTS),
+    studentStats: clone(STUDENT_STATS),
+    studentBadges: clone(STUDENT_BADGES),
+    parentBadges: clone(PARENT_BADGES),
+    teacherBadges: clone(TEACHER_BADGES),
+    teacherStats: clone(TEACHER_STATS),
+    /** userId → notify switches (filled from the role defaults). */
+    preferences: Object.fromEntries(USERS.map(u => [u.id, defaultPrefs(u.roles)])) as Record<string, NotifyPrefs>,
+    sessions: [] as SessionFamily[],
+    accessTokens: {} as Record<string, AccessTokenRow>,
+    devices: [] as DeviceRow[],
+    files: [] as FileRow[],
+    /** Counter for generated ids (tokens, files). */
+    seq: 0,
+  };
+}
+
+export type MockDb = ReturnType<typeof buildDb>;
+
+export const db: MockDb = buildDb();
+
+export function resetDb(): void {
+  const fresh = buildDb();
+  for (const key of Object.keys(db) as (keyof MockDb)[]) {
+    delete (db as Partial<MockDb>)[key];
+  }
+  Object.assign(db, fresh);
+}
+
+export function nextId(prefix: string): string {
+  db.seq += 1;
+  return `${prefix}-${db.seq.toString(36).padStart(4, '0')}`;
+}
+
+// ---- lookups ------------------------------------------------------------------------------------
+
+export const find = {
+  user: (id: string) => db.users.find(u => u.id === id),
+  userByEmail: (email: string) => db.users.find(u => u.email.toLowerCase() === email.trim().toLowerCase()),
+  student: (id: string) => db.students.find(s => s.id === id),
+  studentOfUser: (userId: string) => db.students.find(s => s.userId === userId),
+  class: (id: string) => db.classes.find(c => c.id === id),
+  subject: (code: string) => db.subjects.find(s => s.code === code),
+  childrenOf: (parentUserId: string) => db.guardianLinks.filter(l => l.parentUserId === parentUserId),
+};

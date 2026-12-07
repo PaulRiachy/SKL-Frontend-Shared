@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/badges?studentId={{studentId}}"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+  queryParams:
+    studentId: "{{studentId}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "notifications": 3,
+        "messages": 2,
+        "agendaUnsigned": 2,
+        "missingHomework": 1,
+        "newMaterials": 3,
+        "pendingSlips": 1,
+        "unackedReportCards": 1,
+        "unackedConductNotes": 2
+      }
+order: 1000

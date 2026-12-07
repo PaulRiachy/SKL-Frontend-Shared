@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/auth/forgot-password"
+  method: POST
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "email": "{{demoEmail}}",
+        "locale": "en"
+      }
+response:
+  statusCode: 202
+  statusText: Accepted
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "message": "If this email is registered, a reset link is on its way.",
+        "expiresInMinutes": 30
+      }
+order: 1000

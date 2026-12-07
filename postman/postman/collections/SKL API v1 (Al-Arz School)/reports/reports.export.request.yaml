@@ -1,0 +1,15 @@
+$kind: http-request
+description: GET /teachers/me/reports/export?termId=&classId=
+url: "{{baseUrl}}/teachers/me/reports/export?termId={{termId}}&classId={{classId}}"
+method: GET
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+queryParams:
+  termId: "{{termId}}"
+  classId: "{{classId}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));
+    language: text/javascript
+order: 2000

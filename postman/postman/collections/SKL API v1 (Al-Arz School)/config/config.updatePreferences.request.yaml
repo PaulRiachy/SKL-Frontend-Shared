@@ -1,0 +1,27 @@
+$kind: http-request
+description: PATCH /me/preferences
+url: "{{baseUrl}}/me/preferences"
+method: PATCH
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "notify": {
+        "grades": false
+      }
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('has the required keys', () => {
+        const json = pm.response.json();
+        ["notify"].forEach(k => pm.expect(json).to.have.property(k));
+      });
+    language: text/javascript
+examples: ./.resources/config.updatePreferences.resources/examples
+order: 6000

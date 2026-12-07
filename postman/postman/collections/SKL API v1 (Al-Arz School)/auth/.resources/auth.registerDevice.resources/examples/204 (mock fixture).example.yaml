@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/me/devices"
+  method: PUT
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "pushToken": "fcm-token",
+        "platform": "android",
+        "locale": "en"
+      }
+response:
+  statusCode: 204
+  statusText: No Content
+  body:
+    type: text
+    content: ""
+order: 1000

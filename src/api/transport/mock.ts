@@ -1,68 +1,45 @@
-// Mock transport (API-LAYER §4): in-process, no network. C06 is dispatch only:
-// - handlers are registered per registry entry (C07 writes them in src/mocks/handlers/<module>.ts)
+// Mock transport (API-LAYER §4): in-process, no network.
+// - handlers are registered per registry entry (src/mocks/handlers/<module>.ts, installed by installMocks())
 // - an entry without a handler answers 501 NOT_MOCKED
-// - the `offline` scenario throws the same TypeError as fetch; the other scenarios arrive in C07
+// - scenarios: `offline` throws the same TypeError as fetch; `slow` uses slowLatencyMs; `errors` answers
+//   500 to every GET and the handler's documented error (or 500) to mutations, except the exempt
+//   modules (auth, files) so sign-in still works; `empty` is applied by the handlers themselves.
 // Handler results go through JSON, exactly like the wire: `undefined` fields disappear (omitted, not null).
 import { abortError } from '../errors';
-import type { AnyEndpoint, NoBody, PathValue, QueryValue, ReqOf, ResOf } from '../def';
 import { envMockScenario } from '../../utils/env';
 import type { MockScenario } from '../../utils/env';
+import { getErrorScenarioResult, getMockHandler, problem } from './mockRegistry';
+import type { MockResult } from './mockRegistry';
 import type { Transport, TransportResponse } from './types';
 
-export interface MockRequest<E extends AnyEndpoint = AnyEndpoint> {
-  endpoint: E;
-  path: Record<string, PathValue>;
-  query: Record<string, QueryValue>;
-  body: [ReqOf<E>] extends [NoBody] ? undefined : ReqOf<E>;
-  headers: Record<string, string>;
-  scenario: MockScenario;
-}
-
-export interface MockResult<Res = unknown> {
-  /** Default: 200 with a body, 204 without one. */
-  status?: number;
-  body?: Res;
-  headers?: Record<string, string>;
-}
-
-export type MockHandler<E extends AnyEndpoint = AnyEndpoint> = (
-  req: MockRequest<E>,
-) => MockResult<ResOf<E>> | Promise<MockResult<ResOf<E>>>;
-
-const handlers = new Map<string, MockHandler>();
-
-export function registerMockHandler<E extends AnyEndpoint>(entry: E, handler: MockHandler<E>): void {
-  handlers.set(entry.id, handler as unknown as MockHandler);
-}
-
-export function hasMockHandler(entry: AnyEndpoint): boolean {
-  return handlers.has(entry.id);
-}
-
-/** Tests only. */
-export function clearMockHandlers(): void {
-  handlers.clear();
-}
-
-/** A ProblemDetails error result for handlers: `return problem(409, 'ALREADY_SUBMITTED')`. */
-export function problem(status: number, code?: string, title?: string): MockResult<never> {
-  return {
-    status,
-    headers: { 'content-type': 'application/problem+json' },
-    body: { status, code, title, traceId: `mock-${Date.now().toString(36)}` } as never,
-  };
-}
+export {
+  clearMockHandlers,
+  getMockHandler,
+  hasMockHandler,
+  problem,
+  registerMockHandler,
+} from './mockRegistry';
+export type { MockHandler, MockRequest, MockResult } from './mockRegistry';
 
 // ---- options ------------------------------------------------------------------------------------
 
 export interface MockOptions {
   /** [min, max] simulated latency in ms. C06 default [0, 0]; C07 sets [200, 600]. */
   latencyMs: [number, number];
+  /** Latency in the `slow` scenario (Skeletons visible). */
+  slowLatencyMs: [number, number];
+  /** Modules that ignore the `errors` scenario. */
+  errorsExemptModules: readonly string[];
   /** Defaults to MOCK_SCENARIO from the env file. */
   scenario: () => MockScenario;
 }
 
-const defaults: MockOptions = { latencyMs: [0, 0], scenario: envMockScenario };
+const defaults: MockOptions = {
+  latencyMs: [0, 0],
+  slowLatencyMs: [2000, 4000],
+  errorsExemptModules: ['auth', 'files'],
+  scenario: envMockScenario,
+};
 let options: MockOptions = { ...defaults };
 
 export function configureMock(partial: Partial<MockOptions>): void {
@@ -97,16 +74,21 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
 
 export const mockTransport: Transport = async (req): Promise<TransportResponse> => {
   const scenario = options.scenario();
-  const [min, max] = options.latencyMs;
+  const [min, max] = scenario === 'slow' ? options.slowLatencyMs : options.latencyMs;
   await wait(min + Math.random() * Math.max(0, max - min), req.signal);
   if (scenario === 'offline') {
     // The same error fetch throws when there is no network.
     throw new TypeError('Network request failed');
   }
 
-  const handler = handlers.get(req.endpoint.id);
+  const handler = getMockHandler(req.endpoint);
   let result: MockResult;
-  if (!handler) {
+  if (scenario === 'errors' && !options.errorsExemptModules.includes(req.endpoint.module)) {
+    result =
+      req.endpoint.method === 'GET'
+        ? problem(500, undefined, 'Mock errors scenario')
+        : getErrorScenarioResult(req.endpoint) ?? problem(500, undefined, 'Mock errors scenario');
+  } else if (!handler) {
     result = problem(501, 'NOT_MOCKED', `No mock handler for ${req.endpoint.id}`);
   } else {
     try {
@@ -115,7 +97,7 @@ export const mockTransport: Transport = async (req): Promise<TransportResponse> 
         path: req.parts.path,
         query: req.parts.query,
         body: req.parts.body,
-        headers: req.headers,
+        headers: lowerKeys(req.headers),
         scenario,
       });
     } catch (e) {

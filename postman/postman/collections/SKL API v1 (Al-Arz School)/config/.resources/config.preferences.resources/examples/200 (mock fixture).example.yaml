@@ -1,0 +1,27 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/me/preferences"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "notify": {
+          "push": true,
+          "email": false,
+          "attendance": true,
+          "grades": true,
+          "fees": true,
+          "announcements": true,
+          "messages": true
+        }
+      }
+order: 1000

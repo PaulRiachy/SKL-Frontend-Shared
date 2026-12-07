@@ -1,0 +1,31 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/files"
+  method: POST
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: file
+        src:
+          - ""
+      - type: text
+        key: purpose
+        value: submission
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "fileId": "file-0003",
+        "contentType": "application/pdf",
+        "sizeKb": 850
+      }
+order: 1000

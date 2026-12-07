@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 8205a034-3a4a-487c-855a-f819a154d2a6
+
+localResources:
+  collections:
+    - ../SKL.postman_collection.json
+  environments:
+    - ../SKL.live.postman_environment.json
+    - ../SKL.local.postman_environment.json
+    - ../SKL.mock.postman_environment.json
+
+cloudResources:
+  collections:
+    ../postman/collections/SKL API v1 (Al-Arz School): effc0a58-1952-4349-a94c-b6469e93aaba

@@ -1,0 +1,103 @@
+// §6c Home handlers (spec-home.md #15 #16). One student-home endpoint, shape by role: a parent gets the
+// student shape plus kpis / forChild / recentActivity / feesSummary; a student never gets those keys.
+import { endpoints } from '../../api/endpoints';
+import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
+import type { StudentHomeResponse, TeacherHome } from '../../api/types/home';
+import { withCaller } from '../auth';
+import { mockClock } from '../clock';
+import { db, find } from '../db';
+import { listOrEmpty } from '../scenarios';
+import { accessStudent } from './access';
+
+/** The school date in Asia/Beirut (UTC+2 in winter, +3 in summer; the mock clock sits in November). */
+export function beirutDate(now: Date = mockClock.now()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Beirut' }).format(now);
+}
+
+function activeTerm() {
+  return db.terms.find(t => t.termId === db.school.activeTermId);
+}
+
+export function registerHomeHandlers(): void {
+  registerMockHandler(endpoints.home.student, req =>
+    withCaller(req, user => {
+      const access = accessStudent(user, String(req.path.studentId ?? ''));
+      if (!access.ok) {
+        return access.error;
+      }
+      const s = access.student;
+      const stats = db.studentStats[s.id];
+      if (!activeTerm() || !stats) {
+        return problem(404, 'NO_ACTIVE_TERM', 'No active term');
+      }
+      const body: StudentHomeResponse = {
+        student: { id: s.id, fullName: s.fullName, class: find.class(s.classId)?.name ?? '' },
+        termAverage: stats.termAverage,
+        homeworkDue: stats.homeworkDue,
+        nextExam: stats.nextExam,
+        cards: listOrEmpty(req, stats.cards),
+      };
+      if (user.roles.includes('parent')) {
+        body.kpis = { attendancePct: stats.attendancePct, termAverage: stats.termAverage };
+        body.forChild = listOrEmpty(req, stats.forChild);
+        body.recentActivity = listOrEmpty(req, stats.recentActivity);
+        body.feesSummary = stats.feesSummary;
+      }
+      return { body };
+    }),
+  );
+
+  registerMockHandler(endpoints.home.teacher, req =>
+    withCaller(req, user => {
+      if (!user.roles.includes('teacher')) {
+        return problem(403, 'FORBIDDEN', 'Teachers only');
+      }
+      const term = activeTerm();
+      if (!term) {
+        return problem(404, 'NO_ACTIVE_TERM', 'No active term');
+      }
+      const date = req.query.date ? String(req.query.date) : beirutDate();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return problem(400, 'VALIDATION', 'date must be YYYY-MM-DD');
+      }
+      const stats = db.teacherStats[user.id];
+      // The seeded slots are Monday's (16 Nov); weekends have no classes.
+      const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+      const slots = stats && weekday >= 1 && weekday <= 5 ? stats.today : [];
+      const todaysClasses = slots.flatMap(slot => {
+        const cls = find.class(slot.classId);
+        const subjectCode = db.teachingAssignments.find(a => a.teacherId === user.id && a.classId === slot.classId)?.subjectCode;
+        if (!cls || !subjectCode) {
+          return [];
+        }
+        return [
+          {
+            classId: cls.id,
+            subject: find.subject(subjectCode)?.name ?? subjectCode,
+            group: cls.name,
+            period: slot.period,
+            time: slot.time,
+            room: cls.room,
+            studentsCount: cls.studentsCount,
+            attendanceSubmitted: slot.attendanceSubmitted,
+          },
+        ];
+      });
+      const myClasses = new Set(db.teachingAssignments.filter(a => a.teacherId === user.id).map(a => a.classId));
+      const totalStudents = [...myClasses].reduce((n, id) => n + (find.class(id)?.studentsCount ?? 0), 0);
+      const body: TeacherHome = {
+        termLabel: term.label,
+        teacher: { id: user.id, fullName: user.fullName, displayName: user.displayName },
+        kpis: {
+          classesToday: todaysClasses.length,
+          totalStudents,
+          toGrade: stats?.toGrade ?? 0,
+          newMessages: stats?.newMessages ?? 0,
+        },
+        todaysClasses: listOrEmpty(req, todaysClasses),
+        needsAttention: listOrEmpty(req, stats?.needsAttention ?? []),
+      };
+      return { body };
+    }),
+  );
+}

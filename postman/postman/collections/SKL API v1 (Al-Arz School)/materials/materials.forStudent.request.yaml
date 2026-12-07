@@ -1,0 +1,22 @@
+$kind: http-request
+description: GET /students/{studentId}/materials?view=&subjectId=&before=
+url: "{{baseUrl}}/students/{{studentId}}/materials"
+method: GET
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+queryParams:
+  - key: view
+    value: ""
+    disabled: true
+  - key: subjectId
+    value: ""
+    disabled: true
+  - key: before
+    value: ""
+    disabled: true
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));
+    language: text/javascript
+order: 1000

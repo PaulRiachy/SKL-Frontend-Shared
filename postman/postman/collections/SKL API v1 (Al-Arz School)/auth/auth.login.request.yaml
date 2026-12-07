@@ -1,0 +1,39 @@
+$kind: http-request
+description: POST /auth/login
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{demoEmail}}",
+      "password": "{{demoPassword}}",
+      "device": {
+        "pushToken": "",
+        "platform": "android",
+        "locale": "en"
+      }
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('has the required keys', () => {
+        const json = pm.response.json();
+        ["accessToken","expiresIn","refreshToken","user"].forEach(k => pm.expect(json).to.have.property(k));
+      });
+      if (pm.response.code === 200) {
+        const json = pm.response.json();
+        pm.collectionVariables.set('accessToken', json.accessToken);
+        pm.collectionVariables.set('refreshToken', json.refreshToken);
+        pm.collectionVariables.set('accessTokenExpiresAt', String(Date.now() + (json.expiresIn - 30) * 1000));
+      }
+    language: text/javascript
+examples: ./.resources/auth.login.resources/examples
+order: 1000

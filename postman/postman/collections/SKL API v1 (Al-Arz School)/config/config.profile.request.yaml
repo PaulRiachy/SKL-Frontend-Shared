@@ -1,0 +1,18 @@
+$kind: http-request
+description: GET /me/profile
+url: "{{baseUrl}}/me/profile"
+method: GET
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('has the required keys', () => {
+        const json = pm.response.json();
+        ["userId","fullName","displayName","email","phone","roles","schoolName","children"].forEach(k => pm.expect(json).to.have.property(k));
+      });
+    language: text/javascript
+examples: ./.resources/config.profile.resources/examples
+order: 3000

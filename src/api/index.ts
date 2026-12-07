@@ -47,3 +47,6 @@ export type { MockHandler, MockRequest, MockResult } from './transport/mock';
 export type * from './types/common';
 export type * from './types/auth';
 export type * from './types/files';
+export type * from './types/config';
+export type * from './types/home';
+export type * from './types/help';

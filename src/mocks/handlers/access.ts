@@ -1,0 +1,38 @@
+// Who may see which student (spec §2 resource rules): a student sees themself, a parent their linked
+// children (403 NOT_LINKED otherwise). Teachers use class-based endpoints, not these.
+import { problem } from '../../api/transport/mockRegistry';
+import type { MockResult } from '../../api/transport/mockRegistry';
+import type { Locale } from '../../api/types/common';
+import { db, find } from '../db';
+import type { SeedStudent, SeedUser } from '../seed/types';
+
+export type StudentAccess = { ok: true; student: SeedStudent } | { ok: false; error: MockResult<never> };
+
+export function accessStudent(user: SeedUser, studentId: string | undefined): StudentAccess {
+  const student = studentId ? find.student(studentId) : undefined;
+  const allowed =
+    !!student &&
+    ((user.roles.includes('student') && user.studentId === student.id) ||
+      (user.roles.includes('parent') &&
+        db.guardianLinks.some(l => l.parentUserId === user.id && l.studentId === student.id)));
+  if (!student || !allowed) {
+    return { ok: false, error: problem(403, 'NOT_LINKED', 'This student is not linked to your account') };
+  }
+  return { ok: true, student };
+}
+
+const LOCALES: readonly Locale[] = ['en', 'fr', 'ar'];
+
+/** From `locale` (query) or Accept-Language ("fr", "fr-LB", "ar;q=0.9"), default en. */
+export function localeOf(headers: Record<string, string>, explicit?: unknown): Locale {
+  const raw = String(explicit ?? headers['accept-language'] ?? 'en')
+    .split(',')[0]
+    .split(/[-;_]/)[0]
+    .trim()
+    .toLowerCase();
+  return (LOCALES as readonly string[]).includes(raw) ? (raw as Locale) : 'en';
+}
+
+export function isLocale(value: unknown): value is Locale {
+  return (LOCALES as readonly unknown[]).includes(value);
+}

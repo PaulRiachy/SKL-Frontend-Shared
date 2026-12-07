@@ -4,6 +4,7 @@
 import type { AnyEndpoint, PathValue, QueryValue } from './def';
 import { endpoints } from './endpoints';
 import type { EndpointModule } from './endpoints';
+import type { Role } from './types/common';
 
 export type QueryKey = readonly unknown[];
 
@@ -35,6 +36,25 @@ const roots = Object.fromEntries(
 
 export const qk = {
   ...roots,
+  config: {
+    ...roots.config,
+    /** Per role and locale; the ETag store keeps the 304 path cheap. */
+    cms: (role: Role, locale: string) => keyFor(endpoints.config.cms, { query: { role, locale } }),
+    /** Students and teachers: no studentId. Parents: one key per child. */
+    badges: (studentId?: string) => keyFor(endpoints.config.badges, { query: { studentId } }),
+    profile: () => keyFor(endpoints.config.profile),
+    preferences: () => keyFor(endpoints.config.preferences),
+    children: () => keyFor(endpoints.config.children),
+  },
+  home: {
+    ...roots.home,
+    student: (studentId: string) => keyFor(endpoints.home.student, { path: { studentId } }),
+    teacher: (date?: string) => keyFor(endpoints.home.teacher, { query: { date } }),
+  },
+  help: {
+    ...roots.help,
+    get: (locale: string) => [...keyFor(endpoints.help.get), locale] as const,
+  },
   files: {
     ...roots.files,
     /** Signed download link for one file (api/files.ts). */

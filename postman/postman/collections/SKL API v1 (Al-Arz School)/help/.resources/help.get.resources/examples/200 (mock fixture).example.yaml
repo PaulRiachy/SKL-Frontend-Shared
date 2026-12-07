@@ -1,0 +1,58 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/help"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "school": {
+          "name": "Al-Arz School",
+          "location": "Achrafieh, Beirut",
+          "officeHours": [
+            "Mon–Fri 07:30–14:30"
+          ],
+          "phone": "+9611200450",
+          "email": "info@alarz.edu.lb"
+        },
+        "faqs": [
+          {
+            "id": "pay-fees",
+            "question": "How do I pay tuition and bus fees?",
+            "answer": "Open Fees & payments and pay by card, bank transfer, OMT or Whish Money — or in cash at the Finance Office (Mon–Fri 07:30–14:00). Amounts are in USD and every payment gets a receipt.",
+            "sortOrder": 1
+          },
+          {
+            "id": "report-absence",
+            "question": "How do I report an absence or late arrival?",
+            "answer": "Message the Administration before 08:00, or open Attendance and tap “Add reason”. Absences of more than two days need a medical report handed to the school nurse.",
+            "sortOrder": 2
+          },
+          {
+            "id": "brevet-registration",
+            "question": "When and how is Brevet registration done?",
+            "answer": "The school registers all EB9 students for the official Brevet exams with the Ministry of Education (MEHE). The Registrar will ask for an individual civil registry extract (إخراج قيد) and two passport photos — the deadline is announced in School news.",
+            "sortOrder": 3
+          },
+          {
+            "id": "cant-log-in",
+            "question": "I can't log in to the app",
+            "answer": "Use the email address you gave the school at registration and tap “Forgot?” on the sign-in screen. If it still doesn't work, contact the IT office at it@alarz.edu.lb.",
+            "sortOrder": 4
+          }
+        ],
+        "supportCategories": [
+          "account",
+          "technical",
+          "other"
+        ]
+      }
+order: 1000

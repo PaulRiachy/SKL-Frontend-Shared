@@ -1,0 +1,24 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/files/{{fileId}}"
+  method: GET
+  headers:
+    Accept: application/json
+    Accept-Language: "{{locale}}"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "url": "https://files.example/hw.pdf",
+        "expiresAt": "2026-11-16T07:51:00.000Z",
+        "contentType": "application/pdf",
+        "name": "hw.pdf",
+        "sizeBytes": 245000,
+        "captionsUrl": null
+      }
+order: 1000

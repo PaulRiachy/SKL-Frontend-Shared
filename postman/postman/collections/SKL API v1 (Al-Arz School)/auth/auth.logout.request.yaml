@@ -1,0 +1,20 @@
+$kind: http-request
+description: POST /auth/logout
+url: "{{baseUrl}}/auth/logout"
+method: POST
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{refreshToken}}"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 204', () => pm.response.to.have.status(204));
+    language: text/javascript
+examples: ./.resources/auth.logout.resources/examples
+order: 3000

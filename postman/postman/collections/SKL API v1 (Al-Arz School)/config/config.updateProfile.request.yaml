@@ -1,0 +1,25 @@
+$kind: http-request
+description: PATCH /me/profile
+url: "{{baseUrl}}/me/profile"
+method: PATCH
+headers:
+  Accept: application/json
+  Accept-Language: "{{locale}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "phone": "+961 3 445 908"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('has the required keys', () => {
+        const json = pm.response.json();
+        ["fullName","email","phone"].forEach(k => pm.expect(json).to.have.property(k));
+      });
+    language: text/javascript
+examples: ./.resources/config.updateProfile.resources/examples
+order: 4000

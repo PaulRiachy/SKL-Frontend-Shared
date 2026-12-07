@@ -14,6 +14,7 @@ import { httpTransport } from './transport/http';
 import { mockTransport } from './transport/mock';
 import type { Transport, TransportRequest, TransportResponse } from './transport/types';
 import { apiMode } from '../utils/env';
+import { currentLanguage } from '../i18n';
 
 export interface ApiConfig {
   /** Default request timeout (ms). */
@@ -21,6 +22,8 @@ export interface ApiConfig {
   /** Timeout for the shared refresh request (never cancelled by a caller). */
   refreshTimeoutMs: number;
   etagStore: EtagStore;
+  /** Sent as Accept-Language on every request (help, push text…). Default: the app language. */
+  acceptLanguage: () => string | undefined;
   /** Tests: override the transports. */
   transports: { http: Transport; mock: Transport };
 }
@@ -29,6 +32,7 @@ const defaultConfig = (): ApiConfig => ({
   timeoutMs: 20_000,
   refreshTimeoutMs: 15_000,
   etagStore: createMemoryEtagStore(),
+  acceptLanguage: currentLanguage,
   transports: { http: httpTransport, mock: mockTransport },
 });
 
@@ -136,6 +140,10 @@ async function execute(entry: AnyEndpoint, args: RuntimeArgs): Promise<unknown> 
 
   const send = (token: string | null) => {
     const headers: Record<string, string> = { Accept: 'application/json' };
+    const language = config.acceptLanguage();
+    if (language) {
+      headers['Accept-Language'] = language;
+    }
     if (body !== undefined && !entry.multipart) {
       headers['Content-Type'] = 'application/json';
     }

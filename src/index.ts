@@ -18,5 +18,11 @@ export type { ApiMode, MockScenario } from './utils/env';
 export * from './api';
 export { useNow, currentNow } from './hooks/useNow';
 export { mockClock, MOCK_NOW_ISO } from './mocks/clock';
+// Mock backend (C07): installMocks() at app start unless API_MODE is live.
+export { installMocks, setMockScenario, MOCK_SCENARIOS, DEMO_LOGINS } from './mocks';
+// Feature hooks (C07): config, home, help.
+export * from './features/config/api';
+export * from './features/home/api';
+export * from './features/help/api';
 // Temporary (C04), removed in C08.
 export { ThemeGallery } from './dev/ThemeGallery';
