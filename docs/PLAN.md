@@ -132,7 +132,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
 
 ## Phase 2: Component library (shared; each one has a story and a render test, P1→P2)
 
-### C10: Primitives `[ ]`
+### C10: Primitives `[x]`
 Text (done in C04, review it), Button (C13), IconButton (C03), TextField (C14), TextArea (C15), Card (C33), ListGroup/ListRow (C31), StatusBadge (C29, fixed status→tone map), SubjectAvatar (C30), Checkbox (C17), Toggle (C18, optimistic API).
 
 ### C11: Layout, overlays and feedback `[ ]`

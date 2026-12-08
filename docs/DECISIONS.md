@@ -245,3 +245,17 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Story decorator | Shared `dev/StoryDecorator.tsx`: the app providers + a pinned Light/Dark and EN/FR/AR bar. AR uses the real `setLanguage` restart, so RTL is the native direction. The choice is the device pref (MMKV), shared with the app. |
 
 **Why.** A later chat might put Detox globals back (breaking Jest's `expect` types), inline `STORYBOOK_ENABLED` with Babel (stale-cache surprises), fake RTL in stories with `direction: 'rtl'`, or read launch args after i18n/auth have already used the stored state.
+
+## ADR-015: Primitives: readable status colours, subject code colour, haptics (2026-12-08)
+**Decision.** C10 settles the contrast gaps ADR-009 left open for StatusBadge and SubjectAvatar, and picks the haptics library. Designers had no input yet. Revisit when Figma Variables arrive.
+| Topic | Choice |
+|---|---|
+| Badge text (C29) | New `successOn / warningOn / dangerOn / infoOn` tokens: the status hue, HSL lightness stepped down (light) or up (dark) until ≥ 4.5:1 on its `…Soft` tint. Light: #187B43 #9A5D14 #C92C2C #1C6CB4. Dark: success and warning keep their colour (already ≥ 4.9), danger #F17878, info #61A6E7. The `…Soft` fills and the status colours themselves are unchanged. |
+| Neutral tone | `neutralSoft` = `textMuted` at 12 % (light) / 18 % (dark) over `surface`; `neutralOn` ≥ 4.5:1 on it. Used for `submitted`. |
+| Subject code (C30) | `onSubjectFor(color)` returns white or `onSubjectDark` #0F1417, whichever contrasts more. Hi, PE, Ph, M and Bi get dark text; all reach ≥ 4.5:1 except **En #6366F1 (4.47:1 with white)**, accepted. |
+| Header icon fill | `translucentOnAccent` = `onAccent` at 18 % (prototype `rgba(255,255,255,.18)`). |
+| Sizes | Blueprint wins over the prototype: button 56 / radius 16, badge radius 8, icon button 44 (prototype 42). Other sizes come from the prototype CSS and live in `layout` (tokens.ts). |
+| Haptics | `react-native-haptic-feedback` 3.0.0 (native; shared peer, each app installs it), only through `utils/haptics.ts` (`light()`, `error()`). Jest mocks it in `jest.setup.js`. |
+| Text weight | `Text` takes `weight` (400–800) to pick the font file, so bold body/caption needs no raw font names. |
+
+**Why.** A badge or subject code under 4.5:1 fails the component definition of done (Blueprint §1.7), and every Phase 3 screen uses these two components. Fixing the text tone, not the fills, keeps the blueprint's look.

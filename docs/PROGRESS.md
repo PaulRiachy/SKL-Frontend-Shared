@@ -4,24 +4,26 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C10 Primitives
-- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
+- **Next card:** C11 Layout, overlays and feedback
+- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. C10 primitives (Button, IconButton, TextField, TextArea, Card, ListGroup/ListRow, StatusBadge, SubjectAvatar, Checkbox, Toggle) are exported from `@skl/shared` and shown in Storybook. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
 
 ## Next (after the current card)
-C11 layout/overlays/feedback → C12 navigation and home components → C13 Student access, home and notifications
+C12 navigation and home components → C13 Student access, home and notifications (switch SignIn to TextField/Button there)
 
 ## Blockers / open questions
 - ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
 - O-3: payment gateway not chosen. Checkout uses a stub (C26).
 - O-1: teacher exam answers have no data source. Grading shows "not ready" (C37).
-- Contrast gaps in blueprint/prototype colours (ADR-009): light `textMuted`/`bg` 4.27:1, status on Soft 3.0–4.4:1, parent accent/accentSoft 2.9:1, white on Hi/PE/Ph subjects 2.1–2.8:1. Ask design before StatusBadge and SubjectAvatar.
+- Contrast (ADR-009/015): badge text and subject codes are fixed in C10 by new `…On` tokens and `onSubjectFor()` (ADR-015, confirm with design). Still open: light `textMuted`/`bg` 4.27:1, parent accent/accentSoft 2.9:1, En subject code 4.47:1.
+- Phone field in Arabic: `writingDirection: 'ltr'` is iOS-only. Check on Android that a `+961 …` value keeps the `+` on the left (C14 Edit profile at the latest).
+- Review the AR/FR wording of the C10 `common.*` strings (showPassword, hidePassword, readOnly, required, optional, charCount, badgeCount, saving).
+- Detox: after the emulator run, Jest printed "did not exit one second after the test run" (tests passed). Minor; check with `--detectOpenHandles` some time.
 - Mention wire values are assumed (`excellent | veryGood | good | pass | belowPass`, ADR-010). Confirm with the backend when grades endpoints land (C2x).
 - Assumed shapes to confirm with the backend (ADR-012): cms `sidebar` groups, `help.officeHours: string[]`, the parent-home `forChild`/`recentActivity` item fields, and our auth error codes.
 - Auth error codes are our proposal (ADR-012/013): the spec gives login statuses only. `loginErrorKey()` maps a bare 401/403 so sign-in reads right either way. Confirm the codes with the backend.
 - `PUT /me/devices` is not re-sent when the language changes (spec #7) → C39 with push.
 - Review the AR/FR wording of `errors.FILE_TOO_LARGE` / `errors.FILE_TYPE_NOT_ALLOWED` (C06) and of the C08 `auth.*`, `drawer.*` and auth `errors.*` strings.
 - Storybook mode: Storybook's own status-bar strip stays white in dark mode (its UI, not ours). Minor.
-- Detox on the emulator: the Arabic flow (added late in C09) has only run on the phone; the other 4 flows passed 3× on emulator-5554.
 - Server errors without a known code show a generic message: 409 and 402 (payment declined, C26) need their own `errors.*` keys in those cards. (423 → `ACCOUNT_LOCKED` since C08.)
 
 ## State snapshot
@@ -30,8 +32,8 @@ C11 layout/overlays/feedback → C12 navigation and home components → C13 Stud
 | Planning docs | done (C01) |
 | Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
 | Shared foundation (theme, i18n, API, mocks, auth, nav) | done: theme (C04), i18n/RTL/dates (C05), API core (C06), mock backend (C07), auth + session + navigation shell (C08: Keychain session, AuthProvider, roleGate, AppRoot, RootNavigator, AuthStack, createRoleDrawer). Test harness (C09: RNTL + `renderWithProviders`, Detox launch args, Storybook decorator) |
-| Component library | 0 / 67 (primitives `Text` and `Icon` aren't catalogue components) |
-| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. typecheck, lint and 297 Jest tests are green |
+| Component library | 10 / 67 catalogue entries (C03 C13 C14 C15 C17 C18 C29 C30 C31 C33), each with a story and a render test. Plus `Text` (now with `weight`) and `Icon` |
+| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. C10: `react-native-haptic-feedback` installed + Jest mock. typecheck, lint and 341 Jest tests are green; Detox 5/5 on emulator and phone |
 | Parent app | not scaffolded |
 | Teacher app | not scaffolded |
 | Endpoints registered / mocked / live | 112 / 19 / 0 (fully typed: 23; the rest carry `// TODO types: C<nn>`) |
@@ -39,6 +41,16 @@ C11 layout/overlays/feedback → C12 navigation and home components → C13 Stud
 ---
 
 ## Log (newest first)
+
+### 2026-12-08: C10 Primitives
+- **Done (shared):** `components/primitives/` Button, IconButton, TextField (+ internal FieldShell), TextArea, Card, StatusBadge (`statusTone` fixed map), SubjectAvatar, Checkbox, Toggle (optimistic, flips back + `onError`); `components/data-display/` ListRow, ListGroup. Each has a story and an RNTL test. `usePressFeedback` (scale, opacity under reduce motion), `utils/haptics.ts`, `theme/contrast.ts`, `dev/StoryLayout.tsx` (token-only story layout).
+- **Theme:** `…On` text tones, `neutralSoft/On`, `translucentOnAccent`, `onSubjectFor()`/`onSubjectDark`, size tokens in `layout` (button 56, input 52, avatar 32/40/48, toggle, badge…). Text gets `weight`. Icons lock/eye/eye-off. `common.*` strings ×3 languages.
+- **App (Student):** `react-native-haptic-feedback` 3.0.0 + Jest mock; rebuilt for phone and emulator.
+- **Reviews:** an Explore subagent got prototype sizes; design-auditor found 1 blocking issue (a ListRow with a trailing Toggle hid the switch from TalkBack), fixed with a test. 10 non-blocking items fixed (font scaling, Card label typing, spoken "required", counter isoLTR…).
+- **Verified:** typecheck, lint 0/0, Jest 341/341 (+44). Detox 5/5 on phone `RRCWA00ENVP` and on emulator-5554 (the Arabic flow now also passes on the emulator). Stories checked by the user in Storybook.
+- **Decisions:** ADR-015 (on-soft tokens, subject code colour, blueprint sizes win, haptics lib, Text weight).
+- **Open:** phone `+` in Arabic on Android; AR/FR string review; story demo copy is English only (components take strings as props; screen copy and data are localised in the feature cards).
+- **Next:** C11 Layout, overlays and feedback.
 
 ### 2026-12-08: C09 Test harness and Storybook
 - **Done (shared):** `test-utils/renderWithProviders.tsx` (RNTL 14, async; role/language/appearance/rtl/navigation); `dev/launchArgs.ts` (Detox `mockScenario`, `resetDb` = db + Keychain + `skl.user` + language/appearance prefs, `language`; LogBox silenced on Detox launches; ignored in live), `AuthProvider` boot awaits `launchArgsReady()`; `dev/StoryDecorator.tsx` (providers + Light/Dark + EN/FR/AR bar, AR = real RTL restart); Text/Icon stories; Text/Icon tests ported to RNTL; new peers (launch-arguments, RNTL, test-renderer, storybook).

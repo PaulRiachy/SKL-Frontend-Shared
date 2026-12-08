@@ -143,7 +143,7 @@ AppRoot
 ## 12. Stack (ADR-004). Versions are pinned in C03 to the latest stable releases.
 RN CLI + TypeScript (strict) · React Navigation 7 · TanStack Query 5 · react-native-mmkv · react-native-keychain ·
 i18next/react-i18next · react-hook-form + zod · @gorhom/bottom-sheet · reanimated · gesture-handler ·
-react-native-svg + lucide-react-native · react-native-config · date-fns + date-fns-tz · @microsoft/signalr ·
+react-native-svg + lucide-react-native · react-native-haptic-feedback (C10, via utils/haptics.ts) · react-native-config · date-fns + date-fns-tz · @microsoft/signalr ·
 @react-native-firebase/messaging + notifee · react-native-pdf · react-native-video · react-native-blob-util ·
 react-native-calendar-events · signature canvas · image/document picker · image compressor ·
 Storybook RN · Jest + React Native Testing Library · Detox · ESLint + Prettier.
