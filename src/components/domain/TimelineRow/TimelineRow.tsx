@@ -6,6 +6,10 @@
 // `highlight` (home "Now" card, prototype S home + user design 2026-12-08): accent border, a caps tag
 // "NOW · PERIOD 2" (or "NEXT · PERIOD 4") with "ends 09:30" / "starts 10:40" at the end, then the
 // subject avatar, the subject and "Room 204 · Ms. Khoury". No time column.
+// `timeOutside` (Timetable #06, prototype S `timetable` + user design 2026-12-08): the time column ("07:50"
+// over "P1") sits outside the card, on the start side; the card holds the avatar, subject, "Room · teacher"
+// and, at the end, a small "Now" tag or a small "Join" pill. Past rows dim their content; the card stays solid.
+// Join is always a small accent pill (user review): a full Button was too heavy in a list row.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,10 +17,10 @@ import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatTime } from '../../../utils/dates';
-import { Button } from '../../primitives/Button';
 import { StatusBadge } from '../../primitives/StatusBadge';
 import { SubjectAvatar } from '../../primitives/SubjectAvatar';
 import { Text } from '../../primitives/Text';
+import { usePressFeedback } from '../../primitives/usePressFeedback';
 
 export interface TimelineRowProps {
   /** Bell time 'HH:mm'. */
@@ -32,6 +36,8 @@ export interface TimelineRowProps {
   /** Teacher (students/parents) or class (teachers). */
   person?: string;
   now?: boolean;
+  /** Timetable layout: the time column outside the card, Now / Join at the card's end. */
+  timeOutside?: boolean;
   /** Home card layout: 'now' (running) or 'next' (the next lesson today). Wins over `now`. */
   highlight?: 'now' | 'next';
   past?: boolean;
@@ -51,6 +57,7 @@ export function TimelineRow({
   room,
   person,
   now = false,
+  timeOutside = false,
   highlight,
   past = false,
   joinUrl,
@@ -122,9 +129,7 @@ export function TimelineRow({
           ) : null}
         </View>
         {joinUrl && onJoin ? (
-          <Button
-            label={t('timeline.join')}
-            fullWidth={false}
+          <JoinPill
             onPress={() => onJoin(joinUrl)}
             testID={`${testID}.join`}
             accessibilityLabel={t('timeline.joinLabel', { subject })}
@@ -134,7 +139,63 @@ export function TimelineRow({
     </View>
   ) : null;
 
-  const body = highlighted ?? (
+  // Past (timetable): dim the content only. Opacity on the elevated card itself renders as grey blocks on
+  // Android in light mode (the shadow shows through), so the card stays solid.
+  const dim = past ? { opacity: theme.layout.disabledOpacity } : null;
+  const timeline = timeOutside ? (
+    <View style={[styles.row, styles.stretch, { gap: theme.space[3] }]}>
+      <View style={[styles.time, styles.center, { width: theme.layout.timeColumn }, dim]}>
+        <Text variant="bodySmall" weight={800} tabular>
+          {time}
+        </Text>
+        <Text variant="caption" color="textMuted">
+          {periodLabel}
+        </Text>
+      </View>
+      <View
+        style={[
+          styles.row,
+          styles.grow,
+          {
+            gap: theme.space[3],
+            minHeight: theme.layout.listRowMinHeight,
+            paddingVertical: theme.space[3],
+            paddingHorizontal: theme.space[3],
+            borderRadius: theme.radius.button,
+            backgroundColor: theme.colors.surface,
+            borderWidth: now ? theme.layout.focusBorder : theme.layout.hairline,
+            borderColor: now ? theme.colors.accent : theme.colors.border,
+          },
+          theme.elevation.card,
+        ]}
+      >
+        <View style={dim}>
+          <SubjectAvatar code={code} color={color} size={40} accessibilityLabel={subject} />
+        </View>
+        <View style={[styles.grow, dim]}>
+          <Text variant="body" weight={700} numberOfLines={2}>
+            {subject}
+          </Text>
+          {detail ? (
+            <Text variant="caption" color="textMuted" numberOfLines={2}>
+              {detail}
+            </Text>
+          ) : null}
+        </View>
+        {now ? (
+          <AccentTag label={t('timeline.now')} testID={`${testID}.now`} />
+        ) : joinUrl && onJoin ? (
+          <JoinPill
+            onPress={() => onJoin(joinUrl)}
+            testID={`${testID}.join`}
+            accessibilityLabel={t('timeline.joinLabel', { subject })}
+          />
+        ) : null}
+      </View>
+    </View>
+  ) : null;
+
+  const body = highlighted ?? timeline ?? (
     <View
       style={[
         styles.row,
@@ -181,13 +242,11 @@ export function TimelineRow({
         ) : null}
       </View>
       {joinUrl && onJoin ? (
-        <Button
-          label={t('timeline.join')}
-          fullWidth={false}
-          onPress={() => onJoin(joinUrl)}
-          testID={`${testID}.join`}
-          accessibilityLabel={t('timeline.joinLabel', { subject })}
-        />
+        <JoinPill
+            onPress={() => onJoin(joinUrl)}
+            testID={`${testID}.join`}
+            accessibilityLabel={t('timeline.joinLabel', { subject })}
+          />
       ) : null}
     </View>
   );
@@ -212,8 +271,61 @@ export function TimelineRow({
   );
 }
 
+/** Small accent pill (prototype `.tag.a`): Now. */
+function AccentTag({ label, testID }: { label: string; testID?: string }) {
+  const theme = useTheme();
+  return (
+    <View
+      testID={testID}
+      style={{
+        paddingHorizontal: theme.space[2],
+        paddingVertical: theme.space[1] / 2,
+        borderRadius: theme.radius.pill,
+        backgroundColor: theme.colors.accentSoft,
+      }}
+    >
+      <Text variant="caption" weight={700} color="accent">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Small Join pill (prototype `.tag.a` "Join"); hitSlop keeps the 44 pt target. */
+function JoinPill({ onPress, accessibilityLabel, testID }: { onPress: () => void; accessibilityLabel: string; testID: string }) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const pressFeedback = usePressFeedback();
+  const slop = (theme.layout.minTouch - theme.layout.statusBadge.M) / 2;
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      hitSlop={{ top: slop, bottom: slop, left: theme.space[2], right: theme.space[2] }}
+      style={({ pressed }) => [
+        styles.center,
+        {
+          minHeight: theme.layout.statusBadge.M,
+          paddingHorizontal: theme.space[3],
+          borderRadius: theme.radius.pill,
+          backgroundColor: theme.colors.accentSoft,
+        },
+        pressFeedback(pressed),
+      ]}
+    >
+      <Text variant="caption" weight={700} color="accent">
+        {t('timeline.join')}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  stretch: { alignItems: 'stretch' },
+  center: { alignItems: 'center', justifyContent: 'center' },
   inline: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   time: { alignItems: 'center' },
   grow: { flex: 1 },

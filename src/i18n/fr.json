@@ -227,5 +227,45 @@
     "emptyTitle": "Aucune notification",
     "emptyBody": "Les nouvelles notes, les devoirs et les actualités de l'école apparaîtront ici.",
     "cantOpen": "Celle-ci ne s'ouvre pas encore dans l'application."
+  },
+  "timetable": {
+    "title": "Emploi du temps",
+    "dayLine": "{{day}} · {{range}}",
+    "onlineClass": "Cours en ligne",
+    "joining": "Connexion au cours en ligne…",
+    "joinFailed": "Impossible d’ouvrir le lien du cours.",
+    "noClassesTitle": "Pas de cours ce jour-là",
+    "noClassesBody": "Choisissez un autre jour pour voir ses cours.",
+    "weekEmptyTitle": "Pas encore d’emploi du temps",
+    "weekEmptyBody": "Votre emploi du temps s’affichera ici dès que l’école le publiera.",
+    "openCalendar": "Ouvrir le calendrier",
+    "days": "Jour de la semaine",
+    "break": "Récréation"
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "upcoming": "À venir",
+    "thisMonth": "Événements du mois",
+    "showAll": "Tout afficher",
+    "showAllLabel": "Afficher tous les événements",
+    "noEventsOn": "Aucun événement le {{day}}",
+    "noUpcoming": "Aucun événement à venir",
+    "noEventsMonth": "Aucun événement ce mois-ci",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "weekInitials": "LMMJVSD",
+    "dayEvents": "événements : {{count}}",
+    "openHomework": "Ouvre le devoir",
+    "openExams": "Ouvre le calendrier des examens",
+    "type": {
+      "deadline": "Échéance",
+      "exam": "Examen",
+      "event": "Événement",
+      "meeting": "Réunion",
+      "meetingBooked": "Rendez-vous réservé",
+      "holiday": "Congé",
+      "feeDue": "Frais à régler",
+      "invigilation": "Surveillance"
+    }
   }
 }

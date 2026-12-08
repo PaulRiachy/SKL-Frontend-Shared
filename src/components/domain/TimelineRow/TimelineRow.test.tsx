@@ -44,3 +44,20 @@ it('highlight next: starts at', async () => {
   expect(screen.getByTestId('home.now.tag')).toHaveTextContent('Ensuite · Période 3');
   expect(screen.getByTestId('home.now.when')).toHaveTextContent('début à 09:30');
 });
+
+it('timeOutside (timetable): time column, a small Now tag, no "ends" line', async () => {
+  await renderWithProviders(<TimelineRow {...base} timeOutside now testID="tt.row" />);
+  expect(screen.getByTestId('tt.row.now')).toHaveTextContent('Now');
+  expect(screen.getByText('09:30')).toBeOnTheScreen();
+  expect(screen.getByText('P3')).toBeOnTheScreen();
+  expect(screen.queryByText('ends 10:20')).toBeNull();
+  expect(screen.getByText('Room 112 · Ms. Zein')).toBeOnTheScreen();
+});
+
+it('timeOutside: the small Join pill opens the link', async () => {
+  const onJoin = jest.fn();
+  await renderWithProviders(<TimelineRow {...base} timeOutside joinUrl="https://meet/x" onJoin={onJoin} testID="tt.row" />);
+  await fireEvent.press(screen.getByTestId('tt.row.join'));
+  expect(onJoin).toHaveBeenCalledWith('https://meet/x');
+  expect(screen.getByLabelText('Join the online English lesson')).toBeOnTheScreen();
+});

@@ -227,5 +227,45 @@
     "emptyTitle": "لا إشعارات بعد",
     "emptyBody": "ستظهر هنا العلامات الجديدة والفروض وأخبار المدرسة.",
     "cantOpen": "لا يمكن فتح هذا الإشعار في التطبيق بعد."
+  },
+  "timetable": {
+    "title": "البرنامج الأسبوعي",
+    "dayLine": "{{day}} · {{range}}",
+    "onlineClass": "حصة عن بُعد",
+    "joining": "جارٍ الانضمام إلى الحصة عن بُعد…",
+    "joinFailed": "تعذّر فتح رابط الحصة.",
+    "noClassesTitle": "لا حصص في هذا اليوم",
+    "noClassesBody": "اختر يومًا آخر لعرض حصصه.",
+    "weekEmptyTitle": "لا يوجد برنامج بعد",
+    "weekEmptyBody": "سيظهر برنامجك هنا عندما تنشره المدرسة.",
+    "openCalendar": "فتح الروزنامة",
+    "days": "يوم الأسبوع",
+    "break": "استراحة"
+  },
+  "calendar": {
+    "title": "الروزنامة",
+    "upcoming": "القادم",
+    "thisMonth": "أحداث هذا الشهر",
+    "showAll": "عرض الكل",
+    "showAllLabel": "عرض كل الأحداث",
+    "noEventsOn": "لا أحداث في {{day}}",
+    "noUpcoming": "لا أحداث قادمة",
+    "noEventsMonth": "لا أحداث هذا الشهر",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "weekInitials": "نثرخجسح",
+    "dayEvents": "الأحداث: {{count}}",
+    "openHomework": "يفتح الواجب",
+    "openExams": "يفتح برنامج الامتحانات",
+    "type": {
+      "deadline": "موعد تسليم",
+      "exam": "امتحان",
+      "event": "نشاط",
+      "meeting": "اجتماع",
+      "meetingBooked": "موعد محجوز",
+      "holiday": "عطلة",
+      "feeDue": "رسوم مستحقة",
+      "invigilation": "مراقبة"
+    }
   }
 }

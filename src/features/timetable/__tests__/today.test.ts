@@ -44,3 +44,20 @@ describe('splitToday', () => {
     expect(splitToday([], '09:00').hasLessons).toBe(false);
   });
 });
+
+describe('C14 helpers', () => {
+  const { lessonStatusAt, schoolWeekStart } = require('../today') as typeof import('../today');
+  it('lessonStatusAt: past, now (start inclusive, end exclusive), upcoming', () => {
+    const l = { start: '08:40', end: '09:30' };
+    expect(lessonStatusAt(l, '08:39')).toBe('upcoming');
+    expect(lessonStatusAt(l, '08:40')).toBe('now');
+    expect(lessonStatusAt(l, '09:29')).toBe('now');
+    expect(lessonStatusAt(l, '09:30')).toBe('past');
+  });
+  it('schoolWeekStart: this Monday on school days, next Monday at the weekend', () => {
+    expect(schoolWeekStart('2026-11-16')).toBe('2026-11-16');
+    expect(schoolWeekStart('2026-11-20')).toBe('2026-11-16');
+    expect(schoolWeekStart('2026-11-21')).toBe('2026-11-23');
+    expect(schoolWeekStart('2026-11-22')).toBe('2026-11-23');
+  });
+});

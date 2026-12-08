@@ -7,6 +7,8 @@
 import React, { useCallback, useState } from 'react';
 import {
   FlatList,
+  I18nManager,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -123,6 +125,11 @@ function Tile({ item, width, onPress, testID }: { item: QuickAccessItem; width: 
   );
 }
 
+/** True when the pager offset runs against the reading direction (Android in RTL). */
+export function pagerIsMirrored(): boolean {
+  return I18nManager.isRTL && Platform.OS === 'android';
+}
+
 export function QuickAccessGrid({
   items,
   onPress,
@@ -148,7 +155,10 @@ export function QuickAccessGrid({
       if (width <= 0) {
         return;
       }
-      const next = Math.min(pages.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.x / width)));
+      const raw = Math.min(pages.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.x / width)));
+      // Android measures a horizontal pager's offset from the left edge even in RTL, where page 1 sits on
+      // the right: mirror it so the active dot (dots are laid out RTL too) matches the page shown.
+      const next = pagerIsMirrored() ? pages.length - 1 - raw : raw;
       setPage(prev => (prev === next ? prev : next));
     },
     [width, pages.length],

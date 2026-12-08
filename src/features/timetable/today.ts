@@ -1,7 +1,7 @@
 // "Now" and "Rest of today" (spec #04: from the timetable query; "Now" computed in Asia/Beirut, the
 // spec's allowed exception to "never compute on the phone"). Bell times are compared as 'HH:mm' strings.
 import type { TimetableLesson, TimetableWeek } from '../../api/types/timetable';
-import { formatTime, type SchoolDate } from '../../utils/dates';
+import { addSchoolDays, formatTime, weekdayIndex, weekOf, type SchoolDate } from '../../utils/dates';
 
 export interface TodaySplit {
   /** The lesson running at `now`, if any. */
@@ -35,4 +35,20 @@ export function splitToday(lessons: TimetableLesson[], nowHHmm: string): TodaySp
 
 export function splitTodayAt(week: TimetableWeek | undefined, date: SchoolDate, now: Date): TodaySplit {
   return splitToday(lessonsOn(week, date), formatTime(now));
+}
+
+export type LessonStatus = 'past' | 'now' | 'upcoming';
+
+/** Where a lesson stands at `nowHHmm` (Beirut wall time) on its own day. */
+export function lessonStatusAt(lesson: Pick<TimetableLesson, 'start' | 'end'>, nowHHmm: string): LessonStatus {
+  if (lesson.end <= nowHHmm) {
+    return 'past';
+  }
+  return lesson.start <= nowHHmm ? 'now' : 'upcoming';
+}
+
+/** The Monday of the school week to show: this week, or next week on Saturday and Sunday. */
+export function schoolWeekStart(today: SchoolDate): SchoolDate {
+  const monday = weekOf(today).start;
+  return weekdayIndex(today) >= 5 ? addSchoolDays(monday, 7) : monday;
 }

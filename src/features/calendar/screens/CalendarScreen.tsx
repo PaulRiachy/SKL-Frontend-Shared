@@ -1,0 +1,147 @@
+// #07 Calendar (spec-screens #07, prototype S `calendar` @1958 + calGrid/pickDay @2151).
+// One request per month (the months either side are prefetched). The month grid (C38) shows a dot per item
+// type; tapping a day filters the list under it on the phone ("18 November" + Show all), tapping it again
+// clears it. Without a selected day the list is "Upcoming" (from today on in this month, all of a future
+// month) or "Events this month" for a past month. Rows (C39) with a homework or an exam open that screen.
+// Role-neutral: students pass their studentId, parents (until C24's child switch) get all children with
+// the child's name on each row, teachers their own calendar.
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
+import type { CalendarItem, CalendarRange } from '../../../api/types/calendar';
+import { useAuth } from '../../../auth/AuthProvider';
+import { EventRow } from '../../../components/data-display/EventRow';
+import { MonthCalendar } from '../../../components/data-display/MonthCalendar';
+import { SectionHeader } from '../../../components/data-display/SectionHeader';
+import { Skeleton } from '../../../components/feedback/Skeleton';
+import { Screen } from '../../../components/layout/Screen';
+import { Card } from '../../../components/primitives/Card';
+import { Text } from '../../../components/primitives/Text';
+import { useNow } from '../../../hooks/useNow';
+import { useRole } from '../../../hooks/useRole';
+import { useLanguage } from '../../../i18n/I18nProvider';
+import { useDrawerKeys } from '../../../navigation/drawerKeys';
+import { useTheme } from '../../../theme';
+import { beirutDay, formatDay } from '../../../utils/dates';
+import { useCalendarMonth } from '../api';
+import { addMonths, listFor, monthOf, typesByDate, type MonthKey } from '../month';
+
+/** Where a row leads (drawer keys); none for the other types. */
+function targetOf(item: CalendarItem): { key: string; hint: string } | undefined {
+  if (item.type === 'deadline' && item.homeworkId) {
+    return { key: 'homework', hint: 'calendar.openHomework' };
+  }
+  if (item.type === 'exam') {
+    return { key: 'examTimetable', hint: 'calendar.openExams' };
+  }
+  return undefined;
+}
+
+export function CalendarScreen() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const role = useRole();
+  const { user } = useAuth();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const knownKeys = useDrawerKeys();
+  const now = useNow();
+  const today = beirutDay(now);
+
+  const [month, setMonth] = useState<MonthKey>(() => monthOf(today));
+  const [selected, setSelected] = useState<string | null>(null);
+  const studentId = role === 'student' ? user?.studentId : undefined;
+  const calendar = useCalendarMonth(studentId, month, { asTeacher: role === 'teacher', allChildren: role === 'parent' });
+
+  const changeMonth = (direction: -1 | 1) => {
+    setSelected(null);
+    setMonth(m => addMonths(m, direction));
+  };
+
+  return (
+    <Screen
+      testID="calendar"
+      header={{ title: t('calendar.title') }}
+      query={calendar}
+      skeleton={{ variant: 'card', count: 2 }}
+    >
+      {(data: CalendarRange) => {
+        // keepPreviousData keeps the last month on screen while the next one loads: its items must not
+        // leak into the new month, and "no events" must not be said for a month we don't have yet. Until
+        // it arrives the list shows a skeleton; if it fails, Screen's compact error on top says so.
+        const pending = calendar.isPlaceholderData;
+        const items = pending ? [] : data.items.filter(i => monthOf(i.date) === month);
+        const list = listFor(items, month, today, selected);
+        const heading =
+          list.mode === 'day' && selected
+            ? formatDay(selected, language, 'dayMonth')
+            : t(list.mode === 'month' ? 'calendar.thisMonth' : 'calendar.upcoming');
+        const emptyText =
+          list.mode === 'day' && selected
+            ? t('calendar.noEventsOn', { day: formatDay(selected, language, 'dayMonth') })
+            : t(list.mode === 'month' ? 'calendar.noEventsMonth' : 'calendar.noUpcoming');
+
+        return (
+          <View style={{ gap: theme.space[4] }}>
+            <MonthCalendar
+              testID="calendar.grid"
+              month={month}
+              today={today}
+              eventsByDate={typesByDate(items)}
+              value={selected}
+              onChange={setSelected}
+              onMonthChange={changeMonth}
+            />
+            <View style={{ gap: theme.space[3] }}>
+              <SectionHeader
+                title={heading}
+                testID="calendar.listTitle"
+                action={
+                  list.mode === 'day'
+                    ? {
+                        label: t('calendar.showAll'),
+                        accessibilityLabel: t('calendar.showAllLabel'),
+                        onPress: () => setSelected(null),
+                        testID: 'calendar.showAll',
+                      }
+                    : undefined
+                }
+              />
+              {pending ? (
+                calendar.isError ? null : <Skeleton variant="list" count={3} testID="calendar.listSkeleton" />
+              ) : list.items.length === 0 ? (
+                <Card testID="calendar.empty">
+                  <Text variant="bodySmall" color="textMuted" align="center">
+                    {emptyText}
+                  </Text>
+                </Card>
+              ) : (
+                <View style={{ gap: theme.space[2] }} testID="calendar.list">
+                  {list.items.map((item, i) => {
+                    const target = targetOf(item);
+                    const canOpen = !!target && knownKeys.has(target.key);
+                    return (
+                      <EventRow
+                        key={`${item.date}.${item.type}.${i}`}
+                        testID={`calendar.item.${item.date}.${i}`}
+                        date={item.date}
+                        title={item.title}
+                        type={item.type}
+                        start={item.start}
+                        end={item.end}
+                        subtitle={role === 'parent' ? item.studentFirstName : undefined}
+                        onPress={canOpen && target ? () => navigation.navigate(target.key) : undefined}
+                        accessibilityHint={canOpen && target ? t(target.hint) : undefined}
+                      />
+                    );
+                  })}
+                </View>
+              )}
+            </View>
+          </View>
+        );
+      }}
+    </Screen>
+  );
+}

@@ -1,8 +1,8 @@
-// C13 flows on the mock backend, through the real AppRoot (as shell.test.tsx): sign-in validation and
+// C13 + C14 flows on the mock backend, through the real AppRoot (as shell.test.tsx): sign-in validation and
 // errors, the forgot / reset sheet, Home tiles and cards opening their drawer keys, and a notification tap
 // marking the row read and opening its target. Device behaviour (gestures, RTL) is covered by Detox.
 import React from 'react';
-import { TextInput } from 'react-native';
+import { Linking, TextInput } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import * as Keychain from 'react-native-keychain';
 import { setupMockBackend, waitFor } from '../../mocks/__testutils__/mockApi';
@@ -13,8 +13,10 @@ import { userStorage } from '../../store/mmkv';
 import { AppRoot } from '../../navigation/AppRoot';
 import { createRoleDrawer } from '../../navigation/createRoleDrawer';
 import { createPlaceholderScreen } from '../../navigation/PlaceholderScreen';
+import { CalendarScreen } from '../calendar/screens/CalendarScreen';
 import { StudentHomeScreen } from '../home/screens/StudentHomeScreen';
 import { NotificationsScreen } from '../notifications/screens/NotificationsScreen';
+import { TimetableScreen } from '../timetable/screens/TimetableScreen';
 
 jest.mock('@gorhom/bottom-sheet', () => ({
   ...require('@gorhom/bottom-sheet/mock'),
@@ -29,7 +31,8 @@ const Drawer = createRoleDrawer({
   screens: {
     home: StudentHomeScreen,
     notifications: NotificationsScreen,
-    timetable: createPlaceholderScreen('timetable'),
+    timetable: TimetableScreen,
+    calendar: CalendarScreen,
     grades: createPlaceholderScreen('grades'),
     homework: createPlaceholderScreen('homework'),
     agenda: createPlaceholderScreen('agenda'),
@@ -153,7 +156,7 @@ describe('#04 home', () => {
     });
     await waitFor(() => expect(has('home.quick.tile.timetable')).toBe(true));
     await press('home.quick.tile.timetable');
-    await waitFor(() => expect(has('timetable.placeholder')).toBe(true));
+    await waitFor(() => expect(has('timetable.days')).toBe(true));
   });
 
   it('cards open their module', async () => {
@@ -202,5 +205,120 @@ describe('#05 notifications', () => {
     setMockScenario('empty');
     await press('home.hero.bell');
     await waitFor(() => expect(has('notifications.empty')).toBe(true), 5000);
+  });
+});
+
+describe('#06 timetable', () => {
+  async function openTimetable() {
+    await signInAsStudent();
+    await waitFor(() => expect(has('home.rest.timetable')).toBe(true), 5000);
+    await press('home.rest.timetable');
+    await waitFor(() => expect(has('timetable.row.P1')).toBe(true), 5000);
+  }
+  const row = (id: string) => byId(id).find(n => 'period' in n.props)!.props;
+
+  it('today (Mon 16 Nov, 09:41) is selected: P3 is Now, P1–P2 are past, breaks in place', async () => {
+    await openTimetable();
+    expect(byId('timetable.days.2026-11-16')[0].props.accessibilityState).toEqual({ selected: true });
+    expect(has('timetable.today')).toBe(true);
+    expect(textsOf('timetable.dayLine').join('')).toContain('Mon 16 Nov');
+    expect(row('timetable.row.P3')).toMatchObject({ subject: 'English', now: true, past: false });
+    expect(row('timetable.row.P1')).toMatchObject({ subject: 'Arabic', past: true });
+    expect(row('timetable.row.P2')).toMatchObject({ subject: 'Mathematics', person: 'Ms. Khoury', room: '204', past: true });
+    expect(row('timetable.row.P5')).toMatchObject({ now: false, past: false });
+    expect(has('timetable.break.10:20')).toBe(true);
+    expect(has('timetable.break.12:20')).toBe(true);
+  });
+
+  it('the online lesson (P4) joins through its link', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await openTimetable();
+    expect(row('timetable.row.P4')).toMatchObject({ joinUrl: 'https://meet.alarz.edu.lb/eb9b-bio', room: undefined });
+    await press('timetable.row.P4.join');
+    expect(open).toHaveBeenCalledWith('https://meet.alarz.edu.lb/eb9b-bio');
+  });
+
+  it('a day chip filters on the phone: Tuesday in the prototype order, nothing dimmed', async () => {
+    await openTimetable();
+    await press('timetable.days.2026-11-17');
+    await waitFor(() => expect(row('timetable.row.P1').subject).toBe('Physics & Chemistry'));
+    expect(row('timetable.row.P1').past).toBe(false);
+    expect(row('timetable.row.P7').subject).toBe('Life & Earth Sciences');
+    expect(has('timetable.today')).toBe(false);
+  });
+
+  it('the header calendar button opens #07', async () => {
+    await openTimetable();
+    await press('timetable.calendar');
+    await waitFor(() => expect(has('calendar.grid')).toBe(true), 5000);
+  });
+
+  it('empty scenario: pull to refresh shows the week empty state', async () => {
+    await openTimetable();
+    setMockScenario('empty');
+    await act(async () => {
+      await renderer!.root.findAll(n => typeof n.props.onRefresh === 'function')[0].props.onRefresh();
+    });
+    await waitFor(() => expect(has('timetable.empty')).toBe(true), 5000);
+  });
+});
+
+describe('#07 calendar', () => {
+  async function openCalendar() {
+    await signInAsStudent();
+    await waitFor(() => expect(has('home.rest.timetable')).toBe(true), 5000);
+    await press('home.rest.timetable');
+    await waitFor(() => expect(has('timetable.calendar')).toBe(true), 5000);
+    await press('timetable.calendar');
+    await waitFor(() => expect(has('calendar.list')).toBe(true), 5000);
+  }
+  const listCount = () => byId('calendar.list')[0].findAll(n => typeof n.props.type === 'string' && 'date' in n.props && typeof n.type !== 'string').length;
+
+  it('November: dots and the upcoming list from today', async () => {
+    await openCalendar();
+    expect(textsOf('calendar.grid.title')).toContain('November 2026');
+    expect(has('calendar.grid.dots.2026-11-18')).toBe(true);
+    expect(has('calendar.grid.dots.2026-11-17')).toBe(false);
+    expect(textsOf('calendar.listTitle')).toContain('Upcoming');
+    expect(listCount()).toBe(6);
+  });
+
+  it('tapping a day filters; Show all and a second tap clear it', async () => {
+    await openCalendar();
+    await press('calendar.grid.day.2026-11-18');
+    await waitFor(() => expect(textsOf('calendar.listTitle')).toContain('18 November'));
+    expect(listCount()).toBe(2);
+    await press('calendar.showAll');
+    await waitFor(() => expect(listCount()).toBe(6));
+    await press('calendar.grid.day.2026-11-17');
+    await waitFor(() => expect(has('calendar.empty')).toBe(true));
+    expect(textsOf('calendar.empty')).toContain('No events on 17 November');
+  });
+
+  it('next month loads December', async () => {
+    await openCalendar();
+    await press('calendar.grid.next');
+    await waitFor(() => expect(textsOf('calendar.grid.title')).toContain('December 2026'));
+    await waitFor(() => expect(listCount()).toBe(3));
+    expect(textsOf('calendar.list').join(' ')).toContain('1st term exams end');
+  });
+
+  it('a month not loaded yet never reads as "no events" (offline)', async () => {
+    await openCalendar();
+    setMockScenario('offline');
+    // December was prefetched while online; January was not.
+    await press('calendar.grid.next');
+    await waitFor(() => expect(textsOf('calendar.grid.title')).toContain('December 2026'));
+    await press('calendar.grid.next');
+    await waitFor(() => expect(textsOf('calendar.grid.title')).toContain('January 2027'));
+    expect(has('calendar.empty')).toBe(false);
+    expect(has('calendar.list')).toBe(false);
+    expect(has('calendar.grid.dots.2027-01-01')).toBe(false);
+  });
+
+  it('a deadline opens the homework screen', async () => {
+    await openCalendar();
+    await press('calendar.item.2026-11-18.0');
+    await waitFor(() => expect(has('homework.placeholder')).toBe(true));
   });
 });

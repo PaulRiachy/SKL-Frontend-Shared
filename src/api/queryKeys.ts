@@ -59,6 +59,12 @@ export const qk = {
     week: (studentId: string | undefined, weekOf: string) =>
       keyFor(endpoints.timetable.week, { query: { studentId, weekOf } }),
   },
+  calendar: {
+    ...roots.calendar,
+    /** One month (`from`–`to`); parents may omit studentId (all children), teachers always do. */
+    range: (studentId: string | undefined, from: string, to: string) =>
+      keyFor(endpoints.calendar.range, { query: { studentId, from, to } }),
+  },
   notifications: {
     ...roots.notifications,
     /** The infinite feed (pages are the query's pages, not part of the key). */

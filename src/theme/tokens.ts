@@ -34,6 +34,8 @@ export interface Palette {
   inverseSuccess: string;
   inverseDanger: string;
   inverseInfo: string;
+  /** Calendar meetings (C38 dots, C39 bar and day number): indigo, at least 4.5:1 on surface (ours, ADR-020). */
+  eventMeeting: string;
 }
 
 export const palette: Record<Appearance, Palette> = {
@@ -61,6 +63,7 @@ export const palette: Record<Appearance, Palette> = {
     inverseSuccess: '#3DBE75',
     inverseDanger: '#F06A6A',
     inverseInfo: '#5AA2E6',
+    eventMeeting: '#4F46E5',
   },
   dark: {
     bg: '#0F1417',
@@ -86,6 +89,7 @@ export const palette: Record<Appearance, Palette> = {
     inverseSuccess: '#187B43',
     inverseDanger: '#C92C2C',
     inverseInfo: '#1C6CB4',
+    eventMeeting: '#8F8AF2',
   },
 };
 
@@ -231,4 +235,8 @@ export const layout = {
   drawer: { widthRatio: 0.82, maxWidth: 300 },
   /** DrawerItem count badge (prototype `.dbadge` 20 × 20). */
   drawerBadge: 20,
+  /** MonthCalendar (C38): prototype `.cal-dot` 5 px (rounded up to 6), at most 3 dots per day (ADR-020). */
+  calendar: { dot: 6, maxDots: 3 },
+  /** EventRow (C39): prototype date block 46 wide (rounded to 48), type bar 3 px (rounded to 4 = statusBar). */
+  eventDateBlock: 48,
 } as const;

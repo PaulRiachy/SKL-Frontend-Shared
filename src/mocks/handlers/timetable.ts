@@ -8,7 +8,8 @@ import { withCaller } from '../auth';
 import { db, find } from '../db';
 import { isEmpty } from '../scenarios';
 import { BELLS, BREAKS, CLASS_PATTERNS, DAY_END, DAY_START, ONLINE_LESSONS, SUBJECT_ROOMS } from '../seed/timetable';
-import { accessStudent } from './access';
+import type { Locale } from '../../api/types/common';
+import { accessStudent, localeOf } from './access';
 
 type Weekday = 1 | 2 | 3 | 4 | 5;
 
@@ -58,7 +59,7 @@ function teacherOf(classId: string, code: string): string | undefined {
 }
 
 /** Periods for one weekday, breaks inserted after their period. */
-function dayPeriods(lessonAt: (period: number) => TimetableLesson | null): TimetablePeriod[] {
+function dayPeriods(lessonAt: (period: number) => TimetableLesson | null, locale: Locale): TimetablePeriod[] {
   const out: TimetablePeriod[] = [];
   for (const bell of BELLS) {
     const lesson = lessonAt(bell.period);
@@ -67,7 +68,7 @@ function dayPeriods(lessonAt: (period: number) => TimetableLesson | null): Timet
     }
     const br = BREAKS.find(b => b.afterPeriod === bell.period);
     if (br) {
-      out.push({ type: 'break', label: br.label, start: br.start, end: br.end });
+      out.push({ type: 'break', label: br.label[locale], start: br.start, end: br.end });
     }
   }
   // Drop a trailing break (no lessons after it).
@@ -115,9 +116,10 @@ export function registerTimetableHandlers(): void {
         };
       }
 
+      const locale = localeOf(req.headers);
       const days: TimetableDay[] = ([1, 2, 3, 4, 5] as Weekday[]).map(weekday => ({
         date: addDays(weekOf, weekday - 1),
-        periods: isEmpty(req) ? [] : dayPeriods(period => lessonAt(weekday, period)),
+        periods: isEmpty(req) ? [] : dayPeriods(period => lessonAt(weekday, period), locale),
       }));
       return { body: { weekOf, dayStart: DAY_START, dayEnd: DAY_END, days } };
     }),

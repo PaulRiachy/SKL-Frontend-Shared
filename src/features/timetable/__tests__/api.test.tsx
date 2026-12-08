@@ -32,7 +32,7 @@ describe('useTimetableWeek', () => {
     });
     expect(monday.filter(p => p.type === 'break').map(p => p.start)).toEqual(['10:20', '12:20']);
     // The one-off online lesson (spec example: Life & Earth Sciences online).
-    expect(week.days[3].periods.find(p => p.type === 'period' && p.period === 4)).toMatchObject({
+    expect(week.days[0].periods.find(p => p.type === 'period' && p.period === 4)).toMatchObject({
       code: 'Bi',
       online: true,
       joinUrl: 'https://meet.alarz.edu.lb/eb9b-bio',

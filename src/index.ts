@@ -21,6 +21,10 @@ export * from './components/data-display/ListGroup';
 export * from './components/data-display/SectionHeader';
 export * from './components/data-display/KeyValueCard';
 export * from './components/data-display/KpiTile';
+export * from './components/data-display/BreakDivider';
+export * from './components/data-display/EventRow';
+export * from './components/data-display/MonthCalendar';
+export * from './components/inputs/DayChips';
 export * from './components/data-display/StatTiles';
 export * from './components/data-display/HeroCard';
 export * from './components/navigation/ScreenHeader';
@@ -75,10 +79,15 @@ export * from './features/help/api';
 // C13: auth recovery, timetable and notifications hooks; the Student home and notifications screens.
 export * from './features/auth/api';
 export * from './features/timetable/api';
-export { splitToday, splitTodayAt, lessonsOn } from './features/timetable/today';
-export type { TodaySplit } from './features/timetable/today';
+export { splitToday, splitTodayAt, lessonsOn, lessonStatusAt, schoolWeekStart } from './features/timetable/today';
+export type { TodaySplit, LessonStatus } from './features/timetable/today';
+export * from './features/calendar/api';
+export { typesByDate, listFor } from './features/calendar/month';
+export * from './utils/month';
 export * from './features/notifications/api';
 export { StudentHomeScreen } from './features/home/screens/StudentHomeScreen';
+export { TimetableScreen } from './features/timetable/screens/TimetableScreen';
+export { CalendarScreen } from './features/calendar/screens/CalendarScreen';
 export { NotificationsScreen } from './features/notifications/screens/NotificationsScreen';
 // Auth, session and navigation shell (C08).
 export { AuthProvider, useAuth, registerLogoutCleanup } from './auth/AuthProvider';

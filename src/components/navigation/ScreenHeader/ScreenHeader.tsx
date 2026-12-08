@@ -1,5 +1,7 @@
 // Blueprint C01 ScreenHeader. Every screen except Home and the material viewer.
-// An accent card (ADR-018, user design): below the status bar, full screen width, all corners rounded (20). `accentFill` with white title and white translucent buttons in both modes.
+// An accent bar (ADR-018, revised by the user 2026-12-08): below the status bar (which sits over the screen
+// background), full width, square top corners and rounded bottom corners (20). `accentFill` with white title and white
+// translucent buttons in both modes.
 // Variants: menu (drawer root) · back (stack screens) · with subtitle · contact (avatar + name + role).
 // States: default · scrolled (header shadow) · RTL (the back arrow mirrors through Icon).
 // testIDs: `<screen>.header`, `<screen>.menu` | `<screen>.back`, `<screen>.title`. Actions bring their own.
@@ -58,13 +60,8 @@ export function ScreenHeader({
   };
 
   return (
-    <View
-      style={{
-        paddingTop: insets.top,
-        paddingBottom: theme.space[2],
-      }}
-    >
-      {/* The status bar now sits over the screen background, so its icons follow the mode. */}
+    <View style={{ paddingTop: insets.top, paddingBottom: theme.space[2] }}>
+      {/* The status bar sits over the screen background, above the bar, so its icons follow the mode. */}
       <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
       <View
         testID={`${screen}.header`}
@@ -75,7 +72,9 @@ export function ScreenHeader({
             paddingVertical: theme.space[3],
             paddingHorizontal: theme.space.screenPadding,
             gap: theme.space[3],
-            borderRadius: theme.radius.card,
+            // Square top corners (no corner gaps under the status bar), rounded bottom corners.
+            borderBottomStartRadius: theme.radius.card,
+            borderBottomEndRadius: theme.radius.card,
           },
           // Dark mode's elevation is a full border, which would outline the accent: shadow in light only.
           scrolled && !theme.isDark ? theme.elevation.header : null,

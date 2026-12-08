@@ -35,6 +35,7 @@ import type { HelpContent } from './types/help';
 import type { StudentHomeResponse, TeacherHome } from './types/home';
 import type { NotificationsPage, NotificationsQuery } from './types/notifications';
 import type { TimetableQuery, TimetableWeek } from './types/timetable';
+import type { CalendarQuery, CalendarRange } from './types/calendar';
 
 export const endpoints = defineRegistry({
   // §6a
@@ -89,8 +90,8 @@ export const endpoints = defineRegistry({
 
   // §6d
   calendar: {
-    // #18 SPT CHANGED · TODO types: C14
-    range: def()({ method: 'GET', path: '/calendar?from=&to=&studentId=', live: false }),
+    // #18 SPT CHANGED · one request per month; P without studentId = all children
+    range: def<NoBody, CalendarRange, CalendarQuery>()({ method: 'GET', path: '/calendar?from=&to=&studentId=', live: false }),
   },
 
   // §6e

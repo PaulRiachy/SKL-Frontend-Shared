@@ -227,5 +227,45 @@
     "emptyTitle": "No notifications yet",
     "emptyBody": "New grades, homework and school news will show up here.",
     "cantOpen": "This one can't be opened in the app yet."
+  },
+  "timetable": {
+    "title": "Timetable",
+    "dayLine": "{{day}} · {{range}}",
+    "onlineClass": "Online class",
+    "joining": "Joining online class…",
+    "joinFailed": "Couldn't open the class link.",
+    "noClassesTitle": "No classes this day",
+    "noClassesBody": "Pick another day to see its lessons.",
+    "weekEmptyTitle": "No timetable yet",
+    "weekEmptyBody": "Your timetable will show here once the school publishes it.",
+    "openCalendar": "Open the calendar",
+    "days": "Day of the week",
+    "break": "Break"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "upcoming": "Upcoming",
+    "thisMonth": "Events this month",
+    "showAll": "Show all",
+    "showAllLabel": "Show all events",
+    "noEventsOn": "No events on {{day}}",
+    "noUpcoming": "No upcoming events",
+    "noEventsMonth": "No events this month",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "weekInitials": "MTWTFSS",
+    "dayEvents": "events: {{count}}",
+    "openHomework": "Opens the homework",
+    "openExams": "Opens the exam timetable",
+    "type": {
+      "deadline": "Deadline",
+      "exam": "Exam",
+      "event": "Event",
+      "meeting": "Meeting",
+      "meetingBooked": "Booked meeting",
+      "holiday": "Holiday",
+      "feeDue": "Fee due",
+      "invigilation": "Invigilation"
+    }
   }
 }

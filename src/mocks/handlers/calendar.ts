@@ -1,0 +1,123 @@
+// §6d Calendar handler (spec-timetable-calendar.md #18, spec-screens #07). One list per range, sorted by
+// date then start. S → own class + school; P → a child (or all children without studentId, tagged with
+// studentId/studentFirstName; school-wide rows once) plus booked meetings and fee dues; T → school events, invigilation and own
+// bookings. 400 for a bad range, 403 NOT_LINKED for a child that isn't theirs.
+import { endpoints } from '../../api/endpoints';
+import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
+import type { CalendarItem, CalendarRange } from '../../api/types/calendar';
+import { withCaller } from '../auth';
+import { find } from '../db';
+import { isEmpty } from '../scenarios';
+import { CALENDAR_ITEMS, type SeedCalendarItem } from '../seed/calendar';
+import type { SeedStudent } from '../seed/types';
+import { accessStudent } from './access';
+
+/** A month and a bit: the app asks for one month at a time. */
+export const MAX_RANGE_DAYS = 62;
+
+function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const d = new Date(`${value}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+}
+
+const PARENT_ONLY = new Set(['meetingBooked', 'feeDue']);
+
+function seesForStudent(item: SeedCalendarItem, student: SeedStudent, asParent: boolean): boolean {
+  if (PARENT_ONLY.has(item.type) && !asParent) {
+    return false;
+  }
+  const s = item.scope;
+  return (
+    ('school' in s && s.school) ||
+    ('classId' in s && s.classId === student.classId) ||
+    ('studentId' in s && s.studentId === student.id)
+  );
+}
+
+function toItem(item: SeedCalendarItem, student?: SeedStudent): CalendarItem {
+  const rest: CalendarItem = {
+    date: item.date,
+    type: item.type,
+    title: item.title,
+    ...(item.start ? { start: item.start } : {}),
+    ...(item.end ? { end: item.end } : {}),
+    ...(item.homeworkId ? { homeworkId: item.homeworkId } : {}),
+    ...(item.bookingId ? { bookingId: item.bookingId } : {}),
+  };
+  return student ? { ...rest, studentId: student.id, studentFirstName: student.firstName } : rest;
+}
+
+function byDateThenStart(a: CalendarItem, b: CalendarItem): number {
+  return a.date.localeCompare(b.date) || (a.start ?? '').localeCompare(b.start ?? '');
+}
+
+export function registerCalendarHandlers(): void {
+  registerMockHandler(endpoints.calendar.range, req =>
+    withCaller<CalendarRange>(req, user => {
+      const from = String(req.query.from ?? '');
+      const to = String(req.query.to ?? '');
+      const fieldErrors: Record<string, string[]> = {};
+      if (!isIsoDate(from)) {
+        fieldErrors.from = ['Must be a date (YYYY-MM-DD).'];
+      }
+      if (!isIsoDate(to)) {
+        fieldErrors.to = ['Must be a date (YYYY-MM-DD).'];
+      }
+      if (!Object.keys(fieldErrors).length) {
+        const span = daysBetween(from, to);
+        if (span < 0) {
+          fieldErrors.to = ['Must be on or after from.'];
+        } else if (span > MAX_RANGE_DAYS) {
+          fieldErrors.to = [`The range may span at most ${MAX_RANGE_DAYS} days.`];
+        }
+      }
+      if (Object.keys(fieldErrors).length) {
+        return problem(400, 'VALIDATION', 'Bad date range', fieldErrors);
+      }
+
+      const studentId = req.query.studentId ? String(req.query.studentId) : undefined;
+      const inRange = (i: SeedCalendarItem) => i.date >= from && i.date <= to;
+      let items: CalendarItem[];
+
+      if (user.roles.includes('teacher') && !studentId) {
+        items = CALENDAR_ITEMS.filter(
+          i => inRange(i) && (('school' in i.scope && i.scope.school) || ('userId' in i.scope && i.scope.userId === user.id)),
+        ).map(i => toItem(i));
+      } else if (user.roles.includes('parent') && !studentId) {
+        // All linked children. Rows that belong to a child are tagged with it; school-wide rows come once,
+        // untagged (the screen would otherwise show "Independence Day" once per child).
+        const children = find
+          .childrenOf(user.id)
+          .map(l => find.student(l.studentId))
+          .filter((s): s is SeedStudent => !!s);
+        const schoolWide = CALENDAR_ITEMS.filter(i => inRange(i) && 'school' in i.scope).map(i => toItem(i));
+        const perChild = children.flatMap(child =>
+          CALENDAR_ITEMS.filter(i => inRange(i) && !('school' in i.scope) && seesForStudent(i, child, true)).map(i =>
+            toItem(i, child),
+          ),
+        );
+        items = [...schoolWide, ...perChild];
+      } else {
+        const access = accessStudent(user, studentId);
+        if (!access.ok) {
+          return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required');
+        }
+        // Parents always get the child on rows that belong to a child (spec #07 example: meetingBooked
+        // carries studentFirstName with studentId=stu-1041); students don't need it.
+        const asParent = user.roles.includes('parent');
+        items = CALENDAR_ITEMS.filter(i => inRange(i) && seesForStudent(i, access.student, asParent)).map(i =>
+          toItem(i, asParent && !('school' in i.scope) ? access.student : undefined),
+        );
+      }
+
+      return { body: { items: isEmpty(req) ? [] : items.sort(byDateThenStart) } };
+    }),
+  );
+}

@@ -1,5 +1,6 @@
 // Blueprint C02 HomeHero. Home of every role (the Home screen uses `Screen header={false}`).
-// Prototype `.hero`: accent card below the status bar, full width, all corners rounded (ADR-018), cedar watermark at the
+// Prototype `.hero`: accent card below the status bar, full width, square top / rounded bottom corners (ADR-020,
+// revising ADR-018), cedar watermark at the
 // bottom-end corner (≤ 10 % opacity). Top row: menu + date / greeting / subtitle; language pill + bell.
 // Then the IdentityCard and the KPI tiles in a 2-column grid (student 2, teacher 4 = 2 × 2).
 // Parent KPIs sit under the hero on white (KpiTile tone="surface"), so `kpis` is optional.
@@ -92,7 +93,8 @@ export function HomeHero({
             paddingHorizontal: theme.space[5],
             paddingBottom: theme.space[6],
             gap: theme.space[4],
-            borderRadius: theme.radius.sheet,
+            borderBottomStartRadius: theme.radius.sheet,
+            borderBottomEndRadius: theme.radius.sheet,
           },
         ]}
       >

@@ -53,7 +53,12 @@ it('adds the header shadow when scrolled', async () => {
 it('dark mode: a floating accent card with a white title and a white translucent button (ADR-018)', async () => {
   await renderWithProviders(<ScreenHeader screen="hw" title="Homework" onLeading={() => {}} />, { appearance: 'dark' });
   const card = screen.getByTestId('hw.header');
-  expect(card).toHaveStyle({ backgroundColor: roleThemes.student.light.accent, borderRadius: radius.card });
+  expect(card).toHaveStyle({
+    backgroundColor: roleThemes.student.light.accent,
+    borderBottomStartRadius: radius.card,
+    borderBottomEndRadius: radius.card,
+  });
+  expect(card).not.toHaveStyle({ borderRadius: radius.card });
   expect(screen.getByTestId('hw.title')).toHaveStyle({ color: roleThemes.student.dark.onAccentFill });
   expect(screen.getByTestId('hw.menu')).toHaveStyle({ backgroundColor: palette.dark.translucentOnAccent });
   expect(palette.dark.translucentOnAccent).toBe(palette.light.translucentOnAccent);

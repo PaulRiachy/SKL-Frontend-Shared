@@ -69,7 +69,7 @@ export function beirutDay(input: DateInput): SchoolDate {
   return isSchoolDate(input) ? input : formatInTimeZone(toInstant(input), SCHOOL_TZ, 'yyyy-MM-dd');
 }
 
-export type DayStyle = 'short' | 'medium' | 'long' | 'dayMonth' | 'weekday' | 'monthYear';
+export type DayStyle = 'short' | 'medium' | 'long' | 'dayMonth' | 'weekday' | 'weekdayShort' | 'weekdayMonth' | 'monthYear';
 
 const dayPatterns: Record<DayStyle, string> = {
   short: 'd MMM', // 16 Nov
@@ -77,6 +77,8 @@ const dayPatterns: Record<DayStyle, string> = {
   long: 'EEEE d MMMM yyyy', // Monday 16 November 2026
   dayMonth: 'd MMMM', // 16 November
   weekday: 'EEEE', // Monday
+  weekdayShort: 'EEE', // Mon
+  weekdayMonth: 'EEE MMM', // Wed Nov
   monthYear: 'MMMM yyyy', // November 2026
 };
 
@@ -84,6 +86,8 @@ const dayPatterns: Record<DayStyle, string> = {
 const arabicPatterns: Partial<Record<DayStyle, string>> = {
   short: 'd MMMM',
   medium: 'EEEE d MMMM',
+  weekdayShort: 'EEEE',
+  weekdayMonth: 'EEEE',
 };
 
 /** Formats a day in Beirut: 'Mon 16 Nov' · 'lun. 16 nov.' · 'الاثنين 16 تشرين الثاني'. */

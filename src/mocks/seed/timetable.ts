@@ -21,14 +21,16 @@ export const BELLS: Bell[] = [
   { period: 7, start: '13:30', end: '14:20' },
 ];
 
-/** Breaks between periods (shown as `type: 'break'` rows). `afterPeriod` places them. */
+/** Breaks between periods (shown as `type: 'break'` rows). `afterPeriod` places them; the label follows
+ *  Accept-Language, like any server text (prototype strings). */
 export const BREAKS = [
-  { afterPeriod: 3, label: 'Break', start: '10:20', end: '10:40' },
-  { afterPeriod: 5, label: 'Lunch', start: '12:20', end: '12:40' },
+  { afterPeriod: 3, label: { en: 'Break', fr: 'Récréation', ar: 'استراحة' }, start: '10:20', end: '10:40' },
+  { afterPeriod: 5, label: { en: 'Lunch break', fr: 'Pause déjeuner', ar: 'استراحة الغداء' }, start: '12:20', end: '12:40' },
 ];
 
 /** Default room per subject code (the class room otherwise). */
 export const SUBJECT_ROOMS: Record<string, string> = {
+  Ar: '105',
   En: '112',
   Fr: '110',
   Hi: '108',
@@ -43,38 +45,43 @@ export const SUBJECT_ROOMS: Record<string, string> = {
 /** Weekday (1 = Mon … 5 = Fri) → subject code per period 1–7. */
 export type WeekPattern = Record<1 | 2 | 3 | 4 | 5, string[]>;
 
+// EB9 B is the prototype's; the other classes are ordered so no teacher is in two rooms at once
+// (mocks/__tests__/seed.test.ts guards it).
+
 export const CLASS_PATTERNS: Record<string, WeekPattern> = {
   'cls-eb9b': {
     1: ['Ar', 'M', 'En', 'Bi', 'Fr', 'Hi', 'PE'],
-    2: ['M', 'Fr', 'Ph', 'Ar', 'En', 'M', 'Hi'],
-    3: ['Fr', 'Ar', 'M', 'En', 'Ph', 'Bi', 'Hi'],
-    4: ['En', 'M', 'Ar', 'Bi', 'Fr', 'Ph', 'PE'],
-    5: ['Ph', 'En', 'Fr', 'M', 'Ar', 'Hi', 'Bi'],
+    // Tue–Fri: the prototype's AG_TT (student-app.html @985).
+    2: ['Ph', 'M', 'Fr', 'Ar', 'En', 'Hi', 'Bi'],
+    3: ['Fr', 'Ph', 'En', 'Bi', 'M', 'Hi', 'Ar'],
+    4: ['Ar', 'En', 'M', 'Fr', 'Ph', 'Bi', 'PE'],
+    5: ['Fr', 'M', 'Ar', 'Hi', 'En', 'Ph', 'Bi'],
   },
   'cls-eb9a': {
     1: ['Fr', 'Ar', 'Ph', 'M', 'En', 'Bi', 'Hi'],
     2: ['Ar', 'En', 'M', 'Fr', 'Hi', 'Ph', 'PE'],
-    3: ['M', 'Fr', 'En', 'Ar', 'Bi', 'Hi', 'Ph'],
-    4: ['Ar', 'Ph', 'Fr', 'En', 'M', 'Bi', 'Hi'],
-    5: ['En', 'M', 'Ar', 'Ph', 'Fr', 'PE', 'Bi'],
+    3: ['M', 'Fr', 'Hi', 'Ar', 'Bi', 'En', 'Ph'],
+    4: ['Bi', 'Ph', 'Fr', 'En', 'M', 'Ar', 'Hi'],
+    5: ['En', 'Ar', 'Bi', 'Ph', 'Fr', 'PE', 'M'],
   },
   'cls-s1b': {
     1: ['Ph', 'Ph', 'Fr', 'En', 'Bi', 'M', 'Ar'],
     2: ['M', 'Ar', 'Fr', 'En', 'Bi', 'Ph', 'Hi'],
     3: ['Fr', 'M', 'Ph', 'Ar', 'En', 'Hi', 'PE'],
-    4: ['Ar', 'En', 'M', 'Bi', 'Fr', 'Ph', 'Hi'],
+    4: ['Ar', 'En', 'Bi', 'M', 'Fr', 'Ph', 'Hi'],
     5: ['En', 'Fr', 'Ar', 'M', 'Ph', 'Bi', 'PE'],
   },
   'cls-eb6a': {
     1: ['Ar6', 'M6', 'Fr6', 'En6', 'Sc6', 'Art', 'Fr6'],
-    2: ['M6', 'Fr6', 'Ar6', 'Sc6', 'En6', 'M6', 'Art'],
-    3: ['Fr6', 'Ar6', 'M6', 'En6', 'Sc6', 'Ar6', 'Fr6'],
+    2: ['En6', 'Fr6', 'Ar6', 'Sc6', 'M6', 'M6', 'Art'],
+    3: ['Fr6', 'Ar6', 'M6', 'En6', 'Ar6', 'Sc6', 'Fr6'],
     4: ['En6', 'M6', 'Ar6', 'Fr6', 'Sc6', 'Art', 'M6'],
     5: ['Sc6', 'En6', 'Fr6', 'M6', 'Ar6', 'Fr6', 'Art'],
   },
 };
 
-/** One-off online lessons (`timetable_changes`): classId → weekday → period → join URL. */
+/** One-off online lessons (`timetable_changes`): classId → weekday → period → join URL.
+ *  Monday P4 Life & Earth Sciences, as in the prototype (`online:true`). */
 export const ONLINE_LESSONS: Record<string, Partial<Record<1 | 2 | 3 | 4 | 5, Record<number, string>>>> = {
-  'cls-eb9b': { 4: { 4: 'https://meet.alarz.edu.lb/eb9b-bio' } },
+  'cls-eb9b': { 1: { 4: 'https://meet.alarz.edu.lb/eb9b-bio' } },
 };

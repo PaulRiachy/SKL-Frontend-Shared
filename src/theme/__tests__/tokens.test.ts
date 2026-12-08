@@ -116,3 +116,16 @@ describe('elevation and type', () => {
     expect(typeStyles.arabic.overline.letterSpacing).toBeUndefined();
   });
 });
+
+describe('calendar event colours (ADR-020)', () => {
+  const { EVENT_COLORS } = require('../eventColors') as typeof import('../eventColors');
+  it('dots and bars reach 3:1, day numbers 4.5:1 on surface, in both modes', () => {
+    modes.forEach(mode => {
+      const p = palette[mode] as unknown as Record<string, string>;
+      Object.values(EVENT_COLORS).forEach(({ hue, text }) => {
+        expect(contrast(p[hue], p.surface)).toBeGreaterThanOrEqual(3);
+        expect(contrast(p[text], p.surface)).toBeGreaterThanOrEqual(4.5);
+      });
+    });
+  });
+});

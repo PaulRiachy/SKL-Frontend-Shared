@@ -1,0 +1,41 @@
+// §6d Calendar (docs/reference/spec-timetable-calendar.md #18, spec-screens.md #07).
+// One list built from homework, exams, calendar_events, bookings and fees; one request per month.
+import type { IsoDate, IsoTime, Uuid } from './common';
+
+export interface CalendarQuery {
+  /** First day of the range (inclusive). */
+  from: IsoDate;
+  /** Last day of the range (inclusive). */
+  to: IsoDate;
+  /** S pass their own; P pass a child (without it: all children); T omit it. */
+  studentId?: Uuid;
+}
+
+export type CalendarItemType =
+  | 'deadline'
+  | 'exam'
+  | 'event'
+  | 'meeting'
+  | 'meetingBooked'
+  | 'holiday'
+  | 'feeDue'
+  | 'invigilation';
+
+export interface CalendarItem {
+  date: IsoDate;
+  type: CalendarItemType;
+  title: string;
+  start?: IsoTime;
+  end?: IsoTime;
+  /** Deadlines. */
+  homeworkId?: Uuid;
+  /** Booked meetings. */
+  bookingId?: Uuid;
+  /** Parents without studentId: whose item it is. */
+  studentId?: Uuid;
+  studentFirstName?: string;
+}
+
+export interface CalendarRange {
+  items: CalendarItem[];
+}
