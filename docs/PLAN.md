@@ -151,7 +151,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Components:** NotificationRow (C61), and Home cards per the spec `cards[]` types.
 - **Done when:** the login validation and error messages, the forgot flow, and Home tiles navigating to placeholder screens all work. Tapping a notification marks it read and deep-links to its target.
 
-### C14: Timetable and calendar `[ ]`
+### C14: Timetable and calendar `[x]`
 - **Screens:** #06 Timetable, #07 Calendar.
 - **Endpoints:** `timetable` (weekOf must be a Monday, cached for 1 h), `calendar` (one month per request) (§6d).
 - **Components:** DayChips (C23), TimelineRow (C40: now, online Join, past), BreakDivider (C41), MonthCalendar (C38), EventRow (C39).
