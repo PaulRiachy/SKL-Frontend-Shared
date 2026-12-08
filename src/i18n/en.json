@@ -52,7 +52,9 @@
     "optional": "Optional",
     "charCount": "{{count}} of {{max}} characters",
     "saving": "Saving…",
-    "badgeCount": "{{label}}, {{count}} new"
+    "badgeCount": "{{label}}, {{count}} new",
+    "helpSupport": "Help & support",
+    "dismiss": "Dismiss"
   },
   "errors": {
     "titleGeneric": "Something went wrong",
@@ -121,5 +123,17 @@
   },
   "placeholder": {
     "body": "This screen is coming soon."
+  },
+  "states": {
+    "error": {
+      "offlineTitle": "Check your connection",
+      "forbiddenTitle": "You don't have access to this",
+      "forbiddenBody": "If you think this is a mistake, contact the school office.",
+      "serverTitle": "Something went wrong on our side"
+    },
+    "offline": "You're offline. Showing saved data.",
+    "offlineSince": "You're offline. Updated at {{time}}.",
+    "backOnline": "Back online",
+    "needsConnection": "Needs a connection"
   }
 }

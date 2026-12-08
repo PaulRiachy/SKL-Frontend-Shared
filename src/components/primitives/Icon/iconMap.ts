@@ -36,6 +36,13 @@ import Star from 'lucide-react-native/icons/star';
 import User from 'lucide-react-native/icons/user';
 import Wallet from 'lucide-react-native/icons/wallet';
 import WifiOff from 'lucide-react-native/icons/wifi-off';
+import Inbox from 'lucide-react-native/icons/inbox';
+import Info from 'lucide-react-native/icons/info';
+import ServerCrash from 'lucide-react-native/icons/server-crash';
+import ShieldAlert from 'lucide-react-native/icons/shield-alert';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import Wifi from 'lucide-react-native/icons/wifi';
+import X from 'lucide-react-native/icons/x';
 
 export const iconMap = {
   'arrow-left': ArrowLeft,
@@ -73,6 +80,13 @@ export const iconMap = {
   user: User,
   wallet: Wallet,
   'wifi-off': WifiOff,
+  inbox: Inbox,
+  info: Info,
+  'server-crash': ServerCrash,
+  'shield-alert': ShieldAlert,
+  'triangle-alert': TriangleAlert,
+  wifi: Wifi,
+  x: X,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;

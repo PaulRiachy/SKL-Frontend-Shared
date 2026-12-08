@@ -183,6 +183,41 @@ export function errorMessageKey(e: unknown): string {
   return 'errors.UNKNOWN';
 }
 
+/** Copy for ErrorState (blueprint C48): i18n keys for the title and body, plus the reference for 5xx. */
+export interface ErrorStateCopy {
+  titleKey: string;
+  messageKey: string;
+  /** ProblemDetails traceId, shown as the error reference (5xx only). */
+  reference?: string;
+  /** Which icon fits: no connection, no access, or a general fault. */
+  kind: 'offline' | 'forbidden' | 'server' | 'generic';
+}
+
+/**
+ * Blueprint C48 texts by error: offline → "Check your connection"; 403 / NOT_LINKED → "You don't have
+ * access to this"; 5xx → "Something went wrong on our side". The title never shows a raw code.
+ */
+export function errorStateCopy(e: unknown): ErrorStateCopy {
+  if (isAppError(e)) {
+    if (e.kind === 'offline') {
+      return { kind: 'offline', titleKey: 'states.error.offlineTitle', messageKey: 'errors.NETWORK' };
+    }
+    const status = e.status ?? 0;
+    if (e.kind === 'http' && (status === 403 || e.code === 'NOT_LINKED')) {
+      const coded = e.code && e.code !== 'FORBIDDEN' && (KNOWN_ERROR_CODES as readonly string[]).includes(e.code);
+      return {
+        kind: 'forbidden',
+        titleKey: 'states.error.forbiddenTitle',
+        messageKey: coded ? `errors.${e.code}` : 'states.error.forbiddenBody',
+      };
+    }
+    if (e.kind === 'http' && status >= 500) {
+      return { kind: 'server', titleKey: 'states.error.serverTitle', messageKey: 'errors.SERVER', reference: e.traceId };
+    }
+  }
+  return { kind: 'generic', titleKey: 'errors.titleGeneric', messageKey: errorMessageKey(e) };
+}
+
 // ---- aborts -------------------------------------------------------------------------------------
 
 /** Hermes may lack DOMException: an Error named AbortError is what fetch and TanStack check for. */

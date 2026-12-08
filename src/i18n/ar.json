@@ -52,7 +52,9 @@
     "optional": "اختياري",
     "charCount": "{{count}} من {{max}} حرفًا",
     "saving": "جارٍ الحفظ…",
-    "badgeCount": "{{label}}، جديد: {{count}}"
+    "badgeCount": "{{label}}، جديد: {{count}}",
+    "helpSupport": "المساعدة والدعم",
+    "dismiss": "إغلاق"
   },
   "errors": {
     "titleGeneric": "حدث خطأ ما",
@@ -121,5 +123,17 @@
   },
   "placeholder": {
     "body": "هذه الشاشة قريبًا."
+  },
+  "states": {
+    "error": {
+      "offlineTitle": "تحقّق من الاتصال",
+      "forbiddenTitle": "لا يمكنك الوصول إلى هذا",
+      "forbiddenBody": "إذا كنت تعتقد أن هذا خطأ، تواصل مع إدارة المدرسة.",
+      "serverTitle": "حدث خطأ من جهتنا"
+    },
+    "offline": "أنت غير متصل. نعرض البيانات المحفوظة.",
+    "offlineSince": "أنت غير متصل. آخر تحديث عند {{time}}.",
+    "backOnline": "عاد الاتصال",
+    "needsConnection": "يتطلّب اتصالًا"
   }
 }

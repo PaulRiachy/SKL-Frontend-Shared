@@ -1,0 +1,201 @@
+// Screen wrapper (C11): one place for the CONVENTIONS "four states, always".
+// ScreenHeader on top, OfflineBanner under it, then by query state:
+//   data                 → content (pull-to-refresh keeps it on screen)
+//   data + error         → content with a compact ErrorState on top (cached data stays visible)
+//   data, isEmpty(data)  → EmptyState
+//   no data, loading     → nothing for 300 ms, then a Skeleton (never a full-screen spinner)
+//   no data, error       → full ErrorState, Try again = refetch
+// Without `query` it is just the shell (header, banner, safe area, scroll).
+//
+//   const q = useHomework();
+//   <Screen testID="homework" header={{ title: t('homework.title') }} query={q}
+//           isEmpty={d => d.items.length === 0} empty={{ title: …, message: … }} skeleton={{ variant: 'list' }}>
+//     {data => <HomeworkList items={data.items} />}
+//   </Screen>
+import React, { useCallback, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { errorStateCopy } from '../../../api/errors';
+import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
+import { useTheme } from '../../../theme';
+import { EmptyState, type EmptyStateProps } from '../../feedback/EmptyState';
+import { ErrorState } from '../../feedback/ErrorState';
+import { OfflineBanner } from '../../feedback/OfflineBanner';
+import { Skeleton, type SkeletonProps } from '../../feedback/Skeleton';
+import { ScreenHeader, type ScreenHeaderProps } from '../../navigation/ScreenHeader';
+
+/** The parts of a TanStack `UseQueryResult` the Screen reads. */
+export interface ScreenQuery<T> {
+  data: T | undefined;
+  error: unknown;
+  isError: boolean;
+  isFetching: boolean;
+  dataUpdatedAt: number;
+  refetch: () => Promise<unknown>;
+}
+
+export type ScreenState = 'content' | 'staleError' | 'empty' | 'loading' | 'error';
+
+export function screenState<T>(query: ScreenQuery<T> | undefined, isEmpty?: (data: T) => boolean): ScreenState {
+  if (!query) {
+    return 'content';
+  }
+  if (query.data === undefined) {
+    return query.isError ? 'error' : 'loading';
+  }
+  if (isEmpty?.(query.data)) {
+    return 'empty';
+  }
+  return query.isError ? 'staleError' : 'content';
+}
+
+export interface ScreenProps<T> {
+  /** Screen key: testID prefix (`<id>.header`, `<id>.skeleton`, `<id>.error`, `<id>.empty`, `<id>.content`). */
+  testID: string;
+  /** Header props, or false for screens with their own top (Home hero). */
+  header: Omit<ScreenHeaderProps, 'screen' | 'scrolled'> | false;
+  query?: ScreenQuery<T>;
+  isEmpty?: (data: T) => boolean;
+  /** Required with `isEmpty`: each list has its own wording (C49). */
+  empty?: EmptyStateProps;
+  skeleton?: SkeletonProps;
+  /** Pull-to-refresh. Default: `query.refetch` when a query is given. Pass null to turn it off. */
+  onRefresh?: (() => Promise<unknown>) | null;
+  /** Default true. False for screens that bring their own FlatList (they own refresh too). */
+  scroll?: boolean;
+  /** Sticky bottom area (buttons), above the bottom inset. */
+  footer?: React.ReactNode;
+  /** Full ErrorState: Help & support. */
+  onHelp?: () => void;
+  children: React.ReactNode | ((data: T) => React.ReactNode);
+}
+
+export function Screen<T>({
+  testID,
+  header,
+  query,
+  isEmpty,
+  empty,
+  skeleton,
+  onRefresh,
+  scroll = true,
+  footer,
+  onHelp,
+  children,
+}: ScreenProps<T>) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const [scrolled, setScrolled] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const state = screenState(query, isEmpty);
+  const showSkeleton = useDelayedFlag(state === 'loading');
+
+  const refresh = onRefresh === null ? undefined : onRefresh ?? query?.refetch;
+  const handleRefresh = useCallback(async () => {
+    if (!refresh) {
+      return;
+    }
+    setRefreshing(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refresh]);
+
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const next = e.nativeEvent.contentOffset.y > 0;
+    setScrolled(prev => (prev === next ? prev : next));
+  }, []);
+
+  const id = (part: string) => `${testID}.${part}`;
+  const retry = query ? () => query.refetch() : undefined;
+
+  let body: React.ReactNode;
+  switch (state) {
+    case 'loading':
+      body = showSkeleton ? <Skeleton testID={id('skeleton')} {...skeleton} /> : null;
+      break;
+    case 'error':
+      body = <ErrorState testID={id('error')} error={query?.error} onRetry={retry} retrying={query?.isFetching} onHelp={onHelp} />;
+      break;
+    case 'empty':
+      body = <EmptyState testID={id('empty')} title={t('common.emptyTitle')} message={t('common.emptyBody')} {...empty} />;
+      break;
+    default: {
+      const content = typeof children === 'function' ? (query?.data !== undefined ? children(query.data) : null) : children;
+      body = (
+        <View testID={id('content')} style={[{ gap: theme.space[4] }, scroll ? null : styles.flex]}>
+          {/* Offline with cached data: the OfflineBanner already says so. */}
+          {state === 'staleError' && errorStateCopy(query?.error).kind !== 'offline' ? (
+            <ErrorState compact testID={id('staleError')} error={query?.error} onRetry={retry} retrying={query?.isFetching} />
+          ) : null}
+          {content}
+        </View>
+      );
+    }
+  }
+
+  // Full-screen states centre in the remaining space; content scrolls.
+  const fills = state === 'error' || state === 'empty';
+  const bottomPad = footer ? theme.space[4] : insets.bottom + theme.space[4];
+
+  return (
+    <View testID={testID} style={[styles.root, { backgroundColor: theme.colors.bg }]}>
+      {header ? <ScreenHeader screen={testID} scrolled={scrolled} {...header} /> : <View style={{ height: insets.top }} />}
+      <OfflineBanner lastSyncedAt={query?.dataUpdatedAt} testID={id('offline')} />
+      {scroll ? (
+        <ScrollView
+          testID={id('scroll')}
+          style={styles.flex}
+          contentContainerStyle={[
+            fills ? styles.grow : null,
+            { padding: theme.space.screenPadding, paddingBottom: bottomPad },
+          ]}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            refresh ? (
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                colors={[theme.colors.accent]}
+                tintColor={theme.colors.accent}
+                progressBackgroundColor={theme.colors.surface}
+              />
+            ) : undefined
+          }
+        >
+          {body}
+        </ScrollView>
+      ) : (
+        <View style={[styles.flex, { paddingBottom: footer ? theme.space[0] : insets.bottom }]}>{body}</View>
+      )}
+      {footer ? (
+        <View
+          testID={id('footer')}
+          style={{
+            gap: theme.space[2],
+            paddingHorizontal: theme.space.screenPadding,
+            paddingTop: theme.space[3],
+            paddingBottom: insets.bottom + theme.space[3],
+            backgroundColor: theme.colors.surface,
+            borderTopWidth: theme.layout.hairline,
+            borderTopColor: theme.colors.border,
+          }}
+        >
+          {footer}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  flex: { flex: 1 },
+  grow: { flexGrow: 1 },
+});

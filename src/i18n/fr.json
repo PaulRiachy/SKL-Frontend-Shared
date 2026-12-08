@@ -52,7 +52,9 @@
     "optional": "Facultatif",
     "charCount": "{{count}} sur {{max}} caractères",
     "saving": "Enregistrement…",
-    "badgeCount": "{{label}}, {{count}} nouveau(x)"
+    "badgeCount": "{{label}}, {{count}} nouveau(x)",
+    "helpSupport": "Aide et assistance",
+    "dismiss": "Fermer"
   },
   "errors": {
     "titleGeneric": "Un problème est survenu",
@@ -121,5 +123,17 @@
   },
   "placeholder": {
     "body": "Cet écran arrive bientôt."
+  },
+  "states": {
+    "error": {
+      "offlineTitle": "Vérifiez votre connexion",
+      "forbiddenTitle": "Vous n'avez pas accès à ceci",
+      "forbiddenBody": "Si vous pensez qu'il s'agit d'une erreur, contactez le secrétariat de l'école.",
+      "serverTitle": "Un problème est survenu de notre côté"
+    },
+    "offline": "Vous êtes hors ligne. Données enregistrées affichées.",
+    "offlineSince": "Vous êtes hors ligne. Mis à jour à {{time}}.",
+    "backOnline": "De nouveau en ligne",
+    "needsConnection": "Connexion nécessaire"
   }
 }

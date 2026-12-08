@@ -11,6 +11,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient } from '../api/queryClient';
 import { Text } from '../components/primitives/Text';
+import { ToastProvider } from '../components/overlays/Toast';
 import { RoleProvider } from '../hooks/useRole';
 import { I18nProvider, useLanguage } from '../i18n/I18nProvider';
 import { LANGUAGES } from '../i18n/languages';
@@ -99,11 +100,13 @@ function SklStoryProviders({
         <RoleProvider role={role}>
           <ThemeProvider role={role}>
             <QueryClientProvider client={queryClient}>
-              <BottomSheetModalProvider>
-                <StoryFrame>
-                  <Story />
-                </StoryFrame>
-              </BottomSheetModalProvider>
+              <ToastProvider>
+                <BottomSheetModalProvider>
+                  <StoryFrame>
+                    <Story />
+                  </StoryFrame>
+                </BottomSheetModalProvider>
+              </ToastProvider>
             </QueryClientProvider>
           </ThemeProvider>
         </RoleProvider>

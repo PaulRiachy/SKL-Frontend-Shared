@@ -22,10 +22,11 @@ export {
   isAppError,
   isAbortError,
   errorMessageKey,
+  errorStateCopy,
   KNOWN_ERROR_CODES,
   SESSION_EXPIRED,
 } from './errors';
-export type { AppErrorKind } from './errors';
+export type { AppErrorKind, ErrorStateCopy } from './errors';
 export { configureSession, setSession, endSession, getAccessToken } from './session';
 export type { SessionHandlers } from './session';
 export { newIdempotencyKey, useIdempotencyKey } from './idempotency';

@@ -1,5 +1,6 @@
 // The whole app below `App.tsx` (ARCHITECTURE §4–5): `<AppRoot role="student" drawer={StudentDrawer} />`.
-// SafeArea → GestureHandler → I18n → Theme(role) → QueryClient → Auth → BottomSheetModal → Navigation.
+// SafeArea → GestureHandler → I18n → Theme(role) → QueryClient → Auth → Toast → BottomSheetModal → Navigation.
+// Toast wraps the sheet provider so a toast draws above an open sheet.
 import React, { useMemo, useState } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -10,6 +11,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { configureApi } from '../api/client';
 import { createQueryClient } from '../api/queryClient';
 import { AuthProvider } from '../auth/AuthProvider';
+import { ToastProvider } from '../components/overlays/Toast';
+import { wireOnlineManager } from '../hooks/useNetworkStatus';
 import { RoleProvider } from '../hooks/useRole';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { createMmkvEtagStore } from '../store/etagStoreMmkv';
@@ -53,6 +56,7 @@ export function AppRoot({ role, drawer }: AppRootProps) {
   // One QueryClient for the app's lifetime: logout clears it (AuthProvider), never replaces it.
   const [queryClient] = useState(() => {
     configureApi({ etagStore: createMmkvEtagStore() });
+    wireOnlineManager();
     return createQueryClient();
   });
   return (
@@ -63,9 +67,11 @@ export function AppRoot({ role, drawer }: AppRootProps) {
             <ThemeProvider role={role}>
               <QueryClientProvider client={queryClient}>
                 <AuthProvider queryClient={queryClient}>
-                  <BottomSheetModalProvider>
-                    <ThemedNavigation role={role} drawer={drawer} />
-                  </BottomSheetModalProvider>
+                  <ToastProvider>
+                    <BottomSheetModalProvider>
+                      <ThemedNavigation role={role} drawer={drawer} />
+                    </BottomSheetModalProvider>
+                  </ToastProvider>
                 </AuthProvider>
               </QueryClientProvider>
             </ThemeProvider>

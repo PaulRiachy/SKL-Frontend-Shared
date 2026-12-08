@@ -23,6 +23,7 @@
     "react-native-keychain": "11.0.0",
     "react-native-config": "1.7.2",
     "@gorhom/bottom-sheet": "5.2.14",
+    "@react-native-community/netinfo": "12.0.1",
     "@tanstack/react-query": "5.108.6",
     "lucide-react-native": "1.88.0",
     "i18next": "27.2.11",

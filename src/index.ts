@@ -16,6 +16,17 @@ export * from './components/primitives/Checkbox';
 export * from './components/primitives/Toggle';
 export * from './components/data-display/ListRow';
 export * from './components/data-display/ListGroup';
+export * from './components/data-display/SectionHeader';
+export * from './components/data-display/KeyValueCard';
+export * from './components/navigation/ScreenHeader';
+export * from './components/feedback/Callout';
+export * from './components/feedback/Skeleton';
+export * from './components/feedback/ErrorState';
+export * from './components/feedback/EmptyState';
+export * from './components/feedback/OfflineBanner';
+export * from './components/overlays/BottomSheet';
+export * from './components/overlays/Toast';
+export * from './components/layout/Screen';
 export { haptics } from './utils/haptics';
 export { prefs } from './store/mmkv';
 // i18n, RTL, dates and formatting (C05).
@@ -30,6 +41,8 @@ export type { ApiMode, MockScenario } from './utils/env';
 // API layer (C06).
 export * from './api';
 export { useNow, currentNow } from './hooks/useNow';
+export { useDelayedFlag } from './hooks/useDelayedFlag';
+export { useNetworkStatus, isMockOffline, wireOnlineManager } from './hooks/useNetworkStatus';
 export { mockClock, MOCK_NOW_ISO } from './mocks/clock';
 // Mock backend (C07): installMocks() at app start unless API_MODE is live.
 export { installMocks, setMockScenario, MOCK_SCENARIOS, DEMO_LOGINS } from './mocks';

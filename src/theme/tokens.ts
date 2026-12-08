@@ -30,6 +30,10 @@ export interface Palette {
   neutralOn: string;
   /** Icon-button fill on an accent header: onAccent at 18 % (prototype `rgba(255,255,255,.18)`, ADR-015). */
   translucentOnAccent: string;
+  /** Status icons on the inverse (`text`) fill of a Toast (C51), at least 3:1 (ours, C11). */
+  inverseSuccess: string;
+  inverseDanger: string;
+  inverseInfo: string;
 }
 
 export const palette: Record<Appearance, Palette> = {
@@ -54,6 +58,9 @@ export const palette: Record<Appearance, Palette> = {
     neutralSoft: '#EDEFF0',
     neutralOn: '#626C75',
     translucentOnAccent: '#FFFFFF2E',
+    inverseSuccess: '#3DBE75',
+    inverseDanger: '#F06A6A',
+    inverseInfo: '#5AA2E6',
   },
   dark: {
     bg: '#0F1417',
@@ -76,6 +83,9 @@ export const palette: Record<Appearance, Palette> = {
     neutralSoft: '#31393F',
     neutralOn: '#9AA6B0',
     translucentOnAccent: '#0F14172E',
+    inverseSuccess: '#187B43',
+    inverseDanger: '#C92C2C',
+    inverseInfo: '#1C6CB4',
   },
 };
 
@@ -151,6 +161,10 @@ export const motion = {
   sheet: 280,
   skeletonPulse: 1200,
   skeletonDelay: 300,
+  /** Toast stays 4 s (Blueprint C51). */
+  toast: 4000,
+  /** "Back online" banner hides after 2 s (Blueprint C50). */
+  backOnlineHold: 2000,
 } as const;
 
 export const layout = {
@@ -188,4 +202,12 @@ export const layout = {
   /** Leading icon tile in a ListRow (prototype `.set-ic`). */
   listIcon: 34,
   listRowMinHeight: 56,
+  /** Icon circle of EmptyState / full ErrorState (C48, C49) and the glyph inside it. */
+  stateCircle: 72,
+  stateGlyph: 32,
+  /** Skeleton bones (C47): text line height, tile and card heights, short-line width. */
+  skeleton: { line: 12, tile: 88, card: 112, shortLine: '60%' },
+  /** BottomSheet (C43): backdrop dim (prototype `.sheet-bg` ≈ 45 % black) and grab handle (prototype `.grab` 44 × 5). */
+  scrimOpacity: 0.45,
+  sheetHandle: { width: 44, height: 5 },
 } as const;
