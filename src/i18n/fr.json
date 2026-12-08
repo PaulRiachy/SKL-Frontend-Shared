@@ -54,7 +54,13 @@
     "saving": "Enregistrement…",
     "badgeCount": "{{label}}, {{count}} nouveau(x)",
     "helpSupport": "Aide et assistance",
-    "dismiss": "Fermer"
+    "dismiss": "Fermer",
+    "ago": {
+      "justNow": "À l'instant",
+      "minutes": "il y a {{count}} min",
+      "hours": "il y a {{count}} h"
+    },
+    "selected": "Sélectionné"
   },
   "errors": {
     "titleGeneric": "Un problème est survenu",
@@ -111,7 +117,24 @@
     },
     "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "forgotTitle": "Réinitialiser le mot de passe",
-    "forgotSoon": "La réinitialisation arrive bientôt. En attendant, contactez le secrétariat de l'école."
+    "emailInvalid": "Saisissez un e-mail valide",
+    "passwordShort": "Au moins 6 caractères",
+    "signedIn": "Connecté ✓",
+    "language": "Langue : {{language}}",
+    "footer": "École Al-Arz, Achrafieh — Beyrouth",
+    "forgotBody": "Saisissez votre e-mail scolaire. Nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "forgotSend": "Envoyer le lien",
+    "forgotSentTitle": "Consultez vos e-mails",
+    "forgotSentBody": "Si un compte existe pour {{email}}, un lien de réinitialisation est en route. Il est valable {{minutes}} minutes.",
+    "backToSignIn": "Retour à la connexion",
+    "resetTitle": "Nouveau mot de passe",
+    "resetBody": "Pour {{email}}",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmez le mot de passe",
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "resetSubmit": "Enregistrer",
+    "resetDone": "Mot de passe modifié. Connectez-vous avec le nouveau mot de passe.",
+    "requestNewLink": "Envoyer un nouveau lien"
   },
   "drawer": {
     "open": "Ouvrir le menu",
@@ -151,6 +174,58 @@
       "selected": "Sélectionné",
       "number": "n° {{number}}",
       "noAttendance": "Pas encore pointé"
+    },
+    "greeting": "Bonjour, {{name}} 👋",
+    "profile": "Profil",
+    "kpi": {
+      "average": "Moyenne du trimestre",
+      "homework": "Devoirs à rendre"
+    },
+    "today": {
+      "rest": "Suite de la journée",
+      "timetable": "Emploi du temps",
+      "noMore": "Plus de cours aujourd'hui",
+      "dayOff": "Pas de cours aujourd'hui"
+    },
+    "cards": {
+      "newMaterials": "Nouveaux supports · {{count}}",
+      "newMaterialsBody": "Nouveaux fichiers de vos enseignants",
+      "agenda": "Agenda · Devoirs : {{count}} à faire",
+      "agendaUnsigned": "{{date}} non signé par un parent",
+      "agendaAllSigned": "Tout est signé ✓",
+      "attendance": "Assiduité · {{rate}} % ce trimestre",
+      "attendanceBody": "{{late}} retard(s) · {{excused}} excusé(s) · touchez pour le détail",
+      "positiveNote": "Remarque positive de {{by}}",
+      "nextExam": "Prochain examen",
+      "examTimetable": "Calendrier des examens",
+      "daysToGo": "jours restants",
+      "open": "Ouvrir {{title}}"
+    },
+    "noTerm": {
+      "title": "Aucun trimestre actif",
+      "body": "Votre accueil se remplira au début du trimestre."
     }
+  },
+  "timeline": {
+    "period": "P{{period}}",
+    "room": "Salle {{room}}",
+    "ends": "fin à {{time}}",
+    "now": "En cours",
+    "online": "Cours en ligne",
+    "join": "Rejoindre",
+    "joinLabel": "Rejoindre le cours en ligne de {{subject}}",
+    "nowPeriod": "En cours · Période {{period}}",
+    "nextPeriod": "Ensuite · Période {{period}}",
+    "starts": "début à {{time}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Tout marquer comme lu",
+    "markedAll": "Tout est marqué comme lu",
+    "unread": "Non lu",
+    "openHint": "La marque comme lue et l'ouvre",
+    "emptyTitle": "Aucune notification",
+    "emptyBody": "Les nouvelles notes, les devoirs et les actualités de l'école apparaîtront ici.",
+    "cantOpen": "Celle-ci ne s'ouvre pas encore dans l'application."
   }
 }

@@ -42,6 +42,8 @@ export const qk = {
     cms: (role: Role, locale: string) => keyFor(endpoints.config.cms, { query: { role, locale } }),
     /** Students and teachers: no studentId. Parents: one key per child. */
     badges: (studentId?: string) => keyFor(endpoints.config.badges, { query: { studentId } }),
+    /** Prefix of every badges query (any studentId): invalidate after reading notifications. */
+    badgesAll: () => [endpoints.config.badges.module, endpoints.config.badges.name] as const,
     profile: () => keyFor(endpoints.config.profile),
     preferences: () => keyFor(endpoints.config.preferences),
     children: () => keyFor(endpoints.config.children),
@@ -50,6 +52,17 @@ export const qk = {
     ...roots.home,
     student: (studentId: string) => keyFor(endpoints.home.student, { path: { studentId } }),
     teacher: (date?: string) => keyFor(endpoints.home.teacher, { query: { date } }),
+  },
+  timetable: {
+    ...roots.timetable,
+    /** One week; teachers omit studentId. */
+    week: (studentId: string | undefined, weekOf: string) =>
+      keyFor(endpoints.timetable.week, { query: { studentId, weekOf } }),
+  },
+  notifications: {
+    ...roots.notifications,
+    /** The infinite feed (pages are the query's pages, not part of the key). */
+    list: () => keyFor(endpoints.notifications.list),
   },
   help: {
     ...roots.help,

@@ -54,7 +54,13 @@
     "saving": "Saving…",
     "badgeCount": "{{label}}, {{count}} new",
     "helpSupport": "Help & support",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "ago": {
+      "justNow": "Just now",
+      "minutes": "{{count}} min ago",
+      "hours": "{{count}} h ago"
+    },
+    "selected": "Selected"
   },
   "errors": {
     "titleGeneric": "Something went wrong",
@@ -111,7 +117,24 @@
     },
     "sessionExpired": "Your session has ended. Please sign in again.",
     "forgotTitle": "Reset your password",
-    "forgotSoon": "Password reset is coming soon. Contact the school office for now."
+    "emailInvalid": "Enter a valid email",
+    "passwordShort": "At least 6 characters",
+    "signedIn": "Signed in ✓",
+    "language": "Language: {{language}}",
+    "footer": "Al-Arz School, Achrafieh — Beirut",
+    "forgotBody": "Enter your school email. We'll send you a link to set a new password.",
+    "forgotSend": "Send link",
+    "forgotSentTitle": "Check your email",
+    "forgotSentBody": "If an account exists for {{email}}, a reset link is on its way. It works for {{minutes}} minutes.",
+    "backToSignIn": "Back to sign in",
+    "resetTitle": "Set a new password",
+    "resetBody": "For {{email}}",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordMismatch": "The passwords don't match",
+    "resetSubmit": "Save password",
+    "resetDone": "Password changed. Sign in with your new password.",
+    "requestNewLink": "Send a new link"
   },
   "drawer": {
     "open": "Open menu",
@@ -151,6 +174,58 @@
       "selected": "Selected",
       "number": "#{{number}}",
       "noAttendance": "Not marked yet"
+    },
+    "greeting": "Hi, {{name}} 👋",
+    "profile": "Profile",
+    "kpi": {
+      "average": "Term average",
+      "homework": "Homework due"
+    },
+    "today": {
+      "rest": "Rest of today",
+      "timetable": "Timetable",
+      "noMore": "No more classes today",
+      "dayOff": "No classes today"
+    },
+    "cards": {
+      "newMaterials": "New materials · {{count}}",
+      "newMaterialsBody": "New files from your teachers",
+      "agenda": "Agenda · Homework: {{count}} to do",
+      "agendaUnsigned": "{{date}} not signed by a parent",
+      "agendaAllSigned": "All signed ✓",
+      "attendance": "Attendance · {{rate}}% this term",
+      "attendanceBody": "{{late}} late · {{excused}} excused · tap for detail",
+      "positiveNote": "Positive note from {{by}}",
+      "nextExam": "Next exam",
+      "examTimetable": "Exam timetable",
+      "daysToGo": "days to go",
+      "open": "Open {{title}}"
+    },
+    "noTerm": {
+      "title": "No active term",
+      "body": "Your home page fills in when the term starts."
     }
+  },
+  "timeline": {
+    "period": "P{{period}}",
+    "room": "Room {{room}}",
+    "ends": "ends {{time}}",
+    "now": "Now",
+    "online": "Online lesson",
+    "join": "Join",
+    "joinLabel": "Join the online {{subject}} lesson",
+    "nowPeriod": "Now · Period {{period}}",
+    "nextPeriod": "Next · Period {{period}}",
+    "starts": "starts {{time}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "markedAll": "All marked as read",
+    "unread": "Unread",
+    "openHint": "Marks it as read and opens it",
+    "emptyTitle": "No notifications yet",
+    "emptyBody": "New grades, homework and school news will show up here.",
+    "cantOpen": "This one can't be opened in the app yet."
   }
 }

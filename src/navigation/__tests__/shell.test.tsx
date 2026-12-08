@@ -98,6 +98,8 @@ test('a parent account cannot enter the student app', async () => {
   await press('signIn.submit');
   await waitFor(() => expect(has('signIn.error')).toBe(true));
   const error = renderer!.root.findAll(n => n.props.testID === 'signIn.error')[0];
-  expect(error.props.children).toBe("This account isn't a student account.");
+  // The error is a Callout (C13): its title text sits inside.
+  const texts = error.findAll(n => typeof n.props.children === 'string').map(n => n.props.children);
+  expect(texts).toContain("This account isn't a student account.");
   expect(has('home.placeholder')).toBe(false);
 });

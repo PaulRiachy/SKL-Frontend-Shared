@@ -163,3 +163,29 @@ export function weekOf(input: DateInput): Week {
   const days = Array.from({ length: 7 }, (_, i) => addSchoolDays(start, i));
   return { start, end: days[6], days };
 }
+
+export type Ago =
+  | { unit: 'justNow' }
+  | { unit: 'minutes' | 'hours'; count: number }
+  | { unit: 'yesterday' }
+  | { unit: 'date'; date: SchoolDate };
+
+/**
+ * How long ago an instant was, for feeds ("20 min ago", "3 h ago", "Yesterday", else the day).
+ * Under a minute → justNow; same Beirut day → minutes/hours; the day before → yesterday. Future
+ * instants (clock skew) count as justNow. Words live under `common.ago.*`.
+ */
+export function agoOf(input: DateInput, now: Date): Ago {
+  const at = toInstant(input);
+  const minutes = Math.floor((now.getTime() - at.getTime()) / 60_000);
+  if (minutes < 1) {
+    return { unit: 'justNow' };
+  }
+  if (beirutDay(at) === beirutDay(now)) {
+    return minutes < 60 ? { unit: 'minutes', count: minutes } : { unit: 'hours', count: Math.floor(minutes / 60) };
+  }
+  if (relativeDay(at, now) === 'yesterday') {
+    return { unit: 'yesterday' };
+  }
+  return { unit: 'date', date: beirutDay(at) };
+}

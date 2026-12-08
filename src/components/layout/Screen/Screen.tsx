@@ -68,6 +68,16 @@ export interface ScreenProps<T> {
   footer?: React.ReactNode;
   /** Full ErrorState: Help & support. */
   onHelp?: () => void;
+  /**
+   * Full-bleed top that scrolls with the content (Home hero, C02). Use with `header={false}`: the hero
+   * owns the top safe-area inset, and the OfflineBanner sits under it. Needs `scroll` (the default).
+   */
+  hero?: React.ReactNode;
+  /**
+   * With `hero`: a compact ScreenHeader pinned at the top once the hero is half scrolled away (prototype
+   * home `minihead`). testIDs use `<testID>.mini` as the screen prefix (`home.mini.header`, `home.mini.menu`).
+   */
+  collapsedHeader?: Omit<ScreenHeaderProps, 'screen' | 'scrolled'>;
   children: React.ReactNode | ((data: T) => React.ReactNode);
 }
 
@@ -82,6 +92,8 @@ export function Screen<T>({
   scroll = true,
   footer,
   onHelp,
+  hero,
+  collapsedHeader,
   children,
 }: ScreenProps<T>) {
   const theme = useTheme();
@@ -105,10 +117,18 @@ export function Screen<T>({
     }
   }, [refresh]);
 
-  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const next = e.nativeEvent.contentOffset.y > 0;
-    setScrolled(prev => (prev === next ? prev : next));
-  }, []);
+  const [heroHeight, setHeroHeight] = useState(0);
+  const [collapsed, setCollapsed] = useState(false);
+  const onScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const y = e.nativeEvent.contentOffset.y;
+      const next = y > 0;
+      setScrolled(prev => (prev === next ? prev : next));
+      const nextCollapsed = heroHeight > 0 && y > heroHeight / 2;
+      setCollapsed(prev => (prev === nextCollapsed ? prev : nextCollapsed));
+    },
+    [heroHeight],
+  );
 
   const id = (part: string) => `${testID}.${part}`;
   const retry = query ? () => query.refetch() : undefined;
@@ -141,18 +161,24 @@ export function Screen<T>({
   // Full-screen states centre in the remaining space; content scrolls.
   const fills = state === 'error' || state === 'empty';
   const bottomPad = footer ? theme.space[4] : insets.bottom + theme.space[4];
+  const banner = <OfflineBanner lastSyncedAt={query?.dataUpdatedAt} testID={id('offline')} />;
 
   return (
     <View testID={testID} style={[styles.root, { backgroundColor: theme.colors.bg }]}>
-      {header ? <ScreenHeader screen={testID} scrolled={scrolled} {...header} /> : <View style={{ height: insets.top }} />}
-      <OfflineBanner lastSyncedAt={query?.dataUpdatedAt} testID={id('offline')} />
+      {header ? (
+        <ScreenHeader screen={testID} scrolled={scrolled} {...header} />
+      ) : (
+        // With a hero too: the status bar keeps an opaque strip, so content never scrolls under it.
+        <View style={{ height: insets.top, backgroundColor: theme.colors.bg }} />
+      )}
+      {hero && scroll ? null : banner}
       {scroll ? (
         <ScrollView
           testID={id('scroll')}
           style={styles.flex}
           contentContainerStyle={[
             fills ? styles.grow : null,
-            { padding: theme.space.screenPadding, paddingBottom: bottomPad },
+            hero ? null : { padding: theme.space.screenPadding, paddingBottom: bottomPad },
           ]}
           onScroll={onScroll}
           scrollEventThrottle={16}
@@ -169,11 +195,28 @@ export function Screen<T>({
             ) : undefined
           }
         >
-          {body}
+          {hero ? (
+            <>
+              <View testID={id('hero.box')} onLayout={e => setHeroHeight(e.nativeEvent.layout.height)}>
+                {hero}
+              </View>
+              {banner}
+              <View style={[fills ? styles.grow : null, { padding: theme.space.screenPadding, paddingBottom: bottomPad }]}>
+                {body}
+              </View>
+            </>
+          ) : (
+            body
+          )}
         </ScrollView>
       ) : (
         <View style={[styles.flex, { paddingBottom: footer ? theme.space[0] : insets.bottom }]}>{body}</View>
       )}
+      {hero && scroll && collapsedHeader && collapsed ? (
+        <View style={[styles.pinned, { top: theme.space[0] }]}>
+          <ScreenHeader screen={id('mini')} scrolled {...collapsedHeader} />
+        </View>
+      ) : null}
       {footer ? (
         <View
           testID={id('footer')}
@@ -195,6 +238,7 @@ export function Screen<T>({
 }
 
 const styles = StyleSheet.create({
+  pinned: { position: 'absolute', start: 0, end: 0 },
   root: { flex: 1 },
   flex: { flex: 1 },
   grow: { flexGrow: 1 },

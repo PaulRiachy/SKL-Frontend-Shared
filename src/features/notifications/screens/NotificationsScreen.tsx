@@ -1,0 +1,128 @@
+// #05 Notifications (spec-screens #05, prototype S `notifs` @1969, P `notifs` @2829).
+// One feed, newest first, paged (pageSize 20, hasMore). A tap marks the row read (idempotent, the row
+// turns read at once) and opens its target through routeForTarget; a target the app can't open yet
+// stays here with a toast. The header check marks all as read (prototype `markNotifs`).
+// Parents: switching to the row's child first ("Now viewing Maya") is not built yet; it lands with C24.
+import React, { useCallback } from 'react';
+import { FlatList, RefreshControl, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
+import { errorMessageKey } from '../../../api/errors';
+import type { NotificationItem } from '../../../api/types/notifications';
+import { NotificationRow } from '../../../components/domain/NotificationRow';
+import { ErrorState } from '../../../components/feedback/ErrorState';
+import { Skeleton } from '../../../components/feedback/Skeleton';
+import { Screen } from '../../../components/layout/Screen';
+import { useToast } from '../../../components/overlays/Toast';
+import { useNow } from '../../../hooks/useNow';
+import { useRole } from '../../../hooks/useRole';
+import { useDrawerKeys } from '../../../navigation/drawerKeys';
+import { routeForTarget } from '../../../navigation/linking';
+import { useTheme } from '../../../theme';
+import { feedItems, feedUnread, useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from '../api';
+
+export function NotificationsScreen() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const role = useRole();
+  const toast = useToast();
+  const now = useNow();
+  const knownKeys = useDrawerKeys();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const feed = useNotifications();
+  const markRead = useMarkNotificationRead();
+  const markAll = useMarkAllNotificationsRead();
+  const unread = feedUnread(feed.data);
+
+  const onPress = useCallback(
+    (n: NotificationItem) => {
+      if (!n.read) {
+        markRead.mutate(n.id);
+      }
+      const route = routeForTarget(n.target);
+      if (route && knownKeys.has(route.name)) {
+        navigation.navigate(route.name, route.params);
+      } else {
+        toast.show({ message: t('notifications.cantOpen') });
+      }
+    },
+    [markRead, knownKeys, navigation, toast, t],
+  );
+
+  const onMarkAll = () => {
+    markAll.mutate(undefined, {
+      onSuccess: () => toast.show({ message: t('notifications.markedAll'), tone: 'success' }),
+      onError: e => toast.show({ message: t(errorMessageKey(e)), tone: 'error' }),
+    });
+  };
+
+  return (
+    <Screen
+      testID="notifications"
+      header={{
+        title: t('notifications.title'),
+        actions: [
+          {
+            icon: 'check',
+            onPress: onMarkAll,
+            disabled: unread === 0 || markAll.isPending,
+            accessibilityLabel: t('notifications.markAll'),
+            testID: 'notifications.markAll',
+          },
+        ],
+      }}
+      query={feed}
+      isEmpty={d => feedItems(d).length === 0}
+      empty={{ icon: 'bell', title: t('notifications.emptyTitle'), message: t('notifications.emptyBody') }}
+      skeleton={{ variant: 'list', count: 5 }}
+      scroll={false}
+    >
+      {d => (
+        <FlatList
+          testID="notifications.list"
+          data={feedItems(d)}
+          keyExtractor={n => n.id}
+          renderItem={({ item }) => <NotificationRow notification={item} now={now} onPress={onPress} showChild={role === 'parent'} />}
+          ItemSeparatorComponent={Separator}
+          contentContainerStyle={{ padding: theme.space.screenPadding }}
+          onEndReachedThreshold={0.4}
+          onEndReached={() => {
+            if (feed.hasNextPage && !feed.isFetchingNextPage) {
+              feed.fetchNextPage();
+            }
+          }}
+          ListFooterComponent={
+            feed.isFetchingNextPage ? (
+              <Skeleton variant="list" count={1} testID="notifications.more" />
+            ) : feed.isFetchNextPageError ? (
+              <ErrorState
+                compact
+                error={feed.error}
+                onRetry={() => {
+                  feed.fetchNextPage();
+                }}
+                testID="notifications.moreError"
+              />
+            ) : undefined
+          }
+          refreshControl={
+            <RefreshControl
+              refreshing={feed.isRefetching && !feed.isFetchingNextPage}
+              onRefresh={() => {
+                feed.refetch();
+              }}
+              colors={[theme.colors.accent]}
+              tintColor={theme.colors.accent}
+              progressBackgroundColor={theme.colors.surface}
+            />
+          }
+        />
+      )}
+    </Screen>
+  );
+}
+
+function Separator() {
+  const theme = useTheme();
+  return <View style={{ height: theme.space[3] }} />;
+}

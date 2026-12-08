@@ -42,6 +42,9 @@ export * from './components/feedback/EmptyState';
 export * from './components/feedback/OfflineBanner';
 export * from './components/overlays/BottomSheet';
 export * from './components/overlays/Toast';
+export * from './components/overlays/LanguageSheet';
+export * from './components/domain/TimelineRow';
+export * from './components/domain/NotificationRow';
 export * from './components/layout/Screen';
 export { haptics } from './utils/haptics';
 export { prefs } from './store/mmkv';
@@ -69,6 +72,14 @@ export type { SklLaunchArgs } from './dev/launchArgs';
 export * from './features/config/api';
 export * from './features/home/api';
 export * from './features/help/api';
+// C13: auth recovery, timetable and notifications hooks; the Student home and notifications screens.
+export * from './features/auth/api';
+export * from './features/timetable/api';
+export { splitToday, splitTodayAt, lessonsOn } from './features/timetable/today';
+export type { TodaySplit } from './features/timetable/today';
+export * from './features/notifications/api';
+export { StudentHomeScreen } from './features/home/screens/StudentHomeScreen';
+export { NotificationsScreen } from './features/notifications/screens/NotificationsScreen';
 // Auth, session and navigation shell (C08).
 export { AuthProvider, useAuth, registerLogoutCleanup } from './auth/AuthProvider';
 export type { AuthState, AuthContextValue, SignInResult, SignOutReason } from './auth/AuthProvider';
@@ -84,5 +95,7 @@ export { buildDrawerModel, labelForKey } from './navigation/drawerModel';
 export { buildQuickAccessModel, DEFAULT_QUICK_ACCESS } from './navigation/quickAccessModel';
 export type { QuickAccessModel, QuickAccessItemModel } from './navigation/quickAccessModel';
 export { useBackHandler } from './navigation/useBackHandler';
-export { createLinking, routeForTarget } from './navigation/linking';
+export { createLinking, routeForTarget, RESET_PASSWORD_PATH } from './navigation/linking';
+export type { RouteTarget } from './navigation/linking';
+export { DrawerKeysContext, useDrawerKeys } from './navigation/drawerKeys';
 // The C04 theme gallery stays importable for development: '@skl/shared/dev/ThemeGallery'.

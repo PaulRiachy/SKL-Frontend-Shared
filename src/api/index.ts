@@ -51,3 +51,5 @@ export type * from './types/files';
 export type * from './types/config';
 export type * from './types/home';
 export type * from './types/help';
+export type * from './types/timetable';
+export type * from './types/notifications';

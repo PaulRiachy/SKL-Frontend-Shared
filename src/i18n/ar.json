@@ -54,7 +54,13 @@
     "saving": "جارٍ الحفظ…",
     "badgeCount": "{{label}}، جديد: {{count}}",
     "helpSupport": "المساعدة والدعم",
-    "dismiss": "إغلاق"
+    "dismiss": "إغلاق",
+    "ago": {
+      "justNow": "الآن",
+      "minutes": "منذ {{count}} د",
+      "hours": "منذ {{count}} س"
+    },
+    "selected": "محدّد"
   },
   "errors": {
     "titleGeneric": "حدث خطأ ما",
@@ -111,7 +117,24 @@
     },
     "sessionExpired": "انتهت جلستك. يرجى تسجيل الدخول مجددًا.",
     "forgotTitle": "إعادة تعيين كلمة المرور",
-    "forgotSoon": "ميزة إعادة تعيين كلمة المرور قريبًا. تواصل مع إدارة المدرسة حاليًا."
+    "emailInvalid": "أدخل بريدًا إلكترونيًا صالحًا",
+    "passwordShort": "6 أحرف على الأقل",
+    "signedIn": "تم تسجيل الدخول ✓",
+    "language": "اللغة: {{language}}",
+    "footer": "مدرسة الأرز، الأشرفية — بيروت",
+    "forgotBody": "أدخل بريدك المدرسي. سنرسل إليك رابطًا لتعيين كلمة مرور جديدة.",
+    "forgotSend": "إرسال الرابط",
+    "forgotSentTitle": "تحقّق من بريدك",
+    "forgotSentBody": "إذا كان هناك حساب لـ {{email}}، فرابط إعادة التعيين في طريقه إليك. وهو صالح لمدة {{minutes}} دقيقة.",
+    "backToSignIn": "العودة إلى تسجيل الدخول",
+    "resetTitle": "تعيين كلمة مرور جديدة",
+    "resetBody": "لـ {{email}}",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين",
+    "resetSubmit": "حفظ كلمة المرور",
+    "resetDone": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
+    "requestNewLink": "إرسال رابط جديد"
   },
   "drawer": {
     "open": "فتح القائمة",
@@ -151,6 +174,58 @@
       "selected": "محدد",
       "number": "رقم {{number}}",
       "noAttendance": "لم يُسجَّل بعد"
+    },
+    "greeting": "مرحبًا، {{name}} 👋",
+    "profile": "الملف الشخصي",
+    "kpi": {
+      "average": "معدّل الفصل",
+      "homework": "فروض مستحقة"
+    },
+    "today": {
+      "rest": "بقية اليوم",
+      "timetable": "الجدول",
+      "noMore": "لا حصص أخرى اليوم",
+      "dayOff": "لا حصص اليوم"
+    },
+    "cards": {
+      "newMaterials": "مواد جديدة · {{count}}",
+      "newMaterialsBody": "ملفات جديدة من أساتذتك",
+      "agenda": "المفكرة · فروض: {{count}} للإنجاز",
+      "agendaUnsigned": "{{date}} غير موقّع من الأهل",
+      "agendaAllSigned": "كلها موقّعة ✓",
+      "attendance": "الحضور · {{rate}}% هذا الفصل",
+      "attendanceBody": "{{late}} تأخير · {{excused}} غياب مبرّر · اضغط للتفاصيل",
+      "positiveNote": "ملاحظة إيجابية من {{by}}",
+      "nextExam": "الامتحان القادم",
+      "examTimetable": "جدول الامتحانات",
+      "daysToGo": "يومًا متبقيًا",
+      "open": "فتح {{title}}"
+    },
+    "noTerm": {
+      "title": "لا فصل دراسي فعّال",
+      "body": "تمتلئ صفحتك الرئيسية عند بدء الفصل."
     }
+  },
+  "timeline": {
+    "period": "ح{{period}}",
+    "room": "قاعة {{room}}",
+    "ends": "تنتهي {{time}}",
+    "now": "الآن",
+    "online": "حصة عبر الإنترنت",
+    "join": "انضمام",
+    "joinLabel": "الانضمام إلى حصة {{subject}} عبر الإنترنت",
+    "nowPeriod": "الآن · الحصة {{period}}",
+    "nextPeriod": "التالية · الحصة {{period}}",
+    "starts": "تبدأ {{time}}"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "markAll": "تحديد الكل كمقروء",
+    "markedAll": "تم تحديد الكل كمقروء",
+    "unread": "غير مقروء",
+    "openHint": "يحدّده كمقروء ويفتحه",
+    "emptyTitle": "لا إشعارات بعد",
+    "emptyBody": "ستظهر هنا العلامات الجديدة والفروض وأخبار المدرسة.",
+    "cantOpen": "لا يمكن فتح هذا الإشعار في التطبيق بعد."
   }
 }

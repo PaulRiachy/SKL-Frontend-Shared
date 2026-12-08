@@ -1,13 +1,13 @@
-// Deep links and notification targets (ARCHITECTURE §7). Stub until push (C39) and messaging (C20):
-// linking is off, and no notification target maps to a route yet.
-// Later: `routeForTarget` maps `notification.target.screen` + params to a drawer key and its stack
-// screen; for a parent's push the active child is switched first.
+// Deep links and notification targets (ARCHITECTURE §7).
+// - Deep links (C13): only the emailed reset link, `<scheme>://reset-password?email=&token=`, which opens
+//   sign-in with the reset sheet (#02). Push links come with C39, chat links with C20.
+// - `routeForTarget` maps `notification.target.screen` (a spec screen name) to a drawer key. The map is
+//   our proposal (ADR-017): the spec gives only the example "Grades". Unknown screens return null and the
+//   caller stays put. For a parent's notification the caller switches the active child first (C24).
 import type { LinkingOptions, ParamListBase } from '@react-navigation/native';
+import type { NotificationTarget } from '../api/types/notifications';
 
-export interface NotificationTarget {
-  screen: string;
-  params?: Record<string, string>;
-}
+export type { NotificationTarget };
 
 export interface RouteTarget {
   /** Drawer route key (a CMS key). */
@@ -15,15 +15,57 @@ export interface RouteTarget {
   params?: Record<string, unknown>;
 }
 
+/** Path of the emailed reset link (spec #02: "the emailed link opens the app on the reset form"). */
+export const RESET_PASSWORD_PATH = 'reset-password';
+
 /** `scheme` is the app's URL scheme, e.g. `skl-student`. */
 export function createLinking(scheme: string): LinkingOptions<ParamListBase> {
   return {
-    enabled: false,
     prefixes: [`${scheme}://`],
-    config: { screens: {} },
+    // Root `auth` (AuthStack) → `signIn`; `?email=&token=` arrive as its params. The cast is needed
+    // because ParamListBase does not know the nested AuthStack screens.
+    config: {
+      screens: {
+        auth: { screens: { signIn: RESET_PASSWORD_PATH } },
+      },
+    } as LinkingOptions<ParamListBase>['config'],
   };
 }
 
-export function routeForTarget(_target: NotificationTarget): RouteTarget | null {
-  return null;
+/** Spec screen name (case-insensitive) → drawer key. Keys missing from an app's drawer are dropped by the caller. */
+const TARGET_TO_DRAWER_KEY: Record<string, string> = {
+  home: 'home',
+  grades: 'grades',
+  homework: 'homework',
+  agenda: 'agenda',
+  materials: 'materials',
+  classmaterials: 'materials',
+  exams: 'examTimetable',
+  examtimetable: 'examTimetable',
+  attendance: 'attendance',
+  conduct: 'conduct',
+  messages: 'messages',
+  chat: 'messages',
+  announcements: 'news',
+  news: 'news',
+  timetable: 'timetable',
+  calendar: 'calendar',
+  reportcards: 'reportCards',
+  reportcard: 'reportCards',
+  fees: 'fees',
+  library: 'library',
+  notifications: 'notifications',
+  settings: 'settings',
+  help: 'help',
+};
+
+export function routeForTarget(target: NotificationTarget | undefined | null): RouteTarget | null {
+  if (!target?.screen) {
+    return null;
+  }
+  const name = TARGET_TO_DRAWER_KEY[target.screen.replace(/[\s_-]/g, '').toLowerCase()];
+  if (!name) {
+    return null;
+  }
+  return target.params && Object.keys(target.params).length > 0 ? { name, params: target.params } : { name };
 }

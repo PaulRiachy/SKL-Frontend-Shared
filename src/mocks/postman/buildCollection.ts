@@ -190,6 +190,9 @@ async function recordExample(entry: AnyEndpoint): Promise<MockResult | undefined
     db.files.push({ fileId: 'file-0001', ownerId: user.id, purpose: 'submission', uri: 'https://files.example/hw.pdf', name: 'hw.pdf', contentType: 'application/pdf', sizeBytes: 245_000 });
     vars.fileId = 'file-0001';
   }
+  if (entry.id === 'notifications.markRead') {
+    vars.id = db.notifications.find(n => n.userId === user.id)?.id ?? 'ntf-1';
+  }
   const path = Object.fromEntries(paramNames(entry.path).map(p => [p, vars[p] ?? `sample-${p}`]));
   const query = Object.fromEntries(splitPath(entry.path).queryKeys.filter(k => vars[k] !== undefined).map(k => [k, vars[k]]));
   if (entry.id === 'home.teacher') {

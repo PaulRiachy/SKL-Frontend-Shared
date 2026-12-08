@@ -97,3 +97,24 @@ describe('Screen', () => {
     expect(screen.queryByTestId('about.header')).toBeNull();
   });
 });
+
+describe('hero + collapsedHeader (C13 home)', () => {
+  it('pins a compact header once the hero is half scrolled away', async () => {
+    await renderWithProviders(
+      <Screen
+        testID="home"
+        header={false}
+        hero={<Text>Hero</Text>}
+        collapsedHeader={{ title: 'Omar', subtitle: 'Monday 16 November' }}
+      >
+        <Text>Body</Text>
+      </Screen>,
+    );
+    expect(screen.queryByTestId('home.mini.header')).toBeNull();
+    await fireEvent(screen.getByTestId('home.hero.box'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 300 } } });
+    await fireEvent.scroll(screen.getByTestId('home.scroll'), { nativeEvent: { contentOffset: { y: 200, x: 0 } } });
+    expect(screen.getByTestId('home.mini.title')).toHaveTextContent('Omar');
+    await fireEvent.scroll(screen.getByTestId('home.scroll'), { nativeEvent: { contentOffset: { y: 20, x: 0 } } });
+    expect(screen.queryByTestId('home.mini.header')).toBeNull();
+  });
+});

@@ -1,4 +1,5 @@
 import {
+  agoOf,
   addSchoolDays,
   beirutDay,
   formatDay,
@@ -98,5 +99,21 @@ describe('weeks', () => {
     expect(addSchoolDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(weekdayIndex('2026-11-16')).toBe(0);
     expect(weekdayIndex('2026-11-22')).toBe(6);
+  });
+});
+
+describe('agoOf (C13 feeds)', () => {
+  const now = new Date('2026-11-16T07:41:00Z'); // Mon 16 Nov, 09:41 Beirut
+  it('just now, minutes and hours on the same Beirut day', () => {
+    expect(agoOf('2026-11-16T07:40:30Z', now)).toEqual({ unit: 'justNow' });
+    expect(agoOf('2026-11-16T07:21:00Z', now)).toEqual({ unit: 'minutes', count: 20 });
+    expect(agoOf('2026-11-16T04:41:00Z', now)).toEqual({ unit: 'hours', count: 3 });
+  });
+  it('yesterday, then the day', () => {
+    expect(agoOf('2026-11-15T09:00:00Z', now)).toEqual({ unit: 'yesterday' });
+    expect(agoOf('2026-11-12T13:00:00Z', now)).toEqual({ unit: 'date', date: '2026-11-12' });
+  });
+  it('a future instant (clock skew) is just now', () => {
+    expect(agoOf('2026-11-16T08:00:00Z', now)).toEqual({ unit: 'justNow' });
   });
 });

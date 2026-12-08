@@ -186,7 +186,8 @@ export function QuickAccessGrid({
   }
 
   const renderPage = ({ item: pageItems, index }: { item: QuickAccessItem[]; index: number }) => (
-    <View testID={`${testID}.page.${index}`} style={{ width, gap: theme.space[4] }}>
+    // paddingTop: the tile badge sits `space[1]` above the tile; the horizontal pager clips overflow.
+    <View testID={`${testID}.page.${index}`} style={{ width, gap: theme.space[4], paddingTop: theme.space[1] }}>
       {chunk(pageItems, columns).map((row, r) => (
         <View
           key={r}

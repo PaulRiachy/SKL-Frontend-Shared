@@ -4,11 +4,11 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C13 Student access, home and notifications
-- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. C10 primitives (Button, IconButton, TextField, TextArea, Card, ListGroup/ListRow, StatusBadge, SubjectAvatar, Checkbox, Toggle) are exported from `@skl/shared` and shown in Storybook. C12: home/drawer components (HomeHero, IdentityCard, KpiTile, QuickAccessGrid + `buildQuickAccessModel`, ChildCard, StatTiles, HeroCard, FilterChips, SegmentedControl) are exported from `@skl/shared`; the drawer is `DrawerMenu` (DrawerHeader + CMS groups + DrawerFooter). C11: every screen is built in the shared `Screen` wrapper (accent ScreenHeader, OfflineBanner, loading/empty/error from the query, pull-to-refresh); drawer root stacks have `headerShown: false` and the placeholders use `Screen`. Overlays: `BottomSheet`, `useToast()` (ToastProvider in AppRoot). Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows + 2 screen-shell flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
+- **Next card:** C14 Timetable and calendar
+- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08). C13: real #01 Sign in (+ #02 forgot/reset sheet, deep link `skl-student://reset-password`), #04 Home and #05 Notifications; the other 16 drawer keys are still placeholders (`BUILT` map in `StudentDrawer.tsx`). Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. C10 primitives (Button, IconButton, TextField, TextArea, Card, ListGroup/ListRow, StatusBadge, SubjectAvatar, Checkbox, Toggle) are exported from `@skl/shared` and shown in Storybook. C12: home/drawer components (HomeHero, IdentityCard, KpiTile, QuickAccessGrid + `buildQuickAccessModel`, ChildCard, StatTiles, HeroCard, FilterChips, SegmentedControl) are exported from `@skl/shared`; the drawer is `DrawerMenu` (DrawerHeader + CMS groups + DrawerFooter). C11: every screen is built in the shared `Screen` wrapper (accent ScreenHeader, OfflineBanner, loading/empty/error from the query, pull-to-refresh); drawer root stacks have `headerShown: false` and the placeholders use `Screen`. Overlays: `BottomSheet`, `useToast()` (ToastProvider in AppRoot). Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows + 2 screen-shell flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
 
 ## Next (after the current card)
-C14 Timetable and calendar → C15. (C13: switch SignIn to TextField/Button; Home = `Screen header={false}` + HomeHero (its own menu button) + QuickAccessGrid from `buildQuickAccessModel(cms.quickAccess, knownKeys, badges)`; give DrawerHeader the real line 2 from `/me`.)
+C15 Agenda, attendance and exam timetable → C16. (C14: reuse C40 `TimelineRow` + `useTimetableWeek` / `features/timetable/today.ts` from C13; add DayChips, BreakDivider, MonthCalendar, EventRow; type `calendar`.)
 
 ## Blockers / open questions
 - ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
@@ -29,10 +29,14 @@ C14 Timetable and calendar → C15. (C13: switch SignIn to TextField/Button; Hom
 - C12 contrast (ADR-009 gap, design-auditor): KPI tile labels (caption `onAccent` on `translucentOnAccent`) are ~2.6:1 in light mode (teal) / ~2.5:1 (coral). Same family as white-on-accent 3.3:1; confirm with design (or a subtler tile fill).
 - C12: review the AR/FR wording of `home.hero.*`, `home.quickAccess.*`, `home.child.*`, `drawer.profile`.
 - Jest: one run in C12 printed an unexplained `● Console` block (all tests passed; not reproduced on the next run). Check with `--verbose` if it returns.
-- C12: QuickAccessGrid page dots in Arabic not yet checked on a device (FlatList offsets in RTL on Android) → check in C13 when Home uses it.
 - Storybook mode logs ~130 Reanimated "Dependencies should only be used on the web" warnings (tagged `Stack`, not our code). Minor.
 - Emulator: after many relaunches the display can hang black (Detox: "root has no window focus"). `adb -s <serial> emu kill` and rerun; Detox boots a fresh AVD.
 - Server errors without a known code show a generic message: 409 and 402 (payment declined, C26) need their own `errors.*` keys in those cards. (423 → `ACCOUNT_LOCKED` since C08.)
+
+- C13: the "Signed in ✓" toast covers the drawer's Log out row for ~4 s after sign-in (Detox `logout()` waits for it). Same family as the C11 toast-offset leftover.
+- C13 to confirm with the backend (ADR-019): the `NotificationType` list and the `target.screen` → drawer-key map.
+- C13 not done: "Student email" label/placeholder copy, Home language button screen-reader text, no 429 case in the forgot-password mock, parent school-wide unread rows in the mock badges, parent child switch on notification tap (C24). Review AR/FR wording of `auth.forgot*/reset*`, `home.*`, `timeline.*`, `notifications.*`.
+- C13: Detox was not re-run after the last two changes (Now card layout, `logout()` helper); the user checks it.
 
 ## State snapshot
 | Area | Status |
@@ -40,15 +44,24 @@ C14 Timetable and calendar → C15. (C13: switch SignIn to TextField/Button; Hom
 | Planning docs | done (C01) |
 | Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
 | Shared foundation (theme, i18n, API, mocks, auth, nav) | done: theme (C04), i18n/RTL/dates (C05), API core (C06), mock backend (C07), auth + session + navigation shell (C08: Keychain session, AuthProvider, roleGate, AppRoot, RootNavigator, AuthStack, createRoleDrawer). Test harness (C09: RNTL + `renderWithProviders`, Detox launch args, Storybook decorator) |
-| Component library | 34 / 67 catalogue entries (C01–C05, C07–C15, C17 C18 C21 C22, C27–C34, C43–C45, C47–C51), each with a story and a render test. Plus `Text`, `Icon`, `CedarMark` and the `Screen` wrapper |
-| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. C10: `react-native-haptic-feedback` installed + Jest mock. C11: `@react-native-community/netinfo` 12.0.1 + Jest mock, `e2e/states.e2e.ts`. C12: drawer on DrawerMenu, `e2e/states.e2e.ts` drawer case. typecheck, lint and 439 Jest tests are green; Detox 8/8 on emulator and phone |
+| Component library | 36 / 67 catalogue entries (C01–C05, C07–C15, C17 C18 C21 C22, C27–C34, C40, C43–C45, C47–C51, C61), each with a story and a render test. Plus `Text`, `Icon`, `CedarMark` (+ `logo` mode), `LanguageSheet` and the `Screen` wrapper (+ `hero` / `collapsedHeader`) |
+| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. C10: `react-native-haptic-feedback` installed + Jest mock. C11: `@react-native-community/netinfo` 12.0.1 + Jest mock, `e2e/states.e2e.ts`. C12: drawer on DrawerMenu, `e2e/states.e2e.ts` drawer case. C13: Home, Notifications, Sign in + forgot/reset sheet; `skl-student` intent filter (APK rebuilt). typecheck, lint and 504 Jest tests are green; Detox 18/18 on the phone (emulator 18/18 before the last UI tweaks) |
 | Parent app | not scaffolded |
 | Teacher app | not scaffolded |
-| Endpoints registered / mocked / live | 112 / 19 / 0 (fully typed: 23; the rest carry `// TODO types: C<nn>`) |
+| Endpoints registered / mocked / live | 112 / 23 / 0 (fully typed: 24; the rest carry `// TODO types: C<nn>`) |
 
 ---
 
 ## Log (newest first)
+
+### 2026-12-08 · C13 Student access, home and notifications ✅
+- **API:** typed + mocked `timetable.week` (400 when weekOf isn't a Monday), `notifications.list/markRead/markAllRead` (mock keeps `/badges` in step), forgot-password 400 for a bad email. Hooks `useTimetableWeek`, `useNotifications` (infinite) + optimistic `useMarkNotificationRead`, `useMarkAllNotificationsRead`, `useForgotPassword`, `useResetPassword`; `qk.config.badgesAll()`. Postman 23 requests.
+- **Screens (shared):** `SignInScreen` (inline validation, LanguageSheet, brand tile), `ForgotPasswordSheet` (request + reset by deep link, `createLinking`), `StudentHomeScreen` (hero, quick access, Now/Next card, spec cards, next exam, rest of today, no-term state), `NotificationsScreen` (paging, mark-all, tap → read → `routeForTarget`).
+- **Components:** C40 `TimelineRow` (+ `highlight` now/next), C61 `NotificationRow`, `LanguageSheet`, `HomeInfoCard`; `Screen` hero slot + pinned collapsed header + opaque status strip; `DrawerKeysContext`; `agoOf()`.
+- **User review fixes:** pinned minihead on scroll, opaque status bar, quick-access badges no longer clipped, EN/FR rows LTR in the Arabic language sheet, Now card per the user's design. Arabic quick-access dots confirmed by the user (C12 item closed).
+- **Checks:** contract-checker and design-auditor: no blocking findings (non-blocking fixed). typecheck/lint clean, Jest 504/504, Detox 18/18 on the phone.
+- **Decisions:** ADR-019 (home extras deferred, Remember me dropped, forgot sheet + deep link, assumed notification types/target map, minihead, Now card, LTR language rows).
+- **Open:** see Blockers (toast over Log out, backend confirmations, copy nits). **Next:** C14.
 
 ### 2026-12-08: C12 Navigation and home components
 - **Done (shared):** `components/navigation/` HomeHero (C02), IdentityCard (C04), QuickAccessGrid (C05, FlatList pager + dots), ChildCard (C07), DrawerMenu (C08), DrawerHeader (C09), DrawerItem (C10), DrawerSection (C11), DrawerFooter (C12, Alert confirm), CedarMark (watermark), internal InitialsAvatar/`initialsOf`; `data-display/` KpiTile (C27), StatTiles (C28), HeroCard (C34); `primitives/` FilterChips (C21), SegmentedControl (C22). Each has a story and an RNTL test. `navigation/quickAccessModel.ts` (`buildQuickAccessModel`, shares `badgeOf` with drawerModel). `SkeletonBone` exported from Skeleton.

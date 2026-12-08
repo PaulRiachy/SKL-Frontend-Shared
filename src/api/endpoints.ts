@@ -33,6 +33,8 @@ import type {
 import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
 import type { HelpContent } from './types/help';
 import type { StudentHomeResponse, TeacherHome } from './types/home';
+import type { NotificationsPage, NotificationsQuery } from './types/notifications';
+import type { TimetableQuery, TimetableWeek } from './types/timetable';
 
 export const endpoints = defineRegistry({
   // §6a
@@ -81,8 +83,8 @@ export const endpoints = defineRegistry({
 
   // §6d
   timetable: {
-    // #17 SPT CHANGED · TODO types: C13
-    week: def()({ method: 'GET', path: '/timetable?studentId=&weekOf=', live: false }),
+    // #17 SPT CHANGED · weekOf must be a Monday (400); stale after 1 h
+    week: def<NoBody, TimetableWeek, TimetableQuery>()({ method: 'GET', path: '/timetable?studentId=&weekOf=', live: false }),
   },
 
   // §6d
@@ -101,8 +103,8 @@ export const endpoints = defineRegistry({
 
   // §6e
   notifications: {
-    // #21 SPT · TODO types: C13
-    list: def()({ method: 'GET', path: '/notifications?page=&pageSize=', live: false }),
+    // #21 SPT
+    list: def<NoBody, NotificationsPage, NotificationsQuery>()({ method: 'GET', path: '/notifications?page=&pageSize=', live: false }),
     // #22 SPT · 204
     markRead: def<NoBody, void>()({ method: 'POST', path: '/notifications/{id}/read', live: false }),
     // #23 SPT · 204

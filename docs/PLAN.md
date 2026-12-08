@@ -145,7 +145,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 
 ## Phase 3: Student app (each card includes screens, endpoints, hooks, mocks, domain components and Detox)
 
-### C13: Student access, home and notifications `[ ]`
+### C13: Student access, home and notifications `[x]`
 - **Screens:** #01 Sign in, #02 Forgot/reset (sheet), #04 Home (student), #05 Notifications.
 - **Endpoints:** auth.* (§6a), `students.home` (§6c), `timetable` (for "Now / Rest of today"), notifications list, read and read-all (§6e).
 - **Components:** NotificationRow (C61), and Home cards per the spec `cards[]` types.

@@ -13,10 +13,12 @@ const VIEWBOX = '0 0 24 24';
 export interface CedarMarkProps {
   /** Default: the hero size (170). The drawer header uses `layout.watermark.drawerSize`. */
   size?: number;
+  /** Logo mode (sign-in brand tile, prototype `.logo-tile`): inline and fully opaque, not a watermark. */
+  logo?: boolean;
   testID?: string;
 }
 
-export function CedarMark({ size, testID = 'cedarMark' }: CedarMarkProps) {
+export function CedarMark({ size, logo = false, testID = 'cedarMark' }: CedarMarkProps) {
   const theme = useTheme();
   const w = theme.layout.watermark;
   const s = size ?? w.size;
@@ -27,10 +29,11 @@ export function CedarMark({ size, testID = 'cedarMark' }: CedarMarkProps) {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[
-        styles.root,
-        { width: s, height: s, end: w.offsetEnd * scale, bottom: w.offsetBottom * scale, opacity: w.opacity },
-      ]}
+      style={
+        logo
+          ? { width: s, height: s }
+          : [styles.root, { width: s, height: s, end: w.offsetEnd * scale, bottom: w.offsetBottom * scale, opacity: w.opacity }]
+      }
     >
       <Svg width={s} height={s} viewBox={VIEWBOX}>
         <Path d={CEDAR_PATH} fill={theme.colors.onAccentFill} />

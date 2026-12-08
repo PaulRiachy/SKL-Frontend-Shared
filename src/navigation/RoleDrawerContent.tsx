@@ -10,7 +10,8 @@ import { DrawerFooter } from '../components/navigation/DrawerFooter';
 import { DrawerHeader } from '../components/navigation/DrawerHeader';
 import { DrawerMenu } from '../components/navigation/DrawerMenu';
 import { initialsOf } from '../components/navigation/InitialsAvatar';
-import { useBadges, useCmsConfig } from '../features/config/api';
+import { useBadges, useCmsConfig, useProfile } from '../features/config/api';
+import { useStudentHome } from '../features/home/api';
 import { useRole } from '../hooks/useRole';
 import { useLanguage } from '../i18n/I18nProvider';
 import { buildDrawerModel } from './drawerModel';
@@ -30,6 +31,12 @@ export function RoleDrawerContent({ knownKeys, state, navigation }: RoleDrawerCo
   const groups = buildDrawerModel(cms.data?.sidebar, knownKeys, badges.data);
   const activeKey = state.routes[state.index]?.name;
   const name = user?.fullName ?? '';
+  // Line 2 (C13): students "class · school" (class from their home, school from /me/profile; both
+  // cached by Home). Others keep the portal name until their cards (parent: active child, C23).
+  const profile = useProfile();
+  const home = useStudentHome(role === 'student' ? user?.studentId : undefined);
+  const studentLine = [home.data?.student.class, profile.data?.schoolName].filter(Boolean).join(' · ');
+  const line2 = role === 'student' && studentLine ? studentLine : t(`auth.portal.${role}`);
   // Offline on a cold start with no cached config, TanStack pauses the query: show the error + retry
   // instead of an endless skeleton (CONVENTIONS offline state). Retry refetches once the network is back.
   const paused = cms.isPending && cms.fetchStatus === 'paused';
@@ -50,8 +57,7 @@ export function RoleDrawerContent({ knownKeys, state, navigation }: RoleDrawerCo
 
   return (
     <DrawerMenu
-      // Line 2 is the portal name until /me gives "class · school" (C13).
-      header={<DrawerHeader initials={initialsOf(name)} name={name} line2={t(`auth.portal.${role}`)} />}
+      header={<DrawerHeader initials={initialsOf(name)} name={name} line2={line2} />}
       groups={groups}
       activeKey={activeKey}
       onSelect={onSelect}

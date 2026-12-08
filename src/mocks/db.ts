@@ -13,6 +13,7 @@ import {
   TEACHER_BADGES,
   TEACHER_STATS,
 } from './seed/state';
+import { NOTIFICATIONS } from './seed/notifications';
 import type { NotifyPrefs } from './seed/types';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
@@ -71,6 +72,8 @@ export function buildDb() {
     parentBadges: clone(PARENT_BADGES),
     teacherBadges: clone(TEACHER_BADGES),
     teacherStats: clone(TEACHER_STATS),
+    /** One row per recipient (spec #21). */
+    notifications: clone(NOTIFICATIONS),
     /** userId → notify switches (filled from the role defaults). */
     preferences: Object.fromEntries(USERS.map(u => [u.id, defaultPrefs(u.roles)])) as Record<string, NotifyPrefs>,
     sessions: [] as SessionFamily[],

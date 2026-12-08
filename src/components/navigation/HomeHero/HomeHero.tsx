@@ -32,6 +32,8 @@ export interface HomeHeroProps {
   /** Unread notifications, from GET /badges. */
   badge?: number;
   /** Skeleton KPI tiles (after 300 ms). */
+  /** Default true. False inside `Screen hero`, which keeps the status-bar strip itself (opaque, fixed). */
+  insetTop?: boolean;
   loading?: boolean;
   /** KPI tiles shown while loading when `kpis` is empty. Default 2. */
   loadingKpiCount?: number;
@@ -59,6 +61,7 @@ export function HomeHero({
   languageLabel,
   onBell,
   badge,
+  insetTop = true,
   loading = false,
   loadingKpiCount = KPI_COLUMNS,
   testID = 'home.hero',
@@ -76,7 +79,7 @@ export function HomeHero({
       : kpis.map((k, i) => ({ testID: `${testID}.kpi.${i}`, ...k, loading: loading || k.loading, tone: 'onAccent' as const }));
 
   return (
-    <View style={{ paddingTop: insets.top }}>
+    <View style={{ paddingTop: insetTop ? insets.top : theme.space[0] }}>
       {/* The hero sits below the status bar (ADR-018), so the status bar icons follow the mode. */}
       <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
       <View

@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createDrawerNavigator, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { createNativeStackNavigator, type NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { useTheme } from '../theme';
+import { DrawerKeysContext } from './drawerKeys';
 import { RoleDrawerContent } from './RoleDrawerContent';
 
 export interface RoleDrawerOptions<K extends string> {
@@ -55,6 +56,7 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
     const insets = useSafeAreaInsets();
     const panel = theme.layout.drawer;
     return (
+      <DrawerKeysContext.Provider value={knownKeys}>
       <Drawer.Navigator
         initialRouteName={start}
         backBehavior="firstRoute"
@@ -79,6 +81,7 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
           <Drawer.Screen key={s.key} name={s.key} component={s.component} />
         ))}
       </Drawer.Navigator>
+      </DrawerKeysContext.Provider>
     );
   }
   RoleDrawer.displayName = 'RoleDrawer';

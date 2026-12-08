@@ -95,8 +95,8 @@ export function registerAuthHandlers(): void {
   );
 
   registerMockHandler(endpoints.auth.forgotPassword, ({ body }) => {
-    if (!body?.email) {
-      return problem(400, 'VALIDATION', 'Email is required', { email: ['Required.'] });
+    if (!body?.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
+      return problem(400, 'VALIDATION', 'A valid email is required', { email: ['Enter a valid email.'] });
     }
     // The same answer for unknown emails (no account enumeration).
     return {

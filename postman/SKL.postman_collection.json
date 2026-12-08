@@ -1664,14 +1664,64 @@
             },
             "description": "GET /timetable?studentId=&weekOf="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/timetable?studentId={{studentId}}&weekOf={{weekOf}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "timetable"
+                  ],
+                  "query": [
+                    {
+                      "key": "studentId",
+                      "value": "{{studentId}}"
+                    },
+                    {
+                      "key": "weekOf",
+                      "value": "{{weekOf}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"weekOf\": \"2026-11-16\",\n  \"dayStart\": \"07:50\",\n  \"dayEnd\": \"14:20\",\n  \"days\": [\n    {\n      \"date\": \"2026-11-16\",\n      \"periods\": [\n        {\n          \"type\": \"period\",\n          \"period\": 1,\n          \"start\": \"07:50\",\n          \"end\": \"08:40\",\n          \"subject\": \"Arabic\",\n          \"code\": \"Ar\",\n          \"room\": \"204\",\n          \"teacher\": \"Mr. Itani\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 2,\n          \"start\": \"08:40\",\n          \"end\": \"09:30\",\n          \"subject\": \"Mathematics\",\n          \"code\": \"M\",\n          \"room\": \"204\",\n          \"teacher\": \"Ms. Khoury\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 3,\n          \"start\": \"09:30\",\n          \"end\": \"10:20\",\n          \"subject\": \"English\",\n          \"code\": \"En\",\n          \"room\": \"112\",\n          \"teacher\": \"Ms. Zein\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Break\",\n          \"start\": \"10:20\",\n          \"end\": \"10:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 4,\n          \"start\": \"10:40\",\n          \"end\": \"11:30\",\n          \"subject\": \"Life & Earth Sciences\",\n          \"code\": \"Bi\",\n          \"room\": \"Lab 2\",\n          \"teacher\": \"Dr. Rahal\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 5,\n          \"start\": \"11:30\",\n          \"end\": \"12:20\",\n          \"subject\": \"French\",\n          \"code\": \"Fr\",\n          \"room\": \"110\",\n          \"teacher\": \"Mr. Daccache\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Lunch\",\n          \"start\": \"12:20\",\n          \"end\": \"12:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 6,\n          \"start\": \"12:40\",\n          \"end\": \"13:30\",\n          \"subject\": \"History, Geography & Civics\",\n          \"code\": \"Hi\",\n          \"room\": \"108\",\n          \"teacher\": \"Ms. Salameh\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 7,\n          \"start\": \"13:30\",\n          \"end\": \"14:20\",\n          \"subject\": \"Physical Education\",\n          \"code\": \"PE\",\n          \"room\": \"Gym\",\n          \"teacher\": \"Mr. Nehme\"\n        }\n      ]\n    },\n    {\n      \"date\": \"2026-11-17\",\n      \"periods\": [\n        {\n          \"type\": \"period\",\n          \"period\": 1,\n          \"start\": \"07:50\",\n          \"end\": \"08:40\",\n          \"subject\": \"Mathematics\",\n          \"code\": \"M\",\n          \"room\": \"204\",\n          \"teacher\": \"Ms. Khoury\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 2,\n          \"start\": \"08:40\",\n          \"end\": \"09:30\",\n          \"subject\": \"French\",\n          \"code\": \"Fr\",\n          \"room\": \"110\",\n          \"teacher\": \"Mr. Daccache\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 3,\n          \"start\": \"09:30\",\n          \"end\": \"10:20\",\n          \"subject\": \"Physics & Chemistry\",\n          \"code\": \"Ph\",\n          \"room\": \"Lab 1\",\n          \"teacher\": \"Mr. Aoun\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Break\",\n          \"start\": \"10:20\",\n          \"end\": \"10:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 4,\n          \"start\": \"10:40\",\n          \"end\": \"11:30\",\n          \"subject\": \"Arabic\",\n          \"code\": \"Ar\",\n          \"room\": \"204\",\n          \"teacher\": \"Mr. Itani\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 5,\n          \"start\": \"11:30\",\n          \"end\": \"12:20\",\n          \"subject\": \"English\",\n          \"code\": \"En\",\n          \"room\": \"112\",\n          \"teacher\": \"Ms. Zein\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Lunch\",\n          \"start\": \"12:20\",\n          \"end\": \"12:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 6,\n          \"start\": \"12:40\",\n          \"end\": \"13:30\",\n          \"subject\": \"Mathematics\",\n          \"code\": \"M\",\n          \"room\": \"204\",\n          \"teacher\": \"Ms. Khoury\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 7,\n          \"start\": \"13:30\",\n          \"end\": \"14:20\",\n          \"subject\": \"History, Geography & Civics\",\n          \"code\": \"Hi\",\n          \"room\": \"108\",\n          \"teacher\": \"Ms. Salameh\"\n        }\n      ]\n    },\n    {\n      \"date\": \"2026-11-18\",\n      \"periods\": [\n        {\n          \"type\": \"period\",\n          \"period\": 1,\n          \"start\": \"07:50\",\n          \"end\": \"08:40\",\n          \"subject\": \"French\",\n          \"code\": \"Fr\",\n          \"room\": \"110\",\n          \"teacher\": \"Mr. Daccache\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 2,\n          \"start\": \"08:40\",\n          \"end\": \"09:30\",\n          \"subject\": \"Arabic\",\n          \"code\": \"Ar\",\n          \"room\": \"204\",\n          \"teacher\": \"Mr. Itani\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 3,\n          \"start\": \"09:30\",\n          \"end\": \"10:20\",\n          \"subject\": \"Mathematics\",\n          \"code\": \"M\",\n          \"room\": \"204\",\n          \"teacher\": \"Ms. Khoury\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Break\",\n          \"start\": \"10:20\",\n          \"end\": \"10:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 4,\n          \"start\": \"10:40\",\n          \"end\": \"11:30\",\n          \"subject\": \"English\",\n          \"code\": \"En\",\n          \"room\": \"112\",\n          \"teacher\": \"Ms. Zein\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 5,\n          \"start\": \"11:30\",\n          \"end\": \"12:20\",\n          \"subject\": \"Physics & Chemistry\",\n          \"code\": \"Ph\",\n          \"room\": \"Lab 1\",\n          \"teacher\": \"Mr. Aoun\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Lunch\",\n          \"start\": \"12:20\",\n          \"end\": \"12:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 6,\n          \"start\": \"12:40\",\n          \"end\": \"13:30\",\n          \"subject\": \"Life & Earth Sciences\",\n          \"code\": \"Bi\",\n          \"room\": \"Lab 2\",\n          \"teacher\": \"Dr. Rahal\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 7,\n          \"start\": \"13:30\",\n          \"end\": \"14:20\",\n          \"subject\": \"History, Geography & Civics\",\n          \"code\": \"Hi\",\n          \"room\": \"108\",\n          \"teacher\": \"Ms. Salameh\"\n        }\n      ]\n    },\n    {\n      \"date\": \"2026-11-19\",\n      \"periods\": [\n        {\n          \"type\": \"period\",\n          \"period\": 1,\n          \"start\": \"07:50\",\n          \"end\": \"08:40\",\n          \"subject\": \"English\",\n          \"code\": \"En\",\n          \"room\": \"112\",\n          \"teacher\": \"Ms. Zein\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 2,\n          \"start\": \"08:40\",\n          \"end\": \"09:30\",\n          \"subject\": \"Mathematics\",\n          \"code\": \"M\",\n          \"room\": \"204\",\n          \"teacher\": \"Ms. Khoury\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 3,\n          \"start\": \"09:30\",\n          \"end\": \"10:20\",\n          \"subject\": \"Arabic\",\n          \"code\": \"Ar\",\n          \"room\": \"204\",\n          \"teacher\": \"Mr. Itani\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Break\",\n          \"start\": \"10:20\",\n          \"end\": \"10:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 4,\n          \"start\": \"10:40\",\n          \"end\": \"11:30\",\n          \"subject\": \"Life & Earth Sciences\",\n          \"code\": \"Bi\",\n          \"room\": \"Lab 2\",\n          \"online\": true,\n          \"joinUrl\": \"https://meet.alarz.edu.lb/eb9b-bio\",\n          \"teacher\": \"Dr. Rahal\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 5,\n          \"start\": \"11:30\",\n          \"end\": \"12:20\",\n          \"subject\": \"French\",\n          \"code\": \"Fr\",\n          \"room\": \"110\",\n          \"teacher\": \"Mr. Daccache\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Lunch\",\n          \"start\": \"12:20\",\n          \"end\": \"12:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 6,\n          \"start\": \"12:40\",\n          \"end\": \"13:30\",\n          \"subject\": \"Physics & Chemistry\",\n          \"code\": \"Ph\",\n          \"room\": \"Lab 1\",\n          \"teacher\": \"Mr. Aoun\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 7,\n          \"start\": \"13:30\",\n          \"end\": \"14:20\",\n          \"subject\": \"Physical Education\",\n          \"code\": \"PE\",\n          \"room\": \"Gym\",\n          \"teacher\": \"Mr. Nehme\"\n        }\n      ]\n    },\n    {\n      \"date\": \"2026-11-20\",\n      \"periods\": [\n        {\n          \"type\": \"period\",\n          \"period\": 1,\n          \"start\": \"07:50\",\n          \"end\": \"08:40\",\n          \"subject\": \"Physics & Chemistry\",\n          \"code\": \"Ph\",\n          \"room\": \"Lab 1\",\n          \"teacher\": \"Mr. Aoun\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 2,\n          \"start\": \"08:40\",\n          \"end\": \"09:30\",\n          \"subject\": \"English\",\n          \"code\": \"En\",\n          \"room\": \"112\",\n          \"teacher\": \"Ms. Zein\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 3,\n          \"start\": \"09:30\",\n          \"end\": \"10:20\",\n          \"subject\": \"French\",\n          \"code\": \"Fr\",\n          \"room\": \"110\",\n          \"teacher\": \"Mr. Daccache\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Break\",\n          \"start\": \"10:20\",\n          \"end\": \"10:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 4,\n          \"start\": \"10:40\",\n          \"end\": \"11:30\",\n          \"subject\": \"Mathematics\",\n          \"code\": \"M\",\n          \"room\": \"204\",\n          \"teacher\": \"Ms. Khoury\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 5,\n          \"start\": \"11:30\",\n          \"end\": \"12:20\",\n          \"subject\": \"Arabic\",\n          \"code\": \"Ar\",\n          \"room\": \"204\",\n          \"teacher\": \"Mr. Itani\"\n        },\n        {\n          \"type\": \"break\",\n          \"label\": \"Lunch\",\n          \"start\": \"12:20\",\n          \"end\": \"12:40\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 6,\n          \"start\": \"12:40\",\n          \"end\": \"13:30\",\n          \"subject\": \"History, Geography & Civics\",\n          \"code\": \"Hi\",\n          \"room\": \"108\",\n          \"teacher\": \"Ms. Salameh\"\n        },\n        {\n          \"type\": \"period\",\n          \"period\": 7,\n          \"start\": \"13:30\",\n          \"end\": \"14:20\",\n          \"subject\": \"Life & Earth Sciences\",\n          \"code\": \"Bi\",\n          \"room\": \"Lab 2\",\n          \"teacher\": \"Dr. Rahal\"\n        }\n      ]\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"weekOf\",\"dayStart\",\"dayEnd\",\"days\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -1874,14 +1924,64 @@
             },
             "description": "GET /notifications?page=&pageSize="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications?page={{page}}&pageSize={{pageSize}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "{{page}}"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "{{pageSize}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"unread\": 4,\n  \"items\": [\n    {\n      \"id\": \"ntf-41\",\n      \"type\": \"grade\",\n      \"title\": \"New grade posted\",\n      \"text\": \"Mathematics · Quiz — Radicals · 18/20\",\n      \"studentId\": \"stu-1041\",\n      \"studentFirstName\": \"Omar\",\n      \"target\": {\n        \"screen\": \"Grades\"\n      },\n      \"read\": false,\n      \"at\": \"2026-11-16T07:00:00Z\"\n    },\n    {\n      \"id\": \"ntf-43\",\n      \"type\": \"material\",\n      \"title\": \"New material\",\n      \"text\": \"Sciences · The water cycle — slides\",\n      \"studentId\": \"stu-3188\",\n      \"studentFirstName\": \"Maya\",\n      \"target\": {\n        \"screen\": \"Materials\"\n      },\n      \"read\": false,\n      \"at\": \"2026-11-16T06:30:00Z\"\n    },\n    {\n      \"id\": \"ntf-40\",\n      \"type\": \"attendance\",\n      \"title\": \"Checked in\",\n      \"text\": \"Omar checked in at 07:41\",\n      \"studentId\": \"stu-1041\",\n      \"studentFirstName\": \"Omar\",\n      \"target\": {\n        \"screen\": \"Attendance\"\n      },\n      \"read\": false,\n      \"at\": \"2026-11-16T05:41:00Z\"\n    },\n    {\n      \"id\": \"ntf-42\",\n      \"type\": \"agenda\",\n      \"title\": \"Agenda to sign\",\n      \"text\": \"Fri 13 Nov is not signed yet\",\n      \"studentId\": \"stu-1041\",\n      \"studentFirstName\": \"Omar\",\n      \"target\": {\n        \"screen\": \"Agenda\"\n      },\n      \"read\": false,\n      \"at\": \"2026-11-15T16:00:00Z\"\n    },\n    {\n      \"id\": \"ntf-44\",\n      \"type\": \"fee\",\n      \"title\": \"Fee due soon\",\n      \"text\": \"2nd instalment · due 30 Nov\",\n      \"studentId\": \"stu-1041\",\n      \"studentFirstName\": \"Omar\",\n      \"target\": {\n        \"screen\": \"Fees\"\n      },\n      \"read\": true,\n      \"at\": \"2026-11-10T08:00:00Z\"\n    }\n  ],\n  \"hasMore\": false\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"unread\",\"items\",\"hasMore\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -1914,14 +2014,47 @@
             },
             "description": "POST /notifications/{id}/read"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "204 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications/{{id}}/read",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "{{id}}",
+                    "read"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -1953,14 +2086,46 @@
             },
             "description": "POST /notifications/read-all"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "204 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications/read-all",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "read-all"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }

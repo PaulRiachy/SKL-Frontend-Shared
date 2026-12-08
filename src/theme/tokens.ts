@@ -197,6 +197,12 @@ export const layout = {
   toggle: { width: 44, height: 26, thumb: 20, inset: 3 },
   /** Card left status bar (prototype `.note::before`, 5 px; rounded to 4). */
   statusBar: 4,
+  /** Sign-in brand tile (prototype `.logo-tile` 44) and the cedar inside it. */
+  brandTile: { box: 44, logo: 28 },
+  /** TimelineRow (C40) time column ("09:30" over "P3"). */
+  timeColumn: 48,
+  /** NotificationRow (C61) unread dot (prototype 8 px accent dot). */
+  unreadDot: 8,
   hairline: 1,
   focusBorder: 2,
   /** Leading icon tile in a ListRow (prototype `.set-ic`). */
