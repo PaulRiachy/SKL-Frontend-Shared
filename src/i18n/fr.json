@@ -38,8 +38,21 @@
       "late": "En retard",
       "absent": "Absent",
       "excused": "Excusé",
-      "letter": { "present": "P", "late": "R", "absent": "A", "excused": "E" }
-    }
+      "letter": {
+        "present": "P",
+        "late": "R",
+        "absent": "A",
+        "excused": "E"
+      }
+    },
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "readOnly": "Lecture seule",
+    "required": "Obligatoire",
+    "optional": "Facultatif",
+    "charCount": "{{count}} sur {{max}} caractères",
+    "saving": "Enregistrement…",
+    "badgeCount": "{{label}}, {{count}} nouveau(x)"
   },
   "errors": {
     "titleGeneric": "Un problème est survenu",

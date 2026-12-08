@@ -1,6 +1,8 @@
 // Design tokens (Blueprint §2.2 and §2.4). The only place, with roleThemes.ts, where hex values live.
 // Values the blueprint does not give (…Soft tints) are derived and recorded in DECISIONS.md ADR-009:
 //   light Soft = status colour at 12 % over light surface, dark Soft = status colour at 18 % over dark surface.
+// …On (text on a Soft fill) and neutral* are ours too (ADR-015): the status hue, darker in light / lighter in
+//   dark, until it reaches 4.5:1 on its Soft tint (StatusBadge C29).
 
 export type Appearance = 'light' | 'dark';
 
@@ -18,6 +20,16 @@ export interface Palette {
   dangerSoft: string;
   info: string;
   infoSoft: string;
+  /** Text on the …Soft tints (StatusBadge), at least 4.5:1 (ADR-015). */
+  successOn: string;
+  warningOn: string;
+  dangerOn: string;
+  infoOn: string;
+  /** Neutral badge tone (submitted, …): Soft fill and its text (ADR-015). */
+  neutralSoft: string;
+  neutralOn: string;
+  /** Icon-button fill on an accent header: onAccent at 18 % (prototype `rgba(255,255,255,.18)`, ADR-015). */
+  translucentOnAccent: string;
 }
 
 export const palette: Record<Appearance, Palette> = {
@@ -35,6 +47,13 @@ export const palette: Record<Appearance, Palette> = {
     dangerSoft: '#FAE9E9',
     info: '#1D6FB8',
     infoSoft: '#E4EEF6',
+    successOn: '#187B43',
+    warningOn: '#9A5D14',
+    dangerOn: '#C92C2C',
+    infoOn: '#1C6CB4',
+    neutralSoft: '#EDEFF0',
+    neutralOn: '#626C75',
+    translucentOnAccent: '#FFFFFF2E',
   },
   dark: {
     bg: '#0F1417',
@@ -50,6 +69,13 @@ export const palette: Record<Appearance, Palette> = {
     dangerSoft: '#412E32',
     info: '#5AA2E6',
     infoSoft: '#263849',
+    successOn: '#3DBE75',
+    warningOn: '#E39A3E',
+    dangerOn: '#F17878',
+    infoOn: '#61A6E7',
+    neutralSoft: '#31393F',
+    neutralOn: '#9AA6B0',
+    translucentOnAccent: '#0F14172E',
   },
 };
 
@@ -134,4 +160,32 @@ export const layout = {
   iconStroke: 1.75,
   /** Pressed / busy feedback on filled buttons (ADR-009: the blueprint gives no value). */
   pressedOpacity: 0.8,
+  /** Disabled controls (prototype `:disabled{opacity:.45}`). */
+  disabledOpacity: 0.45,
+  /** Pressed scale on buttons and cards (prototype `:active{transform:scale(.98)}`). */
+  pressedScale: 0.98,
+  /** Blueprint C13: button height 56. */
+  buttonHeight: 56,
+  /** Prototype `.input`: about 50 tall; rounded up to the 4-pt grid. */
+  inputHeight: 52,
+  textAreaMinHeight: 96,
+  /** Prototype `.icon-btn` is 42; the blueprint wants 44 touch (C03), so the visual is 44 too. */
+  iconButton: 44,
+  iconButtonIcon: 20,
+  /** Count badge on IconButton (prototype `.hbadge`). */
+  countBadge: 18,
+  /** StatusBadge heights S / M (prototype `.tag.sm` / `.tag`). */
+  statusBadge: { S: 20, M: 24 },
+  /** SubjectAvatar sizes (Blueprint C30). */
+  avatar: { 32: 32, 40: 40, 48: 48 },
+  checkbox: 24,
+  /** Prototype `.switch`: 44 × 26 track, 20 knob inset 3. */
+  toggle: { width: 44, height: 26, thumb: 20, inset: 3 },
+  /** Card left status bar (prototype `.note::before`, 5 px; rounded to 4). */
+  statusBar: 4,
+  hairline: 1,
+  focusBorder: 2,
+  /** Leading icon tile in a ListRow (prototype `.set-ic`). */
+  listIcon: 34,
+  listRowMinHeight: 56,
 } as const;

@@ -36,3 +36,14 @@ it('sets tabular figures when asked', async () => {
   expect(screen.getByText('18.5')).toHaveStyle({ fontVariant: ['tabular-nums'] });
   expect(screen.getByText('19.5')).not.toHaveStyle({ fontVariant: ['tabular-nums'] });
 });
+
+it('overrides the weight with the matching font file, per script', async () => {
+  await renderWithProviders(
+    <>
+      <Text weight={700}>Bold</Text>
+      <Text weight={800}>عربي</Text>
+    </>,
+  );
+  expect(screen.getByText('Bold')).toHaveStyle({ fontFamily: 'PlusJakartaSans-Bold', fontSize: 15 });
+  expect(screen.getByText('عربي')).toHaveStyle({ fontFamily: 'IBMPlexSansArabic-Bold' });
+});

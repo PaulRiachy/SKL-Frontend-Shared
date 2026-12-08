@@ -1,16 +1,7 @@
 import { palette, makeElevation } from '../tokens';
-import { onSubject, roleThemes, subjectColor, subjectColors, type Role } from '../roleThemes';
+import { contrastRatio as contrast } from '../contrast';
+import { onSubject, onSubjectFor, roleThemes, subjectColor, subjectColors, type Role } from '../roleThemes';
 import { typeStyles } from '../typography';
-
-const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-const lum = (h: string) => {
-  const [r, g, b] = rgb(h).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const contrast = (a: string, b: string) => {
-  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
-  return (x + 0.05) / (y + 0.05);
-};
 
 const modes = ['light', 'dark'] as const;
 const roles: Role[] = ['student', 'parent', 'teacher'];
@@ -40,6 +31,15 @@ describe('palette', () => {
     statuses.forEach(st => {
       expect(contrast(p[st], p[`${st}Soft`])).toBeGreaterThanOrEqual(3);
     });
+  });
+
+  // ADR-015: badge text uses the …On tones, which must pass 4.5:1 on their Soft fill.
+  it.each(modes)('%s: …On text reaches 4.5:1 on its Soft tint (StatusBadge)', mode => {
+    const p = palette[mode];
+    statuses.forEach(st => {
+      expect(contrast(p[`${st}On`], p[`${st}Soft`])).toBeGreaterThanOrEqual(4.5);
+    });
+    expect(contrast(p.neutralOn, p.neutralSoft)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -75,6 +75,15 @@ describe('subjectColor', () => {
   // Prototype colours: Hi/PE/Ph are 2.1–2.8:1 with white (ADR-009). Guard the floor until design decides.
   it('subject labels stay at least 2:1 on every subject colour', () => {
     Object.values(subjectColors).forEach(c => expect(contrast(onSubject, c)).toBeGreaterThanOrEqual(2));
+  });
+
+  // ADR-015: onSubjectFor picks white or dark text. All reach 4.5:1 except En (#6366F1, 4.47:1 with white).
+  it('onSubjectFor reaches 4.5:1 on every subject colour except En (4.4 floor)', () => {
+    Object.entries(subjectColors).forEach(([code, c]) => {
+      expect(contrast(onSubjectFor(c), c)).toBeGreaterThanOrEqual(code === 'En' ? 4.4 : 4.5);
+    });
+    expect(onSubjectFor(subjectColors.Hi)).not.toBe(onSubject);
+    expect(onSubjectFor(subjectColors.Ar)).toBe(onSubject);
   });
 });
 

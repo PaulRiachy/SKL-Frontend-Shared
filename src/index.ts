@@ -4,6 +4,19 @@ export { Text, MAX_FONT_SCALE } from './components/primitives/Text';
 export type { TextProps } from './components/primitives/Text';
 export { Icon, isIconName, iconOrFallback } from './components/primitives/Icon';
 export type { IconProps, IconName } from './components/primitives/Icon';
+// Primitives (C10, Blueprint C03 C13 C14 C15 C17 C18 C29 C30 C31 C33).
+export * from './components/primitives/Button';
+export * from './components/primitives/IconButton';
+export * from './components/primitives/TextField';
+export * from './components/primitives/TextArea';
+export * from './components/primitives/Card';
+export * from './components/primitives/StatusBadge';
+export * from './components/primitives/SubjectAvatar';
+export * from './components/primitives/Checkbox';
+export * from './components/primitives/Toggle';
+export * from './components/data-display/ListRow';
+export * from './components/data-display/ListGroup';
+export { haptics } from './utils/haptics';
 export { prefs } from './store/mmkv';
 // i18n, RTL, dates and formatting (C05).
 export * from './i18n';

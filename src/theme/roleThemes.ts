@@ -1,6 +1,7 @@
 // Role themes (Blueprint §2.1). Only accent, accentSoft and onAccent change per role.
 // Dark accents: HSL lightness +8 points, same hue (Blueprint §2.7). onAccent and dark accentSoft are
 // not in the blueprint: see DECISIONS.md ADR-009.
+import { contrastRatio } from './contrast';
 import type { Appearance } from './tokens';
 
 export type Role = 'student' | 'parent' | 'teacher';
@@ -44,6 +45,13 @@ export const subjectColors: Record<string, string> = {
 
 /** Text on a subject colour. Subject colours don't change in dark mode, so neither does this. */
 export const onSubject = '#FFFFFF';
+/** Dark text for light subject colours (Hi, PE, Ph…), where white is under 4.5:1 (ADR-015). */
+export const onSubjectDark = '#0F1417';
+
+/** The subject-code colour with the higher contrast on `color` (white unless dark text reads better). */
+export function onSubjectFor(color: string): string {
+  return contrastRatio(onSubjectDark, color) > contrastRatio(onSubject, color) ? onSubjectDark : onSubject;
+}
 
 const fallbackCycle = Object.values(subjectColors);
 

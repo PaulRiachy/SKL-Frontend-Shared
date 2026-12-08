@@ -38,8 +38,21 @@
       "late": "متأخر",
       "absent": "غائب",
       "excused": "بعذر",
-      "letter": { "present": "ح", "late": "م", "absent": "غ", "excused": "ب" }
-    }
+      "letter": {
+        "present": "ح",
+        "late": "م",
+        "absent": "غ",
+        "excused": "ب"
+      }
+    },
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "readOnly": "للقراءة فقط",
+    "required": "مطلوب",
+    "optional": "اختياري",
+    "charCount": "{{count}} من {{max}} حرفًا",
+    "saving": "جارٍ الحفظ…",
+    "badgeCount": "{{label}}، جديد: {{count}}"
   },
   "errors": {
     "titleGeneric": "حدث خطأ ما",

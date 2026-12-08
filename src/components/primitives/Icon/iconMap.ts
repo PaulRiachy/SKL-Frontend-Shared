@@ -17,10 +17,13 @@ import CircleHelp from 'lucide-react-native/icons/circle-help';
 import ClipboardList from 'lucide-react-native/icons/clipboard-list';
 import Clock from 'lucide-react-native/icons/clock';
 import Dot from 'lucide-react-native/icons/dot';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
 import FileText from 'lucide-react-native/icons/file-text';
 import GraduationCap from 'lucide-react-native/icons/graduation-cap';
 import House from 'lucide-react-native/icons/house';
 import Library from 'lucide-react-native/icons/library';
+import Lock from 'lucide-react-native/icons/lock';
 import LogOut from 'lucide-react-native/icons/log-out';
 import Menu from 'lucide-react-native/icons/menu';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
@@ -51,10 +54,13 @@ export const iconMap = {
   'clipboard-list': ClipboardList,
   clock: Clock,
   dot: Dot,
+  eye: Eye,
+  'eye-off': EyeOff,
   'file-text': FileText,
   'graduation-cap': GraduationCap,
   house: House,
   library: Library,
+  lock: Lock,
   'log-out': LogOut,
   menu: Menu,
   'message-circle': MessageCircle,

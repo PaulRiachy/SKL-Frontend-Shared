@@ -38,8 +38,21 @@
       "late": "Late",
       "absent": "Absent",
       "excused": "Excused",
-      "letter": { "present": "P", "late": "L", "absent": "A", "excused": "E" }
-    }
+      "letter": {
+        "present": "P",
+        "late": "L",
+        "absent": "A",
+        "excused": "E"
+      }
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "readOnly": "Read only",
+    "required": "Required",
+    "optional": "Optional",
+    "charCount": "{{count}} of {{max}} characters",
+    "saving": "Saving…",
+    "badgeCount": "{{label}}, {{count}} new"
   },
   "errors": {
     "titleGeneric": "Something went wrong",
