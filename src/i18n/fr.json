@@ -119,7 +119,8 @@
     "logoutTitle": "Se déconnecter ?",
     "logoutBody": "Il faudra votre e-mail et votre mot de passe pour vous reconnecter.",
     "menuError": "Impossible de charger le menu.",
-    "badge": "{{count}} nouveau(x)"
+    "badge": "{{count}} nouveau(x)",
+    "profile": "Ouvrir le profil"
   },
   "placeholder": {
     "body": "Cet écran arrive bientôt."
@@ -135,5 +136,21 @@
     "offlineSince": "Vous êtes hors ligne. Mis à jour à {{time}}.",
     "backOnline": "De nouveau en ligne",
     "needsConnection": "Connexion nécessaire"
+  },
+  "home": {
+    "hero": {
+      "language": "Changer de langue, actuelle : {{language}}",
+      "notifications": "Notifications"
+    },
+    "quickAccess": {
+      "title": "Accès rapide",
+      "page": "Page {{page}} sur {{total}}"
+    },
+    "child": {
+      "average": "Moy. {{value}}",
+      "selected": "Sélectionné",
+      "number": "n° {{number}}",
+      "noAttendance": "Pas encore pointé"
+    }
   }
 }

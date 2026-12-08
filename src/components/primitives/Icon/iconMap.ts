@@ -2,6 +2,7 @@
 // CMS quick-access and drawer keys (C08) map onto these names, so the CMS can only pick icons listed here.
 import type { LucideIcon } from 'lucide-react-native';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
 import Bell from 'lucide-react-native/icons/bell';
 import Book from 'lucide-react-native/icons/book';
 import BookOpen from 'lucide-react-native/icons/book-open';
@@ -20,6 +21,7 @@ import Dot from 'lucide-react-native/icons/dot';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import FileText from 'lucide-react-native/icons/file-text';
+import Globe from 'lucide-react-native/icons/globe';
 import GraduationCap from 'lucide-react-native/icons/graduation-cap';
 import House from 'lucide-react-native/icons/house';
 import Library from 'lucide-react-native/icons/library';
@@ -46,6 +48,7 @@ import X from 'lucide-react-native/icons/x';
 
 export const iconMap = {
   'arrow-left': ArrowLeft,
+  'arrow-left-right': ArrowLeftRight,
   bell: Bell,
   book: Book,
   'book-open': BookOpen,
@@ -64,6 +67,7 @@ export const iconMap = {
   eye: Eye,
   'eye-off': EyeOff,
   'file-text': FileText,
+  globe: Globe,
   'graduation-cap': GraduationCap,
   house: House,
   library: Library,

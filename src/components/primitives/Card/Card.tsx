@@ -1,6 +1,6 @@
 // Blueprint C33 Card. Base of every card: surface, radius 20, padding 16, soft shadow (border in dark).
 // Variants: plain · tinted (warning, danger) · accent hero · with a start-side status bar.
-// On the accent tone, children should use `onAccent` text.
+// On the accent tone, children should use `onAccentFill` text.
 import React from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme, type ColorToken } from '../../../theme';
@@ -27,7 +27,7 @@ const toneFill: Record<CardTone, { bg: ColorToken; border?: ColorToken }> = {
   plain: { bg: 'surface' },
   warning: { bg: 'warningSoft', border: 'warning' },
   danger: { bg: 'dangerSoft', border: 'danger' },
-  accent: { bg: 'accent' },
+  accent: { bg: 'accentFill' },
 };
 
 export function Card({

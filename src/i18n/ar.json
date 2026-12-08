@@ -119,7 +119,8 @@
     "logoutTitle": "تسجيل الخروج؟",
     "logoutBody": "ستحتاج إلى بريدك الإلكتروني وكلمة المرور لتسجيل الدخول مجددًا.",
     "menuError": "تعذّر تحميل القائمة.",
-    "badge": "{{count}} جديد"
+    "badge": "{{count}} جديد",
+    "profile": "فتح الملف الشخصي"
   },
   "placeholder": {
     "body": "هذه الشاشة قريبًا."
@@ -135,5 +136,21 @@
     "offlineSince": "أنت غير متصل. آخر تحديث عند {{time}}.",
     "backOnline": "عاد الاتصال",
     "needsConnection": "يتطلّب اتصالًا"
+  },
+  "home": {
+    "hero": {
+      "language": "تغيير اللغة، الحالية: {{language}}",
+      "notifications": "الإشعارات"
+    },
+    "quickAccess": {
+      "title": "وصول سريع",
+      "page": "الصفحة {{page}} من {{total}}"
+    },
+    "child": {
+      "average": "المعدل {{value}}",
+      "selected": "محدد",
+      "number": "رقم {{number}}",
+      "noAttendance": "لم يُسجَّل بعد"
+    }
   }
 }

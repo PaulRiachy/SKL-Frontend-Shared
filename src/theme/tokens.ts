@@ -28,7 +28,7 @@ export interface Palette {
   /** Neutral badge tone (submitted, …): Soft fill and its text (ADR-015). */
   neutralSoft: string;
   neutralOn: string;
-  /** Icon-button fill on an accent header: onAccent at 18 % (prototype `rgba(255,255,255,.18)`, ADR-015). */
+  /** Icon-button fill on an accent fill: white at 18 % in both modes (prototype `rgba(255,255,255,.18)`, ADR-015, ADR-018). */
   translucentOnAccent: string;
   /** Status icons on the inverse (`text`) fill of a Toast (C51), at least 3:1 (ours, C11). */
   inverseSuccess: string;
@@ -82,7 +82,7 @@ export const palette: Record<Appearance, Palette> = {
     infoOn: '#61A6E7',
     neutralSoft: '#31393F',
     neutralOn: '#9AA6B0',
-    translucentOnAccent: '#0F14172E',
+    translucentOnAccent: '#FFFFFF2E',
     inverseSuccess: '#187B43',
     inverseDanger: '#C92C2C',
     inverseInfo: '#1C6CB4',
@@ -210,4 +210,19 @@ export const layout = {
   /** BottomSheet (C43): backdrop dim (prototype `.sheet-bg` ≈ 45 % black) and grab handle (prototype `.grab` 44 × 5). */
   scrimOpacity: 0.45,
   sheetHandle: { width: 44, height: 5 },
+  /**
+   * Cedar watermark (C02 HomeHero, C09 DrawerHeader): prototype `::after` 170 px, inset-end −24, bottom −30.
+   * Opacity: prototype .12, capped at 10 % by the blueprint (C02) so text keeps 4.5:1.
+   */
+  watermark: { size: 170, offsetEnd: -24, offsetBottom: -30, opacity: 0.1, drawerSize: 130 },
+  /** QuickAccessGrid (C05): prototype `.qi` 66 × 66 radius 19, glyph 27, label max width 84, tile badge 15. */
+  quickAccess: { box: 66, radius: 19, glyph: 26, labelWidth: 84, badge: 16 },
+  /** Pager dots (C05 `.qdots`): 6 px dots, the active one 18 px wide. */
+  pageDot: { size: 6, activeWidth: 18 },
+  /** FilterChips (C21) and SegmentedControl (C22) visual height; hitSlop brings the target to 44. */
+  chipHeight: 36,
+  /** Drawer panel (C08): prototype 82 % of the screen, at most 300. */
+  drawer: { widthRatio: 0.82, maxWidth: 300 },
+  /** DrawerItem count badge (prototype `.dbadge` 20 × 20). */
+  drawerBadge: 20,
 } as const;

@@ -18,7 +18,7 @@ export function AccentPanel({ children }: { children: React.ReactNode }) {
     <View
       style={[
         styles.row,
-        { gap: theme.space[3], padding: theme.space[4], borderRadius: theme.radius.card, backgroundColor: theme.colors.accent },
+        { gap: theme.space[3], padding: theme.space[4], borderRadius: theme.radius.card, backgroundColor: theme.colors.accentFill },
       ]}
     >
       {children}

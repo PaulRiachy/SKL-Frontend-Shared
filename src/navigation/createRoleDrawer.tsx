@@ -6,6 +6,8 @@
 // - No drawerPosition: React Navigation follows the layout direction, so the drawer opens from the
 //   right in Arabic. Android back: closes the drawer, then goes to Home (`firstRoute`), then exits.
 import React, { useMemo } from 'react';
+import { PixelRatio, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createDrawerNavigator, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { createNativeStackNavigator, type NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { useTheme } from '../theme';
@@ -49,6 +51,9 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
 
   function RoleDrawer() {
     const theme = useTheme();
+    const { width } = useWindowDimensions();
+    const insets = useSafeAreaInsets();
+    const panel = theme.layout.drawer;
     return (
       <Drawer.Navigator
         initialRouteName={start}
@@ -57,7 +62,17 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
         screenOptions={{
           headerShown: false,
           drawerType: 'front',
-          drawerStyle: { backgroundColor: theme.colors.surface },
+          // Prototype `.drawer`: 82 % of the screen, at most 300. Rounded to a whole physical pixel: on a
+          // fractional density (e.g. 2.625) 300 dp ends on a half pixel and the closed drawer's edge
+          // anti-aliases one pixel column into view (seen on the phone in C12).
+          drawerStyle: {
+            backgroundColor: theme.colors.surface,
+            // The panel starts below the status bar, like the ScreenHeader card (ADR-018, user design).
+            marginTop: insets.top,
+            overflow: 'hidden',
+            borderTopEndRadius: theme.radius.card,
+            width: PixelRatio.roundToNearestPixel(Math.min(width * panel.widthRatio, panel.maxWidth)),
+          },
         }}
       >
         {stacks.map(s => (

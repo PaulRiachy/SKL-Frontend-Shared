@@ -1,4 +1,4 @@
-// Role themes (Blueprint §2.1). Only accent, accentSoft and onAccent change per role.
+// Role themes (Blueprint §2.1). Only accent, accentSoft, onAccent and the accent-fill pair change per role.
 // Dark accents: HSL lightness +8 points, same hue (Blueprint §2.7). onAccent and dark accentSoft are
 // not in the blueprint: see DECISIONS.md ADR-009.
 import { contrastRatio } from './contrast';
@@ -10,20 +10,27 @@ export interface RoleColors {
   accent: string;
   accentSoft: string;
   onAccent: string;
+  /**
+   * Large accent surfaces (ScreenHeader, HomeHero, DrawerHeader, HeroCard, icon buttons on them) and the
+   * text/icons on them. Light: = accent / onAccent. Dark: the light accent with white on top, so headers
+   * keep white titles and white translucent buttons in dark mode (user design, ADR-018).
+   */
+  accentFill: string;
+  onAccentFill: string;
 }
 
 export const roleThemes: Record<Role, Record<Appearance, RoleColors>> = {
   student: {
-    light: { accent: '#0F9D8F', accentSoft: '#E6F5F3', onAccent: '#FFFFFF' },
-    dark: { accent: '#13C2B1', accentSoft: '#193E3F', onAccent: '#0F1417' },
+    light: { accent: '#0F9D8F', accentSoft: '#E6F5F3', onAccent: '#FFFFFF', accentFill: '#0F9D8F', onAccentFill: '#FFFFFF' },
+    dark: { accent: '#13C2B1', accentSoft: '#193E3F', onAccent: '#0F1417', accentFill: '#0F9D8F', onAccentFill: '#FFFFFF' },
   },
   parent: {
-    light: { accent: '#E8663D', accentSoft: '#FDEEE8', onAccent: '#FFFFFF' },
-    dark: { accent: '#EC8361', accentSoft: '#403331', onAccent: '#0F1417' },
+    light: { accent: '#E8663D', accentSoft: '#FDEEE8', onAccent: '#FFFFFF', accentFill: '#E8663D', onAccentFill: '#FFFFFF' },
+    dark: { accent: '#EC8361', accentSoft: '#403331', onAccent: '#0F1417', accentFill: '#E8663D', onAccentFill: '#FFFFFF' },
   },
   teacher: {
-    light: { accent: '#5B4BDB', accentSoft: '#EEECFC', onAccent: '#FFFFFF' },
-    dark: { accent: '#7A6DE2', accentSoft: '#2B2F48', onAccent: '#0F1417' },
+    light: { accent: '#5B4BDB', accentSoft: '#EEECFC', onAccent: '#FFFFFF', accentFill: '#5B4BDB', onAccentFill: '#FFFFFF' },
+    dark: { accent: '#7A6DE2', accentSoft: '#2B2F48', onAccent: '#0F1417', accentFill: '#5B4BDB', onAccentFill: '#FFFFFF' },
   },
 };
 

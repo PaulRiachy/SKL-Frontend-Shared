@@ -1,0 +1,76 @@
+// Blueprint C22 SegmentedControl. Exam timetable (Day by day / Completed), Class materials (By lesson /
+// Revision / Textbooks), Gradebook tabs. 2 or 3 equal segments.
+// Prototype `.seg`: neutral track (radius 12, padding 4); active = surface pill with a soft shadow and accent
+// text 13/700, the others muted. Read as tabs.
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useTheme } from '../../../theme';
+import { Text } from '../Text';
+import { usePressFeedback } from '../usePressFeedback';
+
+export interface Segment<K extends string = string> {
+  key: K;
+  label: string;
+}
+
+export interface SegmentedControlProps<K extends string = string> {
+  segments: Segment<K>[];
+  value: K;
+  onChange: (key: K) => void;
+  testID?: string;
+}
+
+export function SegmentedControl<K extends string = string>({ segments, value, onChange, testID = 'segmented' }: SegmentedControlProps<K>) {
+  const theme = useTheme();
+  const inset = theme.space[1];
+  const pressFeedback = usePressFeedback();
+  return (
+    <View
+      testID={testID}
+      accessibilityRole="tablist"
+      style={[
+        styles.track,
+        { padding: inset, gap: inset, borderRadius: theme.radius.input, backgroundColor: theme.colors.neutralSoft },
+      ]}
+    >
+      {segments.map(segment => {
+        const selected = segment.key === value;
+        return (
+          <Pressable
+            key={segment.key}
+            testID={`${testID}.${segment.key}`}
+            accessibilityRole="tab"
+            accessibilityLabel={segment.label}
+            accessibilityState={{ selected }}
+            hitSlop={{ top: inset, bottom: inset }}
+            onPress={() => {
+              if (!selected) {
+                onChange(segment.key);
+              }
+            }}
+            style={({ pressed }) => [
+              styles.segment,
+              {
+                minHeight: theme.layout.chipHeight,
+                paddingHorizontal: theme.space[2],
+                borderRadius: theme.radius.badge,
+              },
+              selected
+                ? [{ backgroundColor: theme.colors.surface }, theme.isDark ? null : theme.elevation.card]
+                : pressFeedback(pressed),
+            ]}
+          >
+            <Text variant="bodySmall" weight={700} color={selected ? 'accent' : 'textMuted'} align="center" numberOfLines={2}>
+              {segment.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  track: { flexDirection: 'row' },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+});

@@ -51,6 +51,15 @@ describe('role themes', () => {
     });
   });
 
+  it.each(roles)('%s: the accent fill (headers, heroes) carries white at 3:1 in both modes, light = accent (ADR-018)', role => {
+    modes.forEach(mode => {
+      const r = roleThemes[role][mode];
+      expect(r.onAccentFill).toBe('#FFFFFF');
+      expect(contrast(r.onAccentFill, r.accentFill)).toBeGreaterThanOrEqual(3);
+    });
+    expect(roleThemes[role].light.accentFill).toBe(roleThemes[role].light.accent);
+  });
+
   // Light pairs are blueprint values (parent is 2.9:1, ADR-009). The dark pairs are ours: keep them at 3:1.
   it.each(roles)('%s: dark accent reaches 3:1 on dark accentSoft', role => {
     const r = roleThemes[role].dark;

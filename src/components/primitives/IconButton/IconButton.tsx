@@ -45,7 +45,7 @@ export function IconButton({
   const { t } = useTranslation();
   const pressFeedback = usePressFeedback();
   const size = theme.layout.iconButton;
-  const fg: ColorToken = variant === 'translucent' ? 'onAccent' : 'text';
+  const fg: ColorToken = variant === 'translucent' ? 'onAccentFill' : 'text';
   const showBadge = typeof badge === 'number' && badge > 0;
   const a11yLabel = showBadge ? t('common.badgeCount', { label: accessibilityLabel, count: badge }) : accessibilityLabel;
 
@@ -96,7 +96,7 @@ export function IconButton({
               minHeight: theme.layout.countBadge,
               borderRadius: theme.radius.pill,
               paddingHorizontal: theme.space[1],
-              backgroundColor: variant === 'translucent' ? theme.colors.onAccent : theme.colors.danger,
+              backgroundColor: variant === 'translucent' ? theme.colors.onAccentFill : theme.colors.danger,
             },
           ]}
         >
@@ -105,7 +105,7 @@ export function IconButton({
             weight={800}
             tabular
             maxFontSizeMultiplier={BADGE_MAX_FONT_SCALE}
-            color={variant === 'translucent' ? 'accent' : 'onAccent'}
+            color={variant === 'translucent' ? 'accentFill' : 'onAccent'}
           >
             {formatBadge(badge)}
           </Text>

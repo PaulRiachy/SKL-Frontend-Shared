@@ -19,7 +19,8 @@ export interface DrawerGroupModel {
   items: DrawerItemModel[];
 }
 
-function badgeOf(item: CmsNavItem, badges: Badges | undefined): number | undefined {
+/** The count GET /badges gives for an item's `badgeKey`; undefined when none or 0. */
+export function badgeOf(item: CmsNavItem, badges: Badges | undefined): number | undefined {
   if (!item.badgeKey || !badges) {
     return undefined;
   }

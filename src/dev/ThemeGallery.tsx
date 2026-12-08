@@ -40,7 +40,7 @@ const SAMPLE: Record<Script, string> = {
 };
 
 const colorTokens: ColorToken[] = [
-  'accent', 'accentSoft', 'onAccent',
+  'accent', 'accentSoft', 'onAccent', 'accentFill', 'onAccentFill',
   'bg', 'surface', 'text', 'textMuted', 'border',
   'success', 'successSoft', 'warning', 'warningSoft',
   'danger', 'dangerSoft', 'info', 'infoSoft',
@@ -183,8 +183,8 @@ function GalleryBody({ role, setRole }: BodyProps) {
         </Section>
 
         <View style={s.hero}>
-          <Text variant="title1" color="onAccent">Accent hero</Text>
-          <Text color="onAccent">onAccent on accent</Text>
+          <Text variant="title1" color="onAccentFill">Accent hero</Text>
+          <Text color="onAccentFill">onAccentFill on accentFill</Text>
         </View>
       </ScrollView>
     </View>
@@ -310,7 +310,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       marginTop: t.space[6],
       padding: t.space[5],
       borderRadius: t.radius.card,
-      backgroundColor: t.colors.accent,
+      backgroundColor: t.colors.accentFill,
       gap: t.space[1],
     },
   });

@@ -27,7 +27,16 @@ export interface SkeletonProps {
 /** Lowest opacity of the pulse. */
 const PULSE_LOW = 0.5;
 
-function Bone({ width = '100%', height, round = false }: { width?: DimensionValue; height: number; round?: boolean }) {
+export interface SkeletonBoneProps {
+  width?: DimensionValue;
+  height: number;
+  round?: boolean;
+  /** On an accent surface (hero KPIs, drawer header): a translucent bone instead of the neutral one. */
+  onAccent?: boolean;
+}
+
+/** One static bone, for components that draw their own loading shape (KpiTile, QuickAccessGrid…). */
+export function SkeletonBone({ width = '100%', height, round = false, onAccent = false }: SkeletonBoneProps) {
   const theme = useTheme();
   return (
     <View
@@ -35,11 +44,13 @@ function Bone({ width = '100%', height, round = false }: { width?: DimensionValu
         width,
         height,
         borderRadius: round ? theme.radius.pill : theme.radius.badge,
-        backgroundColor: theme.colors.neutralSoft,
+        backgroundColor: onAccent ? theme.colors.translucentOnAccent : theme.colors.neutralSoft,
       }}
     />
   );
 }
+
+const Bone = SkeletonBone;
 
 export function Skeleton({ variant = 'list', count, testID }: SkeletonProps) {
   const theme = useTheme();

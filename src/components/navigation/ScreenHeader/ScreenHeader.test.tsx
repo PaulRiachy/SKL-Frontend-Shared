@@ -4,6 +4,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { i18n } from '../../../i18n';
 import { renderWithProviders } from '../../../test-utils/renderWithProviders';
 import { directionalIcons } from '../../primitives/Icon/iconMap';
+import { palette, radius, roleThemes } from '../../../theme';
 import { ScreenHeader } from './ScreenHeader';
 
 it('shows the title as a header and the menu button', async () => {
@@ -47,4 +48,13 @@ it('renders actions and no leading button for "none"', async () => {
 it('adds the header shadow when scrolled', async () => {
   await renderWithProviders(<ScreenHeader screen="home" title="Home" scrolled onLeading={() => {}} />);
   expect(screen.getByTestId('home.header')).toHaveStyle({ elevation: 4 });
+});
+
+it('dark mode: a floating accent card with a white title and a white translucent button (ADR-018)', async () => {
+  await renderWithProviders(<ScreenHeader screen="hw" title="Homework" onLeading={() => {}} />, { appearance: 'dark' });
+  const card = screen.getByTestId('hw.header');
+  expect(card).toHaveStyle({ backgroundColor: roleThemes.student.light.accent, borderRadius: radius.card });
+  expect(screen.getByTestId('hw.title')).toHaveStyle({ color: roleThemes.student.dark.onAccentFill });
+  expect(screen.getByTestId('hw.menu')).toHaveStyle({ backgroundColor: palette.dark.translucentOnAccent });
+  expect(palette.dark.translucentOnAccent).toBe(palette.light.translucentOnAccent);
 });

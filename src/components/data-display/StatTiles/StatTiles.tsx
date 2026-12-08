@@ -1,0 +1,100 @@
+// Blueprint C28 StatTiles. Homework counters (To do · Missing · Submitted · Marked), conduct summary,
+// attendance counts. Prototype `.stat`: up to 4 white tiles in a row (radius 14, padding 14), value 22/800,
+// label 11 muted. A tile with a tone colours its value (Missing in red when above 0: the caller decides,
+// from what the API returns). Values are displayed, never computed. Loading: bones after 300 ms.
+import React from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useTheme, type ColorToken } from '../../../theme';
+import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
+import { SkeletonBone } from '../../feedback/Skeleton';
+import { toneColors, type StatusTone } from '../../primitives/StatusBadge';
+import { Text } from '../../primitives/Text';
+
+/** Above this font scale four tiles no longer fit one row on a 360 dp phone: wrap to 2 × 2. */
+const WRAP_FONT_SCALE = 1.3;
+
+export interface StatTileItem {
+  key: string;
+  value: string | number;
+  label: string;
+  /** Highlight the value (e.g. Missing = 'danger'). Default: plain text colour. */
+  tone?: StatusTone;
+}
+
+export interface StatTilesProps {
+  items: StatTileItem[];
+  loading?: boolean;
+  /** Tiles shown while loading. Default 4. */
+  loadingCount?: number;
+  testID?: string;
+}
+
+export function StatTiles({ items, loading = false, loadingCount = 4, testID = 'statTiles' }: StatTilesProps) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const showBones = useDelayedFlag(loading);
+  const { fontScale } = useWindowDimensions();
+  const wrap = fontScale > WRAP_FONT_SCALE;
+  const tile = {
+    ...(wrap ? styles.half : styles.quarter),
+    padding: theme.space[3],
+    gap: theme.space[1],
+    borderRadius: theme.radius.input,
+    borderWidth: theme.layout.hairline,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+  };
+
+  if (loading) {
+    return (
+      <View
+        testID={`${testID}.loading`}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={t('common.loading')}
+        accessibilityState={{ busy: true }}
+        style={[styles.row, { gap: theme.space[2] }]}
+      >
+        {showBones
+          ? Array.from({ length: loadingCount }, (_, i) => (
+              <View key={i} style={tile} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                <SkeletonBone height={theme.space[5]} width={theme.layout.skeleton.shortLine} />
+                <SkeletonBone height={theme.layout.skeleton.line} />
+              </View>
+            ))
+          : null}
+      </View>
+    );
+  }
+
+  return (
+    <View testID={testID} style={[styles.row, { gap: theme.space[2] }]}>
+      {items.map(item => {
+        const color: ColorToken = item.tone ? toneColors[item.tone].fg : 'text';
+        return (
+          <View
+            key={item.key}
+            testID={`${testID}.${item.key}`}
+            accessible
+            accessibilityLabel={`${item.label}: ${item.value}`}
+            style={tile}
+          >
+            <Text variant="title1" weight={800} tabular color={color} numberOfLines={1}>
+              {String(item.value)}
+            </Text>
+            <Text variant="caption" color="textMuted" numberOfLines={2}>
+              {item.label}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', flexWrap: 'wrap' },
+  quarter: { flex: 1 },
+  half: { flexGrow: 1, flexBasis: '45%' },
+});

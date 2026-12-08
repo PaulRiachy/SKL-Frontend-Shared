@@ -27,7 +27,8 @@ export interface ButtonProps {
 const tones: Record<ButtonVariant, { bg: ColorToken; fg: ColorToken }> = {
   primary: { bg: 'accent', fg: 'onAccent' },
   secondary: { bg: 'border', fg: 'text' },
-  inverse: { bg: 'onAccent', fg: 'accent' },
+  /** On an accent fill (hero cards): white with the fill colour, in both modes (ADR-018). */
+  inverse: { bg: 'onAccentFill', fg: 'accentFill' },
   destructive: { bg: 'dangerSoft', fg: 'dangerOn' },
 };
 

@@ -1,5 +1,5 @@
 // Blueprint C01 ScreenHeader. Every screen except Home and the material viewer.
-// Role accent fill, rounded bottom corners (20), top safe-area inset under the status bar.
+// An accent card (ADR-018, user design): below the status bar, full screen width, all corners rounded (20). `accentFill` with white title and white translucent buttons in both modes.
 // Variants: menu (drawer root) · back (stack screens) · with subtitle · contact (avatar + name + role).
 // States: default · scrolled (header shadow) · RTL (the back arrow mirrors through Icon).
 // testIDs: `<screen>.header`, `<screen>.menu` | `<screen>.back`, `<screen>.title`. Actions bring their own.
@@ -59,24 +59,28 @@ export function ScreenHeader({
 
   return (
     <View
-      testID={`${screen}.header`}
-      style={[
-        styles.root,
-        {
-          backgroundColor: theme.colors.accent,
-          paddingTop: insets.top + theme.space[4],
-          paddingBottom: theme.space[4],
-          paddingHorizontal: theme.space.screenPadding,
-          gap: theme.space[3],
-          borderBottomStartRadius: theme.radius.card,
-          borderBottomEndRadius: theme.radius.card,
-        },
-        // Dark mode's elevation is a full border, which would outline the accent: shadow in light only.
-        scrolled && !theme.isDark ? theme.elevation.header : null,
-      ]}
+      style={{
+        paddingTop: insets.top,
+        paddingBottom: theme.space[2],
+      }}
     >
-      {/* Edge-to-edge (RN 0.88): the accent runs under the status bar, so its icons follow onAccent. */}
-      <StatusBar barStyle={theme.isDark ? 'dark-content' : 'light-content'} />
+      {/* The status bar now sits over the screen background, so its icons follow the mode. */}
+      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
+      <View
+        testID={`${screen}.header`}
+        style={[
+          styles.root,
+          {
+            backgroundColor: theme.colors.accentFill,
+            paddingVertical: theme.space[3],
+            paddingHorizontal: theme.space.screenPadding,
+            gap: theme.space[3],
+            borderRadius: theme.radius.card,
+          },
+          // Dark mode's elevation is a full border, which would outline the accent: shadow in light only.
+          scrolled && !theme.isDark ? theme.elevation.header : null,
+        ]}
+      >
       {leading !== 'none' ? (
         <IconButton
           variant="translucent"
@@ -88,11 +92,11 @@ export function ScreenHeader({
       ) : null}
       {avatar ? <View importantForAccessibility="no-hide-descendants">{avatar}</View> : null}
       <View style={styles.titles}>
-        <Text testID={`${screen}.title`} variant="title1" color="onAccent" accessibilityRole="header" numberOfLines={1}>
+        <Text testID={`${screen}.title`} variant="title2" weight={800} color="onAccentFill" accessibilityRole="header" numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="bodySmall" color="onAccent" numberOfLines={1}>
+          <Text variant="bodySmall" color="onAccentFill" numberOfLines={1}>
             {subtitle}
           </Text>
         ) : null}
@@ -104,6 +108,7 @@ export function ScreenHeader({
           ))}
         </View>
       ) : null}
+      </View>
     </View>
   );
 }
