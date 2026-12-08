@@ -135,7 +135,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
 ### C10: Primitives `[x]`
 Text (done in C04, review it), Button (C13), IconButton (C03), TextField (C14), TextArea (C15), Card (C33), ListGroup/ListRow (C31), StatusBadge (C29, fixed status→tone map), SubjectAvatar (C30), Checkbox (C17), Toggle (C18, optimistic API).
 
-### C11: Layout, overlays and feedback `[ ]`
+### C11: Layout, overlays and feedback `[x]`
 ScreenHeader (C01), BottomSheet (C43: auto, full and sticky-footer variants), Skeleton (C47, 300 ms delay), ErrorState (C48, wired to AppError), EmptyState (C49), OfflineBanner (C50, NetInfo), Toast (C51, one at a time, 4 s, announced), Callout (C45), KeyValueCard (C44), SectionHeader (C32). Also a `Screen` wrapper that handles safe area, header, the four states and pull-to-refresh.
 
 ### C12: Navigation and home components `[ ]`

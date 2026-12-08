@@ -4,11 +4,11 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C11 Layout, overlays and feedback
-- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. C10 primitives (Button, IconButton, TextField, TextArea, Card, ListGroup/ListRow, StatusBadge, SubjectAvatar, Checkbox, Toggle) are exported from `@skl/shared` and shown in Storybook. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
+- **Next card:** C12 Navigation and home components
+- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. C10 primitives (Button, IconButton, TextField, TextArea, Card, ListGroup/ListRow, StatusBadge, SubjectAvatar, Checkbox, Toggle) are exported from `@skl/shared` and shown in Storybook. C11: every screen is built in the shared `Screen` wrapper (accent ScreenHeader, OfflineBanner, loading/empty/error from the query, pull-to-refresh); drawer root stacks have `headerShown: false` and the placeholders use `Screen`. Overlays: `BottomSheet`, `useToast()` (ToastProvider in AppRoot). Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows + 2 screen-shell flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
 
 ## Next (after the current card)
-C12 navigation and home components → C13 Student access, home and notifications (switch SignIn to TextField/Button there)
+C13 Student access, home and notifications (switch SignIn to TextField/Button there; Home uses HomeHero, `header={false}`) → C14
 
 ## Blockers / open questions
 - ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
@@ -24,6 +24,11 @@ C12 navigation and home components → C13 Student access, home and notification
 - `PUT /me/devices` is not re-sent when the language changes (spec #7) → C39 with push.
 - Review the AR/FR wording of `errors.FILE_TOO_LARGE` / `errors.FILE_TYPE_NOT_ALLOWED` (C06) and of the C08 `auth.*`, `drawer.*` and auth `errors.*` strings.
 - Storybook mode: Storybook's own status-bar strip stays white in dark mode (its UI, not ours). Minor.
+- C11: review the AR/FR wording of `states.*`, `common.helpSupport`, `common.dismiss`. Confirm the Toast's inverse status icon colours (ADR-016) with design.
+- C11 leftovers: OfflineBanner has no "reconnecting" state (C50); a Toast can cover sticky footers (no offset yet); `Screen` with `scroll={false}` can't drive the header's scrolled shadow (expose `onScroll` when a FlatList screen needs it).
+- IconButton `translucent` on the accent header seems to show a darker square behind the rounded fill on Android (seen on the emulator in C11). Check in C12.
+- Storybook mode logs ~130 Reanimated "Dependencies should only be used on the web" warnings (tagged `Stack`, not our code). Minor.
+- Emulator: after many relaunches the display can hang black (Detox: "root has no window focus"). `adb -s <serial> emu kill` and rerun; Detox boots a fresh AVD.
 - Server errors without a known code show a generic message: 409 and 402 (payment declined, C26) need their own `errors.*` keys in those cards. (423 → `ACCOUNT_LOCKED` since C08.)
 
 ## State snapshot
@@ -32,8 +37,8 @@ C12 navigation and home components → C13 Student access, home and notification
 | Planning docs | done (C01) |
 | Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
 | Shared foundation (theme, i18n, API, mocks, auth, nav) | done: theme (C04), i18n/RTL/dates (C05), API core (C06), mock backend (C07), auth + session + navigation shell (C08: Keychain session, AuthProvider, roleGate, AppRoot, RootNavigator, AuthStack, createRoleDrawer). Test harness (C09: RNTL + `renderWithProviders`, Detox launch args, Storybook decorator) |
-| Component library | 10 / 67 catalogue entries (C03 C13 C14 C15 C17 C18 C29 C30 C31 C33), each with a story and a render test. Plus `Text` (now with `weight`) and `Icon` |
-| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. C10: `react-native-haptic-feedback` installed + Jest mock. typecheck, lint and 341 Jest tests are green; Detox 5/5 on emulator and phone |
+| Component library | 20 / 67 catalogue entries (C01 C03 C13 C14 C15 C17 C18 C29 C30 C31 C32 C33 C43 C44 C45 C47 C48 C49 C50 C51), each with a story and a render test. Plus `Text`, `Icon` and the `Screen` wrapper |
+| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. C10: `react-native-haptic-feedback` installed + Jest mock. C11: `@react-native-community/netinfo` 12.0.1 + Jest mock, `e2e/states.e2e.ts`. typecheck, lint and 389 Jest tests are green; Detox 7/7 on emulator and phone |
 | Parent app | not scaffolded |
 | Teacher app | not scaffolded |
 | Endpoints registered / mocked / live | 112 / 19 / 0 (fully typed: 23; the rest carry `// TODO types: C<nn>`) |
@@ -41,6 +46,17 @@ C12 navigation and home components → C13 Student access, home and notification
 ---
 
 ## Log (newest first)
+
+### 2026-12-08: C11 Layout, overlays and feedback
+- **Done (shared):** ScreenHeader (C01, `components/navigation/`), SectionHeader (C32), KeyValueCard (C44), Callout (C45), Skeleton (C47), ErrorState (C48), EmptyState (C49), OfflineBanner (C50), BottomSheet (C43, gorhom modal), Toast (C51, `ToastProvider` + `useToast`), and `components/layout/Screen` (header + banner + `screenState()` four states + pull-to-refresh). Each has a story and an RNTL test.
+- **Support:** `errorStateCopy()` (api/errors.ts: offline / no access / 5xx titles, traceId for 5xx only), `useDelayedFlag` (300 ms skeleton), `useNetworkStatus` + `wireOnlineManager` (NetInfo → TanStack; mock `offline` scenario counts as offline). Tokens: `motion.toast/backOnlineHold`, `layout.stateCircle/stateGlyph/skeleton/scrimOpacity/sheetHandle`, `inverseSuccess/Danger/Info`. 7 icons. `states.*` + 2 `common.*` strings ×3.
+- **Shell:** drawer root stacks `headerShown: false`; placeholders render `Screen` (menu testID `<key>.menu` unchanged). AppRoot + Story decorator: Toast wraps BottomSheetModalProvider.
+- **App (Student):** NetInfo 12.0.1 (+ Jest mock), rebuilt for emulator and phone; `e2e/states.e2e.ts` (header opens drawer; offline banner on a restored session).
+- **Reviews:** design-auditor: 3 must-fix (toast icon contrast in dark, physical `align="right"`, link touch target) + 9 should-fix applied (title1 header, dark borders, double `onClose`, scrim/handle tokens, Callout with trailing, isoLTR reference, no duplicate offline message). User asked to centre the banner text: done.
+- **Verified:** typecheck, lint 0/0, Jest 389/389 (+48). Detox 7/7 on emulator and on phone `RRCWA00ENVP` (one emulator run hung on a black display; passed after an AVD restart). Stories checked by the user in Storybook.
+- **Decisions:** ADR-016 (Screen wrapper, error copy, offline detection, toast/sheet choices).
+- **Open:** see Blockers (AR/FR review, toast colours, reconnecting state, IconButton square, Storybook warnings).
+- **Next:** C12 Navigation and home components.
 
 ### 2026-12-08: C10 Primitives
 - **Done (shared):** `components/primitives/` Button, IconButton, TextField (+ internal FieldShell), TextArea, Card, StatusBadge (`statusTone` fixed map), SubjectAvatar, Checkbox, Toggle (optimistic, flips back + `onError`); `components/data-display/` ListRow, ListGroup. Each has a story and an RNTL test. `usePressFeedback` (scale, opacity under reduce motion), `utils/haptics.ts`, `theme/contrast.ts`, `dev/StoryLayout.tsx` (token-only story layout).

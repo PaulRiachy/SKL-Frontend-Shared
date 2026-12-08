@@ -86,6 +86,7 @@ chat would otherwise question.
 | i18next · react-i18next | 27.2.11 · 18.0.3 | added in C05 |
 | date-fns · date-fns-tz | 4.4.0 · 3.2.0 | added in C05 |
 | react-native-restart | 0.0.30 | added in C05; new-arch TurboModule (codegen `RNRestartSpec`) |
+| @react-native-community/netinfo | 12.0.1 | added in C11 (OfflineBanner, TanStack `onlineManager`); Jest uses the library's own mock |
 
 The rest of the list is installed and pinned (and added here) by the card that first needs it:
 - C04: lucide (done)
@@ -259,3 +260,16 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Text weight | `Text` takes `weight` (400–800) to pick the font file, so bold body/caption needs no raw font names. |
 
 **Why.** A badge or subject code under 4.5:1 fails the component definition of done (Blueprint §1.7), and every Phase 3 screen uses these two components. Fixing the text tone, not the fills, keeps the blueprint's look.
+
+## ADR-016: Screen shell, error copy, offline detection, toasts and sheets (2026-12-08)
+**Decision.** C11 builds the shell every screen uses. Choices a later chat might question:
+| Topic | Choice |
+|---|---|
+| Screen wrapper | `components/layout/Screen` takes the TanStack query (`ScreenQuery<T>`) and picks the state with `screenState()`: data → content; data + error → content with a compact ErrorState (none if offline, since the banner says it); `isEmpty(data)` → EmptyState; no data loading → nothing for 300 ms then Skeleton; no data error → full ErrorState (Try again = refetch). Screens with their own FlatList pass `scroll={false}`. |
+| Headers | The native stack header is off on drawer roots; screens draw `ScreenHeader` through `Screen`. testIDs `<screen>.header/.menu/.back/.title`. Title `title1`. Scrolled shadow in light only (dark elevation is a full border). |
+| Error copy | `errorStateCopy(e)` next to `errorMessageKey`: offline → `states.error.offlineTitle`; 403 or NOT_LINKED → `forbiddenTitle` (body = the code's message or `forbiddenBody`); ≥ 500 → `serverTitle` + traceId reference (LTR-isolated in Arabic); else `errors.titleGeneric` + `errorMessageKey`. |
+| Offline | `@react-native-community/netinfo` 12.0.1. `isInternetReachable === null` counts as online. TanStack `onlineManager` follows NetInfo (`wireOnlineManager`, AppRoot). In mock mode the `offline` scenario also counts as offline, so the banner is testable in Detox. |
+| Toast | One provider in AppRoot, wrapping `BottomSheetModalProvider` so toasts draw above sheets. One toast at a time, 4 s, announced. Inverse fill (`text` colour) with a dismiss button (44 pt) instead of the prototype's centred pill. Status icons use new `inverse*` tokens (≥ 3:1 in both modes; ours, confirm with design). Action text uses `surface` + underline (accent fails in dark). |
+| BottomSheet | Controlled (`visible` / `onClose`) over gorhom `BottomSheetModal`; a close button for screen readers; Android back via `useBackHandler`; spring `motion.sheet` with `ReduceMotion.System`; dark elevation border on the rounded background. Closing from the prop never calls `onClose` twice. |
+
+**Why.** Every Phase 3 screen builds on these. Without the record, a later chat might bring back the native header, show raw codes or a second offline message, or render toasts under sheets.
