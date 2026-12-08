@@ -52,10 +52,10 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
     cards: [
       { type: 'newMaterials', count: 1 },
       { type: 'agenda', homeworkToDo: 1, lastUnsigned: null },
-      { type: 'attendance', rate: 99, late: 0, excused: 1 },
+      { type: 'attendance', rate: 97, late: 0, excused: 1 },
       { type: 'positiveNote', by: 'Ms. Abi Nader', text: 'Lovely reading aloud in French today.' },
     ],
-    attendancePct: 99,
+    attendancePct: 97,
     attendanceToday: 'present',
     forChild: [
       { type: 'nextExam', title: 'Mathematics exam', detail: 'Mon 30 Nov · 08:00 · Room 12', date: '2026-11-30' },

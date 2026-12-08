@@ -60,7 +60,14 @@
       "minutes": "{{count}} min ago",
       "hours": "{{count}} h ago"
     },
-    "selected": "Selected"
+    "selected": "Selected",
+    "homework": {
+      "todo": "To do",
+      "missing": "Missing",
+      "submitted": "Submitted",
+      "submittedLate": "Submitted late",
+      "marked": "Marked"
+    }
   },
   "errors": {
     "titleGeneric": "Something went wrong",
@@ -267,5 +274,107 @@
       "feeDue": "Fee due",
       "invigilation": "Invigilation"
     }
+  },
+  "agenda": {
+    "title": "Agenda",
+    "subtitle": "Week of {{date}}",
+    "intro": "Daily diary · signed by your parent each evening",
+    "days": "Days of the week",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "legend": {
+      "signed": "Signed",
+      "unsigned": "Not signed yet",
+      "upcoming": "Upcoming",
+      "count": "Signed {{signed}}/{{total}}"
+    },
+    "status": {
+      "signed": "Signed",
+      "unsigned": "Not signed yet",
+      "upcoming": "Upcoming"
+    },
+    "dayTitleToday": "Today · {{day}}",
+    "covered": "Covered in class",
+    "laterToday": "Later today",
+    "homework": "Homework",
+    "givenToday": "Given today",
+    "dueToday": "Due today",
+    "due": "Due {{date}}",
+    "notes": "Notes for parents",
+    "remark": "Teacher remark",
+    "remarks": "Teacher remarks",
+    "remarkType": {
+      "positive": "Positive",
+      "concern": "Concern"
+    },
+    "period": "P{{n}}",
+    "periodLabel": "Period {{n}}",
+    "materials": "{{count}} materials",
+    "openLesson": "Opens the class materials for this lesson",
+    "openHomework": "Opens this homework",
+    "signature": "Parent signature",
+    "signedBy": "Signed by {{name}} · {{day}}, {{time}}",
+    "signatureImage": "Signature of {{name}}",
+    "askParent": "Ask your parent to sign the agenda in the parent app.",
+    "signatureOpens": "Signature opens on the day.",
+    "nothingYet": "Nothing yet",
+    "nothingYetBody": "Teachers fill in the agenda during the day.",
+    "emptyTitle": "No agenda yet",
+    "emptyBody": "Your daily agenda will show here once teachers fill it in.",
+    "noteFromParent": "Note from parent"
+  },
+  "attendance": {
+    "title": "Attendance",
+    "subtitle": "This term · recent record",
+    "rate": "Attendance rate",
+    "daysOf": "{{attended}} of {{total}} days",
+    "counts": "{{late}} late · {{absent}} absent · {{excused}} excused",
+    "countsLabel": "Attendance counts",
+    "recentDays": "Recent days",
+    "emptyTitle": "No attendance yet",
+    "emptyBody": "Your attendance will show here after the first school day."
+  },
+  "exams": {
+    "title": "Exam timetable",
+    "subtitle": "{{session}} · {{range}}",
+    "nextExam": "Next exam",
+    "dayAway": "day away",
+    "daysAway": "days away",
+    "todayAway": "today",
+    "addAll": "Add all exams to calendar",
+    "tabs": {
+      "upcoming": "Day by day",
+      "done": "Completed"
+    },
+    "inDays": "in {{count}} d",
+    "inDaysLong": "in {{count}} days",
+    "inOneDay": "in 1 day",
+    "examToday": "Today",
+    "done": "Done",
+    "rules": "Exam rules",
+    "official": "Official exams",
+    "noUpcoming": "No exams scheduled",
+    "noDone": "No past exams yet",
+    "date": "Date",
+    "time": "Time",
+    "countdown": "Countdown",
+    "room": "Room",
+    "seat": "Seat",
+    "syllabus": "Syllabus",
+    "topicsCovered": "Topics covered",
+    "minutes": "{{count}} min",
+    "addToCalendar": "Add to calendar",
+    "addToCalendarFor": "Add {{name}} to calendar",
+    "remindMe": "Remind me",
+    "openExam": "Shows the room, seat and syllabus",
+    "added": "{{name}} · {{day}} added to calendar 📅",
+    "addedAll": "{{count}} exams added to your calendar 📅",
+    "reminderSet": "Revision reminder set 🔔",
+    "calendarDenied": "Allow calendar access in Settings to add exams.",
+    "calendarFailed": "Couldn't add to your calendar.",
+    "emptyTitle": "No exams yet",
+    "emptyBody": "The exam timetable will show here once the school publishes it.",
+    "result": "Result",
+    "mark": "Mark"
   }
 }

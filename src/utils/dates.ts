@@ -122,6 +122,16 @@ export function addSchoolDays(date: SchoolDate, days: number): SchoolDate {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
+/** Whole days from one school date to another (both 'YYYY-MM-DD'; no time zone involved). Home's next
+ *  exam and the exam countdown (#19). */
+export function daysBetween(from: SchoolDate, to: SchoolDate): number {
+  const ms = (d: string) => {
+    const [y, m, day] = d.split('-').map(Number);
+    return Date.UTC(y, m - 1, day);
+  };
+  return Math.round((ms(to) - ms(from)) / 86_400_000);
+}
+
 /** 0 = Monday … 6 = Sunday. */
 export function weekdayIndex(date: SchoolDate): number {
   const [y, m, d] = date.split('-').map(Number);

@@ -11,7 +11,7 @@ import { BELLS, BREAKS, CLASS_PATTERNS, DAY_END, DAY_START, ONLINE_LESSONS, SUBJ
 import type { Locale } from '../../api/types/common';
 import { accessStudent, localeOf } from './access';
 
-type Weekday = 1 | 2 | 3 | 4 | 5;
+export type Weekday = 1 | 2 | 3 | 4 | 5;
 
 /** "Ms. Dana Khoury" → "Ms. Khoury" (spec example style). */
 export function shortTeacherName(displayName: string): string {
@@ -19,7 +19,7 @@ export function shortTeacherName(displayName: string): string {
   return parts.length > 2 ? `${parts[0]} ${parts[parts.length - 1]}` : displayName;
 }
 
-function addDays(isoDate: string, days: number): string {
+export function addDays(isoDate: string, days: number): string {
   const d = new Date(`${isoDate}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
@@ -33,7 +33,7 @@ function isMonday(isoDate: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === isoDate && d.getUTCDay() === 1;
 }
 
-function lessonFor(classId: string, weekday: Weekday, period: number): Omit<TimetableLesson, 'teacher' | 'className'> | null {
+export function lessonFor(classId: string, weekday: Weekday, period: number): Omit<TimetableLesson, 'teacher' | 'className'> | null {
   const code = CLASS_PATTERNS[classId]?.[weekday]?.[period - 1];
   const bell = BELLS.find(b => b.period === period);
   if (!code || !bell) {
@@ -52,7 +52,7 @@ function lessonFor(classId: string, weekday: Weekday, period: number): Omit<Time
   };
 }
 
-function teacherOf(classId: string, code: string): string | undefined {
+export function teacherOf(classId: string, code: string): string | undefined {
   const a = db.teachingAssignments.find(x => x.classId === classId && x.subjectCode === code);
   const u = a ? find.user(a.teacherId) : undefined;
   return u ? shortTeacherName(u.displayName) : undefined;

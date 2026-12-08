@@ -36,6 +36,8 @@ export interface Palette {
   inverseInfo: string;
   /** Calendar meetings (C38 dots, C39 bar and day number): indigo, at least 4.5:1 on surface (ours, ADR-020). */
   eventMeeting: string;
+  /** C15: white "paper" behind dark ink (agenda signature image) in both modes. */
+  paper: string;
 }
 
 export const palette: Record<Appearance, Palette> = {
@@ -64,6 +66,7 @@ export const palette: Record<Appearance, Palette> = {
     inverseDanger: '#F06A6A',
     inverseInfo: '#5AA2E6',
     eventMeeting: '#4F46E5',
+    paper: '#FFFFFF',
   },
   dark: {
     bg: '#0F1417',
@@ -90,6 +93,7 @@ export const palette: Record<Appearance, Palette> = {
     inverseDanger: '#C92C2C',
     inverseInfo: '#1C6CB4',
     eventMeeting: '#8F8AF2',
+    paper: '#FFFFFF',
   },
 };
 
@@ -239,4 +243,12 @@ export const layout = {
   calendar: { dot: 6, maxDots: 3 },
   /** EventRow (C39): prototype date block 46 wide (rounded to 48), type bar 3 px (rounded to 4 = statusBar). */
   eventDateBlock: 48,
+  /** WeekStrip (C24): prototype `.ag-pill` day pills (weekday, date, status dot 6 px). */
+  weekStrip: { pillHeight: 64, dot: 6 },
+  /** DateBadge (C42): prototype `.dblock` 50 wide (rounded to 52). */
+  dateBadge: 52,
+  /** Agenda signature image box (prototype `.ag-sig` image 92 tall, rounded to 92 = 4-pt grid). */
+  signatureHeight: 92,
+  /** Bullet dot of notes and exam rules (prototype `.rules li::before` 6 px). */
+  bullet: 6,
 } as const;

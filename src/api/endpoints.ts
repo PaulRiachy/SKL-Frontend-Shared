@@ -36,6 +36,9 @@ import type { StudentHomeResponse, TeacherHome } from './types/home';
 import type { NotificationsPage, NotificationsQuery } from './types/notifications';
 import type { TimetableQuery, TimetableWeek } from './types/timetable';
 import type { CalendarQuery, CalendarRange } from './types/calendar';
+import type { AgendaQuery, AgendaWeek } from './types/agenda';
+import type { AttendanceQuery, AttendanceSummary } from './types/attendance';
+import type { ExamTimetable, ExamTimetableQuery } from './types/exams';
 
 export const endpoints = defineRegistry({
   // §6a
@@ -202,8 +205,8 @@ export const endpoints = defineRegistry({
 
   // §6k
   exams: {
-    // #56 SPT CHANGED · TODO types: C15
-    timetable: def()({ method: 'GET', path: '/exam-timetable?studentId=&termId=', live: false }),
+    // #56 SPT CHANGED · S/P session shape, T item list; Add to calendar / Remind me are local
+    timetable: def<NoBody, ExamTimetable, ExamTimetableQuery>()({ method: 'GET', path: '/exam-timetable?studentId=&termId=', live: false }),
     // #58 T(author) CHANGED · TODO types: C37
     uploadPaper: def()({ method: 'POST', path: '/exam-timetable/{itemId}/paper', live: false }),
     // #62 T · TODO types: C37
@@ -234,8 +237,8 @@ export const endpoints = defineRegistry({
 
   // §6l
   attendance: {
-    // #68 SPT · TODO types: C15
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/attendance?termId=', live: false }),
+    // #68 SPT · pendingAlerts for parents only
+    forStudent: def<NoBody, AttendanceSummary, AttendanceQuery>()({ method: 'GET', path: '/students/{studentId}/attendance?termId=', live: false }),
     // #69 T · TODO types: C30
     rollCall: def()({ method: 'GET', path: '/classes/{classId}/attendance?date=&period=', live: false }),
     // #70 T NEW · TODO types: C30
@@ -246,8 +249,8 @@ export const endpoints = defineRegistry({
 
   // §6m
   agenda: {
-    // #72 SP · TODO types: C15
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/agenda?weekOf=', live: false }),
+    // #72 SP · prefetch the previous week; students never get signature.note
+    forStudent: def<NoBody, AgendaWeek, AgendaQuery>()({ method: 'GET', path: '/students/{studentId}/agenda?weekOf=', live: false }),
     // #73 P CHANGED · TODO types: C25
     sign: def()({ method: 'POST', path: '/students/{studentId}/agenda/signatures', live: false, idempotent: true }),
     // #74 T CHANGED · TODO types: C34

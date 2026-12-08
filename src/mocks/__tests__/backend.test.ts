@@ -119,7 +119,7 @@ describe('files', () => {
     db.files.push({ fileId: 'f-t', ownerId: 'u-301', purpose: 'material', uri: 'file:///m.pdf', name: 'm.pdf', contentType: 'application/pdf', sizeBytes: 1 });
     await signInAs(DEMO_LOGINS.student);
     await expect(api.call(endpoints.files.get, { path: { fileId: 'f-t' } })).rejects.toMatchObject({ status: 403 });
-    db.files[0].audience = 'all';
+    db.files.find(f => f.fileId === 'f-t')!.audience = 'all';
     await expect(api.call(endpoints.files.get, { path: { fileId: 'f-t' } })).resolves.toMatchObject({ url: 'file:///m.pdf' });
   });
 

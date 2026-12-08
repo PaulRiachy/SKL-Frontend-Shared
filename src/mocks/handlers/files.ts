@@ -6,6 +6,7 @@ import type { FilePurpose } from '../../api/types/files';
 import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, nextId } from '../db';
+import { accessStudent } from './access';
 
 const PURPOSES: readonly FilePurpose[] = ['submission', 'material', 'signature', 'excuse', 'announcement', 'examPaper', 'answerKey'];
 const TYPES = ['image/jpeg', 'image/png', 'application/pdf', 'video/mp4'];
@@ -80,7 +81,8 @@ export function registerFilesHandlers(): void {
       }
       // FileAccess (mock): the uploader, or a file published to everyone. Module cards that attach
       // files to records (submissions seen by the teacher, signatures…) widen this rule.
-      if (row.ownerId !== user.id && row.audience !== 'all') {
+      const forLinkedStudent = (row.studentIds ?? []).some(id => accessStudent(user, id).ok);
+      if (row.ownerId !== user.id && row.audience !== 'all' && !forLinkedStudent) {
         return problem(403, 'FORBIDDEN', 'You cannot open this file');
       }
       const ttlMs = row.contentType === 'video/mp4' ? 2 * 60 * 60_000 : 10 * 60_000;

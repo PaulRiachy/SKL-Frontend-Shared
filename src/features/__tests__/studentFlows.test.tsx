@@ -1,4 +1,4 @@
-// C13 + C14 flows on the mock backend, through the real AppRoot (as shell.test.tsx): sign-in validation and
+// C13 + C14 + C15 flows on the mock backend, through the real AppRoot (as shell.test.tsx): sign-in validation and
 // errors, the forgot / reset sheet, Home tiles and cards opening their drawer keys, and a notification tap
 // marking the row read and opening its target. Device behaviour (gestures, RTL) is covered by Detox.
 import React from 'react';
@@ -13,7 +13,10 @@ import { userStorage } from '../../store/mmkv';
 import { AppRoot } from '../../navigation/AppRoot';
 import { createRoleDrawer } from '../../navigation/createRoleDrawer';
 import { createPlaceholderScreen } from '../../navigation/PlaceholderScreen';
+import { AgendaScreen } from '../agenda/screens/AgendaScreen';
+import { AttendanceScreen } from '../attendance/screens/AttendanceScreen';
 import { CalendarScreen } from '../calendar/screens/CalendarScreen';
+import { ExamTimetableScreen } from '../exams/screens/ExamTimetableScreen';
 import { StudentHomeScreen } from '../home/screens/StudentHomeScreen';
 import { NotificationsScreen } from '../notifications/screens/NotificationsScreen';
 import { TimetableScreen } from '../timetable/screens/TimetableScreen';
@@ -35,10 +38,10 @@ const Drawer = createRoleDrawer({
     calendar: CalendarScreen,
     grades: createPlaceholderScreen('grades'),
     homework: createPlaceholderScreen('homework'),
-    agenda: createPlaceholderScreen('agenda'),
+    agenda: AgendaScreen,
     materials: createPlaceholderScreen('materials'),
-    attendance: createPlaceholderScreen('attendance'),
-    examTimetable: createPlaceholderScreen('examTimetable'),
+    attendance: AttendanceScreen,
+    examTimetable: ExamTimetableScreen,
     settings: createPlaceholderScreen('settings'),
   },
 });
@@ -163,7 +166,7 @@ describe('#04 home', () => {
     await signInAsStudent();
     await waitFor(() => expect(has('home.card.attendance')).toBe(true));
     await press('home.card.attendance');
-    await waitFor(() => expect(has('attendance.placeholder')).toBe(true));
+    await waitFor(() => expect(has('attendance.hero')).toBe(true));
   });
 
   it('no active term → empty state, not an error', async () => {
@@ -320,5 +323,93 @@ describe('#07 calendar', () => {
     await openCalendar();
     await press('calendar.item.2026-11-18.0');
     await waitFor(() => expect(has('homework.placeholder')).toBe(true));
+  });
+});
+
+describe('#22 agenda', () => {
+  async function openAgenda() {
+    await signInAsStudent();
+    await waitFor(() => expect(has('home.card.agenda')).toBe(true), 5000);
+    await press('home.card.agenda');
+    await waitFor(() => expect(has('agenda.week')).toBe(true), 5000);
+  }
+
+  it('opens on today: unsigned, covered lessons, later today, the ask-your-parent block', async () => {
+    await openAgenda();
+    await waitFor(() => expect(has('agenda.day')).toBe(true), 5000);
+    expect(textsOf('agenda.dayTitle')).toContain('Today · Mon 16 Nov');
+    expect(textsOf('agenda.dayStatus')).toContain('Not signed yet');
+    expect(has('agenda.day.laterToday')).toBe(true);
+    expect(has('agenda.signature.unsigned')).toBe(true);
+  });
+
+  it('the previous week: Tuesday is signed by Fadi Haddad, without the parent note', async () => {
+    await openAgenda();
+    await press('agenda.week.prev');
+    await waitFor(() => expect(has('agenda.week.2026-11-10')).toBe(true), 5000);
+    await press('agenda.week.2026-11-10');
+    await waitFor(() => expect(has('agenda.signature.signedBy')).toBe(true), 5000);
+    expect(textsOf('agenda.signature.signedBy').join('')).toContain('Signed by Fadi Haddad');
+    expect(has('agenda.signature.note')).toBe(false);
+    expect(textsOf('agenda.week.signedCount')).toContain('Signed 4/5');
+  });
+
+  it('next week: an upcoming day with nothing logged reads "Nothing yet"', async () => {
+    await openAgenda();
+    await press('agenda.week.next');
+    await waitFor(() => expect(has('agenda.week.2026-11-24')).toBe(true), 5000);
+    await press('agenda.week.2026-11-24');
+    await waitFor(() => expect(has('agenda.nothingYet')).toBe(true), 5000);
+    expect(textsOf('agenda.dayStatus')).toContain('Upcoming');
+  });
+});
+
+describe('#25 attendance', () => {
+  it('rate, counts and recent days', async () => {
+    await signInAsStudent();
+    await waitFor(() => expect(has('home.card.attendance')).toBe(true), 5000);
+    await press('home.card.attendance');
+    await waitFor(() => expect(has('attendance.days')).toBe(true), 5000);
+    expect(textsOf('attendance.hero')).toEqual(expect.arrayContaining(['97%', '32 of 33 days']));
+    expect(has('attendance.day.2026-11-12')).toBe(true);
+    expect(all('attendance.counts.present')[0].props.accessibilityLabel).toBe('Present: 31');
+  });
+});
+
+describe('#19 exam timetable', () => {
+  async function openExams() {
+    await signInAsStudent();
+    await waitFor(() => expect(has('home.nextExam.action')).toBe(true), 5000);
+    await press('home.nextExam.action');
+    await waitFor(() => expect(has('exams.list')).toBe(true), 5000);
+  }
+
+  it('next exam, the day-by-day list and the completed tab', async () => {
+    await openExams();
+    expect(textsOf('exams.next')).toEqual(expect.arrayContaining(['French', 'days away']));
+    expect(has('exams.item.ex-freb9')).toBe(true);
+    expect(textsOf('exams.item.ex-freb9.countdown')).toContain('in 10 d');
+    expect(textsOf('exams.rules')).toContain('Bring your student ID card');
+    await act(async () => {
+      byId('exams.tabs')[0].props.onChange('done');
+    });
+    await waitFor(() => expect(has('exams.completed')).toBe(true));
+    expect(textsOf('exams.done.0')).toEqual(expect.arrayContaining(['35/40', '17.5/20']));
+  });
+
+  it('Add to calendar on a row saves the event and confirms', async () => {
+    const calendar = (require('react-native-calendar-events') as { default: { saveEvent: jest.Mock } }).default;
+    calendar.saveEvent.mockClear();
+    await openExams();
+    await press('exams.item.ex-freb9.addToCalendar');
+    await waitFor(() => expect(calendar.saveEvent).toHaveBeenCalledWith('French', expect.objectContaining({ startDate: '2026-11-26T06:00:00.000Z' })));
+  });
+
+  it('empty scenario shows the exams empty state', async () => {
+    await signInAsStudent();
+    setMockScenario('empty');
+    await waitFor(() => expect(has('home.nextExam.action')).toBe(true), 5000);
+    await press('home.nextExam.action');
+    await waitFor(() => expect(has('exams.empty')).toBe(true), 5000);
   });
 });

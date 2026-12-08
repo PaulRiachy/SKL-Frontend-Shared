@@ -21,6 +21,20 @@ export function accessStudent(user: SeedUser, studentId: string | undefined): St
   return { ok: true, student };
 }
 
+/** S P T endpoints: also a teacher who teaches the student's class (teaching assignment or homeroom). */
+export function accessStudentOrTeacher(user: SeedUser, studentId: string | undefined): StudentAccess {
+  const own = accessStudent(user, studentId);
+  if (own.ok || !user.roles.includes('teacher')) {
+    return own;
+  }
+  const student = studentId ? find.student(studentId) : undefined;
+  const teaches =
+    !!student &&
+    (db.teachingAssignments.some(a => a.teacherId === user.id && a.classId === student.classId) ||
+      find.class(student.classId)?.homeroomTeacherId === user.id);
+  return teaches && student ? { ok: true, student } : own;
+}
+
 const LOCALES: readonly Locale[] = ['en', 'fr', 'ar'];
 
 /** From `locale` (query) or Accept-Language ("fr", "fr-LB", "ar;q=0.9"), default en. */

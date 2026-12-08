@@ -29,22 +29,13 @@ import { useLanguage } from '../../../i18n/I18nProvider';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { buildQuickAccessModel } from '../../../navigation/quickAccessModel';
 import { useTheme } from '../../../theme';
-import { beirutDay, formatDay, formatTime, weekOf } from '../../../utils/dates';
+import { beirutDay, daysBetween, formatDay, formatTime, weekOf } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/format';
 import { useBadges, useCmsConfig, useProfile } from '../../config/api';
 import { useTimetableWeek } from '../../timetable/api';
 import { splitTodayAt, type TodaySplit } from '../../timetable/today';
 import { useStudentHome } from '../api';
 import { HomeInfoCard, useHomeCardModel } from '../components/HomeInfoCard';
-
-/** Whole days from one school date to another (both 'YYYY-MM-DD'; no time zone involved). */
-function daysBetween(from: string, to: string): number {
-  const ms = (d: string) => {
-    const [y, m, day] = d.split('-').map(Number);
-    return Date.UTC(y, m - 1, day);
-  };
-  return Math.round((ms(to) - ms(from)) / 86_400_000);
-}
 
 export function StudentHomeScreen() {
   const { t } = useTranslation();

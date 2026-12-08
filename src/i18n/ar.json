@@ -60,7 +60,14 @@
       "minutes": "منذ {{count}} د",
       "hours": "منذ {{count}} س"
     },
-    "selected": "محدّد"
+    "selected": "محدّد",
+    "homework": {
+      "todo": "للإنجاز",
+      "missing": "غير مُسلَّم",
+      "submitted": "مُرسل",
+      "submittedLate": "مُسلَّم متأخراً",
+      "marked": "مُصحَّح"
+    }
   },
   "errors": {
     "titleGeneric": "حدث خطأ ما",
@@ -267,5 +274,107 @@
       "feeDue": "رسوم مستحقة",
       "invigilation": "مراقبة"
     }
+  },
+  "agenda": {
+    "title": "المفكرة اليومية",
+    "subtitle": "أسبوع {{date}}",
+    "intro": "المفكرة اليومية · يوقّعها أهلك كل مساء",
+    "days": "أيام الأسبوع",
+    "prevWeek": "الأسبوع السابق",
+    "nextWeek": "الأسبوع التالي",
+    "legend": {
+      "signed": "موقَّع",
+      "unsigned": "لم يُوقَّع بعد",
+      "upcoming": "القادم",
+      "count": "موقَّع {{signed}}/{{total}}"
+    },
+    "status": {
+      "signed": "موقَّع",
+      "unsigned": "لم يُوقَّع بعد",
+      "upcoming": "القادم"
+    },
+    "dayTitleToday": "اليوم · {{day}}",
+    "covered": "ما تمّ شرحه",
+    "laterToday": "لاحقاً اليوم",
+    "homework": "الفروض المنزلية",
+    "givenToday": "أُعطيت اليوم",
+    "dueToday": "مطلوبة اليوم",
+    "due": "التسليم {{date}}",
+    "notes": "ملاحظات للأهل",
+    "remark": "ملاحظة المعلم",
+    "remarks": "ملاحظات المعلمين",
+    "remarkType": {
+      "positive": "إيجابي",
+      "concern": "ملاحظة"
+    },
+    "period": "ح{{n}}",
+    "periodLabel": "الحصة {{n}}",
+    "materials": "{{count}} مواد",
+    "openLesson": "يفتح مواد هذا الدرس",
+    "openHomework": "يفتح هذا الفرض",
+    "signature": "توقيع الأهل",
+    "signedBy": "وقّعه {{name}} · {{day}}، {{time}}",
+    "signatureImage": "توقيع {{name}}",
+    "askParent": "اطلب من أهلك توقيع المفكرة في تطبيق الأهل.",
+    "signatureOpens": "يُتاح التوقيع في اليوم نفسه.",
+    "nothingYet": "لا شيء بعد",
+    "nothingYetBody": "يملأ المعلمون المفكرة خلال اليوم.",
+    "emptyTitle": "لا مفكرة بعد",
+    "emptyBody": "ستظهر مفكرتك هنا عندما يملؤها المعلمون.",
+    "noteFromParent": "ملاحظة من الأهل"
+  },
+  "attendance": {
+    "title": "الحضور",
+    "subtitle": "هذا الفصل · السجل الأخير",
+    "rate": "نسبة الحضور",
+    "daysOf": "{{attended}} من {{total}} يوماً",
+    "counts": "تأخر {{late}} · غياب {{absent}} · مبرر {{excused}}",
+    "countsLabel": "عدد أيام الحضور",
+    "recentDays": "الأيام الأخيرة",
+    "emptyTitle": "لا سجل حضور بعد",
+    "emptyBody": "سيظهر حضورك هنا بعد أول يوم دراسي."
+  },
+  "exams": {
+    "title": "جدول الامتحانات",
+    "subtitle": "{{session}} · {{range}}",
+    "nextExam": "الامتحان التالي",
+    "dayAway": "يوم متبقٍ",
+    "daysAway": "أيام متبقية",
+    "todayAway": "اليوم",
+    "addAll": "إضافة كل الامتحانات إلى الروزنامة",
+    "tabs": {
+      "upcoming": "يوماً بيوم",
+      "done": "المُنجزة"
+    },
+    "inDays": "{{count}} أيام",
+    "inDaysLong": "بعد {{count}} يوماً",
+    "inOneDay": "بعد يوم واحد",
+    "examToday": "اليوم",
+    "done": "انتهى",
+    "rules": "قواعد الامتحانات",
+    "official": "الامتحانات الرسمية",
+    "noUpcoming": "لا امتحانات مقرّرة",
+    "noDone": "لا امتحانات سابقة بعد",
+    "date": "التاريخ",
+    "time": "الوقت",
+    "countdown": "العد التنازلي",
+    "room": "القاعة",
+    "seat": "المقعد",
+    "syllabus": "المنهج",
+    "topicsCovered": "المواضيع المشمولة",
+    "minutes": "{{count}} دقيقة",
+    "addToCalendar": "إضافة إلى الروزنامة",
+    "addToCalendarFor": "إضافة {{name}} إلى الروزنامة",
+    "remindMe": "ذكّرني",
+    "openExam": "يعرض القاعة والمقعد والمنهج",
+    "added": "أُضيف {{name}} · {{day}} إلى الروزنامة 📅",
+    "addedAll": "أُضيف {{count}} امتحانات إلى روزنامتك 📅",
+    "reminderSet": "تم ضبط تذكير المراجعة 🔔",
+    "calendarDenied": "اسمح بالوصول إلى الروزنامة من الإعدادات لإضافة الامتحانات.",
+    "calendarFailed": "تعذّرت الإضافة إلى روزنامتك.",
+    "emptyTitle": "لا امتحانات بعد",
+    "emptyBody": "سيظهر جدول الامتحانات هنا عندما تنشره المدرسة.",
+    "result": "النتيجة",
+    "mark": "العلامة"
   }
 }

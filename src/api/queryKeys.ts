@@ -65,6 +65,24 @@ export const qk = {
     range: (studentId: string | undefined, from: string, to: string) =>
       keyFor(endpoints.calendar.range, { query: { studentId, from, to } }),
   },
+  agenda: {
+    ...roots.agenda,
+    /** One student's week (`weekOf` = its Monday). */
+    week: (studentId: string, weekOf: string) =>
+      keyFor(endpoints.agenda.forStudent, { path: { studentId }, query: { weekOf } }),
+  },
+  attendance: {
+    ...roots.attendance,
+    /** One student's term (termId omitted = the active term). */
+    forStudent: (studentId: string, termId?: string) =>
+      keyFor(endpoints.attendance.forStudent, { path: { studentId }, query: { termId } }),
+  },
+  exams: {
+    ...roots.exams,
+    /** S/P: one student's session; teachers omit studentId. */
+    timetable: (studentId: string | undefined, termId?: string) =>
+      keyFor(endpoints.exams.timetable, { query: { studentId, termId } }),
+  },
   notifications: {
     ...roots.notifications,
     /** The infinite feed (pages are the query's pages, not part of the key). */

@@ -14,6 +14,8 @@ import {
   TEACHER_STATS,
 } from './seed/state';
 import { NOTIFICATIONS } from './seed/notifications';
+import { AGENDA_SIGNATURES, signatureFileId } from './seed/agenda';
+import { SIGNATURE_PNGS } from './seed/signatures';
 import type { NotifyPrefs } from './seed/types';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
@@ -51,6 +53,22 @@ export interface FileRow {
   sizeBytes: number;
   /** Files any signed-in user may open (materials, announcements). Default: the owner only. */
   audience?: 'all';
+  /** Files about students (agenda signatures): those students and their guardians may open them too. */
+  studentIds?: string[];
+}
+
+/** The four seeded signature images (seed/signatures.ts), uploaded by Fadi Haddad for both children. */
+function seededFiles(): FileRow[] {
+  return ([1, 2, 3, 4] as const).map(v => ({
+    fileId: signatureFileId(v),
+    ownerId: 'u-201',
+    purpose: 'signature',
+    uri: SIGNATURE_PNGS[v],
+    name: `signature-${v}.png`,
+    contentType: 'image/png',
+    sizeBytes: Math.ceil((SIGNATURE_PNGS[v].length * 3) / 4),
+    studentIds: ['stu-1041', 'stu-3188'],
+  }));
 }
 
 function clone<T>(value: T): T {
@@ -79,7 +97,9 @@ export function buildDb() {
     sessions: [] as SessionFamily[],
     accessTokens: {} as Record<string, AccessTokenRow>,
     devices: [] as DeviceRow[],
-    files: [] as FileRow[],
+    files: seededFiles(),
+    /** Agenda signatures: studentId → date → signature (mutated by agenda.sign, C24). */
+    agendaSignatures: clone(AGENDA_SIGNATURES),
     /** Counter for generated ids (tokens, files). */
     seq: 0,
   };

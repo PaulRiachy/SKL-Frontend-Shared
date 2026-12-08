@@ -3713,14 +3713,64 @@
             },
             "description": "GET /exam-timetable?studentId=&termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/exam-timetable?studentId={{studentId}}&termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "exam-timetable"
+                  ],
+                  "query": [
+                    {
+                      "key": "studentId",
+                      "value": "{{studentId}}"
+                    },
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"session\": \"1st term exams\",\n  \"from\": \"2026-11-26\",\n  \"to\": \"2026-12-04\",\n  \"nextExam\": {\n    \"subject\": \"French\",\n    \"date\": \"2026-11-26\"\n  },\n  \"items\": [\n    {\n      \"examSessionItemId\": \"ex-freb9\",\n      \"subject\": \"French\",\n      \"subjectCode\": \"Fr\",\n      \"date\": \"2026-11-26\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Compréhension de texte, grammaire et production écrite.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-areb9\",\n      \"subject\": \"Arabic\",\n      \"subjectCode\": \"Ar\",\n      \"date\": \"2026-11-27\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Text analysis (تحليل نص), grammar (قواعد) and composition (تعبير).\"\n    },\n    {\n      \"examSessionItemId\": \"ex-meb9\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"date\": \"2026-11-30\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Real numbers & radicals, factorisation and identities, Thales’ theorem. Bring your geometry set and calculator.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-bieb9\",\n      \"subject\": \"Life & Earth Sciences\",\n      \"subjectCode\": \"Bi\",\n      \"date\": \"2026-12-01\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"The cell, human immunity and the nervous system.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-pheb9\",\n      \"subject\": \"Physics & Chemistry\",\n      \"subjectCode\": \"Ph\",\n      \"date\": \"2026-12-02\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Electric circuits, density and states of matter. Formula sheet provided.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-eneb9\",\n      \"subject\": \"English\",\n      \"subjectCode\": \"En\",\n      \"date\": \"2026-12-03\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Reading comprehension + essay. Set text: The Prophet by Khalil Gibran.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-hieb9\",\n      \"subject\": \"History, Geography & Civics\",\n      \"subjectCode\": \"Hi\",\n      \"date\": \"2026-12-04\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Lebanon under the Mandate and independence (1943), geography of Lebanon, state institutions.\"\n    }\n  ],\n  \"completed\": [\n    {\n      \"name\": \"Mathematics — Test 1\",\n      \"date\": \"2026-10-23\",\n      \"result\": \"35/40\",\n      \"outOf20\": 17.5,\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"name\": \"French — Production écrite\",\n      \"date\": \"2026-10-22\",\n      \"result\": \"29/40\",\n      \"outOf20\": 14.5,\n      \"subjectCode\": \"Fr\"\n    }\n  ],\n  \"rules\": [\n    {\n      \"title\": \"Arrive by 07:40 and wait outside Hall A\"\n    },\n    {\n      \"title\": \"Bring your student ID card\"\n    },\n    {\n      \"title\": \"No phones — hand them in at the door\"\n    },\n    {\n      \"title\": \"Write in blue pen only\"\n    },\n    {\n      \"title\": \"Calculators only for Maths and Physics (non-programmable)\"\n    },\n    {\n      \"title\": \"Exam days end at 12:00 · regular classes resume Mon 7 Dec\"\n    }\n  ],\n  \"official\": [\n    {\n      \"name\": \"Brevet mock exam (blanc)\",\n      \"month\": \"2027-03\"\n    },\n    {\n      \"name\": \"Official Brevet exams (MEHE)\",\n      \"month\": \"2027-06\"\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"session\",\"from\",\"to\",\"nextExam\",\"items\",\"completed\",\"rules\",\"official\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -4215,14 +4265,62 @@
             },
             "description": "GET /students/{studentId}/attendance?termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/attendance?termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "attendance"
+                  ],
+                  "query": [
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"daysAttended\": 32,\n  \"schoolDays\": 33,\n  \"rate\": 97,\n  \"late\": 1,\n  \"absent\": 0,\n  \"excused\": 1,\n  \"pendingAlerts\": [\n    {\n      \"attendanceRecordId\": \"att-8841\",\n      \"date\": \"2026-11-12\",\n      \"status\": \"late\",\n      \"period\": 1,\n      \"subject\": \"Arabic\",\n      \"minutesLate\": 12,\n      \"excuseStatus\": \"pending\"\n    }\n  ],\n  \"days\": [\n    {\n      \"date\": \"2026-11-16\",\n      \"status\": \"present\"\n    },\n    {\n      \"date\": \"2026-11-13\",\n      \"status\": \"present\"\n    },\n    {\n      \"date\": \"2026-11-12\",\n      \"status\": \"late\",\n      \"note\": \"arrived 08:05\"\n    },\n    {\n      \"date\": \"2026-11-11\",\n      \"status\": \"present\"\n    },\n    {\n      \"date\": \"2026-11-10\",\n      \"status\": \"present\"\n    },\n    {\n      \"date\": \"2026-11-09\",\n      \"status\": \"present\"\n    },\n    {\n      \"date\": \"2026-11-06\",\n      \"status\": \"excused\"\n    },\n    {\n      \"date\": \"2026-11-05\",\n      \"status\": \"present\"\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"daysAttended\",\"schoolDays\",\"rate\",\"late\",\"absent\",\"excused\",\"pendingAlerts\",\"days\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -4408,14 +4506,62 @@
             },
             "description": "GET /students/{studentId}/agenda?weekOf="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/agenda?weekOf={{weekOf}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "agenda"
+                  ],
+                  "query": [
+                    {
+                      "key": "weekOf",
+                      "value": "{{weekOf}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"unsignedDates\": [\n    \"2026-11-13\"\n  ],\n  \"days\": [\n    {\n      \"date\": \"2026-11-16\",\n      \"status\": \"unsigned\",\n      \"periods\": [\n        {\n          \"period\": 1,\n          \"subject\": \"Arabic\",\n          \"subjectCode\": \"Ar\",\n          \"teacher\": \"Mr. Itani\",\n          \"topic\": \"القواعد: التمييز\"\n        },\n        {\n          \"period\": 2,\n          \"subject\": \"Mathematics\",\n          \"subjectCode\": \"M\",\n          \"teacher\": \"Ms. Khoury\",\n          \"topic\": \"Ch.4 Thales’ theorem — converse\",\n          \"lessonId\": \"les-82\",\n          \"materials\": 2\n        },\n        {\n          \"period\": 3,\n          \"subject\": \"English\",\n          \"subjectCode\": \"En\",\n          \"teacher\": \"Ms. Zein\",\n          \"laterToday\": true\n        },\n        {\n          \"period\": 4,\n          \"subject\": \"Life & Earth Sciences\",\n          \"subjectCode\": \"Bi\",\n          \"teacher\": \"Dr. Rahal\",\n          \"laterToday\": true\n        },\n        {\n          \"period\": 5,\n          \"subject\": \"French\",\n          \"subjectCode\": \"Fr\",\n          \"teacher\": \"Mr. Daccache\",\n          \"laterToday\": true\n        },\n        {\n          \"period\": 6,\n          \"subject\": \"History, Geography & Civics\",\n          \"subjectCode\": \"Hi\",\n          \"teacher\": \"Ms. Salameh\",\n          \"laterToday\": true\n        },\n        {\n          \"period\": 7,\n          \"subject\": \"Physical Education\",\n          \"subjectCode\": \"PE\",\n          \"teacher\": \"Mr. Nehme\",\n          \"laterToday\": true\n        }\n      ],\n      \"homeworkGiven\": [\n        {\n          \"homeworkId\": \"hw-418\",\n          \"title\": \"Factorisation problems\",\n          \"due\": \"2026-11-23\",\n          \"status\": \"todo\",\n          \"subject\": \"Mathematics\",\n          \"subjectCode\": \"M\"\n        }\n      ],\n      \"homeworkDue\": [],\n      \"notes\": [\n        \"1st term exams start Thu 26 Nov — timetable in the app\"\n      ],\n      \"remarks\": []\n    },\n    {\n      \"date\": \"2026-11-17\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [],\n      \"remarks\": []\n    },\n    {\n      \"date\": \"2026-11-18\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [\n        {\n          \"homeworkId\": \"hw-412\",\n          \"title\": \"Thales' theorem worksheet\",\n          \"due\": \"2026-11-18\",\n          \"status\": \"todo\",\n          \"subject\": \"Mathematics\",\n          \"subjectCode\": \"M\"\n        }\n      ],\n      \"notes\": [\n        \"Parent–teacher meetings today, 15:00–18:00\"\n      ],\n      \"remarks\": []\n    },\n    {\n      \"date\": \"2026-11-19\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [],\n      \"remarks\": []\n    },\n    {\n      \"date\": \"2026-11-20\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [\n        \"Independence Day ceremony — full school uniform\"\n      ],\n      \"remarks\": []\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"unsignedDates\",\"days\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }

@@ -60,7 +60,14 @@
       "minutes": "il y a {{count}} min",
       "hours": "il y a {{count}} h"
     },
-    "selected": "Sélectionné"
+    "selected": "Sélectionné",
+    "homework": {
+      "todo": "À faire",
+      "missing": "Non rendu",
+      "submitted": "Soumis",
+      "submittedLate": "Rendu en retard",
+      "marked": "Corrigé"
+    }
   },
   "errors": {
     "titleGeneric": "Un problème est survenu",
@@ -267,5 +274,107 @@
       "feeDue": "Frais à régler",
       "invigilation": "Surveillance"
     }
+  },
+  "agenda": {
+    "title": "Agenda",
+    "subtitle": "Semaine du {{date}}",
+    "intro": "Cahier de liaison · signé chaque soir par ton parent",
+    "days": "Jours de la semaine",
+    "prevWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "legend": {
+      "signed": "Signé",
+      "unsigned": "Pas encore signé",
+      "upcoming": "À venir",
+      "count": "Signé {{signed}}/{{total}}"
+    },
+    "status": {
+      "signed": "Signé",
+      "unsigned": "Pas encore signé",
+      "upcoming": "À venir"
+    },
+    "dayTitleToday": "Aujourd’hui · {{day}}",
+    "covered": "Vu en classe",
+    "laterToday": "Plus tard aujourd’hui",
+    "homework": "Devoirs",
+    "givenToday": "Donnés aujourd’hui",
+    "dueToday": "Pour aujourd’hui",
+    "due": "À rendre le {{date}}",
+    "notes": "Informations aux parents",
+    "remark": "Remarque de l’enseignant",
+    "remarks": "Remarques des enseignants",
+    "remarkType": {
+      "positive": "Positif",
+      "concern": "Préoccupation"
+    },
+    "period": "P{{n}}",
+    "periodLabel": "Période {{n}}",
+    "materials": "{{count}} ressources",
+    "openLesson": "Ouvre les ressources de cette leçon",
+    "openHomework": "Ouvre ce devoir",
+    "signature": "Signature des parents",
+    "signedBy": "Signé par {{name}} · {{day}}, {{time}}",
+    "signatureImage": "Signature de {{name}}",
+    "askParent": "Demande à ton parent de signer l’agenda dans l’application parents.",
+    "signatureOpens": "La signature s’ouvre le jour même.",
+    "nothingYet": "Rien pour l’instant",
+    "nothingYetBody": "Les enseignants remplissent l’agenda pendant la journée.",
+    "emptyTitle": "Pas encore d’agenda",
+    "emptyBody": "Ton agenda s’affichera ici dès que les enseignants le rempliront.",
+    "noteFromParent": "Mot du parent"
+  },
+  "attendance": {
+    "title": "Présences",
+    "subtitle": "Ce trimestre · historique récent",
+    "rate": "Taux de présence",
+    "daysOf": "{{attended}} jours sur {{total}}",
+    "counts": "{{late}} en retard · {{absent}} absent · {{excused}} excusé",
+    "countsLabel": "Décompte des présences",
+    "recentDays": "Derniers jours",
+    "emptyTitle": "Pas encore de présences",
+    "emptyBody": "Tes présences s’afficheront ici après le premier jour d’école."
+  },
+  "exams": {
+    "title": "Calendrier des examens",
+    "subtitle": "{{session}} · {{range}}",
+    "nextExam": "Prochain examen",
+    "dayAway": "jour restant",
+    "daysAway": "jours restants",
+    "todayAway": "aujourd’hui",
+    "addAll": "Ajouter tous les examens au calendrier",
+    "tabs": {
+      "upcoming": "Jour par jour",
+      "done": "Terminés"
+    },
+    "inDays": "J-{{count}}",
+    "inDaysLong": "dans {{count}} jours",
+    "inOneDay": "dans 1 jour",
+    "examToday": "Aujourd’hui",
+    "done": "Terminé",
+    "rules": "Règlement des examens",
+    "official": "Examens officiels",
+    "noUpcoming": "Aucun examen prévu",
+    "noDone": "Pas encore d’examens passés",
+    "date": "Date",
+    "time": "Heure",
+    "countdown": "Compte à rebours",
+    "room": "Salle",
+    "seat": "Place",
+    "syllabus": "Programme",
+    "topicsCovered": "Notions évaluées",
+    "minutes": "{{count}} min",
+    "addToCalendar": "Ajouter au calendrier",
+    "addToCalendarFor": "Ajouter {{name}} au calendrier",
+    "remindMe": "Me le rappeler",
+    "openExam": "Affiche la salle, la place et le programme",
+    "added": "{{name}} · {{day}} ajouté au calendrier 📅",
+    "addedAll": "{{count}} examens ajoutés à ton calendrier 📅",
+    "reminderSet": "Rappel de révision activé 🔔",
+    "calendarDenied": "Autorise l’accès au calendrier dans les Réglages pour ajouter les examens.",
+    "calendarFailed": "Impossible d’ajouter à ton calendrier.",
+    "emptyTitle": "Pas encore d’examens",
+    "emptyBody": "Le calendrier des examens s’affichera ici dès que l’école le publiera.",
+    "result": "Résultat",
+    "mark": "Note"
   }
 }

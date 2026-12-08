@@ -44,6 +44,17 @@ import ServerCrash from 'lucide-react-native/icons/server-crash';
 import ShieldAlert from 'lucide-react-native/icons/shield-alert';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import Wifi from 'lucide-react-native/icons/wifi';
+import BellRing from 'lucide-react-native/icons/bell-ring';
+import CalendarPlus from 'lucide-react-native/icons/calendar-plus';
+import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import Megaphone from 'lucide-react-native/icons/megaphone';
+import MessageSquareText from 'lucide-react-native/icons/message-square-text';
+import NotebookPen from 'lucide-react-native/icons/notebook-pen';
+import Paperclip from 'lucide-react-native/icons/paperclip';
+import Signature from 'lucide-react-native/icons/signature';
+import Timer from 'lucide-react-native/icons/timer';
+import UserCheck from 'lucide-react-native/icons/user-check';
 import X from 'lucide-react-native/icons/x';
 
 export const iconMap = {
@@ -91,6 +102,18 @@ export const iconMap = {
   'triangle-alert': TriangleAlert,
   wifi: Wifi,
   x: X,
+  // C15 agenda, attendance, exams
+  'bell-ring': BellRing,
+  'calendar-plus': CalendarPlus,
+  'clipboard-check': ClipboardCheck,
+  'map-pin': MapPin,
+  megaphone: Megaphone,
+  'message-square-text': MessageSquareText,
+  'notebook-pen': NotebookPen,
+  paperclip: Paperclip,
+  signature: Signature,
+  timer: Timer,
+  'user-check': UserCheck,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;

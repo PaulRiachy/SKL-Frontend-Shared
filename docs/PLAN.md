@@ -156,7 +156,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** `timetable` (weekOf must be a Monday, cached for 1 h), `calendar` (one month per request) (§6d).
 - **Components:** DayChips (C23), TimelineRow (C40: now, online Join, past), BreakDivider (C41), MonthCalendar (C38), EventRow (C39).
 
-### C15: Agenda, attendance and exam timetable `[ ]`
+### C15: Agenda, attendance and exam timetable `[x]`
 - **Screens:** #22 Agenda (student, read-only, shows the parent's signature), #25 Attendance, #19 Exam timetable.
 - **Endpoints:** `students.agenda` (prefetch the previous week), `students.attendance`, `examTimetable` (§6m, §6l, §6k).
 - **Components:** WeekStrip (C24), AgendaDayCard (C56), AttendanceCounts (C65), DateBadge + ExamRow (C42).
