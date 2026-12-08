@@ -4,11 +4,11 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C12 Navigation and home components
-- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. C10 primitives (Button, IconButton, TextField, TextArea, Card, ListGroup/ListRow, StatusBadge, SubjectAvatar, Checkbox, Toggle) are exported from `@skl/shared` and shown in Storybook. C11: every screen is built in the shared `Screen` wrapper (accent ScreenHeader, OfflineBanner, loading/empty/error from the query, pull-to-refresh); drawer root stacks have `headerShown: false` and the placeholders use `Screen`. Overlays: `BottomSheet`, `useToast()` (ToastProvider in AppRoot). Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows + 2 screen-shell flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
+- **Next card:** C13 Student access, home and notifications
+- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. C10 primitives (Button, IconButton, TextField, TextArea, Card, ListGroup/ListRow, StatusBadge, SubjectAvatar, Checkbox, Toggle) are exported from `@skl/shared` and shown in Storybook. C12: home/drawer components (HomeHero, IdentityCard, KpiTile, QuickAccessGrid + `buildQuickAccessModel`, ChildCard, StatTiles, HeroCard, FilterChips, SegmentedControl) are exported from `@skl/shared`; the drawer is `DrawerMenu` (DrawerHeader + CMS groups + DrawerFooter). C11: every screen is built in the shared `Screen` wrapper (accent ScreenHeader, OfflineBanner, loading/empty/error from the query, pull-to-refresh); drawer root stacks have `headerShown: false` and the placeholders use `Screen`. Overlays: `BottomSheet`, `useToast()` (ToastProvider in AppRoot). Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows + 2 screen-shell flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
 
 ## Next (after the current card)
-C13 Student access, home and notifications (switch SignIn to TextField/Button there; Home uses HomeHero, `header={false}`) → C14
+C14 Timetable and calendar → C15. (C13: switch SignIn to TextField/Button; Home = `Screen header={false}` + HomeHero (its own menu button) + QuickAccessGrid from `buildQuickAccessModel(cms.quickAccess, knownKeys, badges)`; give DrawerHeader the real line 2 from `/me`.)
 
 ## Blockers / open questions
 - ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
@@ -26,7 +26,10 @@ C13 Student access, home and notifications (switch SignIn to TextField/Button th
 - Storybook mode: Storybook's own status-bar strip stays white in dark mode (its UI, not ours). Minor.
 - C11: review the AR/FR wording of `states.*`, `common.helpSupport`, `common.dismiss`. Confirm the Toast's inverse status icon colours (ADR-016) with design.
 - C11 leftovers: OfflineBanner has no "reconnecting" state (C50); a Toast can cover sticky footers (no offset yet); `Screen` with `scroll={false}` can't drive the header's scrolled shadow (expose `onScroll` when a FlatList screen needs it).
-- IconButton `translucent` on the accent header seems to show a darker square behind the rounded fill on Android (seen on the emulator in C11). Check in C12.
+- C12 contrast (ADR-009 gap, design-auditor): KPI tile labels (caption `onAccent` on `translucentOnAccent`) are ~2.6:1 in light mode (teal) / ~2.5:1 (coral). Same family as white-on-accent 3.3:1; confirm with design (or a subtler tile fill).
+- C12: review the AR/FR wording of `home.hero.*`, `home.quickAccess.*`, `home.child.*`, `drawer.profile`.
+- Jest: one run in C12 printed an unexplained `● Console` block (all tests passed; not reproduced on the next run). Check with `--verbose` if it returns.
+- C12: QuickAccessGrid page dots in Arabic not yet checked on a device (FlatList offsets in RTL on Android) → check in C13 when Home uses it.
 - Storybook mode logs ~130 Reanimated "Dependencies should only be used on the web" warnings (tagged `Stack`, not our code). Minor.
 - Emulator: after many relaunches the display can hang black (Detox: "root has no window focus"). `adb -s <serial> emu kill` and rerun; Detox boots a fresh AVD.
 - Server errors without a known code show a generic message: 409 and 402 (payment declined, C26) need their own `errors.*` keys in those cards. (423 → `ACCOUNT_LOCKED` since C08.)
@@ -37,8 +40,8 @@ C13 Student access, home and notifications (switch SignIn to TextField/Button th
 | Planning docs | done (C01) |
 | Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
 | Shared foundation (theme, i18n, API, mocks, auth, nav) | done: theme (C04), i18n/RTL/dates (C05), API core (C06), mock backend (C07), auth + session + navigation shell (C08: Keychain session, AuthProvider, roleGate, AppRoot, RootNavigator, AuthStack, createRoleDrawer). Test harness (C09: RNTL + `renderWithProviders`, Detox launch args, Storybook decorator) |
-| Component library | 20 / 67 catalogue entries (C01 C03 C13 C14 C15 C17 C18 C29 C30 C31 C32 C33 C43 C44 C45 C47 C48 C49 C50 C51), each with a story and a render test. Plus `Text`, `Icon` and the `Screen` wrapper |
-| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. C10: `react-native-haptic-feedback` installed + Jest mock. C11: `@react-native-community/netinfo` 12.0.1 + Jest mock, `e2e/states.e2e.ts`. typecheck, lint and 389 Jest tests are green; Detox 7/7 on emulator and phone |
+| Component library | 34 / 67 catalogue entries (C01–C05, C07–C15, C17 C18 C21 C22, C27–C34, C43–C45, C47–C51), each with a story and a render test. Plus `Text`, `Icon`, `CedarMark` and the `Screen` wrapper |
+| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. C10: `react-native-haptic-feedback` installed + Jest mock. C11: `@react-native-community/netinfo` 12.0.1 + Jest mock, `e2e/states.e2e.ts`. C12: drawer on DrawerMenu, `e2e/states.e2e.ts` drawer case. typecheck, lint and 439 Jest tests are green; Detox 8/8 on emulator and phone |
 | Parent app | not scaffolded |
 | Teacher app | not scaffolded |
 | Endpoints registered / mocked / live | 112 / 19 / 0 (fully typed: 23; the rest carry `// TODO types: C<nn>`) |
@@ -46,6 +49,16 @@ C13 Student access, home and notifications (switch SignIn to TextField/Button th
 ---
 
 ## Log (newest first)
+
+### 2026-12-08: C12 Navigation and home components
+- **Done (shared):** `components/navigation/` HomeHero (C02), IdentityCard (C04), QuickAccessGrid (C05, FlatList pager + dots), ChildCard (C07), DrawerMenu (C08), DrawerHeader (C09), DrawerItem (C10), DrawerSection (C11), DrawerFooter (C12, Alert confirm), CedarMark (watermark), internal InitialsAvatar/`initialsOf`; `data-display/` KpiTile (C27), StatTiles (C28), HeroCard (C34); `primitives/` FilterChips (C21), SegmentedControl (C22). Each has a story and an RNTL test. `navigation/quickAccessModel.ts` (`buildQuickAccessModel`, shares `badgeOf` with drawerModel). `SkeletonBone` exported from Skeleton.
+- **Theme / i18n:** `layout.watermark/quickAccess/pageDot/chipHeight/drawer/drawerBadge`; icons `globe`, `arrow-left-right`; `home.hero/quickAccess/child.*` + `drawer.profile` ×3.
+- **Drawer swap:** `RoleDrawerContent` is now a thin adapter over DrawerMenu (testIDs unchanged + `drawer.header(.name)`); panel width min(82 %, 300); a paused CMS query (offline cold start) shows the error + retry instead of an endless skeleton.
+- **Reviews:** Explore subagent gave the prototype slices. design-auditor: 1 blocking (endless drawer skeleton offline) + 8 should-fix applied (200 % font scale: KPI value, hero date, identity name, StatTiles 2 × 2 above 1.3, HeroCard value cap; isoLTR student number; quick-access loading height) + nits (chip min width, drawer badge token, shared press feedback, error alert role). Left open: KPI label contrast (Blockers), RTL dots check (C13), avatar 44 vs 48, translucent borders.
+- **Verified:** typecheck, lint 0/0, Jest 439/439 (+50). Detox 8/8 on emulator and phone `RRCWA00ENVP` (new drawer case). First emulator run failed: the APK was the arm64 phone build → `e2e:build` again (ANDROID-SETUP Part F row added). First phone run had 2 flaky failures (JS idle timeout, drawer not opened after it), 8/8 on rerun.
+- **User design (same chat):** ScreenHeader is now a full-width accent card below the status bar (all corners rounded, title2); dark mode keeps white titles/icons and a white translucent button through new `accentFill`/`onAccentFill` tokens; `translucentOnAccent` white in both modes (closes the C11 "darker square"); drawer panel and HomeHero start below the status bar too; drawer width rounded to whole pixels (1 px sliver on the 2.8125-density phone). Checked on the phone in dark mode.
+- **Decisions:** ADR-018 (header card, accent fill tokens, drawer below status bar). ADR-017 (accent fills, watermark 10 %, drawer structure, no Switch workspace row, Alert confirm, FlatList pager, optional hero KPIs, delayed bones, chip/segment a11y).
+- **Next:** C13 Student access, home and notifications.
 
 ### 2026-12-08: C11 Layout, overlays and feedback
 - **Done (shared):** ScreenHeader (C01, `components/navigation/`), SectionHeader (C32), KeyValueCard (C44), Callout (C45), Skeleton (C47), ErrorState (C48), EmptyState (C49), OfflineBanner (C50), BottomSheet (C43, gorhom modal), Toast (C51, `ToastProvider` + `useToast`), and `components/layout/Screen` (header + banner + `screenState()` four states + pull-to-refresh). Each has a story and an RNTL test.

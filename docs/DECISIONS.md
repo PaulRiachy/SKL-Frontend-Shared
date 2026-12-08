@@ -273,3 +273,30 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | BottomSheet | Controlled (`visible` / `onClose`) over gorhom `BottomSheetModal`; a close button for screen readers; Android back via `useBackHandler`; spring `motion.sheet` with `ReduceMotion.System`; dark elevation border on the rounded background. Closing from the prop never calls `onClose` twice. |
 
 **Why.** Every Phase 3 screen builds on these. Without the record, a later chat might bring back the native header, show raw codes or a second offline message, or render toasts under sheets.
+
+## ADR-017: Navigation and home components (2026-12-08)
+**Decision.** C12 builds the home and drawer components and moves the C08 drawer onto them. Choices a later chat might question:
+| Topic | Choice |
+|---|---|
+| Accent surfaces | HomeHero, DrawerHeader and HeroCard use the solid `accent` (tokens win over the prototype's 160° gradient). Bottom radius of the hero = `radius.sheet`. |
+| Cedar watermark | `CedarMark`: the prototype path (`CEDAR_SVG`) in `onAccent`, at the bottom-end corner (`end`, so it flips in RTL), hidden from screen readers. Opacity `layout.watermark.opacity` = 0.10 (prototype .12; the blueprint C02 caps it at 10 %). |
+| Drawer | `DrawerMenu` = fixed `DrawerHeader` + scrolling CMS groups + `DrawerFooter`. A group with a label gets a caps overline; a later group without one gets a divider (`.drawer-sep`). Panel width `min(82 %, 300)`. **No "Switch workspace" row**: ADR-001 wins over the blueprint C08 note. testIDs unchanged from C08 (`drawer.item/badge.<key>`, `drawer.logout`, `drawer.retry`, `drawer.skeleton`) + `drawer.header(.name)`. |
+| Log out confirmation | `DrawerFooter` uses the native `Alert` (accessible, closed by Android back, RTL by the system). The catalogue has no Dialog component; revisit only if design asks for a custom dialog. |
+| Quick access | `buildQuickAccessModel` applies the drawer rules (unknown/disabled keys hidden, `sortOrder`, badges from GET /badges). `QuickAccessGrid` pages with a horizontal `FlatList` + `pagingEnabled` (no pager library), dots only for 2+ pages. Labels use `caption` (12) instead of the prototype's 10 px, two lines. |
+| HomeHero | Includes the menu button (the Home screen hides `ScreenHeader`). KPIs optional: student 2, teacher 4 (2 × 2); parent KPIs sit under the hero as `KpiTile tone="surface"` (prototype P:2592). |
+| Loading | Components with a `loading` prop (KpiTile, StatTiles, HeroCard, QuickAccessGrid, DrawerMenu) show a busy `progressbar` at once and draw bones (`SkeletonBone`) only after 300 ms. |
+| Chips / segments | Visual height `layout.chipHeight` (36) with hitSlop to 44. FilterChips are radios in a radiogroup; SegmentedControl segments are tabs. Pressing the selected one does nothing. |
+
+**Why.** C13 (Home) and every list screen build on these. Without the record a later chat might add a pager library, a custom logout dialog or a Switch-workspace row, or raise the watermark opacity.
+
+## ADR-018: Header card and accent fill in dark mode (2026-12-08, user design)
+**Decision.** The user gave a reference screenshot for the top bar and the dark-mode menu button. It overrides blueprint C01 ("rounded bottom corners under the status bar") and the C11 dark-mode header colours.
+| Topic | Choice |
+|---|---|
+| ScreenHeader | An accent card **below** the status bar, full screen width, all corners `radius.card`, padding `space[3]` × screen padding. Title `title2` weight 800. The status bar sits over the screen background, so its icons follow the mode (`dark-content` in light, `light-content` in dark). testIDs unchanged (`<screen>.header` is the card). |
+| Accent fill tokens | New role tokens `accentFill` / `onAccentFill` for large accent surfaces (ScreenHeader, HomeHero, DrawerHeader, HeroCard, Card `accent`, IdentityCard, KpiTile on accent, CedarMark, translucent IconButton, inverse Button, InitialsAvatar). Light: `accentFill = accent`, `onAccentFill = #FFFFFF` (no visible change). Dark: the light accent (#0F9D8F / #E8663D / #5B4BDB) with white, so headers keep white titles and white icons. `accent` / `onAccent` stay for buttons, chips, active rows, badges. |
+| Translucent fill | `translucentOnAccent` is white at 18 % in both modes (it was a dark tint in dark mode, the C11 "darker square"). |
+| Drawer panel | Starts below the status bar (`marginTop: insets.top`), top-end corner `radius.card`; DrawerHeader no longer pads for the inset. Width rounded to a whole physical pixel (`PixelRatio.roundToNearestPixel`): on the phone's 2.8125 density 300 dp ended on a half pixel and the closed drawer showed a 1 px sliver. |
+| HomeHero | Same rule (user, following the prototype): an `accentFill` card below the status bar, full width, all corners `radius.sheet`; the status bar follows the mode. |
+
+**Why.** User design decision (2026-12-08). Contrast: white on the light accents is 3.3:1 (teal) / 3.1:1 (coral), the same known gap as light mode (ADR-009), checked at ≥ 3:1 in `tokens.test.ts`.

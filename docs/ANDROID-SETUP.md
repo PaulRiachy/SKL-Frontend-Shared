@@ -510,6 +510,7 @@ cd android
 | Jest/Babel: `Could not resolve "...SKL-Frontend-Shared\src/index"` | `module-resolver` needs `extensions: ['.ts', '.tsx', …]` (§B6) |
 | Jest renders nothing inside `SafeAreaProvider` | Mock it with `react-native-safe-area-context/jest/mock` in `jest.setup.js` (§B7) |
 | First Gradle build seems stuck at `processDebugNavigationResources` | It's downloading `react-android`/Hermes. Watch `~\.gradle\.tmp\gradle_download*bin` grow (§B, deviation 12) |
+| Detox on the emulator: every test fails with "Failed to run application on the device"; logcat shows `SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so` (lib dir `arm64`) | The last Detox build was the **phone** (arm64) build, which overwrote the APK in `android/app/build`. Run `npm.cmd run e2e:build` (x86_64) again before `e2e:android` (seen in C12) |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | `adb uninstall <package>` and rebuild |
 | `Unable to resolve module @skl/shared/...` | Run `npm.cmd start -- --reset-cache`. Check that `shared-path.js` resolves, and that the Babel alias and Metro `watchFolders` are set (§B6) |
 | `Invalid hook call` / two copies of React | Shared resolved its own `react`. `../SKL-Frontend-Shared/node_modules` must be the **junction** to the app (never a real folder), and Metro needs `nodeModulesPaths`, `extraNodeModules` and `blockList` (§B6) |

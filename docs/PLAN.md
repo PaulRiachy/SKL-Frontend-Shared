@@ -138,7 +138,7 @@ Text (done in C04, review it), Button (C13), IconButton (C03), TextField (C14), 
 ### C11: Layout, overlays and feedback `[x]`
 ScreenHeader (C01), BottomSheet (C43: auto, full and sticky-footer variants), Skeleton (C47, 300 ms delay), ErrorState (C48, wired to AppError), EmptyState (C49), OfflineBanner (C50, NetInfo), Toast (C51, one at a time, 4 s, announced), Callout (C45), KeyValueCard (C44), SectionHeader (C32). Also a `Screen` wrapper that handles safe area, header, the four states and pull-to-refresh.
 
-### C12: Navigation and home components `[ ]`
+### C12: Navigation and home components `[x]`
 HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessGrid (C05, paged 4×2, CMS-driven), DrawerMenu/Header/Item/Section/Footer (C08–C12), ChildCard (C07), FilterChips (C21), SegmentedControl (C22), HeroCard (C34). Swap the C08 drawer onto these.
 
 ---
