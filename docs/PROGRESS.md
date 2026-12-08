@@ -4,11 +4,11 @@
 > **End of every chat (`/end-task`):** update the header and add a log entry at the top of the log. Keep entries short and factual.
 
 ## Now
-- **Next card:** C09 Test harness and Storybook
-- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`.
+- **Next card:** C10 Primitives
+- **Active app:** Student (`SKL-Frontend-Student`). It boots through the shared `AppRoot` (C08): sign-in (placeholder #01) → CMS drawer with 18 placeholder screens. Demo logins are in API-LAYER §4 (student: `o.haddad@alarz.edu.lb`, any 6+ char password). The theme gallery is still importable from `@skl/shared/dev/ThemeGallery`. Start Metro with `npm.cmd start`, then run `npm.cmd run android:mock -- --device <serial>`. C09 test harness: `npm.cmd run e2e:android` / `e2e:phone` (Detox, 5 auth flows), `npm.cmd run storybook` (Storybook mode), render tests via `renderWithProviders` (see the Student CLAUDE.md commands).
 
 ## Next (after the current card)
-C10 primitives → C11 layout/overlays/feedback → C12 navigation and home components → C13 Student access, home and notifications
+C11 layout/overlays/feedback → C12 navigation and home components → C13 Student access, home and notifications
 
 ## Blockers / open questions
 - ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
@@ -18,10 +18,10 @@ C10 primitives → C11 layout/overlays/feedback → C12 navigation and home comp
 - Mention wire values are assumed (`excellent | veryGood | good | pass | belowPass`, ADR-010). Confirm with the backend when grades endpoints land (C2x).
 - Assumed shapes to confirm with the backend (ADR-012): cms `sidebar` groups, `help.officeHours: string[]`, the parent-home `forChild`/`recentActivity` item fields, and our auth error codes.
 - Auth error codes are our proposal (ADR-012/013): the spec gives login statuses only. `loginErrorKey()` maps a bare 401/403 so sign-in reads right either way. Confirm the codes with the backend.
-- C08 not checked on device: the drawer in Arabic (should open from the right) and dark mode. Check them in C09/C13.
 - `PUT /me/devices` is not re-sent when the language changes (spec #7) → C39 with push.
-- RTL and the language restart were verified on emulator-5554 only, not yet on the phone `RRCWA00ENVP`.
 - Review the AR/FR wording of `errors.FILE_TOO_LARGE` / `errors.FILE_TYPE_NOT_ALLOWED` (C06) and of the C08 `auth.*`, `drawer.*` and auth `errors.*` strings.
+- Storybook mode: Storybook's own status-bar strip stays white in dark mode (its UI, not ours). Minor.
+- Detox on the emulator: the Arabic flow (added late in C09) has only run on the phone; the other 4 flows passed 3× on emulator-5554.
 - Server errors without a known code show a generic message: 409 and 402 (payment declined, C26) need their own `errors.*` keys in those cards. (423 → `ACCOUNT_LOCKED` since C08.)
 
 ## State snapshot
@@ -29,9 +29,9 @@ C10 primitives → C11 layout/overlays/feedback → C12 navigation and home comp
 |---|---|
 | Planning docs | done (C01) |
 | Reference extracts / SCREEN-MAP | done (C02): 30 reference files, 79-row SCREEN-MAP |
-| Shared foundation (theme, i18n, API, mocks, auth, nav) | done: theme (C04), i18n/RTL/dates (C05), API core (C06), mock backend (C07), auth + session + navigation shell (C08: Keychain session, AuthProvider, roleGate, AppRoot, RootNavigator, AuthStack, createRoleDrawer). Test harness/Storybook: C09 |
+| Shared foundation (theme, i18n, API, mocks, auth, nav) | done: theme (C04), i18n/RTL/dates (C05), API core (C06), mock backend (C07), auth + session + navigation shell (C08: Keychain session, AuthProvider, roleGate, AppRoot, RootNavigator, AuthStack, createRoleDrawer). Test harness (C09: RNTL + `renderWithProviders`, Detox launch args, Storybook decorator) |
 | Component library | 0 / 67 (primitives `Text` and `Icon` aren't catalogue components) |
-| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. typecheck, lint and 286 Jest tests are green |
+| Student app | scaffolded (C03), fonts (C04), i18n (C05), mocks (C07). C08: `App.tsx` = `<AppRoot role drawer={StudentDrawer} />`, 18 drawer keys → placeholders. C09: Detox (emulator + phone, 5 auth flows), Storybook mode, RNTL. typecheck, lint and 297 Jest tests are green |
 | Parent app | not scaffolded |
 | Teacher app | not scaffolded |
 | Endpoints registered / mocked / live | 112 / 19 / 0 (fully typed: 23; the rest carry `// TODO types: C<nn>`) |
@@ -39,6 +39,15 @@ C10 primitives → C11 layout/overlays/feedback → C12 navigation and home comp
 ---
 
 ## Log (newest first)
+
+### 2026-12-08: C09 Test harness and Storybook
+- **Done (shared):** `test-utils/renderWithProviders.tsx` (RNTL 14, async; role/language/appearance/rtl/navigation); `dev/launchArgs.ts` (Detox `mockScenario`, `resetDb` = db + Keychain + `skl.user` + language/appearance prefs, `language`; LogBox silenced on Detox launches; ignored in live), `AuthProvider` boot awaits `launchArgsReady()`; `dev/StoryDecorator.tsx` (providers + Light/Dark + EN/FR/AR bar, AR = real RTL restart); Text/Icon stories; Text/Icon tests ported to RNTL; new peers (launch-arguments, RNTL, test-renderer, storybook).
+- **App (Student):** `.detoxrc.js` (`android.emu.debug` x86_64, `android.att.debug` arm64 with APKs staged in `%TEMP%\skl-detox` because Detox splits phone install paths on spaces), Gradle Detox wiring + `DetoxTest.java`, `e2e/` (own tsconfig, helpers, `auth.e2e.ts` 5 flows), `.rnstorybook/` + Metro entry swap on `STORYBOOK_ENABLED`, `jest.setupAfterEnv.js`, `index.js` applies launch args before `initI18n`; CLAUDE.md commands + recipe.
+- **Verified:** typecheck, lint 0/0, Jest 297/297 (+11). Detox 4/4 ×3 on emulator-5554, 5/5 on phone `RRCWA00ENVP` (incl. Arabic). Storybook booted on the emulator: dark live, AR restarts into RTL. C08 leftovers checked on the phone: Arabic drawer opens from the right, dark mode OK.
+- **Gotchas (ANDROID-SETUP Part D):** `.\gradlew.bat`; build `:app:` tasks only (keychain's androidTest fails); LogBox toast ate the logout tap; emulator loads JS from `10.0.2.2` so `adb reverse` can't redirect it; direction change = one restart → `launch()` relaunches.
+- **Decisions:** ADR-014 (RNTL, launch args, Detox setup, Storybook switch and decorator).
+- **Not done / open:** Arabic flow not yet run on the emulator; Storybook status bar white in dark (Storybook UI).
+- **Next:** C10 Primitives.
 
 ### 2026-12-08: C08 Auth, session and navigation shell
 - **Done (shared):** `store/secureSession.ts` (one Keychain entry `{refreshToken, user}`, serial queue, cached reads), `store/etagStoreMmkv.ts`, `skl.user` MMKV; `auth/AuthProvider.tsx` (boot with a 4 s refresh deadline, signIn → roleGate before storing, signOut: logout call → endSession → unmount → wipe, expiry, `registerLogoutCleanup`), `auth/roleGate.ts`, `auth/loginError.ts`, `hooks/useRole.ts`; `navigation/` AppRoot, RootNavigator (splash), AuthStack, createRoleDrawer + RoleDrawerContent + drawerModel, PlaceholderScreen, useBackHandler, linking stub; `features/auth/screens` SignIn (#01, working placeholder) and ForgotPassword (#02 stub).

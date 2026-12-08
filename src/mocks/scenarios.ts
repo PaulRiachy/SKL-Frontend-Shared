@@ -1,7 +1,7 @@
 // Mock scenarios (API-LAYER §4): default | empty | errors | slow | offline.
 // - offline, slow and errors are applied by the transport (api/transport/mock.ts).
 // - empty is applied by handlers: lists go through `listOrEmpty`.
-// Choice: `setMockScenario()` (dev menu, Detox launch arg in C09) wins over MOCK_SCENARIO from the env.
+// Choice: `setMockScenario()` (Detox `mockScenario` launch arg, dev/launchArgs.ts) wins over MOCK_SCENARIO from the env.
 // No native imports here (the Postman export loads it in Node).
 import type { MockRequest } from '../api/transport/mockRegistry';
 import type { MockScenario } from '../utils/env';

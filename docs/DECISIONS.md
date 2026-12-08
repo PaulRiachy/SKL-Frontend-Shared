@@ -228,3 +228,20 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Deferred (contract-checker, C08) | `PUT /me/devices` on language change → C39 (push). Mock: lockout is checked after the password (ASP.NET checks it first); the CMS ETag is fixed (`cms-v42`) though `terms[].isLocked` can change; no 429 mock; `/me/children` ignores `empty`; no `roles: []` demo user. Fix when a card needs them. |
 
 **Why.** A later chat might move the user snapshot to MMKV (unencrypted, can drift from the token), clear the cache before the drawer unmounts (false expiry), call logout after `endSession()` (no token), or hard-code badges and drawer items.
+
+## ADR-014: Test harness, Detox launch args and Storybook mode (2026-12-08)
+**Context.** C09 adds the tools every later card uses: RNTL render tests, Detox flows and Storybook stories (CONVENTIONS "Testing"). Each needed a choice the docs did not make.
+
+**Decision.**
+| Topic | Choice |
+|---|---|
+| Render tests | `@testing-library/react-native` 14 on `test-renderer` 1.3 (React 19.3 line). v14 is async: `await render / fireEvent / userEvent`. New tests use `renderWithProviders(ui, { role, language, appearance, rtl, navigation })` (shared `src/test-utils/`). The C07/C08 hook and shell tests stay on `react-test-renderer`; no mass migration. |
+| Hidden elements | RNTL v14 queries skip elements hidden from accessibility. Decorative icons are hidden on purpose, so tests query them with `{ includeHiddenElements: true }` rather than making icons accessible. |
+| RTL in Jest | `renderWithProviders` sets `I18nManager.isRTL` (default: Arabic → RTL); `jest.setupAfterEnv.js` resets it after every test. |
+| Launch args *(ours)* | `react-native-launch-arguments` 4.1.1 reads Detox `launchArgs` (Android intent extras). Shared `dev/launchArgs.ts` applies them in `index.js` BEFORE `initI18n`: `mockScenario` → `setMockScenario()`, `resetDb` → fresh mock db + Keychain session wiped + `skl.user` cleared + language/appearance prefs removed, `language` → the language override. `AuthProvider` boot awaits `launchArgsReady()` before reading the Keychain. Ignored in `live` builds (hybrid applies them, for Phase 7 flows). |
+| Detox | 20.51.4, Jest runner (`e2e/jest.config.js`), configs `android.emu.debug` (AVD `SKL_Pixel7_API36`, x86_64 only) and `android.att.debug` (phone, `DETOX_ADB_NAME` or `RRCWA00ENVP`, arm64-v8a only). Debug builds with `.env.mock` and Metro (`reversePorts: [8081]`). e2e files import `{ by, device, element, expect }` from `detox` (no globals), and are type-checked as their own project (`e2e/tsconfig.json`): Detox's typings clash with React Native's `fetch` types. The phone build stages its APKs in a folder without spaces (Detox's attached-device install splits paths on spaces). `launch()` relaunches once when a direction change restarts the app. |
+| Storybook | `@storybook/react-native` 11 + `storybook` 11 (Controls/Actions are built in; the ondevice addon packages are deprecated and not installed). Required native peers: `@react-native-community/slider`, `@react-native-community/datetimepicker`. Stories: shared `src/**/*.stories.tsx` + app `src/**/*.stories.tsx`. |
+| Storybook switch | `npm run storybook` = Metro with `STORYBOOK_ENABLED=true`. `metro.config.js` then resolves `index.js`'s `./App` to `.rnstorybook/index.ts`; otherwise `withStorybook({ enabled: false })` drops every Storybook module. Resolution is not in Metro's transform cache, so switching modes needs no `--reset-cache` (unlike an inlined env var). `storybook.requires.ts` is generated (gitignored; `pretypecheck` regenerates it). |
+| Story decorator | Shared `dev/StoryDecorator.tsx`: the app providers + a pinned Light/Dark and EN/FR/AR bar. AR uses the real `setLanguage` restart, so RTL is the native direction. The choice is the device pref (MMKV), shared with the app. |
+
+**Why.** A later chat might put Detox globals back (breaking Jest's `expect` types), inline `STORYBOOK_ENABLED` with Babel (stale-cache surprises), fake RTL in stories with `direction: 'rtl'`, or read launch args after i18n/auth have already used the stored state.

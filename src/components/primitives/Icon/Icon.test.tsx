@@ -1,35 +1,30 @@
+// Icon primitive: direction icons mirror in RTL only (RNTL pattern for C10+).
 import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import { I18nManager } from 'react-native';
-import { ThemeProvider } from '../../../theme';
+import { screen } from '@testing-library/react-native';
+import { renderWithProviders } from '../../../test-utils/renderWithProviders';
 import { Icon } from './Icon';
-import { iconMap } from './iconMap';
 
-function iconStyle(el: React.ReactElement<{ name: string }>) {
-  let r: ReactTestRenderer.ReactTestRenderer | undefined;
-  ReactTestRenderer.act(() => {
-    r = ReactTestRenderer.create(
-      <ThemeProvider role="student" initialAppearance="light" script="latin">
-        {el}
-      </ThemeProvider>,
-    );
-  });
-  return r!.root.findByType(iconMap[el.props.name as keyof typeof iconMap]).props.style;
-}
+const mirrored = { transform: [{ scaleX: -1 }] };
+// Decorative icons are hidden from accessibility, which RNTL v14 queries skip unless asked.
+const icon = (id: string) => screen.getByTestId(id, { includeHiddenElements: true });
 
-const setRTL = (v: boolean) => Object.defineProperty(I18nManager, 'isRTL', { value: v, configurable: true });
-
-afterEach(() => setRTL(false));
-
-it('never mirrors in LTR', () => {
-  setRTL(false);
-  expect(iconStyle(<Icon name="chevron-right" testID="icon" />)).toBeUndefined();
+it('never mirrors in LTR', async () => {
+  await renderWithProviders(<Icon name="chevron-right" testID="icon" />);
+  expect(icon('icon')).not.toHaveStyle(mirrored);
 });
 
-it('mirrors direction icons in RTL only', () => {
-  setRTL(true);
-  expect(iconStyle(<Icon name="chevron-right" testID="icon" />)).toEqual({ transform: [{ scaleX: -1 }] });
-  expect(iconStyle(<Icon name="clock" testID="icon" />)).toBeUndefined();
-  expect(iconStyle(<Icon name="check" testID="icon" />)).toBeUndefined();
-  expect(iconStyle(<Icon name="send-horizontal" mirror={false} testID="icon" />)).toBeUndefined();
+it('mirrors direction icons in RTL only', async () => {
+  await renderWithProviders(
+    <>
+      <Icon name="chevron-right" testID="icon.chevron" />
+      <Icon name="clock" testID="icon.clock" />
+      <Icon name="check" testID="icon.check" />
+      <Icon name="send-horizontal" mirror={false} testID="icon.send" />
+    </>,
+    { language: 'ar' },
+  );
+  expect(icon('icon.chevron')).toHaveStyle(mirrored);
+  expect(icon('icon.clock')).not.toHaveStyle(mirrored);
+  expect(icon('icon.check')).not.toHaveStyle(mirrored);
+  expect(icon('icon.send')).not.toHaveStyle(mirrored);
 });

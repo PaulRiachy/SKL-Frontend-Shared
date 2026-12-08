@@ -446,15 +446,35 @@ npm.cmd run android:mock -- --device emulator-5554     # phone: --device <serial
 
 ---
 
-## Part D: testing tools (set up in C09; listed here so the machine is ready)
+## Part D: testing tools (set up in C09, ADR-014)
 
-- **Jest** comes with the template (`npm.cmd test`). React Native Testing Library is added in C09.
-- **Detox** (Android only on Windows):
-  - Install it as a dev dependency: `npm.cmd i -D detox`. It has no global CLI; use `npx.cmd detox`.
-  - It needs the AVD `SKL_Pixel7_API36` (§A6), plus the androidTest setup Detox documents (a `DetoxTest.java`, `testBuildType`, and a network security config for cleartext to localhost).
-  - Configurations: `android.emu.debug` (the AVD) and `android.att.debug` (the attached phone, matched by `adb devices` serial).
-  - Run with `npx.cmd detox build -c android.emu.debug` and `npx.cmd detox test -c android.emu.debug`.
-  - On the emulator, turn off animations in Developer options for stable runs. Detox handles this when it launches the emulator.
+- **Jest + React Native Testing Library 14** (`npm.cmd test`). RNTL v14 is async (`await render(...)`) and runs on
+  `test-renderer` 1.3. New render tests use shared `test-utils/renderWithProviders`.
+- **Detox 20** (Android only on Windows). No global CLI: the app scripts call it.
+  - Build once per native change: `npm.cmd run e2e:build` (emulator, x86_64) or `npm.cmd run e2e:build:phone` (arm64-v8a).
+    The build bakes in `.env.mock`. A warm rebuild takes under a minute; after new native libs, ~8 min.
+  - Run: start Metro (`npm.cmd start`), then `npm.cmd run e2e:android` (AVD `SKL_Pixel7_API36`, §A6) or `npm.cmd run e2e:phone`.
+    The 5 auth flows take ~2.5 min on the emulator, ~1.5 min on the phone. Failure screenshots and logs land in `e2e/artifacts/` (gitignored).
+  - Detox turns animations off on the device. Reanimated then warns "Reduced motion" on every launch; the app silences
+    LogBox when it gets launch args, because the warning toast covered the drawer's Log out row and ate the tap.
+  - Gotchas met in C09:
+    - `'gradlew.bat' is not recognized`: cmd may not search the current folder; the config calls `.\gradlew.bat`.
+    - `:react-native-keychain:compileDebugAndroidTestKotlin` fails: a root `assembleAndroidTest` builds every library's
+      own tests. The config builds `:app:assembleDebug :app:assembleAndroidTest` only.
+    - npm blocks the detox and esbuild install scripts. Fine on Windows: detox's only builds iOS frameworks.
+    - Phone only: `adb.EXE: failed to stat Repos\...app-debug.apk`. For attached devices Detox runs a local
+      `adb install` that splits the path on spaces. `e2e:build:phone` copies the APKs to `%TEMP%\skl-detox\<app>`
+      (`scripts/detox-stage-apks.js`; override with `SKL_DETOX_APK_DIR`) and the phone config installs from there.
+    - A flow that changes the layout direction (`launch({ language: 'ar' })`, or the next test going back to LTR)
+      restarts the app once at boot; Detox reports a disconnect and `e2e/helpers.ts` `launch()` relaunches.
+    - Samsung phones with a Secure Folder show `Shell does not have permission to access user 151` during uninstall:
+      harmless, Detox carries on.
+- **Storybook RN 11**: `npm.cmd run storybook` (Metro in Storybook mode), then open the app as usual. Stop the normal Metro
+  first, or run Storybook on another port: `npm.cmd run storybook -- --port 8082`.
+  - The **emulator** loads JS from `10.0.2.2:8081` (the host), so `adb reverse` does not redirect it. For another port,
+    open the dev menu (Ctrl+M) → *Change Bundle Location* → `10.0.2.2:8082`. A **phone** uses `localhost` + `adb reverse`.
+  - Light/Dark and EN/FR/AR are in the bar above every story. AR restarts the app into real RTL (still in Storybook).
+  - The choice is saved like a Settings change; `adb shell pm clear lb.edu.alarz.skl.<role>` resets everything.
 - **Postman:** install the desktop app. The collection is generated from the endpoint registry in C07 (`npm.cmd run postman:export`). Import `postman/SKL.postman_collection.json` and the environment files.
 
 ---

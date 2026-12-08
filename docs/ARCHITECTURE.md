@@ -63,6 +63,8 @@ src/
   features/    <module>/{screens,components,api.ts,types.ts,__tests__}
   hooks/       useRole · useActiveChild · useBadges · useNow · useAppConfig
   utils/       dates.ts (date-fns-tz, Asia/Beirut) · format.ts (marks /20, USD, mentions) · rtl.ts
+  dev/         launchArgs.ts (Detox launch args) · StoryDecorator.tsx (Storybook) · ThemeGallery.tsx
+  test-utils/  renderWithProviders.tsx (Jest + RNTL only)
 docs/
 ```
 **Shared features** (used by 2+ apps): home, timetable, calendar, notifications, messaging, news, homework, grades, report-cards, exams (timetable view), attendance (student view), agenda (view), materials, conduct, fees, profile, settings, help.
@@ -78,7 +80,8 @@ src/
      Parent:  parent-services (slips, meetings, documents), child-profile, checkout
      Teacher: classes, roll-call, gradebook, assessments, bulletins, homework-review, class-agenda,
               lesson-log, materials-admin, conduct-admin, announcements, invigilation, exams, reports, support
-e2e/                    Detox flows (one file per module) + helpers (login, scenario launch args)
+e2e/                    Detox flows (one file per module) + helpers (login, scenario launch args), own tsconfig
+.rnstorybook/           Storybook RN mode: main.ts (stories globs), preview.tsx (shared decorator), index.ts
 .env.mock  .env.hybrid  .env.live     react-native-config
 scripts/                shared-sync.js · check-peers.js · postman-export (calls the shared script)
 ```

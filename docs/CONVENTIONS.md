@@ -38,8 +38,15 @@
 
 ## Testing
 - Every component has a Storybook story (light/dark × LTR/RTL) and a render test.
+  - Story: `Name.stories.tsx` next to the component (CSF, `title: '<Group>/<Name>'`); the global decorator gives the
+    providers and the Light/Dark + EN/FR/AR bar. Pattern: `components/primitives/Text/Text.stories.tsx`.
+  - Render test: RNTL v14 through `renderWithProviders` (`src/test-utils/`), always `await`ed; query by role/text
+    first, `testID` last; decorative (hidden) elements need `{ includeHiddenElements: true }`.
+    Pattern: `components/primitives/Text/Text.test.tsx`, `Icon/Icon.test.tsx`.
 - Every hook has a Jest test against the mock transport.
 - Every module has a Detox flow in each app that uses it (`e2e/<module>.e2e.ts`), running against the `default` scenario plus one of `empty` or `errors`.
+  Use `e2e/helpers.ts` (`launch({ scenario, language, resetDb })`, `signIn`, `openDrawer`, `logout`); every test relaunches
+  with `resetDb` so it starts signed out on a fresh db. Pattern: `e2e/auth.e2e.ts` in the Student app.
 
 ## Definition of done (task card)
 - [ ] Screens match the prototype and the blueprint, checked by the design-auditor subagent (no blocking findings left).

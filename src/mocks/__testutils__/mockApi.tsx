@@ -1,5 +1,6 @@
 // Test helpers: the real mock backend behind api.call, a signed-in session per demo login, and a tiny
-// renderHook on react-test-renderer (no testing-library in this stack). Not a test file.
+// renderHook on react-test-renderer (kept for the C07/C08 hook tests; new component tests use RNTL via
+// test-utils/renderWithProviders, C09). Not a test file.
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

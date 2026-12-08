@@ -119,7 +119,7 @@ Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student
   - Killing and reopening the app keeps the session.
   - Logout clears everything except language and appearance.
 
-### C09: Test harness and Storybook `[ ]`
+### C09: Test harness and Storybook `[x]`
 - **Do:**
   - Jest with RNTL, including the shared tests, plus a `renderWithProviders` util.
   - Detox config: `android.emu.debug` and `android.att.debug` for the phone, a mock build, and the launch args `mockScenario` and `resetDb`.

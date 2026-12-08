@@ -23,7 +23,7 @@ export function apiBaseUrl(): string {
 export type MockScenario = 'default' | 'empty' | 'errors' | 'slow' | 'offline';
 const SCENARIOS: readonly MockScenario[] = ['default', 'empty', 'errors', 'slow', 'offline'];
 
-/** `MOCK_SCENARIO` from the env file. C07 adds the Detox launch-arg and dev-menu overrides. */
+/** `MOCK_SCENARIO` from the env file. The Detox `mockScenario` launch arg (C09, dev/launchArgs.ts) overrides it. */
 export function envMockScenario(): MockScenario {
   const s = Config.MOCK_SCENARIO as MockScenario | undefined;
   return s && SCENARIOS.includes(s) ? s : 'default';

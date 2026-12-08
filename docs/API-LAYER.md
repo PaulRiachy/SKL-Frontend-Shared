@@ -151,7 +151,7 @@ Other mock error codes: 401 `INVALID_CREDENTIALS` and 403 `NO_ROLE` (login), 401
 - **Mutate `db`**, so the UI reflects actions within a session: signing the agenda clears the badge, a hand-in moves the homework to `submitted`, a payment marks the fee `paid`.
 - `POST /files` in mock mode stores a fake `fileId` that points at the local URI. `GET /files/{id}` returns that URI.
 
-**Scenarios** (`setMockScenario()` wins over the `MOCK_SCENARIO` env. The Detox launch arg `mockScenario` and the dev menu call it (wired in C09)):
+**Scenarios** (`setMockScenario()` wins over the `MOCK_SCENARIO` env. The Detox launch arg `mockScenario` calls it through shared `dev/launchArgs.ts` (C09, ADR-014); `resetDb: true` also gives each flow a fresh db, no stored session and default device prefs):
 - `empty`: lists come back empty, so every EmptyState is visible. Handlers apply it with `listOrEmpty(req, list)`; objects keep their shape.
 - `errors`: GETs return 500 with a traceId. A mutation returns its documented 4xx (its handler's `onErrorScenario`), or 500 if it has none. The modules `auth` and `files` are exempt, so sign-in still works.
 - `slow`: 2–4 s latency (`slowLatencyMs`), so Skeletons are visible.

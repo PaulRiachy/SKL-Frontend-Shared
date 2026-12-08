@@ -1,37 +1,38 @@
+// Text primitive: variant, colour token, Arabic script switch, tabular figures (RNTL pattern for C10+).
 import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import { StyleSheet, Text as RNText } from 'react-native';
-import { ThemeProvider, roleThemes } from '../../../theme';
-import { Text, MAX_FONT_SCALE } from './Text';
+import { screen } from '@testing-library/react-native';
+import { renderWithProviders } from '../../../test-utils/renderWithProviders';
+import { roleThemes } from '../../../theme';
+import { MAX_FONT_SCALE, Text } from './Text';
 
-function render(el: React.ReactElement) {
-  let r: ReactTestRenderer.ReactTestRenderer | undefined;
-  ReactTestRenderer.act(() => {
-    r = ReactTestRenderer.create(
-      <ThemeProvider role="student" initialAppearance="light" script="latin">
-        {el}
-      </ThemeProvider>,
-    );
-  });
-  const node = r!.root.findByType(RNText);
-  return { props: node.props, style: StyleSheet.flatten(node.props.style) };
-}
-
-it('applies the variant and the colour token', () => {
-  const { style, props } = render(<Text variant="title1" color="accent">Hi</Text>);
-  expect(style.fontSize).toBe(22);
-  expect(style.fontFamily).toBe('PlusJakartaSans-ExtraBold');
-  expect(style.color).toBe(roleThemes.student.light.accent);
-  expect(props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+it('applies the variant and the colour token', async () => {
+  await renderWithProviders(
+    <Text variant="title1" color="accent">
+      Hi
+    </Text>,
+  );
+  const text = screen.getByText('Hi');
+  expect(text).toHaveStyle({ fontSize: 22, fontFamily: 'PlusJakartaSans-ExtraBold', color: roleThemes.student.light.accent });
+  expect(text).toHaveProp('maxFontSizeMultiplier', MAX_FONT_SCALE);
 });
 
-it('switches to the Arabic font, one size up, for Arabic strings', () => {
-  const { style } = render(<Text>مرحبا</Text>);
-  expect(style.fontFamily).toBe('IBMPlexSansArabic-Medium');
-  expect(style.fontSize).toBe(16);
+it('uses the dark palette in dark mode', async () => {
+  await renderWithProviders(<Text color="accent">Hi</Text>, { appearance: 'dark' });
+  expect(screen.getByText('Hi')).toHaveStyle({ color: roleThemes.student.dark.accent });
 });
 
-it('sets tabular figures when asked', () => {
-  expect(render(<Text tabular>18.5</Text>).style.fontVariant).toEqual(['tabular-nums']);
-  expect(render(<Text>18.5</Text>).style.fontVariant).toBeUndefined();
+it('switches to the Arabic font, one size up, for Arabic strings', async () => {
+  await renderWithProviders(<Text>مرحبا</Text>);
+  expect(screen.getByText('مرحبا')).toHaveStyle({ fontFamily: 'IBMPlexSansArabic-Medium', fontSize: 16 });
+});
+
+it('sets tabular figures when asked', async () => {
+  await renderWithProviders(
+    <>
+      <Text tabular>18.5</Text>
+      <Text>19.5</Text>
+    </>,
+  );
+  expect(screen.getByText('18.5')).toHaveStyle({ fontVariant: ['tabular-nums'] });
+  expect(screen.getByText('19.5')).not.toHaveStyle({ fontVariant: ['tabular-nums'] });
 });

@@ -18,6 +18,7 @@ import { isAppError, SESSION_EXPIRED } from '../api/errors';
 import { clearFileUrlCache } from '../api/files';
 import { configureSession, endSession, refreshOnce, setSession } from '../api/session';
 import type { LoginResponse, SessionUser } from '../api/types/auth';
+import { launchArgsReady } from '../dev/launchArgs';
 import { useRole } from '../hooks/useRole';
 import { currentLanguage } from '../i18n';
 import { userStorage } from '../store/mmkv';
@@ -146,6 +147,7 @@ export function AuthProvider({
     const gen = ++bootGen.current;
     const current = () => gen === bootGen.current;
     (async () => {
+      await launchArgsReady(); // Detox `resetDb` wipes the Keychain first (C09)
       const stored = await secure.read();
       if (!current()) {
         return;

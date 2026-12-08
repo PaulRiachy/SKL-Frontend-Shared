@@ -1,0 +1,97 @@
+// Detox launch args (C09, API-LAYER §4). `device.launchApp({ launchArgs: { mockScenario, resetDb, language } })`
+// reaches the app as Android intent extras, read through react-native-launch-arguments.
+// Ignored in live builds (mock and hybrid apply them: hybrid is how Phase 7 runs a module's Detox flow).
+// - mockScenario: default | empty | errors | slow | offline → setMockScenario()
+// - resetDb: true → fresh mock db AND no stored session, so every e2e test starts signed out
+// - language: en | ar | fr → the app language override (call before initI18n; Arabic restarts once, rtl.ts)
+// Any of them means a Detox run: LogBox is silenced so its toast never covers a tap target (Detox turns
+// animations off, which makes Reanimated warn about reduced motion on every launch).
+import { LogBox } from 'react-native';
+import { LaunchArguments } from 'react-native-launch-arguments';
+import { isLanguage, type Language } from '../i18n/languages';
+import { resetDb } from '../mocks/db';
+import { MOCK_SCENARIOS, setMockScenario } from '../mocks/scenarios';
+import { prefs, userStorage } from '../store/mmkv';
+import { createSecureSession } from '../store/secureSession';
+import type { Role } from '../theme';
+import { apiMode, type MockScenario } from '../utils/env';
+
+export interface SklLaunchArgs {
+  mockScenario?: MockScenario;
+  resetDb?: boolean;
+  language?: Language;
+}
+
+/** Reads and validates the args. Unknown or malformed values are dropped. Never throws. */
+export function readLaunchArgs(): SklLaunchArgs {
+  let raw: Record<string, unknown>;
+  try {
+    raw = LaunchArguments.value<Record<string, unknown>>();
+  } catch {
+    return {}; // module not linked (e.g. an older build): no args
+  }
+  const out: SklLaunchArgs = {};
+  const scenario = raw.mockScenario;
+  if (typeof scenario === 'string' && (MOCK_SCENARIOS as readonly string[]).includes(scenario)) {
+    out.mockScenario = scenario as MockScenario;
+  }
+  if (raw.resetDb === true || raw.resetDb === 'true') {
+    out.resetDb = true;
+  }
+  if (typeof raw.language === 'string' && isLanguage(raw.language)) {
+    out.language = raw.language;
+  }
+  return out;
+}
+
+let ready: Promise<void> = Promise.resolve();
+let applied: SklLaunchArgs = {};
+
+/**
+ * Applies the args once at app start (index.js, BEFORE initI18n so `language` is picked up). Synchronous parts (scenario, db,
+ * MMKV) happen now; the Keychain wipe is async, so `AuthProvider` awaits `launchArgsReady()` before
+ * reading the stored session.
+ */
+export function applyLaunchArgs(role: Role): SklLaunchArgs {
+  if (apiMode() === 'live') {
+    applied = {};
+    return applied;
+  }
+  applied = readLaunchArgs();
+  if (Object.keys(applied).length > 0) {
+    LogBox.ignoreAllLogs(true);
+  }
+  if (applied.mockScenario) {
+    setMockScenario(applied.mockScenario);
+  }
+  if (applied.resetDb) {
+    resetDb();
+    userStorage.clearAll();
+    // Device prefs too, so a test never inherits Arabic or dark mode from the previous one.
+    prefs.remove('language');
+    prefs.remove('appearance');
+    ready = createSecureSession(role)
+      .clear()
+      .catch(() => undefined);
+  }
+  if (applied.language) {
+    prefs.set('language', applied.language);
+  }
+  return applied;
+}
+
+/** Resolves once the launch args have been applied (immediately when there were none). */
+export function launchArgsReady(): Promise<void> {
+  return ready;
+}
+
+/** The args applied at start (for the language override in index.js and for tests). */
+export function appliedLaunchArgs(): SklLaunchArgs {
+  return applied;
+}
+
+/** Tests only. */
+export function resetLaunchArgsForTests(): void {
+  ready = Promise.resolve();
+  applied = {};
+}

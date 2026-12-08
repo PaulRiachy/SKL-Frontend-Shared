@@ -20,6 +20,9 @@ export { useNow, currentNow } from './hooks/useNow';
 export { mockClock, MOCK_NOW_ISO } from './mocks/clock';
 // Mock backend (C07): installMocks() at app start unless API_MODE is live.
 export { installMocks, setMockScenario, MOCK_SCENARIOS, DEMO_LOGINS } from './mocks';
+// Detox launch args (C09): index.js calls applyLaunchArgs(role) before initI18n.
+export { applyLaunchArgs, launchArgsReady, readLaunchArgs } from './dev/launchArgs';
+export type { SklLaunchArgs } from './dev/launchArgs';
 // Feature hooks (C07): config, home, help.
 export * from './features/config/api';
 export * from './features/home/api';
