@@ -2608,14 +2608,62 @@
             },
             "description": "GET /students/{studentId}/homework?termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/homework?termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "homework"
+                  ],
+                  "query": [
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"counts\": {\n    \"todo\": 2,\n    \"missing\": 1,\n    \"submitted\": 0,\n    \"marked\": 3\n  },\n  \"items\": [\n    {\n      \"homeworkId\": \"hw-366\",\n      \"title\": \"Map exercise — Lebanon's regions\",\n      \"subject\": \"History, Geography & Civics\",\n      \"subjectCode\": \"Hi\",\n      \"teacher\": \"Ms. Salameh\",\n      \"teacherUserId\": \"u-307\",\n      \"dueAt\": \"2026-11-10T05:40:00Z\",\n      \"status\": \"missing\",\n      \"reminderSentAt\": \"2026-11-11T15:00:00Z\"\n    },\n    {\n      \"homeworkId\": \"hw-371\",\n      \"title\": \"Exercises p.84 — Radicals\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-12T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-12T05:10:00Z\",\n      \"late\": false,\n      \"score\": 9,\n      \"maxScore\": 10,\n      \"feedback\": \"Very clean work. Check exercise 7 — simplify the final radical.\",\n      \"feedbackBy\": \"Ms. Khoury\"\n    },\n    {\n      \"homeworkId\": \"hw-369\",\n      \"title\": \"Lab report — Density\",\n      \"subject\": \"Physics & Chemistry\",\n      \"subjectCode\": \"Ph\",\n      \"teacher\": \"Mr. Aoun\",\n      \"teacherUserId\": \"u-305\",\n      \"dueAt\": \"2026-11-12T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-12T05:30:00Z\",\n      \"late\": false,\n      \"score\": 17,\n      \"maxScore\": 20,\n      \"feedback\": \"Good method; units missing in Q3.\",\n      \"feedbackBy\": \"Mr. Aoun\"\n    },\n    {\n      \"homeworkId\": \"hw-368\",\n      \"title\": \"Résumé — Le Petit Prince ch.1–5\",\n      \"subject\": \"French\",\n      \"subjectCode\": \"Fr\",\n      \"teacher\": \"Mr. Daccache\",\n      \"teacherUserId\": \"u-303\",\n      \"dueAt\": \"2026-11-13T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-14T16:20:00Z\",\n      \"late\": true,\n      \"score\": 14,\n      \"maxScore\": 20,\n      \"feedback\": \"Bon travail, mais attention aux accords.\",\n      \"feedbackBy\": \"Mr. Daccache\"\n    },\n    {\n      \"homeworkId\": \"hw-412\",\n      \"title\": \"Thales' theorem worksheet\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-18T05:40:00Z\",\n      \"status\": \"todo\",\n      \"redo\": {\n        \"reason\": \"Only problems 1–3 were in the photo. Please hand in all six problems.\",\n        \"at\": \"2026-11-14T09:15:00Z\"\n      }\n    },\n    {\n      \"homeworkId\": \"hw-418\",\n      \"title\": \"Factorisation problems\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-23T05:40:00Z\",\n      \"status\": \"todo\"\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"counts\",\"items\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -2653,14 +2701,61 @@
             },
             "description": "GET /homework/{homeworkId}?studentId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/homework/{{homeworkId}}?studentId={{studentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "homework",
+                    "{{homeworkId}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "studentId",
+                      "value": "{{studentId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxfuuwpw\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -2775,14 +2870,60 @@
             },
             "description": "POST /homework/{homeworkId}/submissions"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/homework/{{homeworkId}}/submissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "homework",
+                    "{{homeworkId}}",
+                    "submissions"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxfuuwpx\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }

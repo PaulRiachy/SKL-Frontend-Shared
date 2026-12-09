@@ -8,14 +8,28 @@ function keys(obj: object, prefix = ''): string[] {
   );
 }
 
+/** Plural forms differ per language (Arabic has zero/one/two/few/many/other): compare the base key. */
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+
+function baseKeys(obj: object): string[] {
+  return [...new Set(keys(obj).map(k => k.replace(PLURAL, '')))].sort();
+}
+
 describe('translation files', () => {
   const enKeys = keys(en).sort();
 
   it.each([
     ['ar', ar],
     ['fr', fr],
-  ])('%s has exactly the English keys', (_lang, res) => {
-    expect(keys(res).sort()).toEqual(enKeys);
+  ])('%s has exactly the English keys (plural forms compared by base key)', (_lang, res) => {
+    expect(baseKeys(res)).toEqual(baseKeys(en));
+  });
+
+  it('every plural key has an _other form in each language', () => {
+    [en, ar, fr].forEach(res => {
+      const all = keys(res);
+      all.filter(k => PLURAL.test(k)).forEach(k => expect(all).toContain(k.replace(PLURAL, '_other')));
+    });
   });
 
   it('has an errors.* entry for every common spec error code', () => {

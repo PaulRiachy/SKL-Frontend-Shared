@@ -30,6 +30,9 @@ export * from './components/domain/DateBadge';
 export * from './components/domain/ExamRow';
 export * from './components/domain/AttendanceCounts';
 export * from './components/domain/AgendaDayCard';
+export * from './components/domain/HomeworkCard';
+export * from './components/domain/FeedbackBlock';
+export * from './components/inputs/AttachmentDropzone';
 export * from './components/data-display/StatTiles';
 export * from './components/data-display/HeroCard';
 export * from './components/navigation/ScreenHeader';
@@ -97,6 +100,11 @@ export { AgendaScreen } from './features/agenda/screens/AgendaScreen';
 export { AttendanceScreen } from './features/attendance/screens/AttendanceScreen';
 export { ExamTimetableScreen } from './features/exams/screens/ExamTimetableScreen';
 export { NotificationsScreen } from './features/notifications/screens/NotificationsScreen';
+// C16: homework list + sheet, hand-in hooks, the attachment picker.
+export { HomeworkScreen } from './features/homework/screens/HomeworkScreen';
+export { HomeworkSheet } from './features/homework/components/HomeworkSheet';
+export { useStudentHomework, useHomeworkDetail, useHandIn } from './features/homework/api';
+export { pickAttachment } from './services/attachmentPicker';
 // Auth, session and navigation shell (C08).
 export { AuthProvider, useAuth, registerLogoutCleanup } from './auth/AuthProvider';
 export type { AuthState, AuthContextValue, SignInResult, SignOutReason } from './auth/AuthProvider';

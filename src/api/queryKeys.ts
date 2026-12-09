@@ -83,6 +83,15 @@ export const qk = {
     timetable: (studentId: string | undefined, termId?: string) =>
       keyFor(endpoints.exams.timetable, { query: { studentId, termId } }),
   },
+  homework: {
+    ...roots.homework,
+    /** One student's term (termId omitted = the active term). */
+    forStudent: (studentId: string, termId?: string) =>
+      keyFor(endpoints.homework.forStudent, { path: { studentId }, query: { termId } }),
+    /** One homework; parents pass the child, students may omit it. */
+    detail: (homeworkId: string, studentId?: string) =>
+      keyFor(endpoints.homework.detail, { path: { homeworkId }, query: { studentId } }),
+  },
   notifications: {
     ...roots.notifications,
     /** The infinite feed (pages are the query's pages, not part of the key). */

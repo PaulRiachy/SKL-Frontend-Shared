@@ -56,6 +56,8 @@ import Signature from 'lucide-react-native/icons/signature';
 import Timer from 'lucide-react-native/icons/timer';
 import UserCheck from 'lucide-react-native/icons/user-check';
 import X from 'lucide-react-native/icons/x';
+import Camera from 'lucide-react-native/icons/camera';
+import ImageIcon from 'lucide-react-native/icons/image';
 
 export const iconMap = {
   'arrow-left': ArrowLeft,
@@ -114,6 +116,9 @@ export const iconMap = {
   signature: Signature,
   timer: Timer,
   'user-check': UserCheck,
+  // C16 homework hand-in
+  camera: Camera,
+  image: ImageIcon,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;

@@ -162,7 +162,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Components:** WeekStrip (C24), AgendaDayCard (C56), AttendanceCounts (C65), DateBadge + ExamRow (C42).
 - **Also:** react-native-calendar-events "Add to calendar", and a local "Remind me" notification (a notifee stub until C39 if needed).
 
-### C16: Homework and hand-in `[ ]`
+### C16: Homework and hand-in `[x]`
 - **Screens:** #12 Homework, #13 Homework sheet.
 - **Endpoints:** `homework.forStudent`, `homework.get`, `files.upload`, `homework.handIn` (idempotent; 409 ALREADY_SUBMITTED) (§6h, §6g).
 - **Components:** HomeworkCard (C52), FeedbackBlock (C53), AttachmentDropzone (C19, image/PDF ≤10 MB, compressed to about 2 MB).

@@ -34,7 +34,7 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
     forChild: [
       { type: 'nextExam', title: 'French exam', detail: 'Thu 26 Nov · 08:00 · Hall A', date: '2026-11-26' },
       { type: 'agendaUnsigned', title: 'Agenda to sign', detail: 'Fri 13 Nov and Mon 16 Nov', count: 2 },
-      { type: 'missingHomework', title: 'Missing homework', detail: 'Arabic · Essay outline', count: 1 },
+      { type: 'missingHomework', title: 'Missing homework', detail: "History, Geography & Civics · Map exercise — Lebanon's regions", count: 1 },
       { type: 'classMaterials', title: 'New class materials', count: 3 },
       { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'Science museum trip · by Fri 4 Dec', count: 1 },
     ],

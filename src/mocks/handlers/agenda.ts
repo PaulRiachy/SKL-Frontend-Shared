@@ -24,7 +24,7 @@ import {
   signatureFileId,
   type SeedAgendaSignature,
 } from '../seed/agenda';
-import { HOMEWORK, HOMEWORK_STATE, type SeedHomework } from '../seed/homework';
+import { HOMEWORK, type SeedHomework } from '../seed/homework';
 import { BELLS } from '../seed/timetable';
 import type { SeedStudent, SeedUser } from '../seed/types';
 import { accessStudent } from './access';
@@ -87,7 +87,7 @@ function signatureOn(student: SeedStudent, date: string): SeedAgendaSignature | 
 }
 
 function homeworkRow(hw: SeedHomework, studentId: string, today: string): AgendaHomework {
-  const state = HOMEWORK_STATE[hw.homeworkId]?.[studentId];
+  const state = db.homeworkState[hw.homeworkId]?.[studentId];
   const status = state?.status ?? (hw.due < today ? 'missing' : 'todo');
   return {
     homeworkId: hw.homeworkId,

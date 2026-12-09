@@ -7,6 +7,7 @@ import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, find } from '../db';
 import { listOrEmpty } from '../scenarios';
+import { homeworkItemsOf } from './homework';
 import { accessStudent } from './access';
 
 /** The school date in Asia/Beirut (UTC+2 in winter, +3 in summer; the mock clock sits in November). */
@@ -30,16 +31,27 @@ export function registerHomeHandlers(): void {
       if (!activeTerm() || !stats) {
         return problem(404, 'NO_ACTIVE_TERM', 'No active term');
       }
+      // Homework numbers follow the homework state (C16), so a hand-in shows on Home.
+      const homework = homeworkItemsOf(s.id);
+      const todo = homework.filter(h => h.status === 'todo').length;
+      const missing = homework.filter(h => h.status === 'missing');
+      const cards = stats.cards.map(c => (c.type === 'agenda' ? { ...c, homeworkToDo: todo } : c));
+      const forChild = stats.forChild.flatMap(item => {
+        if (item.type !== 'missingHomework') {
+          return [item];
+        }
+        return missing.length ? [{ ...item, detail: missing.map(m => `${m.subject} · ${m.title}`).join(', '), count: missing.length }] : [];
+      });
       const body: StudentHomeResponse = {
         student: { id: s.id, fullName: s.fullName, class: find.class(s.classId)?.name ?? '' },
         termAverage: stats.termAverage,
-        homeworkDue: stats.homeworkDue,
+        homeworkDue: todo,
         nextExam: stats.nextExam,
-        cards: listOrEmpty(req, stats.cards),
+        cards: listOrEmpty(req, cards),
       };
       if (user.roles.includes('parent')) {
         body.kpis = { attendancePct: stats.attendancePct, termAverage: stats.termAverage };
-        body.forChild = listOrEmpty(req, stats.forChild);
+        body.forChild = listOrEmpty(req, forChild);
         body.recentActivity = listOrEmpty(req, stats.recentActivity);
         body.feesSummary = stats.feesSummary;
       }

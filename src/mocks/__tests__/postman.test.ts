@@ -1,4 +1,4 @@
-// C07: the Postman export (API-LAYER §7) is a valid v2.1 collection covering the whole registry.
+// C07: the Postman export (API-LAYER Â§7) is a valid v2.1 collection covering the whole registry.
 import { endpoints } from '../../api/endpoints';
 import { clearMockHandlers } from '../../api/transport/mock';
 import { buildPostmanExport, POSTMAN_SCHEMA } from '../postman/buildCollection';
@@ -37,7 +37,7 @@ it('mocked entries carry a saved example and a status test', () => {
   expect(out.mocked).toEqual(
     expect.arrayContaining(['auth.login', 'config.cms', 'config.badges', 'home.student', 'home.teacher', 'help.get', 'files.upload', 'files.get']),
   );
-  expect(out.mocked).toHaveLength(27); // auth 7, config 7, home 2, timetable 1, calendar 1, exams 1, attendance 1, agenda 1, notifications 3, help 1, files 2
+  expect(out.mocked).toHaveLength(30); // auth 7, config 7, home 2, timetable 1, calendar 1, exams 1, attendance 1, agenda 1, homework 3, notifications 3, help 1, files 2
   const item = (id: string) => out.collection.item.flatMap(f => f.item).find(i => i.name === id)!;
   const login = item('auth.login');
   expect(login.request.auth).toEqual({ type: 'noauth' });
@@ -48,7 +48,7 @@ it('mocked entries carry a saved example and a status test', () => {
   expect(home.event[0].script.exec.join('\n')).toContain('"feesSummary"');
   expect(item('auth.logout').response[0].code).toBe(204);
   // Unmocked entries: no example, a generic 2xx test.
-  const unmocked = item('homework.handIn');
+  const unmocked = item('homework.create');
   expect(unmocked.response).toEqual([]);
   expect(unmocked.event[0].script.exec[0]).toContain('within(200, 299)');
 });

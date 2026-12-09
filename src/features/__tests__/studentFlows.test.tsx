@@ -17,6 +17,7 @@ import { AgendaScreen } from '../agenda/screens/AgendaScreen';
 import { AttendanceScreen } from '../attendance/screens/AttendanceScreen';
 import { CalendarScreen } from '../calendar/screens/CalendarScreen';
 import { ExamTimetableScreen } from '../exams/screens/ExamTimetableScreen';
+import { HomeworkScreen } from '../homework/screens/HomeworkScreen';
 import { StudentHomeScreen } from '../home/screens/StudentHomeScreen';
 import { NotificationsScreen } from '../notifications/screens/NotificationsScreen';
 import { TimetableScreen } from '../timetable/screens/TimetableScreen';
@@ -28,6 +29,26 @@ jest.mock('@gorhom/bottom-sheet', () => ({
 
 setupMockBackend();
 
+// Node's FormData can't carry RN's { uri, name, type } file descriptor: upload as RN would (getParts), C16.
+jest.mock('../../api/files', () => {
+  const actual = jest.requireActual('../../api/files');
+  const { api: client } = jest.requireActual('../../api/client');
+  const { endpoints: registry } = jest.requireActual('../../api/endpoints');
+  return {
+    ...actual,
+    uploadFile: jest.fn((file: { uri: string; name: string; type: string }, purpose: string) =>
+      client.call(registry.files.upload, {
+        body: {
+          getParts: () => [
+            { fieldName: 'file', uri: file.uri, name: file.name, type: actual.normalizeMimeType(file) },
+            { fieldName: 'purpose', string: purpose },
+          ],
+        },
+      }),
+    ),
+  };
+});
+
 const keychain = Keychain as unknown as typeof Keychain & { __reset: () => void };
 
 const Drawer = createRoleDrawer({
@@ -37,7 +58,7 @@ const Drawer = createRoleDrawer({
     timetable: TimetableScreen,
     calendar: CalendarScreen,
     grades: createPlaceholderScreen('grades'),
-    homework: createPlaceholderScreen('homework'),
+    homework: HomeworkScreen,
     agenda: AgendaScreen,
     materials: createPlaceholderScreen('materials'),
     attendance: AttendanceScreen,
@@ -322,7 +343,7 @@ describe('#07 calendar', () => {
   it('a deadline opens the homework screen', async () => {
     await openCalendar();
     await press('calendar.item.2026-11-18.0');
-    await waitFor(() => expect(has('homework.placeholder')).toBe(true));
+    await waitFor(() => expect(has('homework.stats')).toBe(true), 5000);
   });
 });
 
@@ -411,5 +432,83 @@ describe('#19 exam timetable', () => {
     await waitFor(() => expect(has('home.nextExam.action')).toBe(true), 5000);
     await press('home.nextExam.action');
     await waitFor(() => expect(has('exams.empty')).toBe(true), 5000);
+  });
+});
+
+/** The KPI tile nests its pressable under a same-testID wrapper: press the node that has onPress. */
+async function pressKpi(id: string) {
+  // Loading tiles carry the same testID but no onPress: wait for the loaded one.
+  await waitFor(() => expect(byId(id).some(n => typeof n.props.onPress === 'function')).toBe(true), 5000);
+  await act(async () => {
+    byId(id).find(n => typeof n.props.onPress === 'function')!.props.onPress();
+  });
+}
+
+describe('#12 homework / #13 sheet', () => {
+  // Sheet + upload + hand-in + refetch of several modules: longer than the 5 s default.
+  jest.setTimeout(20_000);
+
+  async function openHomework() {
+    await signInAsStudent();
+    await waitFor(() => expect(has('home.hero.kpi.1')).toBe(true), 5000);
+    await pressKpi('home.hero.kpi.1');
+    await waitFor(() => expect(has('homework.stats')).toBe(true), 5000);
+  }
+
+  it('stats, sections in prototype order, chips filter on the phone', async () => {
+    await openHomework();
+    expect(has('homework.section.missing')).toBe(true);
+    expect(has('homework.section.submitted')).toBe(false); // All hides empty sections
+    expect(has('homework.card.hw-366')).toBe(true);
+    await press('homework.chips.submitted');
+    await waitFor(() => expect(has('homework.nothingHere')).toBe(true));
+    await press('homework.chips.marked');
+    await waitFor(() => expect(has('homework.card.hw-371')).toBe(true));
+    expect(has('homework.card.hw-412')).toBe(false);
+  });
+
+  it('a marked homework: mark, feedback, the handed-in file, no hand-in', async () => {
+    await openHomework();
+    await press('homework.card.hw-371');
+    await waitFor(() => expect(has('homeworkSheet.feedback')).toBe(true), 5000);
+    expect(has('homeworkSheet.mark')).toBe(true);
+    expect(has('homeworkSheet.file.fil-hw371')).toBe(true);
+    expect(has('homeworkSheet.submit')).toBe(false);
+  });
+
+  it('returned for redo: the reason; hand in a photo + a PDF once → Submitted', async () => {
+    await openHomework();
+    await press('homework.card.hw-412');
+    await waitFor(() => expect(has('homeworkSheet.redo')).toBe(true), 5000);
+    await press('homeworkSheet.submit');
+    await waitFor(() => expect(has('homeworkSheet.dropzone.error')).toBe(true)); // attach first
+    // Two pages in one hand-in: a photo, then a PDF.
+    await press('homeworkSheet.dropzone.camera');
+    await waitFor(() => expect(has('homeworkSheet.dropzone.file.0')).toBe(true));
+    await press('homeworkSheet.dropzone.files');
+    await waitFor(() => expect(has('homeworkSheet.dropzone.file.1')).toBe(true));
+    await press('homeworkSheet.submit');
+    await waitFor(() => expect(textsOf('toast.message')).toContain('Homework submitted ✓'), 5000);
+    expect(db.homeworkState['hw-412']['stu-1041']).toMatchObject({ status: 'submitted', late: false });
+    expect(db.homeworkState['hw-412']['stu-1041'].files?.map(f => f.contentType)).toEqual(['image/jpeg', 'application/pdf']);
+    await waitFor(() => expect(has('homework.section.submitted')).toBe(true), 5000);
+  });
+
+  it('missing: "Submit late" and the overdue warning; the toast names the teacher', async () => {
+    await openHomework();
+    await press('homework.card.hw-366');
+    await waitFor(() => expect(has('homeworkSheet.overdue')).toBe(true), 5000);
+    await press('homeworkSheet.dropzone.camera');
+    await waitFor(() => expect(has('homeworkSheet.dropzone.file.0')).toBe(true));
+    await press('homeworkSheet.submit');
+    await waitFor(() => expect(textsOf('toast.message')).toContain('Submitted late ✓ · Ms. Salameh notified'), 5000);
+  });
+
+  it('empty scenario shows the homework empty state', async () => {
+    await signInAsStudent();
+    setMockScenario('empty');
+    await waitFor(() => expect(has('home.hero.kpi.1')).toBe(true), 5000);
+    await pressKpi('home.hero.kpi.1');
+    await waitFor(() => expect(has('homework.empty')).toBe(true), 5000);
   });
 });

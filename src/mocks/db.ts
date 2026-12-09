@@ -16,6 +16,7 @@ import {
 import { NOTIFICATIONS } from './seed/notifications';
 import { AGENDA_SIGNATURES, signatureFileId } from './seed/agenda';
 import { SIGNATURE_PNGS } from './seed/signatures';
+import { HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
 import type { NotifyPrefs } from './seed/types';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
@@ -71,6 +72,24 @@ function seededFiles(): FileRow[] {
   }));
 }
 
+/** 1×1 PNG: seeded hand-ins have no real scan behind them. */
+const PLACEHOLDER_URI =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+/** The seeded homework hand-ins (seed/homework.ts): the student and their guardians may open them (teachers: C33). */
+function seededHomeworkFiles(): FileRow[] {
+  return HOMEWORK_FILES.map(f => ({
+    fileId: f.fileId,
+    ownerId: f.ownerId,
+    purpose: 'submission',
+    uri: PLACEHOLDER_URI,
+    name: f.name,
+    contentType: f.contentType,
+    sizeBytes: 420 * 1024,
+    studentIds: [f.studentId],
+  }));
+}
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -97,7 +116,11 @@ export function buildDb() {
     sessions: [] as SessionFamily[],
     accessTokens: {} as Record<string, AccessTokenRow>,
     devices: [] as DeviceRow[],
-    files: seededFiles(),
+    files: [...seededFiles(), ...seededHomeworkFiles()],
+    /** homeworkId → studentId → hand-in state (mutated by homework.handIn, C16). */
+    homeworkState: clone(HOMEWORK_STATE),
+    /** `userId|METHOD|path|Idempotency-Key` → first response (hand-ins replay it, spec §1.2). */
+    idempotency: {} as Record<string, { status: number; body: unknown }>,
     /** Agenda signatures: studentId → date → signature (mutated by agenda.sign, C24). */
     agendaSignatures: clone(AGENDA_SIGNATURES),
     /** Counter for generated ids (tokens, files). */

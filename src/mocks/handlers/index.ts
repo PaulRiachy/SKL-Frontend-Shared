@@ -8,6 +8,7 @@ import { registerExamsHandlers } from './exams';
 import { registerFilesHandlers } from './files';
 import { registerHelpHandlers } from './help';
 import { registerHomeHandlers } from './home';
+import { registerHomeworkHandlers } from './homework';
 import { registerNotificationsHandlers } from './notifications';
 import { registerTimetableHandlers } from './timetable';
 
@@ -20,6 +21,7 @@ export function registerAllHandlers(): void {
   registerExamsHandlers();
   registerAttendanceHandlers();
   registerAgendaHandlers();
+  registerHomeworkHandlers();
   registerNotificationsHandlers();
   registerHelpHandlers();
   registerFilesHandlers();

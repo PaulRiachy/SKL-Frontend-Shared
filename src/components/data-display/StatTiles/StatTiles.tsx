@@ -27,24 +27,36 @@ export interface StatTilesProps {
   loading?: boolean;
   /** Tiles shown while loading. Default 4. */
   loadingCount?: number;
+  /** Smaller tiles, number centred over the label, soft card shadow instead of a border (homework #12, C16). */
+  compact?: boolean;
   testID?: string;
 }
 
-export function StatTiles({ items, loading = false, loadingCount = 4, testID = 'statTiles' }: StatTilesProps) {
+export function StatTiles({ items, loading = false, loadingCount = 4, compact = false, testID = 'statTiles' }: StatTilesProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const showBones = useDelayedFlag(loading);
   const { fontScale } = useWindowDimensions();
   const wrap = fontScale > WRAP_FONT_SCALE;
-  const tile = {
-    ...(wrap ? styles.half : styles.quarter),
-    padding: theme.space[3],
-    gap: theme.space[1],
-    borderRadius: theme.radius.input,
-    borderWidth: theme.layout.hairline,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-  };
+  const tile = compact
+    ? {
+        ...(wrap ? styles.half : styles.quarter),
+        ...styles.center,
+        paddingVertical: theme.space[2],
+        paddingHorizontal: theme.space[1],
+        borderRadius: theme.radius.input,
+        backgroundColor: theme.colors.surface,
+        ...theme.elevation.card,
+      }
+    : {
+        ...(wrap ? styles.half : styles.quarter),
+        padding: theme.space[3],
+        gap: theme.space[1],
+        borderRadius: theme.radius.input,
+        borderWidth: theme.layout.hairline,
+        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.surface,
+      };
 
   if (loading) {
     return (
@@ -80,10 +92,10 @@ export function StatTiles({ items, loading = false, loadingCount = 4, testID = '
             accessibilityLabel={`${item.label}: ${item.value}`}
             style={tile}
           >
-            <Text variant="title1" weight={800} tabular color={color} numberOfLines={1}>
+            <Text variant={compact ? 'title2' : 'title1'} weight={800} tabular color={color} numberOfLines={1} align={compact ? 'center' : undefined}>
               {String(item.value)}
             </Text>
-            <Text variant="caption" color="textMuted" numberOfLines={2}>
+            <Text variant="caption" color="textMuted" numberOfLines={2} align={compact ? 'center' : undefined}>
               {item.label}
             </Text>
           </View>
@@ -97,4 +109,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap' },
   quarter: { flex: 1 },
   half: { flexGrow: 1, flexBasis: '45%' },
+  center: { alignItems: 'center', justifyContent: 'center' },
 });

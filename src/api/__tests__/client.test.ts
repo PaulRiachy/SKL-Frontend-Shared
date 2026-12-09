@@ -209,12 +209,12 @@ describe('mock transport (dispatch only in C06)', () => {
 
   it('dispatches to the registered handler with the unserialised parts', async () => {
     const seen: unknown[] = [];
-    registerMockHandler(endpoints.homework.forStudent, req => {
+    registerMockHandler(endpoints.grades.forStudent, req => {
       seen.push(req.path, req.query);
       return { body: [{ id: 'h1', note: undefined }] };
     });
     await expect(
-      api.call(endpoints.homework.forStudent, { path: { studentId: 's1' }, query: { termId: 't1' } }),
+      api.call(endpoints.grades.forStudent, { path: { studentId: 's1' }, query: { termId: 't1' } }),
     ).resolves.toEqual([{ id: 'h1' }]); // undefined fields are omitted, like on the wire
     expect(seen).toEqual([{ studentId: 's1' }, { termId: 't1' }]);
   });

@@ -1,6 +1,9 @@
-// Homework seed (prototype S `homework` @886, spec #30): the minimal rows the agenda needs (C15).
-// C16 extends this file (instructions, max marks, submissions). Ids hw-412 / hw-418 match seed/calendar.ts,
-// hw-371 the spec #22 example. Statuses are stored per student, as the server's SQL CASE would return them.
+// Homework seed (prototype S `homework` @886, spec #30 #31): the six prototype items for EB9 B.
+// C15 made the agenda rows; C16 adds instructions, max marks, due times and the per-student hand-ins.
+// Ids hw-412 / hw-418 match seed/calendar.ts, hw-371 the spec #22 example. The teacher is the class's
+// teaching assignment for the subject (handlers/timetable.ts `teacherOf`).
+// The mutable copy of HOMEWORK_STATE lives in `db.homeworkState` (hand-ins write to it).
+// No native imports (the Postman export loads this in Node).
 
 export type SeedHomeworkStatus = 'todo' | 'missing' | 'submitted' | 'marked';
 
@@ -13,28 +16,159 @@ export interface SeedHomework {
   givenOn: string;
   /** Due date ("Due today"). */
   due: string;
+  /** Due instant (UTC). Default: 07:40 Beirut on `due`, the start of the first period (spec example). */
+  dueAt: string;
+  instructions: string;
+  maxScore: number;
+}
+
+export interface SeedSubmissionFile {
+  fileId: string;
+  name: string;
+  contentType: string;
 }
 
 export interface SeedHomeworkState {
+  /** Stored status: `submitted` / `marked` once handed in. With no hand-in the CASE rule decides todo/missing. */
   status: SeedHomeworkStatus;
   late?: boolean;
+  submissionId?: string;
+  submittedAt?: string;
+  files?: SeedSubmissionFile[];
+  score?: number;
+  feedback?: string;
+  /** The teacher's userId (feedbackBy is their short name). */
+  feedbackByUserId?: string;
+  reminderSentAt?: string;
+  redo?: { reason: string; at: string };
 }
 
+/** 07:40 Beirut (UTC+2 in November) = 05:40Z. */
+const dueAt = (date: string) => `${date}T05:40:00Z`;
+
 export const HOMEWORK: SeedHomework[] = [
-  { homeworkId: 'hw-412', classId: 'cls-eb9b', subjectCode: 'M', title: "Thales' theorem worksheet", givenOn: '2026-11-12', due: '2026-11-18' },
-  { homeworkId: 'hw-418', classId: 'cls-eb9b', subjectCode: 'M', title: 'Factorisation problems', givenOn: '2026-11-16', due: '2026-11-23' },
-  { homeworkId: 'hw-366', classId: 'cls-eb9b', subjectCode: 'Hi', title: "Map exercise — Lebanon's regions", givenOn: '2026-11-09', due: '2026-11-10' },
-  { homeworkId: 'hw-371', classId: 'cls-eb9b', subjectCode: 'M', title: 'Exercises p.84 — Radicals', givenOn: '2026-11-10', due: '2026-11-12' },
-  { homeworkId: 'hw-368', classId: 'cls-eb9b', subjectCode: 'Fr', title: 'Résumé — Le Petit Prince ch.1–5', givenOn: '2026-11-09', due: '2026-11-13' },
-  { homeworkId: 'hw-369', classId: 'cls-eb9b', subjectCode: 'Ph', title: 'Lab report — Density', givenOn: '2026-11-09', due: '2026-11-12' },
+  {
+    homeworkId: 'hw-412',
+    classId: 'cls-eb9b',
+    subjectCode: 'M',
+    title: "Thales' theorem worksheet",
+    givenOn: '2026-11-12',
+    due: '2026-11-18',
+    dueAt: dueAt('2026-11-18'),
+    instructions: "Six problems on Thales' theorem and its converse. Draw clear, labelled figures and justify each ratio.",
+    maxScore: 10,
+  },
+  {
+    homeworkId: 'hw-418',
+    classId: 'cls-eb9b',
+    subjectCode: 'M',
+    title: 'Factorisation problems',
+    givenOn: '2026-11-16',
+    due: '2026-11-23',
+    dueAt: dueAt('2026-11-23'),
+    instructions: 'Problems 3–10 p.61 (CRDP textbook): factorise using the remarkable identities, then solve the equations.',
+    maxScore: 10,
+  },
+  {
+    homeworkId: 'hw-366',
+    classId: 'cls-eb9b',
+    subjectCode: 'Hi',
+    title: "Map exercise — Lebanon's regions",
+    givenOn: '2026-11-09',
+    due: '2026-11-10',
+    dueAt: dueAt('2026-11-10'),
+    instructions: "On the blank map, label Lebanon's five geographic regions and its main rivers (Litani, Orontes, Nahr Ibrahim…).",
+    maxScore: 20,
+  },
+  {
+    homeworkId: 'hw-371',
+    classId: 'cls-eb9b',
+    subjectCode: 'M',
+    title: 'Exercises p.84 — Radicals',
+    givenOn: '2026-11-10',
+    due: '2026-11-12',
+    dueAt: dueAt('2026-11-12'),
+    instructions: 'Exercises 1–12 p.84 (CRDP textbook): simplify and rationalise the expressions. Show your working.',
+    maxScore: 10,
+  },
+  {
+    homeworkId: 'hw-368',
+    classId: 'cls-eb9b',
+    subjectCode: 'Fr',
+    title: 'Résumé — Le Petit Prince ch.1–5',
+    givenOn: '2026-11-09',
+    due: '2026-11-13',
+    dueAt: dueAt('2026-11-13'),
+    instructions: 'Résumé de 150 mots des chapitres 1 à 5 du Petit Prince.',
+    maxScore: 20,
+  },
+  {
+    homeworkId: 'hw-369',
+    classId: 'cls-eb9b',
+    subjectCode: 'Ph',
+    title: 'Lab report — Density',
+    givenOn: '2026-11-09',
+    due: '2026-11-12',
+    dueAt: dueAt('2026-11-12'),
+    instructions: 'Measure the density of three solids and write a lab report: method, results table and conclusion.',
+    maxScore: 20,
+  },
 ];
+
+/** Seeded hand-in files (db.files rows; the image is a placeholder data URI). */
+export const HOMEWORK_FILES: (SeedSubmissionFile & { ownerId: string; studentId: string })[] = [
+  { fileId: 'fil-hw371', name: 'omar_haddad_exercises_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-1041', studentId: 'stu-1041' },
+  { fileId: 'fil-hw368', name: 'omar_haddad_resume_petit_prince.pdf', contentType: 'application/pdf', ownerId: 'u-1041', studentId: 'stu-1041' },
+  { fileId: 'fil-hw369', name: 'omar_haddad_lab_report_density.pdf', contentType: 'application/pdf', ownerId: 'u-1041', studentId: 'stu-1041' },
+];
+
+const file = (id: string): SeedSubmissionFile => {
+  const f = HOMEWORK_FILES.find(x => x.fileId === id)!;
+  return { fileId: f.fileId, name: f.name, contentType: f.contentType };
+};
 
 /** homeworkId → studentId → state. A student with no row has status `todo` (or `missing` once past due). */
 export const HOMEWORK_STATE: Record<string, Record<string, SeedHomeworkState>> = {
-  'hw-412': { 'stu-1041': { status: 'todo' } },
+  // Returned for redo on Sat 14 Nov (spec #37): the hand-in is archived, so the status is back to todo.
+  'hw-412': {
+    'stu-1041': { status: 'todo', redo: { reason: 'Only problems 1–3 were in the photo. Please hand in all six problems.', at: '2026-11-14T09:15:00Z' } },
+  },
   'hw-418': { 'stu-1041': { status: 'todo' } },
-  'hw-366': { 'stu-1041': { status: 'missing' } },
-  'hw-371': { 'stu-1041': { status: 'marked' } },
-  'hw-368': { 'stu-1041': { status: 'marked', late: true } },
-  'hw-369': { 'stu-1041': { status: 'marked' } },
+  'hw-366': { 'stu-1041': { status: 'missing', reminderSentAt: '2026-11-11T15:00:00Z' } },
+  'hw-371': {
+    'stu-1041': {
+      status: 'marked',
+      late: false,
+      submissionId: 'sub-371-1041',
+      submittedAt: '2026-11-12T05:10:00Z',
+      files: [file('fil-hw371')],
+      score: 9,
+      feedback: 'Very clean work. Check exercise 7 — simplify the final radical.',
+      feedbackByUserId: 'u-301',
+    },
+  },
+  'hw-368': {
+    'stu-1041': {
+      status: 'marked',
+      late: true,
+      submissionId: 'sub-368-1041',
+      submittedAt: '2026-11-14T16:20:00Z',
+      files: [file('fil-hw368')],
+      score: 14,
+      feedback: 'Bon travail, mais attention aux accords.',
+      feedbackByUserId: 'u-303',
+    },
+  },
+  'hw-369': {
+    'stu-1041': {
+      status: 'marked',
+      late: false,
+      submissionId: 'sub-369-1041',
+      submittedAt: '2026-11-12T05:30:00Z',
+      files: [file('fil-hw369')],
+      score: 17,
+      feedback: 'Good method; units missing in Q3.',
+      feedbackByUserId: 'u-305',
+    },
+  },
 };

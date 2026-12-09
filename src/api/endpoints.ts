@@ -39,6 +39,14 @@ import type { CalendarQuery, CalendarRange } from './types/calendar';
 import type { AgendaQuery, AgendaWeek } from './types/agenda';
 import type { AttendanceQuery, AttendanceSummary } from './types/attendance';
 import type { ExamTimetable, ExamTimetableQuery } from './types/exams';
+import type {
+  HandInRequest,
+  HandInResponse,
+  HomeworkDetail,
+  HomeworkDetailQuery,
+  StudentHomeworkList,
+  StudentHomeworkQuery,
+} from './types/homework';
 
 export const endpoints = defineRegistry({
   // §6a
@@ -137,16 +145,16 @@ export const endpoints = defineRegistry({
 
   // §6h
   homework: {
-    // #30 SP · TODO types: C16
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/homework?termId=', live: false }),
-    // #31 SPT CHANGED · TODO types: C16
-    detail: def()({ method: 'GET', path: '/homework/{homeworkId}?studentId=', live: false }),
+    // #30 SP
+    forStudent: def<NoBody, StudentHomeworkList, StudentHomeworkQuery>()({ method: 'GET', path: '/students/{studentId}/homework?termId=', live: false }),
+    // #31 SPT CHANGED · S/P typed (C16); the teacher summary shape: TODO types: C33
+    detail: def<NoBody, HomeworkDetail, HomeworkDetailQuery>()({ method: 'GET', path: '/homework/{homeworkId}?studentId=', live: false }),
     // #32 T · TODO types: C33
     forClass: def()({ method: 'GET', path: '/classes/{classId}/homework', live: false }),
     // #33 T · TODO types: C33
     create: def()({ method: 'POST', path: '/homework', live: false }),
-    // #34 S · TODO types: C16
-    handIn: def()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: false, idempotent: true }),
+    // #34 S
+    handIn: def<HandInRequest, HandInResponse>()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: false, idempotent: true }),
     // #35 T · TODO types: C33
     studentSubmission: def()({ method: 'GET', path: '/homework/{homeworkId}/students/{studentId}', live: false }),
     // #36 T · TODO types: C33
