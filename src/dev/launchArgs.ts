@@ -5,6 +5,7 @@
 // - resetDb: true → fresh mock db AND no stored session, so every e2e test starts signed out
 // - language: en | ar | fr → the app language override (call before initI18n; Arabic restarts once, rtl.ts)
 // - stubPicker: true → the attachment picker returns a fixed PDF without opening the system UI (C16)
+// - stubExternal: true → links (report-card PDF) are recorded instead of leaving the app (C17)
 // Any of them means a Detox run: LogBox is silenced so its toast never covers a tap target (Detox turns
 // animations off, which makes Reanimated warn about reduced motion on every launch).
 import { LogBox } from 'react-native';
@@ -22,6 +23,7 @@ export interface SklLaunchArgs {
   resetDb?: boolean;
   language?: Language;
   stubPicker?: boolean;
+  stubExternal?: boolean;
 }
 
 /** Reads and validates the args. Unknown or malformed values are dropped. Never throws. */
@@ -45,6 +47,9 @@ export function readLaunchArgs(): SklLaunchArgs {
   }
   if (raw.stubPicker === true || raw.stubPicker === 'true') {
     out.stubPicker = true;
+  }
+  if (raw.stubExternal === true || raw.stubExternal === 'true') {
+    out.stubExternal = true;
   }
   return out;
 }

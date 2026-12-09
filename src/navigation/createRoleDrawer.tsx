@@ -1,8 +1,9 @@
 // The signed-in navigator of an app (ARCHITECTURE §7): a drawer whose items come from the CMS.
 // - Routes stay in code: every key the app maps is ALWAYS a drawer route (the navigator never remounts
 //   when the config arrives); the CMS only decides what the drawer lists, in which group and order.
-// - Each drawer route is its own native stack (the root screen draws a menu ScreenHeader); later cards add
-//   detail screens to a key's stack.
+// - Each drawer route is its own native stack (the root screen draws a menu ScreenHeader). A key can add
+//   detail screens: `{ root, details: { 'reportCards.detail': ReportCardScreen } }` (C17); a detail draws a back
+//   ScreenHeader and is reached with `navigation.navigate('reportCards.detail', params)` from its root.
 // - No drawerPosition: React Navigation follows the layout direction, so the drawer opens from the
 //   right in Arabic. Android back: closes the drawer, then goes to Home (`firstRoute`), then exits.
 import React, { useMemo } from 'react';
@@ -14,9 +15,20 @@ import { useTheme } from '../theme';
 import { DrawerKeysContext } from './drawerKeys';
 import { RoleDrawerContent } from './RoleDrawerContent';
 
+/** A key's stack: its root screen plus detail screens (route name → screen). */
+export interface RoleDrawerStack {
+  root: React.ComponentType;
+  /** Details read their params with `useRoute()`, so they take no props. */
+  details?: Record<string, React.ComponentType>;
+}
+
+export type RoleDrawerScreen = React.ComponentType | RoleDrawerStack;
+
+const isStack = (s: RoleDrawerScreen): s is RoleDrawerStack => typeof s === 'object' && s !== null && 'root' in s;
+
 export interface RoleDrawerOptions<K extends string> {
-  /** CMS key → root screen of that key. Keys missing here are hidden from the drawer. */
-  screens: Record<K, React.ComponentType>;
+  /** CMS key → root screen (or root + details) of that key. Keys missing here are hidden from the drawer. */
+  screens: Record<K, RoleDrawerScreen>;
   /** Default: 'home'. */
   initialRouteName?: K;
 }
@@ -34,12 +46,18 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
   const knownKeys: ReadonlySet<string> = new Set(keys);
 
   const stacks = keys.map(key => {
-    const Root = screens[key];
+    const entry = screens[key];
+    // A function component is never a stack object, but TS cannot narrow the union's else branch.
+    const Root: React.ComponentType = isStack(entry) ? entry.root : (entry as React.ComponentType);
+    const details = isStack(entry) ? Object.entries(entry.details ?? {}) : [];
     function KeyStack() {
       const options = useRootScreenOptions();
       return (
         <Stack.Navigator>
           <Stack.Screen name={`${key}.root`} component={Root} options={options} />
+          {details.map(([name, Detail]) => (
+            <Stack.Screen key={name} name={name} component={Detail} options={options} />
+          ))}
         </Stack.Navigator>
       );
     }

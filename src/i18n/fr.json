@@ -97,7 +97,8 @@
     "NO_ROLE": "Ce compte n'a pas encore accès à l'application. Contactez le secrétariat de l'école.",
     "WRONG_PASSWORD": "Le mot de passe actuel est incorrect.",
     "PASSWORD_POLICY": "Ce mot de passe est trop faible. Utilisez au moins 8 caractères.",
-    "INVALID_RESET_TOKEN": "Ce lien est invalide ou a expiré. Demandez-en un nouveau."
+    "INVALID_RESET_TOKEN": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
+    "RENDER_TIMEOUT": "La préparation du PDF prend trop de temps. Réessaie."
   },
   "auth": {
     "school": "École Al-Arz",
@@ -452,5 +453,91 @@
     "sizeMb": "{{size}} Mo",
     "sizeKb": "{{size}} Ko",
     "count": "{{count}} fichier(s) sur {{max}}"
+  },
+  "grades": {
+    "title": "Mes notes",
+    "subtitle": "Trimestre en cours · notes sur 20",
+    "generalAverage": "Moyenne générale",
+    "rankOf": "Rang {{rank}} sur {{size}}",
+    "subjectsCount_one": "{{count}} matière",
+    "subjectsCount_other": "{{count}} matières",
+    "outOf20Short": "/20",
+    "outOf20Value": "{{value}} sur 20",
+    "ringLabel": "{{title}} {{value}} sur 20",
+    "noMarkYet": "Pas encore de note",
+    "progress": "Progression",
+    "thisTerm": "Ce trimestre",
+    "deltaVsLast": "{{delta}} depuis le trimestre dernier",
+    "firstTermOnly": "Le graphique de progression apparaît après ton deuxième trimestre.",
+    "bySubject": "Par matière",
+    "tapForDetail": "Touche pour le détail",
+    "marksCount_one": "{{count}} note",
+    "marksCount_other": "{{count}} notes",
+    "notCounted": "Non comptée",
+    "scaleNote": "Moyenne 10/20 · Excellent ≥16 · Très bien ≥14 · Bien ≥12",
+    "openSubjectHint": "Affiche les notes de cette matière",
+    "empty": {
+      "title": "Pas encore de notes",
+      "message": "Tes notes apparaîtront ici dès que tes enseignants les publieront."
+    },
+    "sheet": {
+      "gradedCount_one": "{{count}} évaluation notée",
+      "gradedCount_other": "{{count}} évaluations notées",
+      "assessmentMeta": "{{type}} · {{weight}} % de la moyenne · {{date}}",
+      "note": "Moyenne de la matière = moyenne pondérée des évaluations publiées, sur 20. Moyenne 10/20. Les travaux en cours de correction ne sont pas encore affichés.",
+      "empty": "Pas encore de note publiée dans cette matière."
+    },
+    "type": {
+      "quiz": "Interro",
+      "test": "Contrôle",
+      "homework": "Devoir",
+      "project": "Projet",
+      "exam": "Examen"
+    },
+    "viewReportCards": "Voir les bulletins"
+  },
+  "reportCards": {
+    "title": "Bulletins",
+    "subtitle": "Notes sur 20",
+    "currentTitle": "Bulletin · {{term}}",
+    "releasedOn": "Publication le {{date}}",
+    "releasedState": "Disponible depuis le {{date}}",
+    "daysUnit_one": "jour",
+    "daysUnit_other": "jours",
+    "daysLeft_one": "{{count}} jour restant",
+    "daysLeft_other": "{{count}} jours restants",
+    "notifyMe": "Me prévenir",
+    "notifySet": "Rappel activé",
+    "notifyHint": "Te prévient le {{date}}",
+    "notifyToast": "On te préviendra le {{date}}",
+    "footer": "Les bulletins sont validés par le coordinateur pédagogique et partagés en même temps avec tes parents.",
+    "conductValue": "Conduite {{value}}",
+    "acknowledged": "Signé",
+    "openHint": "Ouvre le bulletin",
+    "empty": {
+      "title": "Pas encore de bulletin",
+      "message": "Tes bulletins apparaîtront ici dès leur publication."
+    },
+    "detail": {
+      "title": "Bulletin · {{term}}",
+      "subtitle": "{{class}} · {{year}}",
+      "student": "Élève",
+      "id": "Matricule",
+      "classTerm": "Classe · trimestre",
+      "subject": "Matière",
+      "mark": "Note",
+      "classAverage": "Classe",
+      "attendance": "Assiduité",
+      "conduct": "Conduite",
+      "effort": "Effort",
+      "homeroomComment": "Appréciation du professeur principal",
+      "homeroomRole": "Professeur principal",
+      "coordinatorRole": "Coordinateur pédagogique",
+      "pending": "En attente",
+      "downloadPdf": "Télécharger le PDF",
+      "pdfOpened": "Bulletin ouvert (PDF)",
+      "subjectRow": "{{subject}}, {{teacher}}, note {{mark}} sur 20, moyenne de la classe {{classAverage}}. {{comment}}",
+      "version": "Version {{version}}"
+    }
   }
 }

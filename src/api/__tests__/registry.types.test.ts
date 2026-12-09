@@ -28,7 +28,7 @@ assertType<Equal<ReqOf<typeof getNoQuery>, NoBody>>();
 assertType<Equal<ResOf<typeof endpoints.files.get>, FileLink>>();
 assertType<Equal<ResOf<typeof endpoints.auth.login>, LoginResponse>>();
 assertType<Equal<ResOf<typeof endpoints.auth.logout>, void>>();
-assertType<Equal<ResOf<typeof endpoints.grades.forStudent>, unknown>>(); // an entry still untyped (C17 types it: pick another)
+assertType<Equal<ResOf<typeof endpoints.gradebook.forClass>, unknown>>(); // an entry still untyped (C31 types it: pick another)
 assertType<Equal<ResOf<typeof endpoints.notifications.markAllRead>, void>>();
 assertType<Equal<CallArgs<typeof endpoints.help.get>, CallArgs<typeof endpoints.help.get>>>();
 

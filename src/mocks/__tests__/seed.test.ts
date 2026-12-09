@@ -1,5 +1,6 @@
 // C14: the weekly timetable seed stays consistent: no teacher is in two classes in the same period.
 // C15: agenda, attendance and exam seeds agree with the timetable and the home numbers.
+// C17: grade and report-card seeds agree with the home average, the trend and the class's subjects.
 import { CLASS_PATTERNS } from '../seed/timetable';
 import { STUDENTS, TEACHING_ASSIGNMENTS } from '../seed/people';
 import { AGENDA_TOPICS } from '../seed/agenda';
@@ -8,6 +9,9 @@ import { EXAM_ITEMS } from '../seed/exams';
 import { HOMEWORK, HOMEWORK_STATE } from '../seed/homework';
 import { SUBJECTS } from '../seed/school';
 import { STUDENT_STATS } from '../seed/state';
+import { GRADES, TERM_HISTORY } from '../seed/grades';
+import { REPORT_CARDS } from '../seed/reportCards';
+import { generalAverage } from '../handlers/grades';
 
 describe('timetable seed', () => {
   it('no teacher teaches two classes at once', () => {
@@ -68,5 +72,34 @@ describe('agenda, attendance and exam seeds (C15) agree with timetable and home'
     const todo = HOMEWORK.filter(h => HOMEWORK_STATE[h.homeworkId]?.['stu-1041']?.status === 'todo');
     const card = STUDENT_STATS['stu-1041'].cards.find(c => c.type === 'agenda');
     expect(card).toMatchObject({ homeworkToDo: todo.length });
+  });
+});
+
+describe('grade and report-card seeds (C17)', () => {
+  it.each(Object.keys(GRADES))('%s: the general average matches the home tile', studentId => {
+    const avg = generalAverage(GRADES[studentId]['term-1']);
+    expect(Math.round((avg ?? 0) * 10) / 10).toBe(STUDENT_STATS[studentId].termAverage);
+  });
+
+  it('every graded subject is taught to the student\'s class', () => {
+    for (const [studentId, terms] of Object.entries(GRADES)) {
+      const classId = STUDENTS.find(s => s.id === studentId)!.classId;
+      for (const subject of terms['term-1']) {
+        expect(TEACHING_ASSIGNMENTS.some(a => a.classId === classId && a.subjectCode === subject.code)).toBe(true);
+      }
+    }
+  });
+
+  it('released cards: general average = mean of the marks, last one = end of the trend', () => {
+    for (const card of REPORT_CARDS) {
+      const mean = card.subjects.reduce((s, x) => s + x.mark, 0) / card.subjects.length;
+      expect(Math.round(mean * 10) / 10).toBe(card.generalAverage);
+      expect(SUBJECTS.some(s => card.subjects[0].code === s.code)).toBe(true);
+    }
+    for (const studentId of Object.keys(TERM_HISTORY)) {
+      const newest = REPORT_CARDS.find(c => c.studentId === studentId)!;
+      const trend = TERM_HISTORY[studentId].trend;
+      expect(trend[trend.length - 1].average).toBe(newest.generalAverage);
+    }
   });
 });

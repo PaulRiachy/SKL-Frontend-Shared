@@ -97,7 +97,8 @@
     "NO_ROLE": "This account has no access to the app yet. Contact the school office.",
     "WRONG_PASSWORD": "The current password is wrong.",
     "PASSWORD_POLICY": "This password is too weak. Use at least 8 characters.",
-    "INVALID_RESET_TOKEN": "This link is invalid or has expired. Ask for a new one."
+    "INVALID_RESET_TOKEN": "This link is invalid or has expired. Ask for a new one.",
+    "RENDER_TIMEOUT": "The PDF is taking too long to prepare. Try again."
   },
   "auth": {
     "school": "Al-Arz School",
@@ -452,5 +453,91 @@
     "sizeMb": "{{size}} MB",
     "sizeKb": "{{size}} KB",
     "count": "{{count}} of {{max}} files"
+  },
+  "grades": {
+    "title": "My grades",
+    "subtitle": "Current term · marks out of 20",
+    "generalAverage": "General average",
+    "rankOf": "Rank {{rank}} of {{size}}",
+    "subjectsCount_one": "{{count}} subject",
+    "subjectsCount_other": "{{count}} subjects",
+    "outOf20Short": "/20",
+    "outOf20Value": "{{value}} out of 20",
+    "ringLabel": "{{title}} {{value}} out of 20",
+    "noMarkYet": "No mark yet",
+    "progress": "Progress",
+    "thisTerm": "This term",
+    "deltaVsLast": "{{delta}} since last term",
+    "firstTermOnly": "Your progress chart appears after your second term.",
+    "bySubject": "By subject",
+    "tapForDetail": "Tap for detail",
+    "marksCount_one": "{{count}} mark",
+    "marksCount_other": "{{count}} marks",
+    "notCounted": "Not counted",
+    "scaleNote": "Pass mark 10/20 · Excellent ≥16 · Very good ≥14 · Good ≥12",
+    "openSubjectHint": "Shows the marks of this subject",
+    "empty": {
+      "title": "No marks yet",
+      "message": "Your marks appear here once your teachers publish them."
+    },
+    "sheet": {
+      "gradedCount_one": "{{count}} graded assessment",
+      "gradedCount_other": "{{count}} graded assessments",
+      "assessmentMeta": "{{type}} · {{weight}}% of average · {{date}}",
+      "note": "Subject average = weighted average of published assessments, out of 20. Pass mark 10/20. Work still being marked isn't shown yet.",
+      "empty": "No published marks in this subject yet."
+    },
+    "type": {
+      "quiz": "Quiz",
+      "test": "Test",
+      "homework": "Homework",
+      "project": "Project",
+      "exam": "Exam"
+    },
+    "viewReportCards": "View report cards"
+  },
+  "reportCards": {
+    "title": "Report cards",
+    "subtitle": "Marks out of 20",
+    "currentTitle": "Report card · {{term}}",
+    "releasedOn": "Out on {{date}}",
+    "releasedState": "Available since {{date}}",
+    "daysUnit_one": "day",
+    "daysUnit_other": "days",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "notifyMe": "Notify me",
+    "notifySet": "Reminder set",
+    "notifyHint": "Reminds you on {{date}}",
+    "notifyToast": "We'll notify you on {{date}}",
+    "footer": "Report cards are approved by the academic coordinator and shared with your parents at the same time.",
+    "conductValue": "Conduct {{value}}",
+    "acknowledged": "Acknowledged",
+    "openHint": "Opens the report card",
+    "empty": {
+      "title": "No report cards yet",
+      "message": "Your report cards appear here once they're released."
+    },
+    "detail": {
+      "title": "Report card · {{term}}",
+      "subtitle": "{{class}} · {{year}}",
+      "student": "Student",
+      "id": "ID",
+      "classTerm": "Class · term",
+      "subject": "Subject",
+      "mark": "Mark",
+      "classAverage": "Class",
+      "attendance": "Attendance",
+      "conduct": "Conduct",
+      "effort": "Effort",
+      "homeroomComment": "Homeroom teacher's comment",
+      "homeroomRole": "Homeroom teacher",
+      "coordinatorRole": "Academic coordinator",
+      "pending": "Pending",
+      "downloadPdf": "Download PDF",
+      "pdfOpened": "Report card opened (PDF)",
+      "subjectRow": "{{subject}}, {{teacher}}, mark {{mark}} out of 20, class average {{classAverage}}. {{comment}}",
+      "version": "Version {{version}}"
+    }
   }
 }

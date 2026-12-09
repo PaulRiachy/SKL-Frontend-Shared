@@ -58,6 +58,8 @@ import UserCheck from 'lucide-react-native/icons/user-check';
 import X from 'lucide-react-native/icons/x';
 import Camera from 'lucide-react-native/icons/camera';
 import ImageIcon from 'lucide-react-native/icons/image';
+import Download from 'lucide-react-native/icons/download';
+import TrendingUp from 'lucide-react-native/icons/trending-up';
 
 export const iconMap = {
   'arrow-left': ArrowLeft,
@@ -119,6 +121,9 @@ export const iconMap = {
   // C16 homework hand-in
   camera: Camera,
   image: ImageIcon,
+  // C17 grades and report cards
+  download: Download,
+  'trending-up': TrendingUp,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;
@@ -141,4 +146,5 @@ export const directionalIcons: ReadonlySet<IconName> = new Set<IconName>([
   'chevron-right',
   'log-out',
   'send-horizontal',
+  'trending-up',
 ]);

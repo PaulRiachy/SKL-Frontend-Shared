@@ -25,4 +25,29 @@ export function scheduledReminders(): RevisionReminder[] {
 
 export function clearReminders(): void {
   scheduled.clear();
+  releases.clear();
+}
+
+// C17: "Notify me" on a locked report card (spec #49: a local notification on the phone). Same stub: C39
+// turns it into a notifee trigger on the release date at 08:00 Beirut.
+export interface ReleaseReminder {
+  /** Stable key, e.g. `reportCard:<studentId>:<termId>`. */
+  id: string;
+  title: string;
+  /** School date of the release 'YYYY-MM-DD'. */
+  date: string;
+}
+
+const releases = new Map<string, ReleaseReminder>();
+
+export async function scheduleReleaseReminder(reminder: ReleaseReminder): Promise<void> {
+  releases.set(reminder.id, reminder);
+}
+
+export function hasReleaseReminder(id: string): boolean {
+  return releases.has(id);
+}
+
+export function scheduledReleaseReminders(): ReleaseReminder[] {
+  return [...releases.values()];
 }

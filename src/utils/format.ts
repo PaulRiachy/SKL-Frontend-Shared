@@ -25,6 +25,11 @@ export function formatNumber(value: number, lang: Language, maxDecimals = 2): st
   return numberFormat(lang, { maximumFractionDigits: maxDecimals }).format(value);
 }
 
+/** Averages always show one decimal, like the prototype's toFixed(1): '16.0' · '16,0' (C17). */
+export function formatAverage(value: number, lang: Language): string {
+  return numberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+}
+
 /** Marks are out of 20 by default: '15.5/20' · '15,5/20'. Arabic wraps it in an LTR isolate. */
 export function formatMark(score: number, lang: Language, max = 20): string {
   const text = `${formatNumber(score, lang)}/${formatNumber(max, lang)}`;

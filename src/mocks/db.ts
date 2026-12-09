@@ -4,6 +4,8 @@
 // Must stay free of native imports: the Postman export loads it in Node.
 import type { Platform, Locale } from '../api/types/common';
 import { CLASSES, SCHOOL, SUBJECTS, TERMS } from './seed/school';
+import { GRADES, TERM_HISTORY } from './seed/grades';
+import { LOCKED_REPORT_CARDS, REPORT_CARDS } from './seed/reportCards';
 import { GUARDIAN_LINKS, STUDENTS, TEACHING_ASSIGNMENTS, USERS } from './seed/people';
 import {
   defaultPrefs,
@@ -123,6 +125,16 @@ export function buildDb() {
     idempotency: {} as Record<string, { status: number; body: unknown }>,
     /** Agenda signatures: studentId → date → signature (mutated by agenda.sign, C24). */
     agendaSignatures: clone(AGENDA_SIGNATURES),
+    /** studentId → termId → subjects with their assessments (C17; teachers publish/score in C31). */
+    grades: clone(GRADES),
+    /** studentId → past term averages + rank per term (term_averages rows). */
+    termHistory: clone(TERM_HISTORY),
+    /** Released report-card snapshots (C17; parents acknowledge in C25). */
+    reportCards: clone(REPORT_CARDS),
+    /** Cards not released yet (403 REPORT_CARD_LOCKED). */
+    lockedReportCards: clone(LOCKED_REPORT_CARDS),
+    /** reportCardId → PDF requests so far (SLOW_PDF_CARDS answer 503 on the first one, C17). */
+    reportCardPdfAttempts: {} as Record<string, number>,
     /** Counter for generated ids (tokens, files). */
     seq: 0,
   };

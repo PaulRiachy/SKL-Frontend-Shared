@@ -6,10 +6,12 @@ import { registerCalendarHandlers } from './calendar';
 import { registerConfigHandlers } from './config';
 import { registerExamsHandlers } from './exams';
 import { registerFilesHandlers } from './files';
+import { registerGradesHandlers } from './grades';
 import { registerHelpHandlers } from './help';
 import { registerHomeHandlers } from './home';
 import { registerHomeworkHandlers } from './homework';
 import { registerNotificationsHandlers } from './notifications';
+import { registerReportCardsHandlers } from './reportCards';
 import { registerTimetableHandlers } from './timetable';
 
 export function registerAllHandlers(): void {
@@ -22,6 +24,8 @@ export function registerAllHandlers(): void {
   registerAttendanceHandlers();
   registerAgendaHandlers();
   registerHomeworkHandlers();
+  registerGradesHandlers();
+  registerReportCardsHandlers();
   registerNotificationsHandlers();
   registerHelpHandlers();
   registerFilesHandlers();

@@ -1,0 +1,164 @@
+// §6j Report-card handlers, student/parent side (spec-report-cards.md #49–#51, spec-screens #16–#17).
+// - list (#49 S P): the current term (locked until TERMS.reportCardReleaseAt, Beirut date) + released cards.
+// - detail (#50) and pdf (#51): released snapshots only; before release 403 REPORT_CARD_LOCKED (no preview).
+// - Students lose rank/classSize when `rankVisibleToStudents` is off and get the `norank` PDF.
+// - `acknowledged*` are parents only. SLOW_PDF_CARDS answer 503 on their first PDF request (retry path).
+// Acknowledge (#52) is C25; the teacher side (#53–#55, teacher detail/pdf) is C32.
+import { endpoints } from '../../api/endpoints';
+import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
+import type { ReportCard, ReportCardList, ReportCardPdf, ReportCardSummary } from '../../api/types/reportCards';
+import { withCaller } from '../auth';
+import { mockClock } from '../clock';
+import { db, find } from '../db';
+import { listOrEmpty } from '../scenarios';
+import { SLOW_PDF_CARDS, type SeedReportCard } from '../seed/reportCards';
+import type { SeedUser } from '../seed/types';
+import { accessStudent, localeOf, rankHiddenFor } from './access';
+
+const PDF_LINK_TTL_MS = 10 * 60 * 1000;
+
+const isParent = (user: SeedUser) => user.roles.includes('parent');
+const hideRank = rankHiddenFor;
+
+/** Finds a card the caller may open: 404 unknown, 403 NOT_LINKED, 403 REPORT_CARD_LOCKED before release. */
+function openCard(user: SeedUser, reportCardId: string): { ok: true; card: SeedReportCard } | { ok: false; error: ReturnType<typeof problem> } {
+  const card = db.reportCards.find(c => c.id === reportCardId);
+  const locked = db.lockedReportCards.find(c => c.id === reportCardId);
+  const studentId = card?.studentId ?? locked?.studentId;
+  if (!studentId) {
+    return { ok: false, error: problem(404, 'NOT_FOUND', 'Unknown report card') };
+  }
+  const access = accessStudent(user, studentId);
+  if (!access.ok) {
+    return { ok: false, error: access.error };
+  }
+  if (!card) {
+    return { ok: false, error: problem(403, 'REPORT_CARD_LOCKED', 'This report card is not released yet') };
+  }
+  return { ok: true, card };
+}
+
+export function registerReportCardsHandlers(): void {
+  registerMockHandler(endpoints.reportCards.forStudent, req =>
+    withCaller<ReportCardList>(req, user => {
+      const access = accessStudent(user, String(req.path.studentId ?? ''));
+      if (!access.ok) {
+        return access.error;
+      }
+      const locale = localeOf(req.headers);
+      const term = db.terms.find(t => t.termId === db.school.activeTermId);
+      const items: ReportCardSummary[] = db.reportCards.filter(c => c.studentId === access.student.id).map(c => {
+        const row: ReportCardSummary = {
+          reportCardId: c.id,
+          term: c.term[locale],
+          year: c.year,
+          class: c.className,
+          average: c.generalAverage,
+          mention: c.mention,
+          conduct: c.conduct,
+        };
+        if (!hideRank(user)) {
+          row.rank = c.rank;
+          row.classSize = c.classSize;
+        }
+        if (isParent(user)) {
+          row.acknowledged = !!c.acknowledgedBy;
+          row.acknowledgedBy = c.acknowledgedBy;
+          row.acknowledgedAt = c.acknowledgedAt;
+        }
+        return row;
+      });
+      const year = db.school.academicYear.replace('-', '–');
+      const current = term
+        ? {
+            termId: term.termId,
+            term: `${REPORT_TERM_LABEL[locale][term.number - 1]} ${year}`,
+            // One source with detail/pdf: locked while the card has no released snapshot (the mock clock
+            // never reaches the release date; the release job would move it to `reportCards`).
+            locked: db.lockedReportCards.some(c => c.studentId === access.student.id && c.termId === term.termId),
+            releaseOn: term.reportCardReleaseAt,
+          }
+        : null;
+      return { body: { current: listOrEmpty(req, [current])[0] ?? null, items: listOrEmpty(req, items) } };
+    }),
+  );
+
+  registerMockHandler(endpoints.reportCards.detail, req =>
+    withCaller<ReportCard>(req, user => {
+      const found = openCard(user, String(req.path.reportCardId ?? ''));
+      if (!found.ok) {
+        return found.error;
+      }
+      const c = found.card;
+      const locale = localeOf(req.headers);
+      const student = find.student(c.studentId);
+      const body: ReportCard = {
+        id: c.id,
+        school: { name: db.school.name, nameAr: db.school.nameAr },
+        student: { fullName: student?.fullName ?? '', studentNo: student?.studentNumber ?? '' },
+        term: c.term[locale],
+        year: c.year,
+        class: c.className,
+        version: c.version,
+        subjects: c.subjects.map(s => ({
+          name: find.subject(s.code)?.name ?? s.code,
+          code: s.code,
+          teacher: s.teacher,
+          mark: s.mark,
+          classAverage: s.classAverage,
+          comment: s.comment,
+        })),
+        generalAverage: c.generalAverage,
+        mention: c.mention,
+        attendance: c.attendance[locale],
+        conduct: c.conduct,
+        effort: c.effort,
+        homeroom: c.homeroom,
+        coordinator: c.coordinator,
+        coordinatorApproved: c.coordinatorApproved,
+      };
+      if (!hideRank(user)) {
+        body.rank = c.rank;
+        body.classSize = c.classSize;
+      }
+      if (isParent(user)) {
+        body.acknowledged = !!c.acknowledgedBy;
+      }
+      return { body };
+    }),
+  );
+
+  registerMockHandler(endpoints.reportCards.pdf, req =>
+    withCaller<ReportCardPdf>(req, user => {
+      const found = openCard(user, String(req.path.reportCardId ?? ''));
+      if (!found.ok) {
+        return found.error;
+      }
+      const c = found.card;
+      const attempts = (db.reportCardPdfAttempts[c.id] ?? 0) + 1;
+      db.reportCardPdfAttempts[c.id] = attempts;
+      if (SLOW_PDF_CARDS.includes(c.id) && attempts === 1) {
+        return problem(503, 'RENDER_TIMEOUT', 'Rendering the PDF timed out, try again');
+      }
+      const variant = hideRank(user) ? 'norank' : 'rank';
+      const studentNo = find.student(c.studentId)?.studentNumber ?? c.studentId;
+      const expiresAt = new Date(mockClock.now().getTime() + PDF_LINK_TTL_MS).toISOString();
+      return {
+        body: {
+          url: `https://files.alarz.edu.lb/report-cards/${c.id}_v${c.version}_${variant}.pdf?sig=mock&exp=600`,
+          expiresAt,
+          name: `${studentNo.replace('-S-', 'S-')} ${c.className.split(' ')[0]} T${c.term.en[0]}.pdf`,
+          contentType: 'application/pdf',
+          sizeBytes: 184000,
+        },
+      };
+    }),
+  );
+}
+
+/** Server labels of the current term, e.g. "1st term 2026–2027". */
+const REPORT_TERM_LABEL: Record<'en' | 'fr' | 'ar', string[]> = {
+  en: ['1st term', '2nd term', '3rd term'],
+  fr: ['1er trimestre', '2e trimestre', '3e trimestre'],
+  ar: ['الفصل الأول', 'الفصل الثاني', 'الفصل الثالث'],
+};

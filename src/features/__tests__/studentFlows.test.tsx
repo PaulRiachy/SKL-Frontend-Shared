@@ -1,4 +1,4 @@
-// C13 + C14 + C15 flows on the mock backend, through the real AppRoot (as shell.test.tsx): sign-in validation and
+// C13 + C14 + C15 + C16 + C17 flows on the mock backend, through the real AppRoot (as shell.test.tsx): sign-in validation and
 // errors, the forgot / reset sheet, Home tiles and cards opening their drawer keys, and a notification tap
 // marking the row read and opening its target. Device behaviour (gestures, RTL) is covered by Detox.
 import React from 'react';
@@ -21,6 +21,10 @@ import { HomeworkScreen } from '../homework/screens/HomeworkScreen';
 import { StudentHomeScreen } from '../home/screens/StudentHomeScreen';
 import { NotificationsScreen } from '../notifications/screens/NotificationsScreen';
 import { TimetableScreen } from '../timetable/screens/TimetableScreen';
+import { GradesScreen } from '../grades/screens/GradesScreen';
+import { REPORT_CARD_ROUTE, ReportCardsScreen } from '../reportCards/screens/ReportCardsScreen';
+import { ReportCardScreen } from '../reportCards/screens/ReportCardScreen';
+import { clearReminders, scheduledReleaseReminders } from '../../services/localReminders';
 
 jest.mock('@gorhom/bottom-sheet', () => ({
   ...require('@gorhom/bottom-sheet/mock'),
@@ -57,7 +61,8 @@ const Drawer = createRoleDrawer({
     notifications: NotificationsScreen,
     timetable: TimetableScreen,
     calendar: CalendarScreen,
-    grades: createPlaceholderScreen('grades'),
+    grades: GradesScreen,
+    reportCards: { root: ReportCardsScreen, details: { [REPORT_CARD_ROUTE]: ReportCardScreen } },
     homework: HomeworkScreen,
     agenda: AgendaScreen,
     materials: createPlaceholderScreen('materials'),
@@ -211,7 +216,7 @@ describe('#05 notifications', () => {
     await openFeed();
     expect(has('notifications.row.ntf-1.unread')).toBe(true);
     await press('notifications.row.ntf-1');
-    await waitFor(() => expect(has('grades.placeholder')).toBe(true));
+    await waitFor(() => expect(has('grades.header')).toBe(true));
     await waitFor(() => expect(db.notifications.find(n => n.id === 'ntf-1')!.read).toBe(true));
     expect(db.studentBadges['u-1041'].notifications).toBe(1);
   });
@@ -510,5 +515,92 @@ describe('#12 homework / #13 sheet', () => {
     await waitFor(() => expect(has('home.hero.kpi.1')).toBe(true), 5000);
     await pressKpi('home.hero.kpi.1');
     await waitFor(() => expect(has('homework.empty')).toBe(true), 5000);
+  });
+});
+
+describe('#14 grades / #15 subject marks', () => {
+  async function openGrades() {
+    await signInAsStudent();
+    await waitFor(() => expect(has('drawer.item.grades')).toBe(true), 5000);
+    await press('drawer.item.grades');
+    await waitFor(() => expect(has('grades.ring')).toBe(true), 5000);
+  }
+
+  it('hero without rank (setting off), the trend chart and the subjects', async () => {
+    await openGrades();
+    expect(textsOf('grades.ring')).toEqual(expect.arrayContaining(['15.6', 'General average', 'Very good', '8 subjects']));
+    expect(has('grades.ring.rank')).toBe(false);
+    expect(textsOf('grades.chart')).toEqual(expect.arrayContaining(['EB8 T1', '13.6', 'This term', '+0.9 since last term']));
+    expect(textsOf('grades.subject.sub-m')).toEqual(expect.arrayContaining(['Mathematics', '3 marks', '17.9', 'Excellent']));
+    expect(textsOf('grades.subject.sub-pe')).toContain('Not counted');
+  });
+
+  it('a subject opens its published marks; the draft exam is not there', async () => {
+    await openGrades();
+    await press('grades.subject.sub-m');
+    await waitFor(() => expect(has('subjectSheet.list')).toBe(true), 5000);
+    expect(textsOf('subjectSheet.count')).toContain('3 graded assessments');
+    expect(has('subjectSheet.item.asm-94')).toBe(true);
+    expect(has('subjectSheet.item.asm-99')).toBe(false);
+    expect(textsOf('subjectSheet.item.asm-71')).toEqual(expect.arrayContaining(['35/40', '17.5/20']));
+  });
+
+  it('empty scenario shows the grades empty state', async () => {
+    await signInAsStudent();
+    await waitFor(() => expect(has('drawer.item.grades')).toBe(true), 5000);
+    setMockScenario('empty');
+    await press('drawer.item.grades');
+    await waitFor(() => expect(has('grades.empty')).toBe(true), 5000);
+  });
+});
+
+describe('#16 report cards / #17 report card', () => {
+  jest.setTimeout(20_000);
+  beforeEach(() => clearReminders());
+
+  async function openReportCards() {
+    await signInAsStudent();
+    await waitFor(() => expect(has('drawer.item.reportCards')).toBe(true), 5000);
+    await press('drawer.item.reportCards');
+    await waitFor(() => expect(has('reportCards.list')).toBe(true), 5000);
+  }
+
+  it('the current term is locked with a countdown; Notify me sets a local reminder', async () => {
+    await openReportCards();
+    expect(textsOf('reportCards.locked.days')).toContain('25'); // 16 Nov → 11 Dec
+    await press('reportCards.locked.notify');
+    await waitFor(() => expect(scheduledReleaseReminders()).toEqual([expect.objectContaining({ date: '2026-12-11' })]));
+    await waitFor(() => expect(textsOf('reportCards.locked.notify')).toContain('Reminder set'));
+  });
+
+  it('a released card opens the snapshot and Download PDF opens the signed link', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await openReportCards();
+    expect(textsOf('reportCards.item.rc-1041-eb8-t3')).toEqual(expect.arrayContaining(['14.7/20', 'Very good']));
+    await press('reportCards.item.rc-1041-eb8-t3');
+    await waitFor(() => expect(has('reportCard.subjects')).toBe(true), 5000);
+    expect(textsOf('reportCard.subject.Ar')).toEqual(expect.arrayContaining(['Arabic', '13.8', '13.0', 'تحسّن ملحوظ في التعبير.']));
+    expect(has('reportCard.ring.rank')).toBe(false);
+    expect(textsOf('reportCard.coordinator')).toContain('Mrs. Nada Frem');
+    await press('reportCard.pdf');
+    await waitFor(() => expect(open).toHaveBeenCalledWith(expect.stringContaining('rc-1041-eb8-t3_v1_norank.pdf')));
+  });
+
+  it('a PDF that times out once (503) is retried and opens', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await openReportCards();
+    await press('reportCards.item.rc-1041-eb8-t1');
+    await waitFor(() => expect(has('reportCard.pdf')).toBe(true), 5000);
+    await press('reportCard.pdf');
+    await waitFor(() => expect(open).toHaveBeenCalledWith(expect.stringContaining('rc-1041-eb8-t1_v1_norank.pdf')), 5000);
+    expect(db.reportCardPdfAttempts['rc-1041-eb8-t1']).toBe(2);
+  });
+
+  it('empty scenario shows the report cards empty state', async () => {
+    await signInAsStudent();
+    await waitFor(() => expect(has('drawer.item.reportCards')).toBe(true), 5000);
+    setMockScenario('empty');
+    await press('drawer.item.reportCards');
+    await waitFor(() => expect(has('reportCards.empty')).toBe(true), 5000);
   });
 });

@@ -251,4 +251,15 @@ export const layout = {
   signatureHeight: 92,
   /** Bullet dot of notes and exam rules (prototype `.rules li::before` 6 px). */
   bullet: 6,
+  /** C35 ScoreRing (prototype `.donut`, 96 × 96, ring 10): `small` is the report-card summary. */
+  scoreRing: { size: 96, small: 72, stroke: 10 },
+  /** C36 BarChart (prototype progress card 104 tall). Bars capped at 24 (dataviz), 4-px rounded data end,
+   *  smallest visible bar 8 %, value scale from 10 to 20 (the pass mark up). */
+  barChart: { plotHeight: 104, barMaxWidth: 24, barRadius: 4, minBarPct: 0.08, scaleMin: 10, scaleMax: 20 },
+  /** C37 / C46 ProgressBar track (prototype `.progress` 6 tall, fully rounded). */
+  progressBar: 6,
+  /** C46 LockedCountdownCard padlock box (prototype 44). */
+  lockBox: 44,
+  /** Number columns of the report card (mark, class average) and grade rows (min width). */
+  numColumn: 52,
 } as const;

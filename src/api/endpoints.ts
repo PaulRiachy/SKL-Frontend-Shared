@@ -47,6 +47,8 @@ import type {
   StudentHomeworkList,
   StudentHomeworkQuery,
 } from './types/homework';
+import type { GradesQuery, StudentGrades, SubjectGrades } from './types/grades';
+import type { ReportCard, ReportCardList, ReportCardPdf } from './types/reportCards';
 
 export const endpoints = defineRegistry({
   // §6a
@@ -167,10 +169,10 @@ export const endpoints = defineRegistry({
 
   // §6i
   grades: {
-    // #39 SPT · TODO types: C17
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/grades?termId=', live: false }),
-    // #40 SPT · TODO types: C17
-    subject: def()({ method: 'GET', path: '/students/{studentId}/grades/{subjectId}?termId=', live: false }),
+    // #39 SPT
+    forStudent: def<NoBody, StudentGrades, GradesQuery>()({ method: 'GET', path: '/students/{studentId}/grades?termId=', live: false }),
+    // #40 SPT
+    subject: def<NoBody, SubjectGrades, GradesQuery>()({ method: 'GET', path: '/students/{studentId}/grades/{subjectId}?termId=', live: false }),
   },
 
   // §6i
@@ -195,12 +197,12 @@ export const endpoints = defineRegistry({
 
   // §6j
   reportCards: {
-    // #49 SP · TODO types: C17
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/report-cards', live: false }),
-    // #50 SPT CHANGED · TODO types: C17
-    detail: def()({ method: 'GET', path: '/report-cards/{reportCardId}', live: false }),
-    // #51 SPT CHANGED · TODO types: C17
-    pdf: def()({ method: 'GET', path: '/report-cards/{reportCardId}/pdf', live: false }),
+    // #49 SP
+    forStudent: def<NoBody, ReportCardList>()({ method: 'GET', path: '/students/{studentId}/report-cards', live: false }),
+    // #50 SPT CHANGED (S/P snapshot typed; the teacher bulletin is C32)
+    detail: def<NoBody, ReportCard>()({ method: 'GET', path: '/report-cards/{reportCardId}', live: false }),
+    // #51 SPT CHANGED
+    pdf: def<NoBody, ReportCardPdf>()({ method: 'GET', path: '/report-cards/{reportCardId}/pdf', live: false }),
     // #52 P · TODO types: C25
     acknowledge: def()({ method: 'POST', path: '/report-cards/{reportCardId}/acknowledge', live: false }),
     // #53 T · TODO types: C32

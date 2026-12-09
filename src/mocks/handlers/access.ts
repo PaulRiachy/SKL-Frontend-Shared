@@ -35,6 +35,11 @@ export function accessStudentOrTeacher(user: SeedUser, studentId: string | undef
   return teaches && student ? { ok: true, student } : own;
 }
 
+/** Rank and class size are left out for students (not parents/teachers) when the CMS setting is off (spec #39, #49, #50). */
+export function rankHiddenFor(user: SeedUser): boolean {
+  return user.roles.includes('student') && !user.roles.includes('parent') && !db.school.rankVisibleToStudents;
+}
+
 const LOCALES: readonly Locale[] = ['en', 'fr', 'ar'];
 
 /** From `locale` (query) or Accept-Language ("fr", "fr-LB", "ar;q=0.9"), default en. */

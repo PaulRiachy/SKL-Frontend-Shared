@@ -168,7 +168,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Components:** HomeworkCard (C52), FeedbackBlock (C53), AttachmentDropzone (C19, image/PDF ≤10 MB, compressed to about 2 MB).
 - **Notes:** one hand-in only, no replacing. Late work is accepted. Show the redo reason when the homework is returned.
 
-### C17: Grades and report cards `[ ]`
+### C17: Grades and report cards `[x]`
 - **Screens:** #14 Grades, #15 Subject marks (sheet), #16 Report cards, #17 Report card (with PDF).
 - **Endpoints:** grades and grades-by-subject (§6i). Report-card list, get and pdf (§6j; 403 REPORT_CARD_LOCKED, 503 retry).
 - **Components:** ScoreRing (C35, rank hidden when it's omitted), BarChart (C36), ProgressRow (C37), ReportCardRow (C54), LockedCountdownCard (C46, "Notify me" is a local notification).

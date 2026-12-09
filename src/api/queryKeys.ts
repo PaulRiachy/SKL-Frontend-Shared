@@ -92,6 +92,20 @@ export const qk = {
     detail: (homeworkId: string, studentId?: string) =>
       keyFor(endpoints.homework.detail, { path: { homeworkId }, query: { studentId } }),
   },
+  grades: {
+    ...roots.grades,
+    /** One student's term (termId omitted = the active term). */
+    forStudent: (studentId: string, termId?: string) =>
+      keyFor(endpoints.grades.forStudent, { path: { studentId }, query: { termId } }),
+    /** One subject's published assessments. */
+    subject: (studentId: string, subjectId: string, termId?: string) =>
+      keyFor(endpoints.grades.subject, { path: { studentId, subjectId }, query: { termId } }),
+  },
+  reportCards: {
+    ...roots.reportCards,
+    forStudent: (studentId: string) => keyFor(endpoints.reportCards.forStudent, { path: { studentId } }),
+    detail: (reportCardId: string) => keyFor(endpoints.reportCards.detail, { path: { reportCardId } }),
+  },
   notifications: {
     ...roots.notifications,
     /** The infinite feed (pages are the query's pages, not part of the key). */
