@@ -88,11 +88,12 @@ export function registerExamsHandlers(): void {
             date: c.date,
             result: c.result,
             outOf20: c.outOf20,
-            subjectCode: c.subjectCode,
+            subjectCode: c.subjectCode ?? null,
           })),
         ),
-        rules: listOrEmpty(req, (EXAM_RULES[grade] ?? []).map(r => ({ title: r.title[locale] }))),
+        rules: listOrEmpty(req, (EXAM_RULES[grade] ?? []).map(r => ({ title: r.title[locale], description: null }))),
         official: listOrEmpty(req, (OFFICIAL_EXAMS[grade] ?? []).map(o => ({ name: o.name[locale], month: o.month }))),
+        note: null,
       };
       return { body };
     }),

@@ -36,7 +36,7 @@ export function buildDrawerModel(
   return (sidebar ?? [])
     .map(group => ({
       key: group.key,
-      label: group.label,
+      label: group.label ?? undefined,
       items: group.items
         .filter(item => item.isEnabled && knownKeys.has(item.key))
         .sort((a, b) => a.sortOrder - b.sortOrder)

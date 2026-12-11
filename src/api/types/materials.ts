@@ -10,18 +10,18 @@ export type MaterialCategory = 'lesson' | 'pastPaper' | 'summary' | 'studyResour
 /** One material. `fileId` for files, `url` for links (the #27 example omits fields a link has no use for). */
 export interface MaterialItem {
   materialId: Uuid;
-  fileId?: Uuid;
+  fileId: Uuid | null;
   title: string;
   kind: MaterialKind;
   /** The #27 example's link item omits it. */
-  category?: MaterialCategory;
+  category: MaterialCategory | null;
   /** Omitted for links in the #27 example. */
-  contentType?: string;
-  sizeBytes?: number;
-  pages?: number;
-  durationSec?: number;
+  contentType: string | null;
+  sizeBytes: number | null;
+  pages: number | null;
+  durationSec: number | null;
   /** Links only. */
-  url?: string;
+  url: string | null;
   /** Per viewer: a parent's views are separate from the student's. */
   isNew: boolean;
 }
@@ -46,7 +46,7 @@ export interface MaterialLessonGroup {
   period: number;
   subject: string;
   /** ADR-024: optional subject code for the SubjectAvatar (as in agenda/homework, ADR-021). */
-  subjectCode?: string;
+  subjectCode: string | null;
   teacher: string;
   lesson: string;
   /** The student was absent from this lesson. */
@@ -58,7 +58,7 @@ export interface MaterialLessonGroup {
 export interface MaterialSubjectGroup {
   subjectId: Uuid;
   subject: string;
-  subjectCode?: string;
+  subjectCode: string | null;
   items: MaterialItem[];
 }
 
@@ -70,12 +70,12 @@ export interface MaterialSubjectGroup {
  * - textbooks: `items`
  */
 export interface MaterialsResponse {
-  missed?: MissedLessons[];
-  availableSubjects?: AvailableSubject[];
-  groups?: MaterialLessonGroup[];
-  nextBefore?: IsoDate | null;
-  subjects?: MaterialSubjectGroup[];
-  items?: MaterialItem[];
+  missed: MissedLessons[] | null;
+  availableSubjects: AvailableSubject[] | null;
+  groups: MaterialLessonGroup[] | null;
+  nextBefore: IsoDate | null;
+  subjects: MaterialSubjectGroup[] | null;
+  items: MaterialItem[] | null;
 }
 
 export interface MaterialsQuery extends CursorQuery {

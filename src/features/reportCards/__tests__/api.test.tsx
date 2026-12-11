@@ -26,8 +26,8 @@ describe('useReportCards', () => {
       ['rc-1041-eb8-t2', 14.2, 'veryGood', 'good'],
       ['rc-1041-eb8-t1', 13.6, 'good', 'good'],
     ]);
-    expect(list.items[0].rank).toBeUndefined();
-    expect(list.items[0].acknowledged).toBeUndefined();
+    expect(list.items[0].rank).toBeNull();
+    expect(list.items[0].acknowledged).toBeNull();
   });
 
   it('parent: rank and acknowledgement', async () => {
@@ -77,7 +77,7 @@ describe('useReportCard', () => {
       coordinator: 'Mrs. Nada Frem',
       coordinatorApproved: true,
     });
-    expect(rc.rank).toBeUndefined();
+    expect(rc.rank).toBeNull();
     expect(rc.subjects[0]).toEqual({
       name: 'Mathematics',
       code: 'M',

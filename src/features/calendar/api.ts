@@ -7,12 +7,12 @@ import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 import { addMonths, monthRange, type MonthKey } from './month';
 
-function monthQuery(studentId: string | undefined, month: MonthKey) {
+function monthQuery(studentId: string | null | undefined, month: MonthKey) {
   const { from, to } = monthRange(month);
   return {
-    queryKey: qk.calendar.range(studentId, from, to),
+    queryKey: qk.calendar.range(studentId ?? undefined, from, to),
     queryFn: ({ signal }: { signal: AbortSignal }) =>
-      api.call(endpoints.calendar.range, { query: { from, to, studentId }, signal }),
+      api.call(endpoints.calendar.range, { query: { from, to, studentId: studentId ?? undefined }, signal }),
   };
 }
 
@@ -21,7 +21,7 @@ function monthQuery(studentId: string | undefined, month: MonthKey) {
  * teachers `undefined` with `{ asTeacher: true }`.
  */
 export function useCalendarMonth(
-  studentId: string | undefined,
+  studentId: string | null | undefined,
   month: MonthKey,
   opts: { asTeacher?: boolean; allChildren?: boolean } = {},
 ) {

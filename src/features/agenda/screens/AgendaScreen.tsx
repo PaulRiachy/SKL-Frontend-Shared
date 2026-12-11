@@ -47,7 +47,7 @@ function hasEntries(day: AgendaDay): boolean {
 
 function DaySignature({ day }: { day: AgendaDay }) {
   const image = useSignatureImage(day.signature?.imageFileId);
-  return <AgendaSignature status={day.status} signature={day.signature} imageUri={image.data?.url} testID="agenda.signature" />;
+  return <AgendaSignature status={day.status} signature={day.signature ?? undefined} imageUri={image.data?.url} testID="agenda.signature" />;
 }
 
 export function AgendaScreen() {

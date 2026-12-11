@@ -49,8 +49,8 @@ export function GradesScreen() {
                 testID="grades.ring"
                 value={g.generalAverage}
                 mention={g.mention}
-                rank={g.rank}
-                classSize={g.classSize}
+                rank={g.rank ?? undefined}
+                classSize={g.classSize ?? undefined}
                 chips={
                   <StatusBadge
                     label={t('grades.subjectsCount', { count: g.subjects.length })}
@@ -86,7 +86,7 @@ export function GradesScreen() {
                     value={s.average}
                     mention={s.mention}
                     accessibilityHint={t('grades.openSubjectHint')}
-                    onPress={() => setSheet({ subjectId: s.subjectId, name: s.name, code: s.code })}
+                    onPress={() => setSheet({ subjectId: s.subjectId, name: s.name, code: s.code ?? undefined })}
                   />
                 </View>
               ))}
@@ -104,7 +104,7 @@ export function GradesScreen() {
           </View>
         )}
       </Screen>
-      <SubjectMarksSheet target={sheet} studentId={studentId} onClose={() => setSheet(null)} />
+      <SubjectMarksSheet target={sheet} studentId={studentId ?? undefined} onClose={() => setSheet(null)} />
     </>
   );
 }
@@ -113,7 +113,7 @@ function metaOf(s: GradeSubject, t: TFunction): string | undefined {
   if (s.coefficient === 0) {
     return t('grades.notCounted');
   }
-  return s.marks === undefined ? undefined : t('grades.marksCount', { count: s.marks });
+  return s.marks == null ? undefined : t('grades.marksCount', { count: s.marks });
 }
 
 const styles = StyleSheet.create({

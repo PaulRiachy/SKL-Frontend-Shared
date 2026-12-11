@@ -4,7 +4,7 @@
 feature code changes. Built in C06 (core) and C07 (mock foundation). Each module card adds its own endpoints.
 
 Source of truth for every endpoint: **Combined Specification v2.0 §6a–6t** (112 endpoints), extracted to
-`docs/reference/spec-<module>.md` in C02. Base URL: `https://api.alarz.edu.lb/api/v1`. Paths in the registry are relative to `/api/v1`.
+`docs/reference/spec-<module>.md` in C02. Base URL: the gateway root, with no `/api` and no `/v1` (ADR-026). Registry paths are the spec paths minus `/api/v1` (`/auth/login`); the gateway adds `/api` (→ `/api/auth/login`).
 
 ## 1. The registry: `src/api/endpoints.ts`
 This file is the one place endpoints live. All 112 are registered (C06), all `live: false`.
@@ -74,8 +74,8 @@ Screens use the hooks. **Screens never import `api`, transports or fetch.**
 | `hybrid` | entries with `live: true` → http, the rest → mock |
 
 `API_BASE_URL` values:
-- Emulator: `http://10.0.2.2:5000/api/v1`.
-- Phone: `http://localhost:5000/api/v1` together with `adb reverse tcp:5000 tcp:5000`, or the PC's LAN IP.
+- Emulator: `http://10.0.2.2:5000`.
+- Phone: `http://localhost:5000` together with `adb reverse tcp:5000 tcp:5000`, or the PC's LAN IP.
 - Later: the deployed URL.
 
 **Pipeline** (`client.ts`, ADR-011): `api.call → withAuth (session.ts) → transport (mock | http) → parse → AppError`.
@@ -142,7 +142,7 @@ An entry with no handler answers 501 NOT_MOCKED. **Nothing under `src/mocks/` ma
 Other mock error codes: 401 `INVALID_CREDENTIALS` and 403 `NO_ROLE` (login), 401 `REFRESH_TOKEN_REUSED` / `INVALID_REFRESH_TOKEN`, 400 `WRONG_PASSWORD` (change-password), 422 `PASSWORD_POLICY` (new password under 8 characters), 400 `INVALID_RESET_TOKEN` (the reset token `bad`).
 
 **Rules for handlers:**
-- Return **exactly the spec shape for the caller's role.** For example, students never receive `rank`/`classSize` when `rankVisibleToStudents` is off, and fields the caller may not see are **omitted, not null**.
+- Return **exactly the spec shape for the caller's role.** For example, students never receive `rank`/`classSize` when `rankVisibleToStudents` is off, and fields the caller may not see, or that have no value, are **present and `null`, never omitted** (ADR-027).
 - Enforce the spec's business rules and errors:
   - 409 `ALREADY_SUBMITTED` on a second hand-in
   - 403 `NOT_LINKED` for another family's student

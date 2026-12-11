@@ -24,7 +24,7 @@ export type NotificationType =
 /** Where a tap leads: `screen` is a spec screen name (e.g. "Grades"), mapped by linking.routeForTarget. */
 export interface NotificationTarget {
   screen: string;
-  params?: Record<string, string>;
+  params: Record<string, string> | null;
 }
 
 export interface NotificationItem {
@@ -33,8 +33,8 @@ export interface NotificationItem {
   title: string;
   text: string;
   /** Parents: the child it is about (switch child before opening). */
-  studentId?: Uuid;
-  studentFirstName?: string;
+  studentId: Uuid | null;
+  studentFirstName: string | null;
   target: NotificationTarget;
   read: boolean;
   at: IsoInstant;

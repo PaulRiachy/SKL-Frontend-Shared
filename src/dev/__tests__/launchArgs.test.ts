@@ -13,7 +13,7 @@ import { applyLaunchArgs, launchArgsReady, readLaunchArgs, resetLaunchArgsForTes
 const setArgs = (LaunchArgs as unknown as { __setArgs: (a: Record<string, unknown>) => void }).__setArgs;
 const keychain = Keychain as unknown as typeof Keychain & { __reset: () => void };
 const config = Config as unknown as Record<string, string | undefined>;
-const user: SessionUser = { id: 'u-1041', fullName: 'Omar Haddad', roles: ['student'], studentId: 'stu-1041', children: [] };
+const user: SessionUser = { id: 'u-1041', fullName: 'Omar Haddad', roles: ['student'], studentId: 'stu-1041', children: [], homeroomClassId: null };
 
 beforeEach(() => {
   setArgs({});

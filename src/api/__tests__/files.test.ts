@@ -99,6 +99,7 @@ describe('signed links', () => {
     contentType: 'image/jpeg',
     name: 'f.jpg',
     sizeBytes: 1,
+    captionsUrl: null,
   });
 
   function serve(expiries: string[]) {

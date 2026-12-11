@@ -64,6 +64,13 @@ describe('useStudentHomework', () => {
       dueAt: '2026-11-10T05:40:00Z',
       status: 'missing',
       reminderSentAt: '2026-11-11T15:00:00Z',
+      submittedAt: null,
+      late: null,
+      score: null,
+      maxScore: null,
+      feedback: null,
+      feedbackBy: null,
+      redo: null,
     });
     expect(list.items.find(i => i.homeworkId === 'hw-368')).toMatchObject({
       late: true,

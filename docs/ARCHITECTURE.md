@@ -3,7 +3,7 @@
 > Read the section your task touches. The decisions behind this design are in `DECISIONS.md`.
 
 ## 1. Product shape
-- Three React Native CLI apps: **Student**, **Parent** and **Teacher**. They share one backend (`/api/v1`, ASP.NET Core + PostgreSQL, DDD).
+- Three React Native CLI apps: **Student**, **Parent** and **Teacher**. They share one backend (behind a gateway; the apps call `/auth/login`, the gateway adds `/api`, no versioning, ADR-026; ASP.NET Core + PostgreSQL, DDD).
 - The specs describe *one* app with three role navigators. We ship **three apps, one role each** (ADR-001):
   - Each app's login accepts only users whose `roles[]` contains the app's role. Anyone else gets a friendly error.
   - Screen #03 "Switch workspace" is dropped. There is no in-app role switching.

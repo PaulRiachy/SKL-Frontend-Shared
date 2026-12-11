@@ -15,14 +15,14 @@ export interface AgendaPeriod {
   period: number;
   subject: string;
   /** ADR-021 (our addition): the CMS subject code for the chip. */
-  subjectCode?: string;
+  subjectCode: string | null;
   teacher: string;
-  topic?: string;
-  lessonId?: Uuid;
+  topic: string | null;
+  lessonId: Uuid | null;
   /** Number of class materials on this lesson. */
-  materials?: number;
+  materials: number | null;
   /** Today only: the period has not ended yet (shown as a "Later today" chip). */
-  laterToday?: boolean;
+  laterToday: boolean | null;
 }
 
 export type AgendaHomeworkStatus = 'todo' | 'missing' | 'submitted' | 'marked';
@@ -34,11 +34,11 @@ export interface AgendaHomework {
   due: IsoDate;
   status: AgendaHomeworkStatus;
   /** Handed in after the due time (spec #30 `late`). */
-  late?: boolean;
+  late: boolean | null;
   /** ADR-021 (our addition). */
-  subject?: string;
+  subject: string | null;
   /** ADR-021 (our addition). */
-  subjectCode?: string;
+  subjectCode: string | null;
 }
 
 export type AgendaRemarkType = 'positive' | 'concern';
@@ -55,7 +55,7 @@ export interface AgendaSignature {
   /** Open with GET /files/{fileId}. */
   imageFileId: Uuid;
   /** Parents only. */
-  note?: string;
+  note: string | null;
 }
 
 export interface AgendaDay {
@@ -66,7 +66,7 @@ export interface AgendaDay {
   homeworkDue: AgendaHomework[];
   notes: string[];
   remarks: AgendaRemark[];
-  signature?: AgendaSignature;
+  signature: AgendaSignature | null;
 }
 
 export interface AgendaWeek {

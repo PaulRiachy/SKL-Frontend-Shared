@@ -17,7 +17,7 @@ export interface AnnouncementAttachment {
   fileId: Uuid;
   name: string;
   /** ADR-025: our addition. Without it the viewer kind comes from the file extension. */
-  contentType?: string;
+  contentType: string | null;
 }
 
 export interface AnnouncementBadge {
@@ -36,15 +36,15 @@ export interface Announcement {
   by: AnnouncementAuthor;
   scope: AnnouncementScope;
   /** "EB9 B", "Whole school". */
-  audienceLabel?: string;
+  audienceLabel: string | null;
   /** Server label ("School", "Weather"). */
-  tag?: string | null;
-  badge?: AnnouncementBadge | null;
+  tag: string | null;
+  badge: AnnouncementBadge | null;
   isHighlighted: boolean;
   title: string;
   body: string;
   attachments: AnnouncementAttachment[];
-  cta?: AnnouncementCta | null;
+  cta: AnnouncementCta | null;
   status: AnnouncementStatus;
   at: IsoInstant;
 }

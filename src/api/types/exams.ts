@@ -21,7 +21,7 @@ export interface ExamItem {
   examSessionItemId: Uuid;
   subject: string;
   /** ADR-021 (our addition). */
-  subjectCode?: string;
+  subjectCode: string | null;
   date: IsoDate;
   start: IsoTime;
   end: IsoTime;
@@ -37,12 +37,12 @@ export interface CompletedExam {
   result: string;
   outOf20: number;
   /** ADR-021 (our addition). */
-  subjectCode?: string;
+  subjectCode: string | null;
 }
 
 export interface ExamRule {
   title: string;
-  description?: string;
+  description: string | null;
 }
 
 export interface OfficialExam {
@@ -60,7 +60,7 @@ export interface StudentExamTimetable {
   completed: CompletedExam[];
   rules: ExamRule[];
   official: OfficialExam[];
-  note?: string;
+  note: string | null;
 }
 
 export interface TeacherExamItem {

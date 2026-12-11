@@ -36,7 +36,7 @@ export function registerAttendanceHandlers(): void {
             late: 0,
             absent: 0,
             excused: 0,
-            ...(asParent ? { pendingAlerts: [] } : {}),
+            pendingAlerts: asParent ? [] : null,
             days: [],
           },
         };
@@ -49,7 +49,7 @@ export function registerAttendanceHandlers(): void {
           late: term.late,
           absent: term.absent,
           excused: term.excused,
-          ...(asParent ? { pendingAlerts: listOrEmpty(req, term.pendingAlerts) } : {}),
+          pendingAlerts: asParent ? listOrEmpty(req, term.pendingAlerts) : null,
           days: listOrEmpty(req, term.days),
         },
       };

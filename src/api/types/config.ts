@@ -42,7 +42,7 @@ export interface CmsNavItem {
   label: string;
   sortOrder: number;
   isEnabled: boolean;
-  badgeKey?: BadgeKey;
+  badgeKey: BadgeKey | null;
 }
 
 export interface QuickAccessConfig {
@@ -55,7 +55,7 @@ export interface QuickAccessConfig {
 export interface SidebarGroup {
   key: string;
   /** Group heading; the first group (Home) has none. */
-  label?: string;
+  label: string | null;
   items: CmsNavItem[];
 }
 
@@ -126,7 +126,7 @@ export interface Profile {
   roles: Role[];
   schoolName: string;
   /** Parents only (omitted for other roles). */
-  children?: ProfileChild[];
+  children: ProfileChild[] | null;
 }
 
 /** Phone only (E.164). Sending fullName or email gets 403 FIELD_MANAGED_BY_SCHOOL. */

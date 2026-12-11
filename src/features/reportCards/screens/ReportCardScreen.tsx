@@ -201,7 +201,7 @@ function Body({ rc }: { rc: ReportCard }) {
 
       {/* Summary */}
       <Card testID="reportCard.summary">
-        <ScoreRing testID="reportCard.ring" size="S" value={rc.generalAverage} mention={rc.mention} rank={rc.rank} classSize={rc.classSize} />
+        <ScoreRing testID="reportCard.ring" size="S" value={rc.generalAverage} mention={rc.mention} rank={rc.rank ?? undefined} classSize={rc.classSize ?? undefined} />
       </Card>
       <KeyValueCard
         testID="reportCard.facts"

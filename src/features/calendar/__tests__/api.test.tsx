@@ -33,6 +33,11 @@ describe('useCalendarMonth', () => {
       type: 'deadline',
       title: "Maths — Thales' theorem worksheet due",
       homeworkId: 'hw-412',
+      start: null,
+      end: null,
+      bookingId: null,
+      studentId: null,
+      studentFirstName: null,
     });
     expect(items.find(i => i.type === 'meeting')).toMatchObject({ start: '15:00' });
     expect(items.some(i => i.type === 'feeDue' || i.type === 'meetingBooked')).toBe(false);
@@ -58,7 +63,7 @@ describe('useCalendarMonth', () => {
       studentId: 'stu-1041',
       studentFirstName: 'Omar',
     });
-    expect(items.find(i => i.type === 'holiday')).not.toHaveProperty('studentFirstName');
+    expect(items.find(i => i.type === 'holiday')).toHaveProperty('studentFirstName', null);
     expect(items.find(i => i.type === 'feeDue')).toMatchObject({ date: '2026-11-30', title: 'School bus — 1st term' });
   });
 
@@ -68,7 +73,7 @@ describe('useCalendarMonth', () => {
     const items = h.current().data!.items;
     expect(new Set(items.map(i => i.studentFirstName).filter(Boolean))).toEqual(new Set(['Omar', 'Maya']));
     expect(items.filter(i => i.title === 'Independence Day 🇱🇧')).toEqual([
-      { date: '2026-11-22', type: 'holiday', title: 'Independence Day 🇱🇧' },
+      { date: '2026-11-22', type: 'holiday', title: 'Independence Day 🇱🇧', start: null, end: null, homeworkId: null, bookingId: null, studentId: null, studentFirstName: null },
     ]);
     expect(items.filter(i => i.type === 'deadline').every(i => !!i.studentId)).toBe(true);
     expect(items.find(i => i.studentFirstName === 'Maya' && i.type === 'deadline')).toMatchObject({ homeworkId: 'hw-503' });

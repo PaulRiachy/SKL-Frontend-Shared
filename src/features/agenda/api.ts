@@ -19,7 +19,7 @@ function weekQuery(studentId: string, weekOf: string) {
 
 /** Any day of the week (normalised to its Monday, one cache entry per week). Students pass their own
  *  studentId, parents a child's. */
-export function useAgendaWeek(studentId: string | undefined, day: string) {
+export function useAgendaWeek(studentId: string | null | undefined, day: string) {
   const client = useQueryClient();
   const weekOf = day ? weekContaining(day).start : day;
   const enabled = !!studentId && !!weekOf;

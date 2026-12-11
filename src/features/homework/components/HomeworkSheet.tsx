@@ -146,7 +146,7 @@ function SheetBody({
   const busy = handIn.isPending;
   const sub = d.submission;
   const badge = homeworkStatusBadge(
-    { status: d.status, late: sub?.late, score: d.mark ?? undefined, maxScore: d.maxScore, dueAt: d.dueAt },
+    { status: d.status, late: sub?.late ?? null, score: d.mark ?? null, maxScore: d.maxScore, dueAt: d.dueAt },
     today,
     language,
     t,
@@ -205,7 +205,7 @@ function SheetBody({
   return (
     <View style={{ gap: theme.space[4] }}>
       <View style={[styles.row, { gap: theme.space[3] }]}>
-        <SubjectAvatar code={d.subjectCode ?? (d.subject ?? '').slice(0, 2)} size={48} accessibilityLabel={d.subject} />
+        <SubjectAvatar code={d.subjectCode ?? (d.subject ?? '').slice(0, 2)} size={48} accessibilityLabel={d.subject ?? undefined} />
         <Text variant="bodySmall" color="textMuted" style={styles.grow}>
           {[d.subject, d.teacher].filter(Boolean).join(' · ')}
         </Text>

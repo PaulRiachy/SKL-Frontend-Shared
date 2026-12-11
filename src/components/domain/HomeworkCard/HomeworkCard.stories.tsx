@@ -1,15 +1,23 @@
 // Blueprint C52 HomeworkCard: to do, due soon, missing (with reminder), returned for redo, submitted late, marked.
 import type { Meta, StoryObj } from '@storybook/react-native';
-import { HomeworkCard } from './HomeworkCard';
+import { HomeworkCard, type HomeworkCardItem } from './HomeworkCard';
 
-const base = {
+const base: HomeworkCardItem = {
   homeworkId: 'hw-418',
   title: 'Factorisation problems',
   subject: 'Mathematics',
   subjectCode: 'M',
   teacher: 'Ms. Khoury',
   dueAt: '2026-11-23T05:40:00Z',
-  status: 'todo' as const,
+  status: 'todo',
+  submittedAt: null,
+  late: null,
+  score: null,
+  maxScore: null,
+  feedback: null,
+  feedbackBy: null,
+  reminderSentAt: null,
+  redo: null,
 };
 
 const meta = {

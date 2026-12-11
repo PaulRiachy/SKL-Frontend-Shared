@@ -11,6 +11,8 @@ const concern: ConductNote = {
   by: { name: 'Ms. Salameh', role: 'teacher' },
   date: '2026-11-11',
   parentNotified: true,
+  acknowledged: null,
+  replySent: null,
 };
 
 const meta = {

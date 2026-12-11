@@ -3,11 +3,11 @@ import type { CalendarItem } from '../../../api/types/calendar';
 import { addMonths, listFor, monthGrid, monthOf, monthRange, typesByDate } from '../month';
 
 const items: CalendarItem[] = [
-  { date: '2026-11-03', type: 'event', title: 'A' },
-  { date: '2026-11-18', type: 'deadline', title: 'B' },
-  { date: '2026-11-18', type: 'meeting', title: 'C' },
-  { date: '2026-11-18', type: 'deadline', title: 'D' },
-  { date: '2026-11-26', type: 'exam', title: 'E' },
+  { date: '2026-11-03', type: 'event', title: 'A', start: null, end: null, homeworkId: null, bookingId: null, studentId: null, studentFirstName: null },
+  { date: '2026-11-18', type: 'deadline', title: 'B', start: null, end: null, homeworkId: null, bookingId: null, studentId: null, studentFirstName: null },
+  { date: '2026-11-18', type: 'meeting', title: 'C', start: null, end: null, homeworkId: null, bookingId: null, studentId: null, studentFirstName: null },
+  { date: '2026-11-18', type: 'deadline', title: 'D', start: null, end: null, homeworkId: null, bookingId: null, studentId: null, studentFirstName: null },
+  { date: '2026-11-26', type: 'exam', title: 'E', start: null, end: null, homeworkId: null, bookingId: null, studentId: null, studentFirstName: null },
 ];
 
 describe('month helpers', () => {

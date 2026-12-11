@@ -152,7 +152,7 @@ export function HomeworkScreen({ studentId: forStudent }: HomeworkScreenProps = 
       </Screen>
       <HomeworkSheet
         homeworkId={open}
-        studentId={studentId}
+        studentId={studentId ?? undefined}
         today={today}
         readOnly={role !== 'student'}
         onClose={close}

@@ -22,13 +22,13 @@ export interface GradeSubject {
   subjectId: Uuid;
   name: string;
   /** Subject code for the chip colour ("M", "Ar"…). The spec example omits it on PE. */
-  code?: string;
-  teacher?: string;
+  code: string | null;
+  teacher: string | null;
   /** Null: no published mark yet (ADR-023). */
   average: number | null;
-  mention?: Mention | null;
+  mention: Mention | null;
   /** Number of published marks. */
-  marks?: number;
+  marks: number | null;
   /** 0 = not counted in the general average (PE). */
   coefficient: number;
 }
@@ -38,8 +38,8 @@ export interface StudentGrades {
   generalAverage: number | null;
   mention: Mention | null;
   /** Omitted for students when the CMS setting is off. */
-  rank?: number;
-  classSize?: number;
+  rank: number | null;
+  classSize: number | null;
   deltaFromLastTerm: number | null;
   trend: TermAverage[];
   subjects: GradeSubject[];

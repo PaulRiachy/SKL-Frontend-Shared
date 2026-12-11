@@ -57,7 +57,7 @@ describe('useNotifications', () => {
       text: 'Mathematics · Quiz — Radicals · 18/20',
       studentId: 'stu-1041',
       studentFirstName: 'Omar',
-      target: { screen: 'Grades' },
+      target: { screen: 'Grades', params: null },
       read: false,
       at: '2026-11-16T07:21:00Z',
     });
@@ -74,7 +74,7 @@ describe('useNotifications', () => {
         type: 'school',
         title: `Old ${i}`,
         text: '…',
-        target: { screen: 'Announcements' },
+        target: { screen: 'Announcements', params: null },
         read: true,
         at: `2026-10-${String(1 + i).padStart(2, '0')}T08:00:00Z`,
       });

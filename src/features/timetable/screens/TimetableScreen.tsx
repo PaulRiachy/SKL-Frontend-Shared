@@ -168,7 +168,7 @@ function LessonRow({
   onJoin: (url: string) => void;
   onlineLabel: string;
 }) {
-  const person = lesson.teacher ?? lesson.className;
+  const person = lesson.teacher ?? lesson.className ?? undefined;
   return (
     <TimelineRow
       testID={`timetable.row.P${lesson.period}`}
@@ -177,12 +177,12 @@ function LessonRow({
       period={lesson.period}
       subject={lesson.subject}
       code={lesson.code}
-      room={lesson.online ? undefined : lesson.room}
+      room={lesson.online ? undefined : lesson.room ?? undefined}
       person={lesson.online ? [onlineLabel, person].filter(Boolean).join(' · ') : person}
       timeOutside
       now={status === 'now'}
       past={status === 'past'}
-      joinUrl={lesson.online ? lesson.joinUrl : undefined}
+      joinUrl={lesson.online ? lesson.joinUrl ?? undefined : undefined}
       onJoin={onJoin}
     />
   );

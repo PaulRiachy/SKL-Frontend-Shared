@@ -32,11 +32,11 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
     attendancePct: 97,
     attendanceToday: 'present',
     forChild: [
-      { type: 'nextExam', title: 'French exam', detail: 'Thu 26 Nov · 08:00 · Hall A', date: '2026-11-26' },
-      { type: 'agendaUnsigned', title: 'Agenda to sign', detail: 'Fri 13 Nov and Mon 16 Nov', count: 2 },
-      { type: 'missingHomework', title: 'Missing homework', detail: "History, Geography & Civics · Map exercise — Lebanon's regions", count: 1 },
-      { type: 'classMaterials', title: 'New class materials', count: 3 },
-      { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'Science museum trip · by Fri 4 Dec', count: 1 },
+      { type: 'nextExam', title: 'French exam', detail: 'Thu 26 Nov · 08:00 · Hall A', date: '2026-11-26', count: null },
+      { type: 'agendaUnsigned', title: 'Agenda to sign', detail: 'Fri 13 Nov and Mon 16 Nov', count: 2, date: null },
+      { type: 'missingHomework', title: 'Missing homework', detail: "History, Geography & Civics · Map exercise — Lebanon's regions", count: 1, date: null },
+      { type: 'classMaterials', title: 'New class materials', count: 3, detail: null, date: null },
+      { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'Science museum trip · by Fri 4 Dec', count: 1, date: null },
     ],
     recentActivity: [
       { type: 'checkIn', title: 'Checked in · 07:41', at: '2026-11-16T05:41:00Z' },
@@ -58,8 +58,8 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
     attendancePct: 97,
     attendanceToday: 'present',
     forChild: [
-      { type: 'nextExam', title: 'Mathematics exam', detail: 'Mon 30 Nov · 08:00 · Room 12', date: '2026-11-30' },
-      { type: 'meeting', title: 'Meeting with Ms. Abi Nader', detail: 'Wed 18 Nov · 15:20', date: '2026-11-18' },
+      { type: 'nextExam', title: 'Mathematics exam', detail: 'Mon 30 Nov · 08:00 · Room 12', date: '2026-11-30', count: null },
+      { type: 'meeting', title: 'Meeting with Ms. Abi Nader', detail: 'Wed 18 Nov · 15:20', date: '2026-11-18', count: null },
     ],
     recentActivity: [{ type: 'checkIn', title: 'Checked in · 07:38', at: '2026-11-16T05:38:00Z' }],
     feesSummary: { totalDue: 1160, nextDueDate: '2026-11-30' },

@@ -13,7 +13,7 @@ const item: NotificationItem = {
   text: 'Mathematics · Quiz — Radicals · 18/20',
   studentId: 'stu-1041',
   studentFirstName: 'Omar',
-  target: { screen: 'Grades' },
+  target: { screen: 'Grades', params: null },
   read: false,
   at: '2026-11-16T07:21:00Z',
 };

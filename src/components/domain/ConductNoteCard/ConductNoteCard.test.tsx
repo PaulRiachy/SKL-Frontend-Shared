@@ -14,6 +14,8 @@ const note: ConductNote = {
   by: { name: 'Ms. Salameh', role: 'teacher' },
   date: '2026-11-11',
   parentNotified: true,
+  acknowledged: null,
+  replySent: null,
 };
 
 it('shows the category, type tag, text, author line and Parent notified, read as one element', async () => {

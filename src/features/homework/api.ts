@@ -15,7 +15,7 @@ import { qk } from '../../api/queryKeys';
 import type { HandInResponse } from '../../api/types/homework';
 
 /** Students pass their own studentId, parents a child's. */
-export function useStudentHomework(studentId: string | undefined, termId?: string) {
+export function useStudentHomework(studentId: string | null | undefined, termId?: string) {
   return useQuery({
     queryKey: qk.homework.forStudent(studentId ?? '', termId),
     queryFn: ({ signal }) =>
@@ -25,11 +25,11 @@ export function useStudentHomework(studentId: string | undefined, termId?: strin
 }
 
 /** One homework (#31). Parents pass the child; students may pass their own id. */
-export function useHomeworkDetail(homeworkId: string | undefined, studentId?: string) {
+export function useHomeworkDetail(homeworkId: string | null | undefined, studentId?: string | null) {
   return useQuery({
-    queryKey: qk.homework.detail(homeworkId ?? '', studentId),
+    queryKey: qk.homework.detail(homeworkId ?? '', studentId ?? undefined),
     queryFn: ({ signal }) =>
-      api.call(endpoints.homework.detail, { path: { homeworkId: homeworkId ?? '' }, query: { studentId }, signal }),
+      api.call(endpoints.homework.detail, { path: { homeworkId: homeworkId ?? '' }, query: { studentId: studentId ?? undefined }, signal }),
     enabled: !!homeworkId,
   });
 }

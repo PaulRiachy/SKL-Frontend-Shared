@@ -24,8 +24,8 @@ function sessionUser(user: SeedUser): SessionUser {
     id: user.id,
     fullName: user.fullName,
     roles: user.roles,
-    studentId: user.studentId,
-    homeroomClassId: user.homeroomClassId,
+    studentId: user.studentId ?? null,
+    homeroomClassId: user.homeroomClassId ?? null,
     children,
   };
 }

@@ -10,9 +10,9 @@ const iso = (s: string, whole = true) => {
   const body = [...s].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\u2066-\u2069]*');
   return new RegExp(whole ? `^[\u2066-\u2069]*${body}[\u2066-\u2069]*$` : body);
 };
-const pdf: MaterialItem = { materialId: 'm1', fileId: 'f1', title: 'Class notes — radicals', kind: 'pdf', category: 'pastPaper', contentType: 'application/pdf', sizeBytes: 520000, pages: 3, isNew: true };
-const video: MaterialItem = { materialId: 'm2', fileId: 'f2', title: 'Thales explained', kind: 'video', category: 'lesson', contentType: 'video/mp4', sizeBytes: 18_000_000, durationSec: 290, isNew: false };
-const link: MaterialItem = { materialId: 'm3', title: 'CRDP interactive map', kind: 'link', url: 'https://www.crdp.org/maps', isNew: false };
+const pdf: MaterialItem = { materialId: 'm1', fileId: 'f1', title: 'Class notes — radicals', kind: 'pdf', category: 'pastPaper', contentType: 'application/pdf', sizeBytes: 520000, pages: 3, isNew: true, durationSec: null, url: null };
+const video: MaterialItem = { materialId: 'm2', fileId: 'f2', title: 'Thales explained', kind: 'video', category: 'lesson', contentType: 'video/mp4', sizeBytes: 18_000_000, durationSec: 290, isNew: false, pages: null, url: null };
+const link: MaterialItem = { materialId: 'm3', title: 'CRDP interactive map', kind: 'link', url: 'https://www.crdp.org/maps', isNew: false, fileId: null, category: null, contentType: null, sizeBytes: null, pages: null, durationSec: null };
 
 it('pdf: meta line, new dot, opens and downloads', async () => {
   const onOpen = jest.fn();

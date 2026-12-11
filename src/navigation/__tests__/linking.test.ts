@@ -11,7 +11,7 @@ describe('routeForTarget', () => {
     ['report-cards', 'reportCards'],
     ['Materials', 'materials'],
   ])('%s → %s', (screen, name) => {
-    expect(routeForTarget({ screen })).toEqual({ name });
+    expect(routeForTarget({ screen, params: null })).toEqual({ name });
   });
 
   it('keeps params', () => {
@@ -22,7 +22,7 @@ describe('routeForTarget', () => {
   });
 
   it('unknown or missing → null', () => {
-    expect(routeForTarget({ screen: 'Nowhere' })).toBeNull();
+    expect(routeForTarget({ screen: 'Nowhere', params: null })).toBeNull();
     expect(routeForTarget(undefined)).toBeNull();
   });
 });

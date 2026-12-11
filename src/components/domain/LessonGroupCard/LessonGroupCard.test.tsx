@@ -10,8 +10,8 @@ const lesson: MaterialLessonGroup = {
   lessonId: 'les-62', date: '2026-11-06', period: 2, subject: 'Mathematics', subjectCode: 'M', teacher: 'Ms. Khoury',
   lesson: 'Ch.3 Radicals — simplifying', absent: true,
   items: [
-    { materialId: 'a', fileId: 'fa', title: 'Board', kind: 'boardPhoto', isNew: true },
-    { materialId: 'b', fileId: 'fb', title: 'Notes', kind: 'pdf', isNew: true },
+    { materialId: 'a', fileId: 'fa', title: 'Board', kind: 'boardPhoto', isNew: true, category: null, contentType: null, sizeBytes: null, pages: null, durationSec: null, url: null },
+    { materialId: 'b', fileId: 'fb', title: 'Notes', kind: 'pdf', isNew: true, category: null, contentType: null, sizeBytes: null, pages: null, durationSec: null, url: null },
   ],
 };
 

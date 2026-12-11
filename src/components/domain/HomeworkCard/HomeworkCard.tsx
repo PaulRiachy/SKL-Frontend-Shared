@@ -82,7 +82,7 @@ export function homeworkStatusBadge(
     case 'submitted':
       return hw.late ? { label: t('common.homework.submittedLate'), tone: 'warning' } : { label: t('common.homework.submitted'), tone: 'neutral' };
     case 'marked':
-      if (hw.score !== undefined && hw.maxScore) {
+      if (hw.score != null && hw.maxScore) {
         return { label: formatMark(hw.score, lang, hw.maxScore), tone: toneFor20((hw.score / hw.maxScore) * 20) };
       }
       return { label: t('common.homework.marked'), tone: 'success' };
@@ -188,7 +188,7 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
         </Text>
       ) : null}
       {hw.status === 'marked' && hw.feedback ? (
-        <FeedbackBlock author={hw.feedbackBy} text={hw.feedback} numberOfLines={3} testID={`${testID}.feedback`} />
+        <FeedbackBlock author={hw.feedbackBy ?? undefined} text={hw.feedback} numberOfLines={3} testID={`${testID}.feedback`} />
       ) : null}
     </Pressable>
   );

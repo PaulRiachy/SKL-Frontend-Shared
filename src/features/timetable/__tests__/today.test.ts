@@ -9,6 +9,11 @@ const lesson = (period: number, start: string, end: string): TimetableLesson => 
   end,
   subject: `S${period}`,
   code: `S${period}`,
+  teacher: null,
+  className: null,
+  room: null,
+  online: null,
+  joinUrl: null,
 });
 
 const DAY = [lesson(1, '07:50', '08:40'), lesson(2, '08:40', '09:30'), lesson(3, '09:30', '10:20'), lesson(4, '10:40', '11:30')];

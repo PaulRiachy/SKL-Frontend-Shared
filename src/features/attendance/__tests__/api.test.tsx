@@ -20,8 +20,8 @@ describe('useAttendance', () => {
     const h = await settled(() => useAttendance('stu-1041'));
     const data = h.current().data!;
     expect(data).toMatchObject({ daysAttended: 32, schoolDays: 33, rate: 97, late: 1, absent: 0, excused: 1 });
-    expect('pendingAlerts' in data).toBe(false);
-    expect(data.days[0]).toEqual({ date: '2026-11-16', status: 'present' });
+    expect(data.pendingAlerts).toBeNull();
+    expect(data.days[0]).toEqual({ date: '2026-11-16', status: 'present', note: null });
     expect(data.days.find(d => d.status === 'late')).toEqual({ date: '2026-11-12', status: 'late', note: 'arrived 08:05' });
     expect(data.days).toHaveLength(8);
   });
@@ -48,7 +48,7 @@ describe('useAttendance', () => {
     await signInAs(DEMO_LOGINS.teacher);
     const data = await api.call(endpoints.attendance.forStudent, { path: { studentId: 'stu-1041' } });
     expect(data.rate).toBe(97);
-    expect('pendingAlerts' in data).toBe(false);
+    expect(data.pendingAlerts).toBeNull();
     await expect(api.call(endpoints.attendance.forStudent, { path: { studentId: 'stu-3188' } })).rejects.toMatchObject({ status: 403 });
   });
 

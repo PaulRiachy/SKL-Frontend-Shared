@@ -18,14 +18,14 @@ export interface AttendanceAlert {
   status: AttendanceStatus;
   period: number;
   subject: string;
-  minutesLate?: number;
+  minutesLate: number | null;
   excuseStatus: ExcuseStatus;
 }
 
 export interface AttendanceDay {
   date: IsoDate;
   status: AttendanceStatus;
-  note?: string;
+  note: string | null;
 }
 
 export interface AttendanceSummary {
@@ -37,7 +37,7 @@ export interface AttendanceSummary {
   absent: number;
   excused: number;
   /** Parents only. */
-  pendingAlerts?: AttendanceAlert[];
+  pendingAlerts: AttendanceAlert[] | null;
   /** Newest first. */
   days: AttendanceDay[];
 }

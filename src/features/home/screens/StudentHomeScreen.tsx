@@ -245,8 +245,8 @@ function HomeBody({ data, split, timetable, today, quick, onOpen, canOpen }: Hom
             period={current.period}
             subject={current.subject}
             code={current.code}
-            room={current.room}
-            person={current.teacher}
+            room={current.room ?? undefined}
+            person={current.teacher ?? undefined}
             onPress={canOpen('timetable') ? () => onOpen('timetable') : undefined}
           />
         </View>
@@ -275,8 +275,8 @@ function HomeBody({ data, split, timetable, today, quick, onOpen, canOpen }: Hom
                 period={l.period}
                 subject={l.subject}
                 code={l.code}
-                room={l.room}
-                person={l.teacher}
+                room={l.room ?? undefined}
+                person={l.teacher ?? undefined}
               />
             ))
           ) : (

@@ -67,9 +67,9 @@ describe('useCmsConfig', () => {
     expect(cms.quickAccess).toMatchObject({ columns: 4, rowsPerPage: 2 });
     expect(cms.quickAccess.items).toHaveLength(14);
     expect(cms.quickAccess.items[1]).toEqual({ key: 'agenda', icon: 'notebook-tabs', label: 'Agenda', sortOrder: 2, isEnabled: true, badgeKey: 'agenda' });
-    expect(cms.quickAccess.items[0]).not.toHaveProperty('badgeKey');
+    expect(cms.quickAccess.items[0]).toHaveProperty('badgeKey', null);
     expect(cms.sidebar.map(g => g.key)).toEqual(['main', 'academics', 'communication', 'schoolLife', 'account']);
-    expect(cms.sidebar[0]).not.toHaveProperty('label');
+    expect(cms.sidebar[0]).toHaveProperty('label', null);
   });
 
   it('parent AR is RTL and translated; teacher has Messages, School news and Notifications', async () => {
@@ -144,7 +144,7 @@ describe('profile', () => {
 
     await signInAs(DEMO_LOGINS.student);
     const s = await settled(() => useProfile());
-    expect(s.current().data).not.toHaveProperty('children');
+    expect(s.current().data).toHaveProperty('children', null);
   });
 
   it('PATCH phone normalises to E.164 and updates the cache; name/email → 403; bad phone → 400', async () => {

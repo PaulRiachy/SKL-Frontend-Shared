@@ -47,7 +47,7 @@ export function ScoreRing({ value, mention, rank, classSize, title, chips, size 
   const shown = value === null ? '—' : formatAverage(value, language);
   const heading = title ?? t('grades.generalAverage');
   const mentionLabel = mention ? t(mentionKey(mention)) : undefined;
-  const hasRank = rank !== undefined && classSize !== undefined;
+  const hasRank = rank != null && classSize != null;
   const rankLabel = hasRank ? t('grades.rankOf', { rank, size: classSize }) : undefined;
 
   const a11y = [

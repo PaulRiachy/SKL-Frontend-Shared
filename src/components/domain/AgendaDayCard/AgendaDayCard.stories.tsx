@@ -26,7 +26,7 @@ export const SignedDay: Story = {
   render: args => (
     <Stack>
       <AgendaDayCard {...args} />
-      <AgendaSignature status="signed" signature={signedDay.signature} imageUri={SIGNATURE_PNGS[2]} />
+      <AgendaSignature status="signed" signature={signedDay.signature ?? undefined} imageUri={SIGNATURE_PNGS[2]} />
     </Stack>
   ),
 };

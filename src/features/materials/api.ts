@@ -15,7 +15,7 @@ import { pendingViews } from '../../store/pendingViews';
 type Feed = InfiniteData<MaterialsResponse, string | undefined>;
 
 /** #27: one tab of a student's materials. `subjectId` undefined = all subjects. */
-export function useMaterials(studentId: string | undefined, view: MaterialsView, subjectId?: string) {
+export function useMaterials(studentId: string | null | undefined, view: MaterialsView, subjectId?: string) {
   return useInfiniteQuery({
     queryKey: qk.materials.forStudent(studentId ?? '', view, subjectId),
     queryFn: ({ pageParam, signal }) =>
@@ -41,7 +41,7 @@ export function mergePages(data: { pages: MaterialsResponse[] } | undefined): Ma
   const [first] = pages;
   return {
     ...first,
-    groups: first.groups ? pages.flatMap(p => p.groups ?? []) : undefined,
+    groups: first.groups ? pages.flatMap(p => p.groups ?? []) : null,
     nextBefore: pages[pages.length - 1].nextBefore,
   };
 }
@@ -58,8 +58,8 @@ function clearNew(page: MaterialsResponse, materialId: string): MaterialsRespons
   const patch = (items: MaterialItem[]) => items.map(i => (i.materialId === materialId && i.isNew ? { ...i, isNew: false } : i));
   return {
     ...page,
-    groups: page.groups?.map(g => ({ ...g, items: patch(g.items) })),
-    subjects: page.subjects?.map(s => ({ ...s, items: patch(s.items) })),
+    groups: page.groups?.map(g => ({ ...g, items: patch(g.items) })) ?? null,
+    subjects: page.subjects?.map(s => ({ ...s, items: patch(s.items) })) ?? null,
     items: page.items ? patch(page.items) : page.items,
   };
 }

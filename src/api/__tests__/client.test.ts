@@ -239,14 +239,14 @@ describe('mock transport (dispatch only in C06)', () => {
   });
 
   it('throws offline in the offline scenario', async () => {
-    registerMockHandler(endpoints.help.get, () => ({ body: { school: helpSchool, faqs: [] } }));
+    registerMockHandler(endpoints.help.get, () => ({ body: { school: helpSchool, faqs: [], supportCategories: null } }));
     setEnv({ MOCK_SCENARIO: 'offline' });
     await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ kind: 'offline' });
   });
 
   it('applies latency and can be aborted during it', async () => {
     configureMock({ latencyMs: [50, 50] });
-    registerMockHandler(endpoints.help.get, () => ({ body: { school: helpSchool, faqs: [] } }));
+    registerMockHandler(endpoints.help.get, () => ({ body: { school: helpSchool, faqs: [], supportCategories: null } }));
     const ctrl = new AbortController();
     const p = api.call(endpoints.help.get, { signal: ctrl.signal });
     ctrl.abort();

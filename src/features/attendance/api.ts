@@ -6,7 +6,7 @@ import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 
 /** termId omitted = the active term. */
-export function useAttendance(studentId: string | undefined, termId?: string) {
+export function useAttendance(studentId: string | null | undefined, termId?: string) {
   return useQuery({
     queryKey: qk.attendance.forStudent(studentId ?? '', termId),
     queryFn: ({ signal }) =>

@@ -82,8 +82,8 @@ export function ExamRow({
   const time = start && end ? formatTimeRange(start, end, language) : undefined;
   const meta = done ? formatDay(date, language, 'medium') : [time, room ? ltr(room) : undefined].filter(Boolean).join(' · ');
   const countdownLabel =
-    countdown === undefined ? undefined : countdown <= 0 ? t('exams.examToday') : t('exams.inDays', { count: countdown });
-  const scoreLabel = outOf20 !== undefined ? formatMark(outOf20, language) : undefined;
+    countdown == null ? undefined : countdown <= 0 ? t('exams.examToday') : t('exams.inDays', { count: countdown });
+  const scoreLabel = outOf20 != null ? formatMark(outOf20, language) : undefined;
   const label = [
     subject,
     formatDay(date, language, 'long'),
@@ -131,7 +131,7 @@ export function ExamRow({
               {ltr(result)}
             </Text>
           ) : null}
-          {outOf20 !== undefined && scoreLabel ? (
+          {outOf20 != null && scoreLabel ? (
             <StatusBadge label={scoreLabel} tone={toneFor20(outOf20)} size="S" testID={`${testID}.score`} />
           ) : null}
         </View>

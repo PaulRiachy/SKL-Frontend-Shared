@@ -32,6 +32,8 @@ describe('useConductNotes', () => {
       by: { name: 'Ms. Salameh', role: 'teacher' },
       date: '2026-11-11',
       parentNotified: true,
+      acknowledged: null,
+      replySent: null,
     });
     expect(d.items[1].by).toEqual({ name: 'Administration', role: 'office' });
   });

@@ -25,8 +25,8 @@ export interface SessionUser {
   id: Uuid;
   fullName: string;
   roles: Role[];
-  studentId?: Uuid;
-  homeroomClassId?: Uuid;
+  studentId: Uuid | null;
+  homeroomClassId: Uuid | null;
   /** Linked children (parents); empty for other roles. The spec marks no `?` here. */
   children: LinkedChild[];
 }

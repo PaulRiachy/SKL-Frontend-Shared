@@ -92,9 +92,9 @@ export function ReportCardsScreen() {
                         average={rc.average}
                         mention={rc.mention}
                         conduct={rc.conduct}
-                        rank={rc.rank}
-                        classSize={rc.classSize}
-                        acknowledged={rc.acknowledged}
+                        rank={rc.rank ?? undefined}
+                        classSize={rc.classSize ?? undefined}
+                        acknowledged={rc.acknowledged ?? undefined}
                         onPress={() => navigation.navigate(REPORT_CARD_ROUTE, { reportCardId: rc.reportCardId } satisfies ReportCardRouteParams)}
                       />
                     </View>

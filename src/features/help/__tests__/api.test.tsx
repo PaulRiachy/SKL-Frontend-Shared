@@ -20,7 +20,7 @@ describe('useHelp', () => {
       email: 'info@alarz.edu.lb',
     });
     expect(help.faqs[0]).toMatchObject({ id: 'pay-fees', question: 'How do I pay tuition and bus fees?', sortOrder: 1 });
-    expect(help).not.toHaveProperty('supportCategories');
+    expect(help).toHaveProperty('supportCategories', null);
   });
 
   it('teacher FR: translated, with supportCategories', async () => {

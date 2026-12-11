@@ -36,12 +36,12 @@ it('today: later-today chips, one remark heading absent, given homework', async 
 
 it('homework badges: late hand-ins read "Submitted late"', () => {
   expect(homeworkBadge({ status: 'marked', late: true })).toEqual({ key: 'submittedLate', tone: 'warning' });
-  expect(homeworkBadge({ status: 'todo' })).toEqual({ key: 'todo', tone: 'info' });
+  expect(homeworkBadge({ status: 'todo', late: null })).toEqual({ key: 'todo', tone: 'info' });
 });
 
 it('signature: signed shows who and when (Beirut), unsigned asks the parent, upcoming waits', async () => {
   const { rerender } = await renderWithProviders(
-    <AgendaSignature status="signed" signature={signedDay.signature} imageUri="data:image/png;base64,AA" />,
+    <AgendaSignature status="signed" signature={signedDay.signature ?? undefined} imageUri="data:image/png;base64,AA" />,
   );
   expect(screen.getByText('Signed by Fadi Haddad · Tue 10 Nov, 19:50')).toBeOnTheScreen();
   expect(screen.getByLabelText('Signature of Fadi Haddad')).toBeOnTheScreen();

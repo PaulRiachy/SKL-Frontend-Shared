@@ -26,7 +26,7 @@ describe('useStudentHome', () => {
     });
     expect(home.cards.map(c => c.type)).toEqual(['newMaterials', 'agenda', 'attendance', 'positiveNote']);
     for (const k of PARENT_KEYS) {
-      expect(home).not.toHaveProperty(k);
+      expect(home).toHaveProperty(k, null);
     }
   });
 

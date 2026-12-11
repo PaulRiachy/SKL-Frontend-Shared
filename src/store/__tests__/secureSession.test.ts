@@ -4,7 +4,7 @@ import type { SessionUser } from '../../api/types/auth';
 import { createSecureSession, sessionServiceFor } from '../secureSession';
 
 const keychain = Keychain as unknown as typeof Keychain & { __reset: () => void };
-const user: SessionUser = { id: 'u-1041', fullName: 'Omar Haddad', roles: ['student'], studentId: 'stu-1041', children: [] };
+const user: SessionUser = { id: 'u-1041', fullName: 'Omar Haddad', roles: ['student'], studentId: 'stu-1041', children: [], homeroomClassId: null };
 const pair = (rt: string) => ({ accessToken: 'at', expiresIn: 900, refreshToken: rt });
 
 beforeEach(() => {

@@ -11,6 +11,7 @@
 C21 after C20. (C20: §6f conversations + chat, `signalr.ts` real client + mock emitter, `BadgesChanged` → badges. The infinite-feed pattern is in `features/notifications` and `features/announcements`; the chat is cursor-paged like materials.)
 
 ## Blockers / open questions
+- Backend contract (2026-12-11, ADR-026/027): the gateway's real host and port are unknown (`API_BASE_URL` placeholder `http://localhost:5000`, no `/api`, no `/v1`). Ask whether empty lists come back as `[]` or `null` (we assume `[]`).
 - ✅ Machine and Student scaffold are done (C03). Phone `RRCWA00ENVP`: run `adb -s RRCWA00ENVP reverse tcp:8081 tcp:8081` after each reconnect.
 - O-3: payment gateway not chosen. Checkout uses a stub (C26).
 - O-1: teacher exam answers have no data source. Grading shows "not ready" (C37).
@@ -66,6 +67,14 @@ C21 after C20. (C20: §6f conversations + chat, `signalr.ts` real client + mock 
 ---
 
 ## Log (newest first)
+
+### 2026-12-11 · Backend contract alignment (no card): no versioning, null for empty values
+- **No versioning (ADR-026):** the backend team says calls are `/auth/login` and the gateway adds `/api`. Registry paths were already version-free; only the base URL changed: `utils/env.ts` default `http://localhost:5000`, Student `.env*`, Postman environments + `buildCollection.ts`, API-LAYER/ARCHITECTURE, contract-checker, CLAUDE.md.
+- **Null, not omitted (ADR-027):** the backend sends `null` for unset values. 95 optional response fields in `api/types/*` are now `T | null` (request/query types keep `?`; `StudentHomeResponse` parent keys are null for students). Hooks accept `studentId: string | null`. Screens pass `x ?? undefined` to component props; `!== undefined` checks on API data became `!= null` (ExamRow, ReportCardRow, ScoreRing, HomeworkCard, GradesScreen, AttachmentDropzone). Mock handlers/seeds send every key; tests check `null` instead of "absent". Postman re-exported.
+- **Docs:** API-LAYER §4 and contract-checker rule flipped from "omitted, not null" to "present and null".
+- **Checks:** typecheck 0 errors, lint 0/0 (546 files), 758 Jest tests green. Not checked on the phone (no visual change expected).
+- **Open:** gateway address; `[]` vs `null` for empty lists; required fields (`room`, `location`) stay non-null until the backend says otherwise.
+- **Next:** C20 Messaging and SignalR (unchanged).
 
 ### 2026-12-11 · C19 Conduct notes and school news ✅
 - **Screens (shared):** #20 `ConductScreen` (HeroCard grade + StatTiles summary, chips All N / Positive / Concerns / Warnings filtered on the phone, footer by role), #10 `SchoolNewsScreen` (infinite feed by `total`, attachments → `news.viewer`, CTA → drawer key when known). Wired in `StudentDrawer`.

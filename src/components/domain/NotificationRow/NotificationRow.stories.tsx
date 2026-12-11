@@ -12,9 +12,10 @@ const item: NotificationItem = {
   title: 'New grade posted',
   text: 'Mathematics · Quiz — Radicals · 18/20',
   studentFirstName: 'Omar',
-  target: { screen: 'Grades' },
+  target: { screen: 'Grades', params: null },
   read: false,
   at: '2026-11-16T07:21:00Z',
+  studentId: null,
 };
 
 const meta = {

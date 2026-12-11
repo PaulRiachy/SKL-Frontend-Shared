@@ -35,9 +35,9 @@ export function toViewerItem(m: MaterialItem, caption?: string): ViewerItem | un
     title: m.title,
     kind: m.kind,
     materialId: m.materialId,
-    pages: m.pages,
-    durationSec: m.durationSec,
-    sizeBytes: m.sizeBytes,
+    pages: m.pages ?? undefined,
+    durationSec: m.durationSec ?? undefined,
+    sizeBytes: m.sizeBytes ?? undefined,
     caption,
   };
 }
@@ -57,7 +57,7 @@ const IMAGE_EXT = /\.(png|jpe?g|gif|webp|heic)$/i;
 const VIDEO_EXT = /\.(mp4|mov|m4v|webm)$/i;
 
 /** The viewer kind for an attachment (announcements, C19): its content type when sent, else the file extension (ADR-025). */
-export function kindForAttachment(file: { name: string; contentType?: string }): ViewerItem['kind'] {
+export function kindForAttachment(file: { name: string; contentType?: string | null }): ViewerItem['kind'] {
   if (file.contentType) {
     return kindForContentType(file.contentType);
   }

@@ -45,11 +45,14 @@ describe('GET /students/{id}/materials', () => {
       category: 'lesson',
       contentType: 'image/png',
       sizeBytes: 412000,
+      pages: null,
+      durationSec: null,
+      url: null,
       isNew: true,
     });
-    // A link has a url and no file fields (spec #27 example).
+    // A link has a url and null file fields (spec #27 example, ADR-027).
     const link = page.groups!.flatMap(g => g.items).find(i => i.kind === 'link');
-    expect(link).toEqual({ materialId: 'mat-520', title: 'CRDP interactive map', kind: 'link', category: 'lesson', url: 'https://www.crdp.org/maps', isNew: false });
+    expect(link).toEqual({ materialId: 'mat-520', title: 'CRDP interactive map', kind: 'link', category: 'lesson', url: 'https://www.crdp.org/maps', isNew: false, fileId: null, contentType: null, sizeBytes: null, pages: null, durationSec: null });
     expect(page.missed).toEqual([
       {
         date: '2026-11-06',
@@ -104,7 +107,7 @@ describe('GET /students/{id}/materials', () => {
     await expect(api.call(endpoints.materials.forStudent, { path: { studentId: 'stu-1041' }, query: { view: 'all' as 'lessons' } })).rejects.toMatchObject({ status: 400 });
     await expect(forStudent({ view: 'lessons' }, 'stu-3188')).rejects.toMatchObject({ status: 403, code: 'NOT_LINKED' });
     setMockScenario('empty');
-    expect(await forStudent({ view: 'lessons' })).toEqual({ missed: [], availableSubjects: [], groups: [], nextBefore: null });
+    expect(await forStudent({ view: 'lessons' })).toEqual({ missed: [], availableSubjects: [], groups: [], nextBefore: null, subjects: null, items: null });
   });
 
   it('parents see a child’s materials with their own “new” state', async () => {

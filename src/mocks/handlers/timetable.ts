@@ -47,8 +47,9 @@ export function lessonFor(classId: string, weekday: Weekday, period: number): Om
     end: bell.end,
     subject: find.subject(code)?.name ?? code,
     code,
-    room: SUBJECT_ROOMS[code] ?? find.class(classId)?.room,
-    ...(joinUrl ? { online: true, joinUrl } : {}),
+    room: SUBJECT_ROOMS[code] ?? find.class(classId)?.room ?? null,
+    online: joinUrl ? true : null,
+    joinUrl: joinUrl ?? null,
   };
 }
 
@@ -95,7 +96,7 @@ export function registerTimetableHandlers(): void {
           for (const a of mine) {
             const l = lessonFor(a.classId, weekday, period);
             if (l && l.code === a.subjectCode) {
-              return { ...l, className: find.class(a.classId)?.name ?? a.classId };
+              return { ...l, teacher: null, className: find.class(a.classId)?.name ?? a.classId };
             }
           }
           return null;
@@ -112,7 +113,7 @@ export function registerTimetableHandlers(): void {
             return null;
           }
           const teacher = teacherOf(classId, l.code);
-          return teacher ? { ...l, teacher } : l;
+          return { ...l, teacher: teacher ?? null, className: null };
         };
       }
 

@@ -2,17 +2,18 @@
 import type { SidebarGroup } from '../../api/types/config';
 import { buildDrawerModel, labelForKey } from '../drawerModel';
 
-const item = (key: string, sortOrder: number, extra: Partial<SidebarGroup['items'][number]> = {}) => ({
+const item = (key: string, sortOrder: number, extra: Partial<SidebarGroup['items'][number]> = {}): SidebarGroup['items'][number] => ({
   key,
   icon: 'house',
   label: key.toUpperCase(),
   sortOrder,
   isEnabled: true,
+  badgeKey: null,
   ...extra,
 });
 
 const sidebar: SidebarGroup[] = [
-  { key: 'main', items: [item('home', 1)] },
+  { key: 'main', label: null, items: [item('home', 1)] },
   {
     key: 'academics',
     label: 'Academics',

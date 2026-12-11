@@ -94,7 +94,7 @@ function homeworkRow(hw: SeedHomework, studentId: string, today: string): Agenda
     title: hw.title,
     due: hw.due,
     status,
-    ...(state?.late ? { late: true } : {}),
+    late: state?.late ? true : null,
     subject: find.subject(hw.subjectCode)?.name ?? hw.subjectCode,
     subjectCode: hw.subjectCode,
   };
@@ -114,7 +114,7 @@ function periodsOn(student: SeedStudent, date: string, today: string, nowTime: s
       continue;
     }
     const teacher = teacherOf(student.classId, lesson.code) ?? '';
-    const base = { period: bell.period, subject: lesson.subject, subjectCode: lesson.code, teacher };
+    const base = { period: bell.period, subject: lesson.subject, subjectCode: lesson.code, teacher, topic: null, lessonId: null, materials: null, laterToday: null };
     if (date === today && bell.end > nowTime) {
       out.push({ ...base, laterToday: true });
       continue;
@@ -123,8 +123,9 @@ function periodsOn(student: SeedStudent, date: string, today: string, nowTime: s
     const logged = lessons?.[bell.period];
     out.push({
       ...base,
-      ...(topic ? { topic } : {}),
-      ...(logged ? { lessonId: logged.lessonId, materials: logged.materials } : {}),
+      topic: topic ?? null,
+      lessonId: logged?.lessonId ?? null,
+      materials: logged?.materials ?? null,
     });
   }
   return out;
@@ -132,14 +133,14 @@ function periodsOn(student: SeedStudent, date: string, today: string, nowTime: s
 
 function dayOf(student: SeedStudent, date: string, today: string, nowTime: string, asParent: boolean): AgendaDay {
   const sig = date <= today ? signatureOn(student, date) : undefined;
-  const signature: AgendaSignature | undefined = sig
+  const signature: AgendaSignature | null = sig
     ? {
         signer: sig.signer,
         signedAt: sig.signedAt,
         imageFileId: signatureFileId(sig.variant),
-        ...(asParent && sig.note ? { note: sig.note } : {}),
+        note: asParent && sig.note ? sig.note : null,
       }
-    : undefined;
+    : null;
   const classHomework = HOMEWORK.filter(h => h.classId === student.classId);
   return {
     date,
@@ -149,7 +150,7 @@ function dayOf(student: SeedStudent, date: string, today: string, nowTime: strin
     homeworkDue: classHomework.filter(h => h.due === date).map(h => homeworkRow(h, student.id, today)),
     notes: [...(AGENDA_NOTES[student.classId]?.[date] ?? []), ...(date <= today ? AGENDA_STUDENT_NOTES[student.id]?.[date] ?? [] : [])],
     remarks: date <= today ? AGENDA_REMARKS[student.id]?.[date] ?? [] : [],
-    ...(signature ? { signature } : {}),
+    signature,
   };
 }
 
@@ -176,6 +177,7 @@ const emptyDay = (day: AgendaDay): AgendaDay => ({
   homeworkDue: [],
   notes: [],
   remarks: [],
+  signature: null,
 });
 
 export function registerAgendaHandlers(): void {

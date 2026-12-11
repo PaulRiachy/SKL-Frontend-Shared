@@ -25,5 +25,5 @@ export interface FileLink extends SignedUrl {
   name: string;
   sizeBytes: number;
   /** WebVTT captions for videos. The example sends `null`. */
-  captionsUrl?: string | null;
+  captionsUrl: string | null;
 }

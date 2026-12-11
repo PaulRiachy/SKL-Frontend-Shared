@@ -12,6 +12,14 @@ const base: HomeworkCardItem = {
   teacher: 'Ms. Khoury',
   dueAt: '2026-11-23T05:40:00Z',
   status: 'todo',
+  late: null,
+  submittedAt: null,
+  score: null,
+  maxScore: null,
+  feedback: null,
+  feedbackBy: null,
+  reminderSentAt: null,
+  redo: null,
 };
 const today = '2026-11-16';
 

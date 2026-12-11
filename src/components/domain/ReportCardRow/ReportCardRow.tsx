@@ -35,7 +35,7 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
   const title = `${term} · ${language === 'ar' ? isoLTR(year) : year}`;
-  const rankLabel = rank !== undefined && classSize !== undefined ? t('grades.rankOf', { rank, size: classSize }) : undefined;
+  const rankLabel = rank != null && classSize != null ? t('grades.rankOf', { rank, size: classSize }) : undefined;
   const meta = [rankLabel, t('reportCards.conductValue', { value: t(mentionKey(conduct)) })].filter(Boolean).join(' · ');
   const avg = formatAverage(average, language);
   const mark = language === 'ar' ? isoLTR(`${avg}/20`) : `${avg}/20`;

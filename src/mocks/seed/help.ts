@@ -65,7 +65,7 @@ const FAQS: { id: string; q: Tr; a: Tr }[] = [
   },
 ];
 
-/** Without supportCategories: the handler adds them for teachers. */
+/** supportCategories null: the handler fills them in for teachers. */
 export function helpContent(locale: Locale): HelpContent {
   const faqs: HelpFaq[] = FAQS.map((f, i) => ({ id: f.id, question: f.q[locale], answer: f.a[locale], sortOrder: i + 1 }));
   return {
@@ -77,5 +77,6 @@ export function helpContent(locale: Locale): HelpContent {
       email: 'info@alarz.edu.lb',
     },
     faqs,
+    supportCategories: null,
   };
 }

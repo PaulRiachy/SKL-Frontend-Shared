@@ -48,6 +48,10 @@ export function registerHomeHandlers(): void {
         homeworkDue: todo,
         nextExam: stats.nextExam,
         cards: listOrEmpty(req, cards),
+        kpis: null,
+        forChild: null,
+        recentActivity: null,
+        feesSummary: null,
       };
       if (user.roles.includes('parent')) {
         body.kpis = { attendancePct: stats.attendancePct, termAverage: stats.termAverage };

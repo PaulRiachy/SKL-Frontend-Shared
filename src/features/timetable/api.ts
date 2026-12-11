@@ -10,10 +10,10 @@ export const TIMETABLE_STALE_MS = 60 * 60_000;
  * `weekOf` must be a Monday (use `weekOf(date).start` from utils/dates). Students pass their own
  * studentId, parents the active child's; teachers pass `undefined` and `{ asTeacher: true }`.
  */
-export function useTimetableWeek(studentId: string | undefined, weekOf: string, opts: { asTeacher?: boolean } = {}) {
+export function useTimetableWeek(studentId: string | null | undefined, weekOf: string, opts: { asTeacher?: boolean } = {}) {
   return useQuery({
-    queryKey: qk.timetable.week(studentId, weekOf),
-    queryFn: ({ signal }) => api.call(endpoints.timetable.week, { query: { studentId, weekOf }, signal }),
+    queryKey: qk.timetable.week(studentId ?? undefined, weekOf),
+    queryFn: ({ signal }) => api.call(endpoints.timetable.week, { query: { studentId: studentId ?? undefined, weekOf }, signal }),
     enabled: !!weekOf && (!!studentId || !!opts.asTeacher),
     staleTime: TIMETABLE_STALE_MS,
   });

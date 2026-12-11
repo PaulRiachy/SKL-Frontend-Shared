@@ -12,7 +12,7 @@ import type { ReportCardPdf } from '../../api/types/reportCards';
 export const PDF_RETRY_DELAY_MS = 1500;
 
 /** #16: the locked current term + released cards. */
-export function useReportCards(studentId: string | undefined) {
+export function useReportCards(studentId: string | null | undefined) {
   return useQuery({
     queryKey: qk.reportCards.forStudent(studentId ?? ''),
     queryFn: ({ signal }) => api.call(endpoints.reportCards.forStudent, { path: { studentId: studentId ?? '' }, signal }),

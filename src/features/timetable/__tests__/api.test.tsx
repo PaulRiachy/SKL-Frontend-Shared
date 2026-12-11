@@ -28,7 +28,10 @@ describe('useTimetableWeek', () => {
       subject: 'Mathematics',
       code: 'M',
       teacher: 'Ms. Khoury',
+      className: null,
       room: '204',
+      online: null,
+      joinUrl: null,
     });
     expect(monday.filter(p => p.type === 'break').map(p => p.start)).toEqual(['10:20', '12:20']);
     // The one-off online lesson (spec example: Life & Earth Sciences online).
@@ -46,7 +49,7 @@ describe('useTimetableWeek', () => {
     expect(lessons.length).toBeGreaterThan(0);
     for (const l of lessons) {
       expect(l).toMatchObject({ subject: 'Mathematics', className: expect.any(String) });
-      expect(l).not.toHaveProperty('teacher');
+      expect(l).toHaveProperty('teacher', null);
     }
   });
 

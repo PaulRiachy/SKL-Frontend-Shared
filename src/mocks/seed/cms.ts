@@ -277,13 +277,13 @@ const QUICK_ACCESS: Record<Role, Row[]> = {
 };
 
 function item([key, icon, labelKey, badgeKey]: Row, index: number, locale: Locale): CmsNavItem {
-  return { key, icon, label: cmsLabel(labelKey, locale), sortOrder: index + 1, isEnabled: true, badgeKey };
+  return { key, icon, label: cmsLabel(labelKey, locale), sortOrder: index + 1, isEnabled: true, badgeKey: badgeKey ?? null };
 }
 
 export function sidebarFor(role: Role, locale: Locale): SidebarGroup[] {
   return SIDEBAR[role].map(g => ({
     key: g.key,
-    label: g.labelKey ? cmsLabel(g.labelKey, locale) : undefined,
+    label: g.labelKey ? cmsLabel(g.labelKey, locale) : null,
     items: g.rows.map((r, i) => item(r, i, locale)),
   }));
 }

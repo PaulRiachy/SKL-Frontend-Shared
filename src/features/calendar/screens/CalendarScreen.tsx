@@ -128,9 +128,9 @@ export function CalendarScreen() {
                         date={item.date}
                         title={item.title}
                         type={item.type}
-                        start={item.start}
-                        end={item.end}
-                        subtitle={role === 'parent' ? item.studentFirstName : undefined}
+                        start={item.start ?? undefined}
+                        end={item.end ?? undefined}
+                        subtitle={role === 'parent' ? item.studentFirstName ?? undefined : undefined}
                         onPress={canOpen && target ? () => navigation.navigate(target.key) : undefined}
                         accessibilityHint={canOpen && target ? t(target.hint) : undefined}
                       />

@@ -30,7 +30,7 @@ describe('useAgendaWeek', () => {
     ]);
     const today = week.days[0];
     expect(today.periods.slice(0, 2)).toEqual([
-      { period: 1, subject: 'Arabic', subjectCode: 'Ar', teacher: expect.any(String), topic: 'القواعد: التمييز' },
+      { period: 1, subject: 'Arabic', subjectCode: 'Ar', teacher: expect.any(String), topic: 'القواعد: التمييز', lessonId: null, materials: null, laterToday: null },
       {
         period: 2,
         subject: 'Mathematics',
@@ -39,12 +39,13 @@ describe('useAgendaWeek', () => {
         topic: 'Ch.4 Thales’ theorem — converse',
         lessonId: 'les-82',
         materials: 2,
+        laterToday: null,
       },
     ]);
     expect(today.periods.filter(p => p.laterToday).map(p => p.subjectCode)).toEqual(['En', 'Bi', 'Fr', 'Hi', 'PE']);
     expect(today.homeworkGiven.map(hw => hw.homeworkId)).toEqual(['hw-418']);
     expect(today.notes).toEqual(['1st term exams start Thu 26 Nov — timetable in the app']);
-    expect(today.signature).toBeUndefined();
+    expect(today.signature).toBeNull();
     // Upcoming: no lessons yet, but notes and homework due are known.
     expect(week.days[2]).toMatchObject({ periods: [], notes: ['Parent–teacher meetings today, 15:00–18:00'] });
     expect(week.days[2].homeworkDue.map(hw => [hw.homeworkId, hw.status])).toEqual([['hw-412', 'todo']]);
@@ -56,13 +57,13 @@ describe('useAgendaWeek', () => {
     const days = h.current().data!.days;
     expect(days.map(d => d.status)).toEqual(['signed', 'signed', 'signed', 'signed', 'unsigned']);
     const tue = days[1];
-    expect(tue.signature).toEqual({ signer: 'Fadi Haddad', signedAt: '2026-11-10T17:50:00Z', imageFileId: 'fil-sig-v2' });
+    expect(tue.signature).toEqual({ signer: 'Fadi Haddad', signedAt: '2026-11-10T17:50:00Z', imageFileId: 'fil-sig-v2', note: null });
     expect(tue.remarks).toEqual([
       { by: 'Ms. Salameh', type: 'concern', text: 'Map exercise not handed in.' },
       { by: 'Ms. Khoury', type: 'positive', text: 'Excellent explanation of rationalising denominators to the class.' },
     ]);
     expect(tue.homeworkDue).toEqual([
-      { homeworkId: 'hw-366', title: "Map exercise — Lebanon's regions", due: '2026-11-10', status: 'missing', subject: 'History, Geography & Civics', subjectCode: 'Hi' },
+      { homeworkId: 'hw-366', title: "Map exercise — Lebanon's regions", due: '2026-11-10', status: 'missing', subject: 'History, Geography & Civics', subjectCode: 'Hi', late: null },
     ]);
     expect(days[4].homeworkDue.map(hw => [hw.homeworkId, hw.status, hw.late])).toEqual([['hw-368', 'marked', true]]);
     expect(tue.periods).toHaveLength(7);

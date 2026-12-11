@@ -19,7 +19,8 @@ function toNote(n: SeedConductNote, forParent: boolean): ConductNote {
     by: { name: staffShortName(n.byUserId), role: n.byUserId === 'office' ? 'office' : 'teacher' },
     date: n.date,
     parentNotified: n.parentNotified,
-    ...(forParent ? { acknowledged: n.acknowledged, replySent: n.replySent } : {}),
+    acknowledged: forParent ? n.acknowledged : null,
+    replySent: forParent ? n.replySent : null,
   };
 }
 

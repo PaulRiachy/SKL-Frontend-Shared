@@ -44,9 +44,9 @@ export type ForChildType =
 export interface ForChildItem {
   type: ForChildType;
   title: string;
-  detail?: string;
-  count?: number;
-  date?: IsoDate;
+  detail: string | null;
+  count: number | null;
+  date: IsoDate | null;
 }
 
 /** Assumed fields: `{type, title, at}`. */
@@ -61,7 +61,7 @@ export interface FeesSummary {
   nextDueDate: IsoDate | null;
 }
 
-/** What a parent receives: the student shape plus these keys (omitted for students). */
+/** What a parent receives: the student shape plus these keys (null for students, ADR-027). */
 export interface ParentHome extends StudentHome {
   kpis: { attendancePct: number; termAverage: number | null };
   forChild: ForChildItem[];
@@ -69,8 +69,8 @@ export interface ParentHome extends StudentHome {
   feesSummary: FeesSummary;
 }
 
-/** Parent-only keys are optional so one type covers both roles. */
-export type StudentHomeResponse = StudentHome & Partial<Omit<ParentHome, keyof StudentHome>>;
+/** Parent-only keys are null for students so one type covers both roles (ADR-027). */
+export type StudentHomeResponse = StudentHome & { [K in Exclude<keyof ParentHome, keyof StudentHome>]: ParentHome[K] | null };
 
 // ---- GET /teachers/me/home?date= (#16) ----------------------------------------------------------
 

@@ -31,21 +31,21 @@ export interface StudentHomeworkItem {
   title: string;
   subject: string;
   /** ADR-022 (our addition, as on agenda rows, ADR-021): the CMS subject code for the avatar. */
-  subjectCode?: string;
+  subjectCode: string | null;
   teacher: string;
   teacherUserId: Uuid;
   dueAt: IsoInstant;
   status: HomeworkStatus;
-  submittedAt?: IsoInstant;
+  submittedAt: IsoInstant | null;
   /** Handed in after `dueAt`. */
-  late?: boolean;
-  score?: number;
-  maxScore?: number;
-  feedback?: string;
-  feedbackBy?: string;
+  late: boolean | null;
+  score: number | null;
+  maxScore: number | null;
+  feedback: string | null;
+  feedbackBy: string | null;
   /** The teacher sent a reminder ("Reminder sent to your parent"). */
-  reminderSentAt?: IsoInstant;
-  redo?: HomeworkRedo;
+  reminderSentAt: IsoInstant | null;
+  redo: HomeworkRedo | null;
 }
 
 /** #30 response. The whole term at once; the chips filter on the phone. */
@@ -78,12 +78,12 @@ export interface HomeworkDetail {
   id: Uuid;
   title: string;
   /** ADR-022 (our addition). */
-  subject?: string;
+  subject: string | null;
   /** ADR-022 (our addition). */
-  subjectCode?: string;
+  subjectCode: string | null;
   teacher: string;
   /** ADR-022 (our addition, as on #30 rows): "Message teacher" from the sheet (parents, C24). */
-  teacherUserId?: Uuid;
+  teacherUserId: Uuid | null;
   dueAt: IsoInstant;
   status: HomeworkStatus;
   reminderSentAt: IsoInstant | null;
@@ -91,7 +91,7 @@ export interface HomeworkDetail {
   submission: HomeworkSubmission | null;
   mark: number | null;
   /** ADR-022 (our addition): the homework's max mark. */
-  maxScore?: number;
+  maxScore: number | null;
   feedback: string | null;
   /** ADR-022 (our addition). */
   feedbackBy: string | null;

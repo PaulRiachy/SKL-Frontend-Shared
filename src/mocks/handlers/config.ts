@@ -78,12 +78,12 @@ export function registerConfigHandlers(): void {
 
   registerMockHandler(endpoints.config.profile, req =>
     withCaller(req, user => {
-      const children: ProfileChild[] | undefined = user.roles.includes('parent')
+      const children: ProfileChild[] | null = user.roles.includes('parent')
         ? find.childrenOf(user.id).flatMap(l => {
             const s = find.student(l.studentId);
             return s ? [{ studentId: s.id, fullName: s.fullName, className: find.class(s.classId)?.name ?? '' }] : [];
           })
-        : undefined;
+        : null;
       return {
         body: {
           userId: user.id,

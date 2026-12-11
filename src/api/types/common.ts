@@ -45,7 +45,7 @@ export interface CursorQuery {
 export interface SignedUrl {
   url: string;
   expiresAt: IsoInstant;
-  name?: string;
-  contentType?: string;
-  sizeBytes?: number;
+  name: string | null;
+  contentType: string | null;
+  sizeBytes: number | null;
 }

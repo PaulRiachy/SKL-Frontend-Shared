@@ -20,8 +20,8 @@ describe('useStudentGrades', () => {
     const h = await settled(() => useStudentGrades('stu-1041'));
     const g = h.current().data!;
     expect(g).toMatchObject({ generalAverage: 15.6, mention: 'veryGood', deltaFromLastTerm: 0.9 });
-    expect(g.rank).toBeUndefined();
-    expect(g.classSize).toBeUndefined();
+    expect(g.rank).toBeNull();
+    expect(g.classSize).toBeNull();
     expect(g.trend.map(t => t.average)).toEqual([13.6, 14.2, 14.7]);
     expect(g.subjects.map(s => [s.code, s.average, s.mention, s.marks, s.coefficient])).toEqual([
       ['M', 17.9, 'excellent', 3, 4],

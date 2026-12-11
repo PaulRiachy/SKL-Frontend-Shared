@@ -7,7 +7,7 @@ import { qk } from '../../api/queryKeys';
 import type { ConductNote, ConductNoteType } from '../../api/types/conduct';
 
 /** #20: a student's conduct grade, term summary and notes (default: the active term). */
-export function useConductNotes(studentId: string | undefined, termId?: string) {
+export function useConductNotes(studentId: string | null | undefined, termId?: string) {
   return useQuery({
     queryKey: qk.conduct.forStudent(studentId ?? '', termId),
     queryFn: ({ signal }) =>

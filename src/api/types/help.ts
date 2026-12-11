@@ -23,5 +23,5 @@ export interface HelpContent {
   school: HelpSchool;
   faqs: HelpFaq[];
   /** Teachers only (omitted for students and parents). */
-  supportCategories?: SupportCategory[];
+  supportCategories: SupportCategory[] | null;
 }

@@ -32,10 +32,10 @@ export function useCmsConfig(role: Role, locale: Locale) {
  * Drawer and tile counters. Students and teachers: no studentId. Parents: one per child (pass the
  * active child; disabled until there is one). Invalidated by push / BadgesChanged, never polled.
  */
-export function useBadges(studentId?: string, opts: { enabled?: boolean } = {}) {
+export function useBadges(studentId?: string | null, opts: { enabled?: boolean } = {}) {
   return useQuery({
-    queryKey: qk.config.badges(studentId),
-    queryFn: ({ signal }) => api.call(endpoints.config.badges, { query: { studentId }, signal }),
+    queryKey: qk.config.badges(studentId ?? undefined),
+    queryFn: ({ signal }) => api.call(endpoints.config.badges, { query: { studentId: studentId ?? undefined }, signal }),
     enabled: opts.enabled ?? true,
   });
 }

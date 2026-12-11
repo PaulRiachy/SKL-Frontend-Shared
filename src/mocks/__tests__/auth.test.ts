@@ -19,7 +19,7 @@ describe('POST /auth/login', () => {
     expect(s).toMatchObject({ expiresIn: 900, user: { id: 'u-1041', roles: ['student'], studentId: 'stu-1041', children: [] } });
     expect(s.accessToken).toEqual(expect.any(String));
     expect(s.refreshToken).toEqual(expect.any(String));
-    expect(s.user).not.toHaveProperty('homeroomClassId');
+    expect(s.user).toHaveProperty('homeroomClassId', null);
 
     const p = await login(DEMO_LOGINS.parent);
     expect(p.user.roles).toEqual(['parent']);
@@ -27,7 +27,7 @@ describe('POST /auth/login', () => {
       { studentId: 'stu-1041', fullName: 'Omar Haddad', className: 'EB9 B' },
       { studentId: 'stu-3188', fullName: 'Maya Haddad', className: 'EB6 A' },
     ]);
-    expect(p.user).not.toHaveProperty('studentId');
+    expect(p.user).toHaveProperty('studentId', null);
 
     const t = await login(DEMO_LOGINS.teacher);
     expect(t.user).toMatchObject({ roles: ['teacher'], homeroomClassId: 'cls-eb9b' });

@@ -276,9 +276,9 @@ export interface PostmanExport {
 
 export const ENV_BASE_URLS = {
   /** Replace with the Postman Mock Server URL after creating it from this collection. */
-  mock: 'https://YOUR-MOCK-ID.mock.pstmn.io/api/v1',
-  local: 'http://localhost:5000/api/v1',
-  live: 'https://api.alarz.edu.lb/api/v1',
+  mock: 'https://YOUR-MOCK-ID.mock.pstmn.io',
+  local: 'http://localhost:5000',
+  live: 'https://api.alarz.edu.lb',
 } as const;
 
 export async function buildPostmanExport(): Promise<PostmanExport> {

@@ -7,11 +7,11 @@ import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 
 /** Students and parents pass a studentId; teachers `undefined` with `{ asTeacher: true }`. */
-export function useExamTimetable(studentId: string | undefined, opts: { termId?: string; asTeacher?: boolean } = {}) {
+export function useExamTimetable(studentId: string | null | undefined, opts: { termId?: string; asTeacher?: boolean } = {}) {
   const { termId, asTeacher } = opts;
   return useQuery({
-    queryKey: qk.exams.timetable(studentId, termId),
-    queryFn: ({ signal }) => api.call(endpoints.exams.timetable, { query: { studentId, termId }, signal }),
+    queryKey: qk.exams.timetable(studentId ?? undefined, termId),
+    queryFn: ({ signal }) => api.call(endpoints.exams.timetable, { query: { studentId: studentId ?? undefined, termId }, signal }),
     enabled: !!studentId || !!asTeacher,
   });
 }

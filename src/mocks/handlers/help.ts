@@ -14,7 +14,7 @@ export function registerHelpHandlers(): void {
         body: {
           ...content,
           faqs: listOrEmpty(req, content.faqs),
-          supportCategories: user.roles.includes('teacher') ? ['account', 'technical', 'other'] : undefined,
+          supportCategories: user.roles.includes('teacher') ? ['account', 'technical', 'other'] : null,
         },
       };
     }),

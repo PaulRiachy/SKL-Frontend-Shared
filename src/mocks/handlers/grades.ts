@@ -94,6 +94,8 @@ export function registerGradesHandlers(): void {
         deltaFromLastTerm: general !== null && last ? round1(round1(general) - last.average) : null,
         trend: isEmpty(req) ? [] : trend,
         subjects,
+        rank: null,
+        classSize: null,
       };
       const classSize = find.class(student.classId)?.studentsCount;
       if (general !== null && rank !== undefined && classSize !== undefined && !rankHiddenFor(user)) {

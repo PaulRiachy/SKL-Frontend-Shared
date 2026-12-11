@@ -1,6 +1,6 @@
 // The endpoint registry: the ONE place endpoints live (API-LAYER §1, ADR-003, ADR-006, ADR-011).
 // All 112 endpoints of Combined Spec v2.0 §6a–6t, keyed as in docs/reference/spec-<module>.md.
-// - Paths are relative to /api/v1 and copied verbatim from the spec, query hint included.
+// - Paths are copied from the spec minus its /api/v1 prefix (ADR-026: no versioning; the gateway adds /api), query hint included.
 // - `live: true` once the backend ships an endpoint (hybrid mode then sends it over HTTP).
 // - `// TODO types: C<nn>`: Req is `Todo` and Res is `unknown` until that card writes types/<module>.ts.
 // - Comment format: `#<spec row> <roles> <tag>`.

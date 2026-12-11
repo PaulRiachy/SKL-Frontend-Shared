@@ -42,21 +42,19 @@ function seenBy(userId: string): Set<string> {
 }
 
 export function toItem(m: SeedMaterial, seen: Set<string>): MaterialItem {
-  const item: MaterialItem = { materialId: m.materialId, title: m.title, kind: m.kind, category: m.category, isNew: !seen.has(m.materialId) };
+  const base = { materialId: m.materialId, title: m.title, kind: m.kind, category: m.category, isNew: !seen.has(m.materialId) };
   if (m.kind === 'link') {
-    item.url = m.url;
-    return item;
+    return { ...base, url: m.url ?? null, fileId: null, contentType: null, sizeBytes: null, pages: null, durationSec: null };
   }
-  item.fileId = m.fileId;
-  item.contentType = CONTENT_TYPES[m.kind];
-  item.sizeBytes = m.sizeBytes;
-  if (m.pages !== undefined) {
-    item.pages = m.pages;
-  }
-  if (m.durationSec !== undefined) {
-    item.durationSec = m.durationSec;
-  }
-  return item;
+  return {
+    ...base,
+    url: null,
+    fileId: m.fileId ?? null,
+    contentType: CONTENT_TYPES[m.kind] ?? null,
+    sizeBytes: m.sizeBytes ?? null,
+    pages: m.pages ?? null,
+    durationSec: m.durationSec ?? null,
+  };
 }
 
 /** Newest day first; within a day, by period. */
@@ -104,8 +102,8 @@ function lessonsView(studentId: string, classId: string, code: string | undefine
   }
 
   return empty
-    ? { missed: [], availableSubjects: [], groups: [], nextBefore: null }
-    : { missed, availableSubjects: available, groups, nextBefore: more ? page[page.length - 1].date : null };
+    ? { missed: [], availableSubjects: [], groups: [], nextBefore: null, subjects: null, items: null }
+    : { missed, availableSubjects: available, groups, nextBefore: more ? page[page.length - 1].date : null, subjects: null, items: null };
 }
 
 function subjectsOf(codes: string[]): AvailableSubject[] {
@@ -123,14 +121,17 @@ function revisionView(classId: string, code: string | undefined, seen: Set<strin
       subjectCode: c,
       items: all.filter(m => m.subjectCode === c).map(m => toItem(m, seen)),
     }));
-  return empty ? { availableSubjects: [], subjects: [] } : { availableSubjects: subjectsOf(codes), subjects };
+  const rest = { missed: null, groups: null, nextBefore: null, items: null };
+  return empty ? { ...rest, availableSubjects: [], subjects: [] } : { ...rest, availableSubjects: subjectsOf(codes), subjects };
 }
 
 function textbooksView(classId: string, code: string | undefined, seen: Set<string>, empty: boolean): MaterialsResponse {
   const all = db.materials.filter(m => m.classId === classId && m.section === 'textbook');
+  const rest = { missed: null, groups: null, nextBefore: null, subjects: null };
   return empty
-    ? { availableSubjects: [], items: [] }
+    ? { ...rest, availableSubjects: [], items: [] }
     : {
+        ...rest,
         availableSubjects: subjectsOf(all.map(m => m.subjectCode)),
         items: all.filter(m => !code || m.subjectCode === code).map(m => toItem(m, seen)),
       };

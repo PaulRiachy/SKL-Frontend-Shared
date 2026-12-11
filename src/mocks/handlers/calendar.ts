@@ -46,10 +46,12 @@ function toItem(item: SeedCalendarItem, student?: SeedStudent): CalendarItem {
     date: item.date,
     type: item.type,
     title: item.title,
-    ...(item.start ? { start: item.start } : {}),
-    ...(item.end ? { end: item.end } : {}),
-    ...(item.homeworkId ? { homeworkId: item.homeworkId } : {}),
-    ...(item.bookingId ? { bookingId: item.bookingId } : {}),
+    start: item.start ?? null,
+    end: item.end ?? null,
+    homeworkId: item.homeworkId ?? null,
+    bookingId: item.bookingId ?? null,
+    studentId: null,
+    studentFirstName: null,
   };
   return student ? { ...rest, studentId: student.id, studentFirstName: student.firstName } : rest;
 }

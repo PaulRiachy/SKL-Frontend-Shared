@@ -22,13 +22,13 @@ export interface ReportCardSummary {
   average: number;
   mention: Mention;
   /** Omitted for students when the CMS setting is off. */
-  rank?: number;
-  classSize?: number;
+  rank: number | null;
+  classSize: number | null;
   conduct: Mention;
   /** Parents only. */
-  acknowledged?: boolean;
-  acknowledgedBy?: string | null;
-  acknowledgedAt?: IsoInstant | null;
+  acknowledged: boolean | null;
+  acknowledgedBy: string | null;
+  acknowledgedAt: IsoInstant | null;
 }
 
 export interface ReportCardList {
@@ -41,7 +41,7 @@ export interface ReportCardList {
 export interface ReportCardSubject {
   name: string;
   /** ADR-023 (our addition). */
-  code?: string;
+  code: string | null;
   teacher: string;
   mark: number;
   classAverage: number;
@@ -60,8 +60,8 @@ export interface ReportCard {
   version: number;
   subjects: ReportCardSubject[];
   generalAverage: number;
-  rank?: number;
-  classSize?: number;
+  rank: number | null;
+  classSize: number | null;
   mention: Mention;
   /** Server-formatted, e.g. "38 of 39 days · 1 excused". */
   attendance: string;
@@ -71,7 +71,7 @@ export interface ReportCard {
   coordinator: string;
   coordinatorApproved: boolean;
   /** Parents only. */
-  acknowledged?: boolean;
+  acknowledged: boolean | null;
 }
 
 /** #51: a pre-signed PDF link (rank / norank file chosen by the server). 503 = rendering timed out, retry. */

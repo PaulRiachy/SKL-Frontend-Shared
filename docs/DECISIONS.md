@@ -422,3 +422,20 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Reviews (C19) | contract-checker: no blocking finding. Recorded: a teacher's default feed (no `mine`) also lists their own scheduled posts; `grade: ''` = not graded yet; 404 `NOT_FOUND` for an unknown term. design-auditor: no blocking finding. Fixed: a failed next page no longer shows Screen's banner and the footer error together; the footer uses `gradeBy` as-is (no name parsing) and is chosen by role (`conduct.footerParent`); the card header wraps at large font sizes; student FR uses "tu"; AR footer is gender-neutral. Left for later: an accent StatusBadge tone (the "School" tag uses info), a layout token for the cedar glyph in the avatar, moving `formatAgo` to `utils/dates`, the class in the conduct subtitle ("1st term · 2026–2027 · EB9 B"), the hero's star icon (HeroCard has no icon prop). |
 
 **Why.** Records the contract assumptions (attachment kind, CTA keys, conduct grade/role) and the filter rule so C24 (parent conduct: acknowledge/reply, child news), C25 (reply), C36 (teacher news: Sent by me, New announcement; conduct notes) and C39 (push "new announcement") build on them.
+
+## ADR-026: No API versioning; the gateway adds /api (2026-12-11)
+**Decision.** The backend team confirmed the calls carry no version. The app calls `<gateway>/auth/login`; the gateway adds `/api` and forwards `/api/auth/login`. So `API_BASE_URL` is the gateway root (no `/api`, no `/v1`; default `http://localhost:5000`), and registry paths stay as they were (`/auth/login`, the spec path minus `/api/v1`). This overrides the spec's `/api/v1` base URL. Changed: `utils/env.ts` default, the Student `.env*` files, the Postman environments and `buildCollection.ts`, API-LAYER/ARCHITECTURE. The `spec-*.md` reference files keep the spec's wording; read `/api/v1/x` there as `/x`.
+
+**Why.** Matches the real backend/gateway. Only the base URL had the prefix, so no endpoint, hook or screen changed. Gateway host/port to confirm when going live.
+
+## ADR-027: Empty values are `null`, keys are never omitted (2026-12-11)
+**Decision.** The backend team confirmed that a value that isn't set is sent as `null` (no location → `"location": null`). The key is not left out. So every **response** field that can be empty, or that only some roles get, is typed `field: T | null`, not `field?: T`. **Request/query** types keep `?` because we build them. This replaces the earlier rule ("omitted, not null", API-LAYER §4) and overrides any earlier ADR that says a field is "omitted" for a role: read that as `null`.
+| Where | Rule |
+|---|---|
+| `api/types/*` | Response interfaces: no `?`. Role-only keys are `T | null` too (`StudentHomeResponse`'s parent keys, `Profile.children`, `rank`/`classSize`, `acknowledged`…). |
+| Hooks | `studentId` params accept `string | null | undefined` (the session's `studentId` is `null` for parents and teachers). Query values become `?? undefined`, so `null` is never sent as a query string. |
+| Screens/components | Generic component props stay `?:`. Screens pass API values as `x ?? undefined`. Checks on API values use `== null` / `!= null` / `??`, never `=== undefined`. |
+| Mocks | Handlers and seeds always send every key, with `null` when there's no value (no `...(x ? { k } : {})` spreads). Tests check `toHaveProperty('k', null)` / `toBeNull()`, not "key absent". |
+| Open question | Empty lists: `[]` or `null`? We assume `[]` (types say `T[]`). Ask the backend team. Required fields the spec always fills (`room`, `location`) stay non-null. Widen one if the backend sends `null` for it. |
+
+**Why.** This is how the real backend sends data. With `?` types, a `null` would get past TypeScript and break `!== undefined` checks at runtime (for example "Rank null of null", or `formatMark(null)`).

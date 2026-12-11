@@ -34,7 +34,7 @@ export function useSaveOffline() {
 }
 
 export function MaterialRowItem({ material, onOpen, testID }: MaterialRowItemProps) {
-  const offline = useOfflineFile(material.fileId);
+  const offline = useOfflineFile(material.fileId ?? undefined);
   const save = useSaveOffline();
   const fileId = material.fileId;
   return (

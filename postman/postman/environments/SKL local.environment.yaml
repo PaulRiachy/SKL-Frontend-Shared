@@ -1,7 +1,7 @@
 name: SKL local
 values:
   - key: baseUrl
-    value: 'http://localhost:5000/api/v1'
+    value: 'http://localhost:5000'
   - key: demoEmail
     value: haddad.family@gmail.com
   - key: demoPassword

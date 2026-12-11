@@ -56,6 +56,11 @@ export function registerReportCardsHandlers(): void {
           average: c.generalAverage,
           mention: c.mention,
           conduct: c.conduct,
+          rank: null,
+          classSize: null,
+          acknowledged: null,
+          acknowledgedBy: null,
+          acknowledgedAt: null,
         };
         if (!hideRank(user)) {
           row.rank = c.rank;
@@ -116,6 +121,9 @@ export function registerReportCardsHandlers(): void {
         homeroom: c.homeroom,
         coordinator: c.coordinator,
         coordinatorApproved: c.coordinatorApproved,
+        rank: null,
+        classSize: null,
+        acknowledged: null,
       };
       if (!hideRank(user)) {
         body.rank = c.rank;

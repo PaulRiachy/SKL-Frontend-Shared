@@ -6,7 +6,7 @@ import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 
 /** #14: general average, trend and subjects. Students pass their own id, parents a child's. */
-export function useStudentGrades(studentId: string | undefined, termId?: string) {
+export function useStudentGrades(studentId: string | null | undefined, termId?: string) {
   return useQuery({
     queryKey: qk.grades.forStudent(studentId ?? '', termId),
     queryFn: ({ signal }) =>
@@ -16,7 +16,7 @@ export function useStudentGrades(studentId: string | undefined, termId?: string)
 }
 
 /** #15: one subject's published assessments. */
-export function useSubjectGrades(studentId: string | undefined, subjectId: string | undefined, termId?: string) {
+export function useSubjectGrades(studentId: string | null | undefined, subjectId: string | null | undefined, termId?: string) {
   return useQuery({
     queryKey: qk.grades.subject(studentId ?? '', subjectId ?? '', termId),
     queryFn: ({ signal }) =>

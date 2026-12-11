@@ -44,6 +44,7 @@ function itemOf(hw: SeedHomework, studentId: string, now: Date): StudentHomework
   const status = statusOf(hw, state, now);
   const teacherUserId = teacherIdOf(hw) ?? '';
   const handedIn = status === 'submitted' || status === 'marked';
+  const marked = status === 'marked' && state?.score !== undefined;
   return {
     homeworkId: hw.homeworkId,
     title: hw.title,
@@ -53,16 +54,14 @@ function itemOf(hw: SeedHomework, studentId: string, now: Date): StudentHomework
     teacherUserId,
     dueAt: hw.dueAt,
     status,
-    ...(handedIn && state?.submittedAt ? { submittedAt: state.submittedAt, late: !!state.late } : {}),
-    ...(status === 'marked' && state?.score !== undefined
-      ? {
-          score: state.score,
-          maxScore: hw.maxScore,
-          ...(state.feedback ? { feedback: state.feedback, feedbackBy: teacherName(state.feedbackByUserId ?? teacherUserId) } : {}),
-        }
-      : {}),
-    ...(state?.reminderSentAt && !handedIn ? { reminderSentAt: state.reminderSentAt } : {}),
-    ...(state?.redo && !handedIn ? { redo: state.redo } : {}),
+    submittedAt: handedIn && state?.submittedAt ? state.submittedAt : null,
+    late: handedIn && state?.submittedAt ? !!state.late : null,
+    score: marked ? state.score ?? null : null,
+    maxScore: marked ? hw.maxScore : null,
+    feedback: marked && state.feedback ? state.feedback : null,
+    feedbackBy: marked && state.feedback ? teacherName(state.feedbackByUserId ?? teacherUserId) : null,
+    reminderSentAt: state?.reminderSentAt && !handedIn ? state.reminderSentAt : null,
+    redo: state?.redo && !handedIn ? state.redo : null,
   };
 }
 

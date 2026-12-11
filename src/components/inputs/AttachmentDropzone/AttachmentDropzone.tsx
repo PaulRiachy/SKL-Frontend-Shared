@@ -37,7 +37,7 @@ export interface AttachmentDropzoneProps {
 }
 
 function sizeLabel(bytes: number | undefined, lang: Parameters<typeof formatNumber>[1], t: TFunction): string | undefined {
-  if (bytes === undefined) {
+  if (bytes == null) {
     return undefined;
   }
   const mb = bytes / (1024 * 1024);

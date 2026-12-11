@@ -25,15 +25,15 @@ export interface CalendarItem {
   date: IsoDate;
   type: CalendarItemType;
   title: string;
-  start?: IsoTime;
-  end?: IsoTime;
+  start: IsoTime | null;
+  end: IsoTime | null;
   /** Deadlines. */
-  homeworkId?: Uuid;
+  homeworkId: Uuid | null;
   /** Booked meetings. */
-  bookingId?: Uuid;
+  bookingId: Uuid | null;
   /** Parents without studentId: whose item it is. */
-  studentId?: Uuid;
-  studentFirstName?: string;
+  studentId: Uuid | null;
+  studentFirstName: string | null;
 }
 
 export interface CalendarRange {

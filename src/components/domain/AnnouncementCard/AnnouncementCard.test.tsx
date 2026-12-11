@@ -20,6 +20,7 @@ const post: Announcement = {
   cta: null,
   status: 'published',
   at: '2026-11-16T07:21:00Z',
+  audienceLabel: null,
 };
 
 it('initials skip honorifics', () => {
@@ -57,8 +58,8 @@ it('attachments and the CTA call back', async () => {
       announcement={{
         ...post,
         attachments: [
-          { fileId: 'f1', name: 'Rules.pdf' },
-          { fileId: 'f2', name: 'Layout.png' },
+          { fileId: 'f1', name: 'Rules.pdf', contentType: null },
+          { fileId: 'f2', name: 'Layout.png', contentType: null },
         ],
         cta: { label: 'Open calendar', targetScreen: 'calendar' },
       }}

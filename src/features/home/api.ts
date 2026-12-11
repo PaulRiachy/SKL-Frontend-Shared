@@ -5,7 +5,7 @@ import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 
 /** Students pass their own studentId; parents the active child's. */
-export function useStudentHome(studentId: string | undefined) {
+export function useStudentHome(studentId: string | null | undefined) {
   return useQuery({
     queryKey: qk.home.student(studentId ?? ''),
     queryFn: ({ signal }) => api.call(endpoints.home.student, { path: { studentId: studentId ?? '' }, signal }),

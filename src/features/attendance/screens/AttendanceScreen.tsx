@@ -65,7 +65,7 @@ export function AttendanceScreen() {
                   key: d.date,
                   testID: `attendance.day.${d.date}`,
                   title: formatDay(d.date, language, 'medium'),
-                  subtitle: d.note,
+                  subtitle: d.note ?? undefined,
                   badge: { label: t(`common.attendance.${d.status}`), tone: statusTone(d.status) },
                 }))}
               />

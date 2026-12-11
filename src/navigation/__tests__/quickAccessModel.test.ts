@@ -8,6 +8,7 @@ const item = (key: string, sortOrder: number, extra: Partial<CmsNavItem> = {}): 
   label: key,
   sortOrder,
   isEnabled: true,
+  badgeKey: null,
   ...extra,
 });
 
