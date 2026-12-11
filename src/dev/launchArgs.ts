@@ -6,6 +6,7 @@
 // - language: en | ar | fr → the app language override (call before initI18n; Arabic restarts once, rtl.ts)
 // - stubPicker: true → the attachment picker returns a fixed PDF without opening the system UI (C16)
 // - stubExternal: true → links (report-card PDF) are recorded instead of leaving the app (C17)
+// - stubDownload: true → "Save offline" records a fake copy without blob-util or the network (C18)
 // Any of them means a Detox run: LogBox is silenced so its toast never covers a tap target (Detox turns
 // animations off, which makes Reanimated warn about reduced motion on every launch).
 import { LogBox } from 'react-native';
@@ -24,6 +25,7 @@ export interface SklLaunchArgs {
   language?: Language;
   stubPicker?: boolean;
   stubExternal?: boolean;
+  stubDownload?: boolean;
 }
 
 /** Reads and validates the args. Unknown or malformed values are dropped. Never throws. */
@@ -50,6 +52,9 @@ export function readLaunchArgs(): SklLaunchArgs {
   }
   if (raw.stubExternal === true || raw.stubExternal === 'true') {
     out.stubExternal = true;
+  }
+  if (raw.stubDownload === true || raw.stubDownload === 'true') {
+    out.stubDownload = true;
   }
   return out;
 }

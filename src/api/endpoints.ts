@@ -32,6 +32,8 @@ import type {
 } from './types/config';
 import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
 import type { HelpContent } from './types/help';
+import type { Library } from './types/library';
+import type { MaterialsQuery, MaterialsResponse } from './types/materials';
 import type { StudentHomeResponse, TeacherHome } from './types/home';
 import type { NotificationsPage, NotificationsQuery } from './types/notifications';
 import type { TimetableQuery, TimetableWeek } from './types/timetable';
@@ -281,8 +283,12 @@ export const endpoints = defineRegistry({
 
   // §6n
   materials: {
-    // #79 SP CHANGED · TODO types: C18
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/materials?view=&subjectId=&before=', live: false }),
+    // #79 SP CHANGED
+    forStudent: def<NoBody, MaterialsResponse, MaterialsQuery>()({
+      method: 'GET',
+      path: '/students/{studentId}/materials?view=&subjectId=&before=',
+      live: false,
+    }),
     // #80 SPT · 204
     markViewed: def<NoBody, void>()({ method: 'POST', path: '/materials/{materialId}/views', live: false }),
     // #81 T · TODO types: C35
@@ -299,8 +305,8 @@ export const endpoints = defineRegistry({
 
   // §6n
   library: {
-    // #86 S · TODO types: C18
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/library', live: false }),
+    // #86 S
+    forStudent: def<NoBody, Library>()({ method: 'GET', path: '/students/{studentId}/library', live: false }),
   },
 
   // §6o

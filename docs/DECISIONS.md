@@ -87,13 +87,14 @@ chat would otherwise question.
 | date-fns · date-fns-tz | 4.4.0 · 3.2.0 | added in C05 |
 | react-native-restart | 0.0.30 | added in C05; new-arch TurboModule (codegen `RNRestartSpec`) |
 | @react-native-community/netinfo | 12.0.1 | added in C11 (OfflineBanner, TanStack `onlineManager`); Jest uses the library's own mock |
+| react-native-pdf · react-native-blob-util · react-native-video | 7.0.5 · 1.2.0 · 6.20.0 | added in C18 (viewer, Save offline); pdf needs blob-util as a peer; blob-util needs RN ≥ 0.84. Jest: virtual mocks in each app's `jest.setup.js` |
 
 The rest of the list is installed and pinned (and added here) by the card that first needs it:
 - C04: lucide (done)
 - C05: i18next, react-i18next, date-fns + date-fns-tz, react-native-restart (done)
 - C09: Storybook, Detox
 - C15: calendar-events, notifee
-- C18: pdf, video, blob-util
+- C18: pdf, video, blob-util (done)
 - C20: signalr
 - C39: firebase
 - the first form card: react-hook-form + zod
@@ -393,3 +394,19 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Prototype differences | No "▲ improved" chip: the API delta vs last term instead. Subtitle "Current term" (the grades API has no term label). Released cards grouped by year · class (prototype labels). The school address line is left out (not in the #50 snapshot). Mock seed: Omar's assessments and EB8 cards from the prototype; coefficients are ours (M/Ar/Fr 4, En/Ph/Bi 3, Hi 2, PE 0) and keep 15.6 / 16.4 (home tiles, seed test). |
 
 **Why.** Records the contract assumptions, the PDF retry policy and the chart rules so C24 (parent grades/report cards), C25 (acknowledge), C31 (gradebook publishes into these averages), C32 (teacher report cards) and C39 (local notifications) build on them.
+
+## ADR-024: Class materials, viewer and library (2026-12-09)
+**Decision.** C18 builds #27 Class materials, #28 Material viewer and #29 Library (shared, student first; parents in C24, teacher materials in C35) with C57 MissedClassCard, C58 LessonGroupCard (+ SubjectGroupCard for revision), C59 MaterialRow and C60 ViewerChrome. Choices a later chat might question:
+| Topic | Choice |
+|---|---|
+| Contract assumptions | One `MaterialsResponse` for the three views: lessons = `{missed, availableSubjects, groups, nextBefore}`; **revision = `{availableSubjects, subjects:[{subjectId, subject, subjectCode?, items}]}`** and **textbooks = `{availableSubjects, items}`** (the spec only says "groups by subject" / "items"). Optional `subjectCode` on groups (as ADR-021). An item's `category`, `contentType`, `sizeBytes` are optional (the spec's link example omits them). `nextBefore` is a date, `null` on the last page; a page never splits a day. `subjectId` = `sub-<code>` in the mock. Library: 403 for non-students. Confirm with the backend. |
+| Views (#80) | Fire and forget (`useMarkViewed`): the "new" dot goes at once (cache patch, in-flight refetch cancelled), never an error. Sent on open (files), on first play (video), on "Open link" (links). Offline (or a failed send) → `store/pendingViews` (MMKV `skl.user`), flushed by `wirePendingViewsFlush` when TanStack's `onlineManager` goes online. Books, hand-ins (and report cards) carry no `materialId` → nothing recorded. The mock recomputes the student's home "new materials" card and the parent badge + "for your child" row from the views. |
+| Save offline | `services/offlineFiles`: signed link right before the download, blob-util to `DocumentDir/materials/<fileId>.<ext>`, `store/offlineIndex` (fileId → path, MMKV `skl.user`, subscribable). Data URIs (mock) are written from base64. Logout deletes the folder (`registerLogoutCleanup(deleteAllOffline)` in AppRoot). The viewer prefers the saved copy. Detox: launch arg `stubDownload` records a fake copy. |
+| Viewer | One detail route per drawer stack that opens files (`<key>.viewer`: materials, library, homework); params = the attachment list + index, so "Next attachment" walks the tab (links are left out: they open the link sheet). Signed link via `fileUrlQueryOptions` (cache until near expiry); a load error asks once for a fresh link (`getFileUrl(force)`, "The link expired…"), then the error state with Retry. Renderers: photo = gesture-handler v3 hooks (pinch, pan, double tap, `runOnJS`) + toolbar 1×–4×; pdf = react-native-pdf, zoom 0.6–2.5; slides = the same PDF paged sideways with Previous/Next; video = react-native-video, controls laid out LTR (§2.6), speed 0.75–2, CC when `captionsUrl`. |
+| Kind colours | Status tokens instead of the prototype's raw hexes: board = success, pdf = info, slides = warning, video = danger, link = accent (soft fill + `…On` icon). |
+| Mock files | Board photos = generated chalkboard PNG data URIs (`seed/materialBoards.ts`); PDFs (materials, books, PDF hand-ins) = `demoPdfUri(title, pages)` built in TS (Helvetica, non-Latin titles get a generic caption). **Videos have no playable file** (no encoder here): the viewer shows "Couldn't play this video". Add a bundled sample later if needed. Material files open for the class (`FileRow.classIds`: students, guardians, the class's teachers). |
+| Prototype differences | Library: digital books only (no Borrowed tab / Renew, spec "Decided"); books open in the viewer (the prototype only toasted). No page/slide thumbnail strips, no video seek-drag or "Up next" card, the revision intro has no exam countdown (no exam data on this screen). Report-card PDFs still open outside the app (C17 `openExternal`): their mock link is not a real file. |
+| Reviews (C18) | contract-checker: no blocking finding (revision subjects now in subject order; TODO C35 to skip hidden materials). design-auditor fixes: the "Page 1 / 3" pair is isolated LTR (was reversed in Arabic); the viewer's loading overlay waits 300 ms and keeps the bars; offline with no saved copy says so; the footer says Download (video: Save offline) and video has no header download (prototype); the tab skeleton waits 300 ms; a subject with only missed-class cards still shows "Nothing here yet". Left for later: slide-row direction in Arabic decks, an inline error for a failed older page, loading more when the first page doesn't fill the screen, a book download progress label. |
+| Screen wrapper | `Screen` gains `onEndReached` (older pages of a cursor feed) and `scrollRef` (jump to a lesson card). Tabs and chips stay on screen: the materials query keeps the previous data while a tab or subject loads, and the empty state is drawn inside the content. |
+
+**Why.** Records the contract assumptions, the view/offline semantics and the viewer's link-refresh rule so C24 (parent materials), C35 (teacher materials: post, hide, Seen by), C39 (push "new material") and Phase 7 (live files) build on them.

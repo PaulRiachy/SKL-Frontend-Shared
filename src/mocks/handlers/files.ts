@@ -1,11 +1,13 @@
 // §6g Files handlers (spec-files.md #28 #29). POST /files stores a fake fileId that points at the local
 // URI the app sent; GET /files/{id} returns that URI as the "signed" link (10 min, video 2 h).
+// Material files (C18) are seeded as data URIs (board PNGs, demo PDFs) and open for the class.
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
 import type { FilePurpose } from '../../api/types/files';
 import { withCaller } from '../auth';
 import { mockClock } from '../clock';
-import { db, nextId } from '../db';
+import { db, find, nextId } from '../db';
+import type { SeedUser } from '../seed/types';
 import { accessStudent } from './access';
 
 const PURPOSES: readonly FilePurpose[] = ['submission', 'material', 'signature', 'excuse', 'announcement', 'examPaper', 'answerKey'];
@@ -52,6 +54,16 @@ export function readUpload(body: unknown): { file?: FilePart; purpose?: string }
   };
 }
 
+/** Class files (materials): the class's students, their guardians, and the class's teachers. */
+function inClass(user: SeedUser, classId: string): boolean {
+  const students = db.students.filter(s => s.classId === classId);
+  return (
+    students.some(s => accessStudent(user, s.id).ok) ||
+    db.teachingAssignments.some(a => a.teacherId === user.id && a.classId === classId) ||
+    find.class(classId)?.homeroomTeacherId === user.id
+  );
+}
+
 export function registerFilesHandlers(): void {
   registerMockHandler(endpoints.files.upload, req =>
     withCaller(req, user => {
@@ -82,7 +94,8 @@ export function registerFilesHandlers(): void {
       // FileAccess (mock): the uploader, or a file published to everyone. Module cards that attach
       // files to records (submissions seen by the teacher, signatures…) widen this rule.
       const forLinkedStudent = (row.studentIds ?? []).some(id => accessStudent(user, id).ok);
-      if (row.ownerId !== user.id && row.audience !== 'all' && !forLinkedStudent) {
+      const forClass = (row.classIds ?? []).some(id => inClass(user, id));
+      if (row.ownerId !== user.id && row.audience !== 'all' && !forLinkedStudent && !forClass) {
         return problem(403, 'FORBIDDEN', 'You cannot open this file');
       }
       const ttlMs = row.contentType === 'video/mp4' ? 2 * 60 * 60_000 : 10 * 60_000;

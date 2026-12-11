@@ -12,7 +12,7 @@
 //           isEmpty={d => d.items.length === 0} empty={{ title: …, message: … }} skeleton={{ variant: 'list' }}>
 //     {data => <HomeworkList items={data.items} />}
 //   </Screen>
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -50,6 +50,9 @@ export function screenState<T>(query: ScreenQuery<T> | undefined, isEmpty?: (dat
   return query.isError ? 'staleError' : 'content';
 }
 
+/** What a ScrollView ref points at (RN 0.88's ScrollView is a function component). */
+export type ScrollViewHandle = React.ComponentRef<typeof ScrollView>;
+
 export interface ScreenProps<T> {
   /** Screen key: testID prefix (`<id>.header`, `<id>.skeleton`, `<id>.error`, `<id>.empty`, `<id>.content`). */
   testID: string;
@@ -78,6 +81,10 @@ export interface ScreenProps<T> {
    * home `minihead`). testIDs use `<testID>.mini` as the screen prefix (`home.mini.header`, `home.mini.menu`).
    */
   collapsedHeader?: Omit<ScreenHeaderProps, 'screen' | 'scrolled'>;
+  /** With `scroll`: called once each time the user scrolls near the end (C18: older pages of a cursor feed). */
+  onEndReached?: () => void;
+  /** With `scroll`: the ScrollView, for `scrollTo` (C18: jump to a lesson). */
+  scrollRef?: React.Ref<ScrollViewHandle>;
   children: React.ReactNode | ((data: T) => React.ReactNode);
 }
 
@@ -94,6 +101,8 @@ export function Screen<T>({
   onHelp,
   hero,
   collapsedHeader,
+  onEndReached,
+  scrollRef,
   children,
 }: ScreenProps<T>) {
   const theme = useTheme();
@@ -119,6 +128,7 @@ export function Screen<T>({
 
   const [heroHeight, setHeroHeight] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
+  const endFired = useRef(false);
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       const y = e.nativeEvent.contentOffset.y;
@@ -126,8 +136,18 @@ export function Screen<T>({
       setScrolled(prev => (prev === next ? prev : next));
       const nextCollapsed = heroHeight > 0 && y > heroHeight / 2;
       setCollapsed(prev => (prev === nextCollapsed ? prev : nextCollapsed));
+      if (onEndReached) {
+        const { layoutMeasurement, contentSize } = e.nativeEvent;
+        const near = y + layoutMeasurement.height >= contentSize.height - layoutMeasurement.height / 2;
+        if (near && !endFired.current) {
+          endFired.current = true;
+          onEndReached();
+        } else if (!near) {
+          endFired.current = false;
+        }
+      }
     },
-    [heroHeight],
+    [heroHeight, onEndReached],
   );
 
   const id = (part: string) => `${testID}.${part}`;
@@ -174,7 +194,11 @@ export function Screen<T>({
       {hero && scroll ? null : banner}
       {scroll ? (
         <ScrollView
+          ref={scrollRef}
           testID={id('scroll')}
+          onContentSizeChange={() => {
+            endFired.current = false;
+          }}
           style={styles.flex}
           contentContainerStyle={[
             fills ? styles.grow : null,

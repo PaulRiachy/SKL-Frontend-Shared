@@ -92,3 +92,22 @@ export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
 export function attendanceLetterKey(status: AttendanceStatus): `common.attendance.letter.${AttendanceStatus}` {
   return `common.attendance.letter.${status}`;
 }
+
+/** File sizes like the prototype: '520 KB', '2.4 MB' (decimal units, as the spec's sizeBytes examples). */
+export function formatBytes(bytes: number, lang: Language): string {
+  if (bytes >= 1_000_000) {
+    return `${formatNumber(bytes / 1_000_000, lang, bytes >= 10_000_000 ? 0 : 1)} MB`;
+  }
+  return `${formatNumber(Math.max(1, Math.round(bytes / 1000)), lang, 0)} KB`;
+}
+
+/** Video lengths: '04:50', '41:12', '1:02:05'. Always LTR digits (wrap with isoLTR in Arabic text). */
+export function formatDuration(totalSec: number): string {
+  const s = Math.max(0, Math.round(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const mm = String(m).padStart(2, '0');
+  const ss = String(sec).padStart(2, '0');
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}

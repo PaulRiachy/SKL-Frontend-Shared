@@ -26,6 +26,7 @@ import { useRole } from '../../../hooks/useRole';
 import { useTheme } from '../../../theme';
 import { beirutDay } from '../../../utils/dates';
 import { useStudentHomework } from '../api';
+import { kindForContentType, openViewer } from '../../materials/viewerRoute';
 import { HomeworkSheet } from '../components/HomeworkSheet';
 
 type HomeworkParams = { homework: { homeworkId?: string } | undefined };
@@ -149,7 +150,22 @@ export function HomeworkScreen({ studentId: forStudent }: HomeworkScreenProps = 
           );
         }}
       </Screen>
-      <HomeworkSheet homeworkId={open} studentId={studentId} today={today} readOnly={role !== 'student'} onClose={close} />
+      <HomeworkSheet
+        homeworkId={open}
+        studentId={studentId}
+        today={today}
+        readOnly={role !== 'student'}
+        onClose={close}
+        onOpenFile={(files, index) => {
+          close();
+          openViewer(
+            navigation,
+            'homework',
+            files.map(f => ({ fileId: f.fileId, title: f.name, kind: kindForContentType(f.contentType) })),
+            index,
+          );
+        }}
+      />
     </>
   );
 }

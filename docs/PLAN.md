@@ -174,7 +174,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Components:** ScoreRing (C35, rank hidden when it's omitted), BarChart (C36), ProgressRow (C37), ReportCardRow (C54), LockedCountdownCard (C46, "Notify me" is a local notification).
 - **Notes:** use the dataviz skill for charts.
 
-### C18: Class materials, viewer and library `[ ]`
+### C18: Class materials, viewer and library `[x]`
 - **Screens:** #27 Class materials (By lesson / Revision / Textbooks), #28 Material viewer, #29 Library.
 - **Endpoints:** `students.materials` (`view`, cursor `before`), `materials.markViewed` (fire and forget), `files.get`, `students.library` (§6n).
 - **Components:** LessonGroupCard (C58), MaterialRow (C59), MissedClassCard (C57), ViewerChrome (C60: photo, PDF, slides, video, with signed-URL refresh).

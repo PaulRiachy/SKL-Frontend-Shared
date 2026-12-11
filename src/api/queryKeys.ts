@@ -5,6 +5,7 @@ import type { AnyEndpoint, PathValue, QueryValue } from './def';
 import { endpoints } from './endpoints';
 import type { EndpointModule } from './endpoints';
 import type { Role } from './types/common';
+import type { MaterialsView } from './types/materials';
 
 export type QueryKey = readonly unknown[];
 
@@ -105,6 +106,16 @@ export const qk = {
     ...roots.reportCards,
     forStudent: (studentId: string) => keyFor(endpoints.reportCards.forStudent, { path: { studentId } }),
     detail: (reportCardId: string) => keyFor(endpoints.reportCards.detail, { path: { reportCardId } }),
+  },
+  materials: {
+    ...roots.materials,
+    /** One view of a student's materials. The `before` cursor is the infinite query's page param, not part of the key. */
+    forStudent: (studentId: string, view: MaterialsView, subjectId?: string) =>
+      keyFor(endpoints.materials.forStudent, { path: { studentId }, query: { view, subjectId } }),
+  },
+  library: {
+    ...roots.library,
+    forStudent: (studentId: string) => keyFor(endpoints.library.forStudent, { path: { studentId } }),
   },
   notifications: {
     ...roots.notifications,

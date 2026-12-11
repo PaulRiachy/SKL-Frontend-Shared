@@ -1,0 +1,137 @@
+// §6n class-material hooks, student/parent side (spec-materials-library.md #79 #80, spec-screens #27 #28).
+// - useMaterials: the first cursor feed. view=lessons pages with `before` = the previous page's nextBefore
+//   (20 lessons per page); revision and textbooks come in one page (nextBefore absent → no next page).
+// - markViewed is fire and forget (spec #80): the "new" dot goes at once (cache patch), the server call
+//   never surfaces an error. Offline, the id waits in store/pendingViews and is sent when back online.
+// Teacher previews are never sent (C35 doesn't call this).
+import { keepPreviousData, onlineManager, useInfiniteQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { api } from '../../api/client';
+import { endpoints } from '../../api/endpoints';
+import { qk } from '../../api/queryKeys';
+import type { MaterialItem, MaterialsResponse, MaterialsView } from '../../api/types/materials';
+import { pendingViews } from '../../store/pendingViews';
+
+type Feed = InfiniteData<MaterialsResponse, string | undefined>;
+
+/** #27: one tab of a student's materials. `subjectId` undefined = all subjects. */
+export function useMaterials(studentId: string | undefined, view: MaterialsView, subjectId?: string) {
+  return useInfiniteQuery({
+    queryKey: qk.materials.forStudent(studentId ?? '', view, subjectId),
+    queryFn: ({ pageParam, signal }) =>
+      api.call(endpoints.materials.forStudent, {
+        path: { studentId: studentId ?? '' },
+        query: { view, subjectId, before: pageParam },
+        signal,
+      }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: last => last.nextBefore ?? undefined,
+    enabled: !!studentId,
+    // Switching tab or subject keeps the last list (and the tabs) on screen while the next one loads.
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Every loaded page merged into one response (lessons: groups appended; the rest come from page 1). */
+export function mergePages(data: { pages: MaterialsResponse[] } | undefined): MaterialsResponse | undefined {
+  const pages = data?.pages;
+  if (!pages || pages.length === 0) {
+    return undefined;
+  }
+  const [first] = pages;
+  return {
+    ...first,
+    groups: first.groups ? pages.flatMap(p => p.groups ?? []) : undefined,
+    nextBefore: pages[pages.length - 1].nextBefore,
+  };
+}
+
+/** The items of a response in screen order (for "Next attachment"). */
+export function itemsInOrder(res: MaterialsResponse | undefined): MaterialItem[] {
+  if (!res) {
+    return [];
+  }
+  return [...(res.groups ?? []).flatMap(g => g.items), ...(res.subjects ?? []).flatMap(s => s.items), ...(res.items ?? [])];
+}
+
+function clearNew(page: MaterialsResponse, materialId: string): MaterialsResponse {
+  const patch = (items: MaterialItem[]) => items.map(i => (i.materialId === materialId && i.isNew ? { ...i, isNew: false } : i));
+  return {
+    ...page,
+    groups: page.groups?.map(g => ({ ...g, items: patch(g.items) })),
+    subjects: page.subjects?.map(s => ({ ...s, items: patch(s.items) })),
+    items: page.items ? patch(page.items) : page.items,
+  };
+}
+
+/** Clears the "new" dot of one material in every loaded materials feed. */
+export function markSeenInCache(qc: QueryClient, materialId: string): void {
+  qc.setQueriesData<Feed>({ queryKey: qk.materials.all }, old =>
+    old ? { ...old, pages: old.pages.map(p => clearNew(p, materialId)) } : old,
+  );
+}
+
+async function send(materialId: string): Promise<void> {
+  await api.call(endpoints.materials.markViewed, { path: { materialId } });
+}
+
+/** Sends the views made offline. Called when the phone comes back online; safe to call any time. */
+export async function flushPendingViews(qc?: QueryClient): Promise<number> {
+  let sent = 0;
+  for (const materialId of pendingViews.list()) {
+    try {
+      await send(materialId);
+      pendingViews.remove(materialId);
+      sent += 1;
+    } catch {
+      // Still offline or a server error: keep it for the next time.
+    }
+  }
+  if (sent > 0 && qc) {
+    await qc.invalidateQueries({ queryKey: qk.config.badgesAll() });
+    await qc.invalidateQueries({ queryKey: qk.home.all });
+  }
+  return sent;
+}
+
+let flushWired = false;
+
+/** AppRoot: flush the queue whenever TanStack's onlineManager goes online. */
+export function wirePendingViewsFlush(qc: QueryClient): void {
+  if (flushWired) {
+    return;
+  }
+  flushWired = true;
+  onlineManager.subscribe(online => {
+    if (online) {
+      flushPendingViews(qc).catch(() => undefined);
+    }
+  });
+}
+
+/** #80: record that the caller opened a material. Never throws, never shows an error. */
+export function useMarkViewed() {
+  const qc = useQueryClient();
+  return useCallback(
+    (materialId: string) => {
+      markSeenInCache(qc, materialId);
+      // A refetch already in flight would bring the dot back: cancel it, then patch what it restored.
+      qc.cancelQueries({ queryKey: qk.materials.all })
+        .then(() => markSeenInCache(qc, materialId))
+        .catch(() => undefined);
+      if (!onlineManager.isOnline()) {
+        pendingViews.add(materialId);
+        return;
+      }
+      send(materialId)
+        .then(() =>
+          Promise.all([
+            qc.invalidateQueries({ queryKey: qk.config.badgesAll() }),
+            qc.invalidateQueries({ queryKey: qk.home.all }),
+          ]),
+        )
+        .catch(() => pendingViews.add(materialId));
+    },
+    [qc],
+  );
+}

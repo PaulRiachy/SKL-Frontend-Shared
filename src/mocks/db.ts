@@ -19,6 +19,10 @@ import { NOTIFICATIONS } from './seed/notifications';
 import { AGENDA_SIGNATURES, signatureFileId } from './seed/agenda';
 import { SIGNATURE_PNGS } from './seed/signatures';
 import { HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
+import { LESSONS, MATERIALS, seededMaterialViews } from './seed/materials';
+import { BOARD_PNGS } from './seed/materialBoards';
+import { LIBRARY_BOOKS } from './seed/library';
+import { DEMO_VIDEO_URI, demoPdfUri } from './seed/materialPdfs';
 import type { NotifyPrefs } from './seed/types';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
@@ -58,6 +62,8 @@ export interface FileRow {
   audience?: 'all';
   /** Files about students (agenda signatures): those students and their guardians may open them too. */
   studentIds?: string[];
+  /** Class files (materials, C18): the class's students, their guardians and the class's teachers. */
+  classIds?: string[];
 }
 
 /** The four seeded signature images (seed/signatures.ts), uploaded by Fadi Haddad for both children. */
@@ -84,11 +90,52 @@ function seededHomeworkFiles(): FileRow[] {
     fileId: f.fileId,
     ownerId: f.ownerId,
     purpose: 'submission',
-    uri: PLACEHOLDER_URI,
+    // C18: hand-ins open in the Material viewer; PDFs get a one-page demo document.
+    uri: f.contentType === 'application/pdf' ? demoPdfUri(f.name, 1) : PLACEHOLDER_URI,
     name: f.name,
     contentType: f.contentType,
     sizeBytes: 420 * 1024,
     studentIds: [f.studentId],
+  }));
+}
+
+const CONTENT_TYPES = { boardPhoto: 'image/png', pdf: 'application/pdf', slides: 'application/pdf', video: 'video/mp4' } as const;
+const EXTENSIONS = { boardPhoto: 'png', pdf: 'pdf', slides: 'pdf', video: 'mp4' } as const;
+
+/** Class materials (seed/materials.ts, C18): visible to the class (students + guardians), board PNGs and demo PDFs. */
+function seededMaterialFiles(): FileRow[] {
+  return MATERIALS.flatMap(m => {
+    if (!m.fileId || m.kind === 'link') {
+      return [];
+    }
+    const uri =
+      m.kind === 'boardPhoto' ? BOARD_PNGS[m.board ?? 'thalesConv'] : m.kind === 'video' ? DEMO_VIDEO_URI : demoPdfUri(m.title, m.pages ?? 1);
+    return [
+      {
+        fileId: m.fileId,
+        ownerId: TEACHING_ASSIGNMENTS.find(a => a.classId === m.classId && a.subjectCode === m.subjectCode)?.teacherId ?? 'u-900',
+        purpose: 'material',
+        uri,
+        name: `${m.materialId}.${EXTENSIONS[m.kind]}`,
+        contentType: CONTENT_TYPES[m.kind],
+        sizeBytes: m.sizeBytes ?? 0,
+        classIds: [m.classId],
+      },
+    ];
+  });
+}
+
+/** Library e-books (seed/library.ts, C18): demo PDFs any signed-in user may open. */
+function seededBookFiles(): FileRow[] {
+  return LIBRARY_BOOKS.map(b => ({
+    fileId: b.fileId,
+    ownerId: 'u-900',
+    purpose: 'material',
+    uri: demoPdfUri(b.title, b.pages),
+    name: `${b.bookId}.pdf`,
+    contentType: 'application/pdf',
+    sizeBytes: b.sizeBytes,
+    audience: 'all' as const,
   }));
 }
 
@@ -118,7 +165,7 @@ export function buildDb() {
     sessions: [] as SessionFamily[],
     accessTokens: {} as Record<string, AccessTokenRow>,
     devices: [] as DeviceRow[],
-    files: [...seededFiles(), ...seededHomeworkFiles()],
+    files: [...seededFiles(), ...seededHomeworkFiles(), ...seededMaterialFiles(), ...seededBookFiles()],
     /** homeworkId → studentId → hand-in state (mutated by homework.handIn, C16). */
     homeworkState: clone(HOMEWORK_STATE),
     /** `userId|METHOD|path|Idempotency-Key` → first response (hand-ins replay it, spec §1.2). */
@@ -135,6 +182,13 @@ export function buildDb() {
     lockedReportCards: clone(LOCKED_REPORT_CARDS),
     /** reportCardId → PDF requests so far (SLOW_PDF_CARDS answer 503 on the first one, C17). */
     reportCardPdfAttempts: {} as Record<string, number>,
+    /** Lessons with materials and the materials themselves (C18; teachers post/hide/move in C35). */
+    lessons: clone(LESSONS),
+    materials: clone(MATERIALS),
+    /** The digital shelf (#86). */
+    libraryBooks: clone(LIBRARY_BOOKS),
+    /** userId → material ids opened (POST /materials/{id}/views, idempotent). "New" = not in here. */
+    materialViews: seededMaterialViews(),
     /** Counter for generated ids (tokens, files). */
     seq: 0,
   };

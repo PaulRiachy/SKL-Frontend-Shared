@@ -10,9 +10,11 @@ import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavTheme } 
 import { QueryClientProvider } from '@tanstack/react-query';
 import { configureApi } from '../api/client';
 import { createQueryClient } from '../api/queryClient';
-import { AuthProvider } from '../auth/AuthProvider';
+import { AuthProvider, registerLogoutCleanup } from '../auth/AuthProvider';
 import { ToastProvider } from '../components/overlays/Toast';
+import { wirePendingViewsFlush } from '../features/materials/api';
 import { wireOnlineManager } from '../hooks/useNetworkStatus';
+import { deleteAllOffline } from '../services/offlineFiles';
 import { RoleProvider } from '../hooks/useRole';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { createMmkvEtagStore } from '../store/etagStoreMmkv';
@@ -57,7 +59,11 @@ export function AppRoot({ role, drawer }: AppRootProps) {
   const [queryClient] = useState(() => {
     configureApi({ etagStore: createMmkvEtagStore() });
     wireOnlineManager();
-    return createQueryClient();
+    const client = createQueryClient();
+    // C18: views made offline are sent when back online; saved-offline files go with the user's data.
+    wirePendingViewsFlush(client);
+    registerLogoutCleanup(deleteAllOffline);
+    return client;
   });
   return (
     <SafeAreaProvider>

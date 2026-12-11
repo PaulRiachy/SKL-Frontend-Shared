@@ -60,6 +60,20 @@ import Camera from 'lucide-react-native/icons/camera';
 import ImageIcon from 'lucide-react-native/icons/image';
 import Download from 'lucide-react-native/icons/download';
 import TrendingUp from 'lucide-react-native/icons/trending-up';
+// C18 materials + viewer
+import Presentation from 'lucide-react-native/icons/presentation';
+import Video from 'lucide-react-native/icons/video';
+import Link from 'lucide-react-native/icons/link';
+import CalendarX from 'lucide-react-native/icons/calendar-x';
+import ZoomIn from 'lucide-react-native/icons/zoom-in';
+import ZoomOut from 'lucide-react-native/icons/zoom-out';
+import Maximize from 'lucide-react-native/icons/maximize';
+import Play from 'lucide-react-native/icons/play';
+import Pause from 'lucide-react-native/icons/pause';
+import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
+import RotateCw from 'lucide-react-native/icons/rotate-cw';
+import Captions from 'lucide-react-native/icons/captions';
+import ExternalLink from 'lucide-react-native/icons/external-link';
 
 export const iconMap = {
   'arrow-left': ArrowLeft,
@@ -124,6 +138,19 @@ export const iconMap = {
   // C17 grades and report cards
   download: Download,
   'trending-up': TrendingUp,
+  presentation: Presentation,
+  video: Video,
+  link: Link,
+  'calendar-x': CalendarX,
+  'zoom-in': ZoomIn,
+  'zoom-out': ZoomOut,
+  maximize: Maximize,
+  play: Play,
+  pause: Pause,
+  'rotate-ccw': RotateCcw,
+  'rotate-cw': RotateCw,
+  captions: Captions,
+  'external-link': ExternalLink,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;

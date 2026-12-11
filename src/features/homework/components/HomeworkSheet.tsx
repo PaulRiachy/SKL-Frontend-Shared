@@ -7,12 +7,12 @@
 // is kept for every retry of the same hand-in and renewed after success. 409 ALREADY_SUBMITTED (another
 // device) shows the message and the refreshed sheet. Parents read only (C24 adds "Message teacher").
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isAppError } from '../../../api/errors';
 import { validateUpload, type LocalFile } from '../../../api/files';
 import { useIdempotencyKey } from '../../../api/idempotency';
-import type { HomeworkDetail } from '../../../api/types/homework';
+import type { HomeworkDetail, HomeworkSubmissionFile } from '../../../api/types/homework';
 import { KeyValueCard, type KeyValueRow } from '../../../components/data-display/KeyValueCard';
 import { FeedbackBlock } from '../../../components/domain/FeedbackBlock';
 import { homeworkStatusBadge } from '../../../components/domain/HomeworkCard';
@@ -46,6 +46,8 @@ export interface HomeworkSheetProps {
   /** Parents: no hand-in. */
   readOnly?: boolean;
   onClose: () => void;
+  /** C18: a handed-in file was tapped (opens the Material viewer). Absent = the rows are not buttons. */
+  onOpenFile?: (files: HomeworkSubmissionFile[], index: number) => void;
 }
 
 /** One hand-in can carry several pages (photos and/or PDFs). The spec sends `fileIds: [...]` with no stated
@@ -54,7 +56,7 @@ export const MAX_HANDIN_FILES = 5;
 
 const isPending = (d: HomeworkDetail) => d.status === 'todo' || d.status === 'missing';
 
-export function HomeworkSheet({ homeworkId, studentId, today, readOnly = false, onClose }: HomeworkSheetProps) {
+export function HomeworkSheet({ homeworkId, studentId, today, readOnly = false, onClose, onOpenFile }: HomeworkSheetProps) {
   const { t } = useTranslation();
   const detail = useHomeworkDetail(homeworkId ?? undefined, studentId);
   const data = detail.data && detail.data.id === homeworkId ? detail.data : undefined;
@@ -74,7 +76,7 @@ export function HomeworkSheet({ homeworkId, studentId, today, readOnly = false, 
     >
       {!homeworkId ? null : data ? (
         // Keyed: picked files and errors never carry over to another homework.
-        <SheetBody key={homeworkId} detail={data} today={today} readOnly={readOnly} onDone={onClose} />
+        <SheetBody key={homeworkId} detail={data} today={today} readOnly={readOnly} onDone={onClose} onOpenFile={onOpenFile} />
       ) : detail.isError ? (
         <ErrorState error={detail.error} compact onRetry={() => detail.refetch()} testID="homeworkSheet.error" />
       ) : (
@@ -84,7 +86,19 @@ export function HomeworkSheet({ homeworkId, studentId, today, readOnly = false, 
   );
 }
 
-function SheetBody({ detail: d, today, readOnly, onDone }: { detail: HomeworkDetail; today: string; readOnly: boolean; onDone: () => void }) {
+function SheetBody({
+  detail: d,
+  today,
+  readOnly,
+  onDone,
+  onOpenFile,
+}: {
+  detail: HomeworkDetail;
+  today: string;
+  readOnly: boolean;
+  onDone: () => void;
+  onOpenFile?: HomeworkSheetProps['onOpenFile'];
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -245,11 +259,16 @@ function SheetBody({ detail: d, today, readOnly, onDone }: { detail: HomeworkDet
           <Text variant="overline" color="textMuted" accessibilityRole="header">
             {t('homework.sheet.yourWork')}
           </Text>
-          {sub.files.map(f => (
-            <View
+          {sub.files.map((f, i) => (
+            <Pressable
               key={f.fileId}
               testID={`homeworkSheet.file.${f.fileId}`}
               accessible
+              disabled={!onOpenFile}
+              onPress={() => onOpenFile?.(sub.files, i)}
+              accessibilityRole={onOpenFile ? 'button' : undefined}
+              accessibilityLabel={f.name}
+              accessibilityHint={onOpenFile ? t('materials.openHint') : undefined}
               style={[
                 styles.row,
                 { gap: theme.space[3], padding: theme.space[3], borderRadius: theme.radius.input, backgroundColor: theme.colors.bg },
@@ -259,7 +278,7 @@ function SheetBody({ detail: d, today, readOnly, onDone }: { detail: HomeworkDet
               <Text variant="bodySmall" style={styles.grow} numberOfLines={2}>
                 {d.status === 'submitted' ? t('homework.sheet.waiting', { name: f.name }) : f.name}
               </Text>
-            </View>
+            </Pressable>
           ))}
         </View>
       ) : null}

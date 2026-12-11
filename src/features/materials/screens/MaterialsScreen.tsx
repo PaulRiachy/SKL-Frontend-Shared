@@ -1,0 +1,302 @@
+// #27 Class materials (spec-screens #27, prototype S `materials` @1928). Three tabs:
+// - By lesson: the missed-class card (one per absent day), then lesson cards grouped by day ("Today · Mon 16 Nov"),
+//   20 lessons per page; older pages load when the list nears its end (`before` cursor).
+// - Revision: one card per subject (past papers, summaries, study resources).
+// - Textbooks: the intro line and one card with the CRDP sample books.
+// Subject chips ("All" + the tab's subjects) filter on the server (`subjectId`). A row opens the Material
+// viewer (#28) with the tab's files as "Next attachment"; a link opens the link sheet (view recorded on tap).
+// The `lessonId` route param (Agenda) and a missed-lesson tap jump to a lesson card and highlight it.
+// Parents get the same screen for a child in C24 (`studentId` prop).
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
+import type { MaterialItem, MaterialLessonGroup, MaterialsResponse, MaterialsView } from '../../../api/types/materials';
+import { useAuth } from '../../../auth/AuthProvider';
+import { LessonGroupCard, SubjectGroupCard } from '../../../components/domain/LessonGroupCard';
+import { MissedClassCard } from '../../../components/domain/MissedClassCard';
+import { EmptyState } from '../../../components/feedback/EmptyState';
+import { Skeleton } from '../../../components/feedback/Skeleton';
+import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
+import { Screen, type ScreenQuery, type ScrollViewHandle } from '../../../components/layout/Screen';
+import { Card } from '../../../components/primitives/Card';
+import { FilterChips } from '../../../components/primitives/FilterChips';
+import { SegmentedControl } from '../../../components/primitives/SegmentedControl';
+import { Text } from '../../../components/primitives/Text';
+import { useNow } from '../../../hooks/useNow';
+import { useLanguage } from '../../../i18n/I18nProvider';
+import { useTheme } from '../../../theme';
+import { beirutDay, formatDay } from '../../../utils/dates';
+import { itemsInOrder, mergePages, useMarkViewed, useMaterials } from '../api';
+import { LinkSheet } from '../components/LinkSheet';
+import { MaterialRowItem } from '../components/MaterialRowItem';
+import { openViewer, toViewerItem, type ViewerItem } from '../viewerRoute';
+
+type MaterialsParams = { materials: { lessonId?: string } | undefined };
+
+const TABS: MaterialsView[] = ['lessons', 'revision', 'textbooks'];
+const ALL = 'all';
+const HIGHLIGHT_MS = 1600;
+
+function isEmptyResponse(view: MaterialsView, d: MaterialsResponse): boolean {
+  switch (view) {
+    case 'lessons':
+      // Missed-class cards can stand alone (subject filter): the empty message then sits under them.
+      return (d.groups ?? []).length === 0;
+    case 'revision':
+      return (d.subjects ?? []).length === 0;
+    default:
+      return (d.items ?? []).length === 0;
+  }
+}
+
+/** Lesson groups by day, newest first (the server's order). */
+function byDay(groups: MaterialLessonGroup[]): { date: string; groups: MaterialLessonGroup[] }[] {
+  const days: { date: string; groups: MaterialLessonGroup[] }[] = [];
+  for (const g of groups) {
+    const last = days[days.length - 1];
+    if (last && last.date === g.date) {
+      last.groups.push(g);
+    } else {
+      days.push({ date: g.date, groups: [g] });
+    }
+  }
+  return days;
+}
+
+export interface MaterialsScreenProps {
+  /** Parent app (C24): the selected child. Default: the signed-in student. */
+  studentId?: string;
+}
+
+export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps = {}) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const { user } = useAuth();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const route = useRoute<RouteProp<MaterialsParams, 'materials'>>();
+  const today = beirutDay(useNow());
+  const studentId = forStudent ?? user?.studentId;
+  const [tab, setTab] = useState<MaterialsView>('lessons');
+  const [subject, setSubject] = useState<string>(ALL);
+  const [linkItem, setLinkItem] = useState<MaterialItem | null>(null);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const markViewed = useMarkViewed();
+
+  const feed = useMaterials(studentId, tab, subject === ALL ? undefined : subject);
+  const merged = useMemo(() => mergePages(feed.data), [feed.data]);
+  const query: ScreenQuery<MaterialsResponse> = {
+    data: merged,
+    error: feed.error,
+    isError: feed.isError,
+    isFetching: feed.isFetching,
+    dataUpdatedAt: feed.dataUpdatedAt,
+    refetch: () => feed.refetch(),
+  };
+
+  // A subject the new tab doesn't have goes back to "All" (prototype setMatTab).
+  const available = merged?.availableSubjects;
+  useEffect(() => {
+    if (subject !== ALL && available && !available.some(s => s.subjectId === subject)) {
+      setSubject(ALL);
+    }
+  }, [available, subject]);
+
+  // Jump to a lesson card: from the Agenda (route param) or a missed-lesson tap.
+  const scrollRef = useRef<ScrollViewHandle>(null);
+  const listY = useRef(0);
+  const groupY = useRef<Record<string, number>>({});
+  const dayY = useRef<Record<string, number>>({});
+  const jumpTo = (lessonId: string) => {
+    const y = groupY.current[lessonId];
+    if (y !== undefined) {
+      scrollRef.current?.scrollTo({ y: Math.max(0, listY.current + y - theme.space[4]), animated: true });
+    }
+    setHighlight(lessonId);
+  };
+  const asked = route.params?.lessonId;
+  useEffect(() => {
+    if (asked) {
+      setTab('lessons');
+      setSubject(ALL);
+      setHighlight(asked);
+    }
+  }, [asked]);
+  useEffect(() => {
+    if (!highlight) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setHighlight(null);
+      if (asked) {
+        navigation.setParams({ lessonId: undefined });
+      }
+    }, HIGHLIGHT_MS);
+    return () => clearTimeout(timer);
+  }, [highlight, asked, navigation]);
+
+  const viewerList = useMemo(() => {
+    const caption = (m: MaterialItem): string | undefined => {
+      const g = merged?.groups?.find(x => x.items.some(i => i.materialId === m.materialId));
+      return g ? [g.teacher, g.subject, formatDay(g.date, language, 'medium')].filter(Boolean).join(' · ') : undefined;
+    };
+    return itemsInOrder(merged)
+      .map(m => toViewerItem(m, caption(m)))
+      .filter((v): v is ViewerItem => !!v);
+  }, [merged, language]);
+
+  const open = (m: MaterialItem) => {
+    if (m.kind === 'link') {
+      setLinkItem(m);
+      return;
+    }
+    const index = viewerList.findIndex(v => v.materialId === m.materialId);
+    openViewer(navigation, 'materials', viewerList, index);
+  };
+
+  const row = (m: MaterialItem) => (
+    <MaterialRowItem material={m} onOpen={() => open(m)} testID={`materials.item.${m.materialId}`} />
+  );
+
+  const chips = useMemo(
+    () => [{ key: ALL, label: t('materials.allSubjects') }, ...(available ?? []).map(s => ({ key: s.subjectId, label: s.name }))],
+    [available, t],
+  );
+
+  const dayHeader = (date: string) =>
+    date === today ? t('materials.todayHeader', { date: formatDay(date, language, 'medium') }) : formatDay(date, language, 'medium');
+
+  // Tab or subject switch: keep the old page hidden; a skeleton only after 300 ms (CONVENTIONS).
+  const showTabSkeleton = useDelayedFlag(feed.isPlaceholderData);
+
+  const lessons = (d: MaterialsResponse) => {
+    const groups = d.groups ?? [];
+    return (
+      <View style={{ gap: theme.space[4] }}>
+        {(d.missed ?? []).map(missed => (
+          <MissedClassCard
+            key={missed.date}
+            missed={missed}
+            testID={`materials.missed.${missed.date}`}
+            onOpen={i => {
+              const target = groups.filter(g => g.date === missed.date && g.absent)[i];
+              if (target) {
+                jumpTo(target.lessonId);
+              }
+            }}
+          />
+        ))}
+        <View
+          style={{ gap: theme.space[4] }}
+          onLayout={e => {
+            listY.current = e.nativeEvent.layout.y;
+          }}
+        >
+          {byDay(groups).map(day => (
+            <View
+              key={day.date}
+              style={{ gap: theme.space[3] }}
+              onLayout={e => {
+                dayY.current[day.date] = e.nativeEvent.layout.y;
+              }}
+            >
+              <Text variant="caption" weight={700} color="textMuted" accessibilityRole="header" testID={`materials.day.${day.date}`}>
+                {dayHeader(day.date)}
+              </Text>
+              {day.groups.map(g => (
+                <View
+                  key={g.lessonId}
+                  onLayout={e => {
+                    // Relative to the list: the day block's y is added by its own onLayout below.
+                    groupY.current[g.lessonId] = (dayY.current[day.date] ?? 0) + e.nativeEvent.layout.y;
+                    if (highlight === g.lessonId && asked === g.lessonId) {
+                      jumpTo(g.lessonId);
+                    }
+                  }}
+                >
+                  <LessonGroupCard lesson={g} renderItem={row} highlighted={highlight === g.lessonId} testID={`materials.lesson.${g.lessonId}`} />
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+        {feed.isFetchingNextPage ? (
+          <Text variant="caption" color="textMuted" align="center" testID="materials.loadingMore">
+            {t('materials.loadingMore')}
+          </Text>
+        ) : null}
+      </View>
+    );
+  };
+
+  return (
+    <>
+      <Screen
+        testID="materials"
+        header={{ title: t('materials.title') }}
+        query={query}
+        skeleton={{ variant: 'card', count: 3 }}
+        scrollRef={scrollRef}
+        onEndReached={() => {
+          if (tab === 'lessons' && feed.hasNextPage && !feed.isFetchingNextPage) {
+            feed.fetchNextPage().catch(() => undefined);
+          }
+        }}
+      >
+        {(d: MaterialsResponse) => (
+          <View style={{ gap: theme.space[4] }}>
+            <SegmentedControl
+              segments={TABS.map(key => ({ key, label: t(`materials.tabs.${key}`) }))}
+              value={tab}
+              onChange={setTab}
+              testID="materials.tabs"
+            />
+            <View style={{ marginHorizontal: -theme.space.screenPadding }}>
+              <FilterChips options={chips} value={subject} onChange={setSubject} accessibilityLabel={t('materials.subjectsLabel')} testID="materials.chips" />
+            </View>
+            {feed.isPlaceholderData && showTabSkeleton ? <Skeleton variant="card" count={2} testID="materials.tabSkeleton" /> : null}
+            {!feed.isPlaceholderData && tab === 'lessons' ? lessons(d) : null}
+            {!feed.isPlaceholderData && tab === 'revision' && (d.subjects ?? []).length > 0 ? (
+              <View style={{ gap: theme.space[4] }}>
+                <Card tone="accent" testID="materials.revisionIntro">
+                  <Text variant="body" weight={800}>
+                    {t('materials.revisionTitle')}
+                  </Text>
+                  <Text variant="bodySmall" color="textMuted">
+                    {t('materials.revisionBody')}
+                  </Text>
+                </Card>
+                {(d.subjects ?? []).map(s => (
+                  <SubjectGroupCard key={s.subjectId} group={s} renderItem={row} testID={`materials.subject.${s.subjectId}`} />
+                ))}
+              </View>
+            ) : null}
+            {!feed.isPlaceholderData && tab === 'textbooks' && (d.items ?? []).length > 0 ? (
+              <View style={{ gap: theme.space[3] }}>
+                <Text variant="bodySmall" color="textMuted">
+                  {t('materials.textbooksIntro')}
+                </Text>
+                <Card testID="materials.textbooks">
+                  {(d.items ?? []).map((m, i) => (
+                    <View key={m.materialId} style={i > 0 ? { borderTopWidth: theme.layout.hairline, borderTopColor: theme.colors.border } : undefined}>
+                      {row(m)}
+                    </View>
+                  ))}
+                </Card>
+              </View>
+            ) : null}
+            {!feed.isPlaceholderData && isEmptyResponse(tab, d) ? (
+              <EmptyState icon="book-open" title={t('materials.emptyTitle')} message={t('materials.emptyBody')} testID="materials.empty" />
+            ) : null}
+          </View>
+        )}
+      </Screen>
+      <LinkSheet
+        item={linkItem}
+        onClose={() => setLinkItem(null)}
+        onOpened={m => markViewed(m.materialId)}
+      />
+    </>
+  );
+}

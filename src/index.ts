@@ -41,6 +41,10 @@ export * from './components/data-display/BarChart';
 export * from './components/data-display/ProgressRow';
 export * from './components/domain/ReportCardRow';
 export * from './components/domain/LockedCountdownCard';
+export * from './components/domain/MaterialRow';
+export * from './components/domain/LessonGroupCard';
+export * from './components/domain/MissedClassCard';
+export * from './components/domain/ViewerChrome';
 export * from './components/navigation/ScreenHeader';
 export * from './components/navigation/CedarMark';
 export * from './components/navigation/IdentityCard';
@@ -120,6 +124,15 @@ export type { ReportCardRouteParams } from './features/reportCards/screens/Repor
 export { ReportCardScreen } from './features/reportCards/screens/ReportCardScreen';
 export { useReportCards, useReportCard, useReportCardPdf } from './features/reportCards/api';
 export { openExternal } from './services/openExternal';
+// C18: class materials (#27), the Material viewer (#28, also books and hand-ins), the library (#29), Save offline.
+export { MaterialsScreen } from './features/materials/screens/MaterialsScreen';
+export { MaterialViewerScreen } from './features/materials/screens/MaterialViewerScreen';
+export { LibraryScreen } from './features/library/screens/LibraryScreen';
+export { useMaterials, useMarkViewed, flushPendingViews, mergePages, itemsInOrder } from './features/materials/api';
+export { useLibrary } from './features/library/api';
+export { openViewer, viewerRouteFor, toViewerItem, kindForContentType } from './features/materials/viewerRoute';
+export type { ViewerItem, ViewerParams } from './features/materials/viewerRoute';
+export { saveOffline, removeOffline, useOfflineFile } from './services/offlineFiles';
 // Auth, session and navigation shell (C08).
 export { AuthProvider, useAuth, registerLogoutCleanup } from './auth/AuthProvider';
 export type { AuthState, AuthContextValue, SignInResult, SignOutReason } from './auth/AuthProvider';
