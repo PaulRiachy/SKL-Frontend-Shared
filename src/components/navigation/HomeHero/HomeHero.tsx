@@ -100,13 +100,16 @@ export function HomeHero({
       >
       <CedarMark testID={`${testID}.cedar`} />
       <View style={[styles.row, { gap: theme.space[3] }]}>
-        <IconButton
-          variant="translucent"
-          icon="menu"
-          accessibilityLabel={t('drawer.open')}
-          onPress={handleMenu}
-          testID={`${testID}.menu`}
-        />
+        {/* Top-aligned like the language + bell group, so all three buttons sit on one line (LTR and RTL). */}
+        <View style={styles.top}>
+          <IconButton
+            variant="translucent"
+            icon="menu"
+            accessibilityLabel={t('drawer.open')}
+            onPress={handleMenu}
+            testID={`${testID}.menu`}
+          />
+        </View>
         <View style={styles.grow}>
           <Text variant="bodySmall" color="onAccentFill" numberOfLines={2}>
             {date}

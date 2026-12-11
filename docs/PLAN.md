@@ -180,7 +180,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Components:** LessonGroupCard (C58), MaterialRow (C59), MissedClassCard (C57), ViewerChrome (C60: photo, PDF, slides, video, with signed-URL refresh).
 - **Also:** Save offline with blob-util and `offlineIndex`. Queue views made offline and send them when back online.
 
-### C19: Conduct notes and school news `[ ]`
+### C19: Conduct notes and school news `[x]`
 - **Screens:** #20 Conduct notes (student), #10 School news.
 - **Endpoints:** `students.conductNotes` (§6o), `announcements.list` (paged) (§6e).
 - **Components:** ConductNoteCard (C55), and an announcement card with attachments (opened in the viewer).

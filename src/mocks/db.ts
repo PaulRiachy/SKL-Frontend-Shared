@@ -22,6 +22,8 @@ import { HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
 import { LESSONS, MATERIALS, seededMaterialViews } from './seed/materials';
 import { BOARD_PNGS } from './seed/materialBoards';
 import { LIBRARY_BOOKS } from './seed/library';
+import { ANNOUNCEMENTS } from './seed/announcements';
+import { CONDUCT_GRADES, CONDUCT_NOTES } from './seed/conduct';
 import { DEMO_VIDEO_URI, demoPdfUri } from './seed/materialPdfs';
 import type { NotifyPrefs } from './seed/types';
 
@@ -139,6 +141,22 @@ function seededBookFiles(): FileRow[] {
   }));
 }
 
+/** Announcement attachments (seed/announcements.ts, C19): school-wide posts are open to everyone, class posts to the class. */
+function seededAnnouncementFiles(): FileRow[] {
+  return ANNOUNCEMENTS.flatMap(a =>
+    a.files.map(f => ({
+      fileId: f.fileId,
+      ownerId: a.byUserId === 'office' ? 'u-900' : a.byUserId,
+      purpose: 'announcement',
+      uri: f.contentType === 'application/pdf' ? demoPdfUri(f.name.replace(/\.pdf$/i, ''), f.pages ?? 1) : BOARD_PNGS.density,
+      name: f.name,
+      contentType: f.contentType,
+      sizeBytes: f.sizeBytes,
+      ...(a.classId ? { classIds: [a.classId] } : { audience: 'all' as const }),
+    })),
+  );
+}
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -165,7 +183,7 @@ export function buildDb() {
     sessions: [] as SessionFamily[],
     accessTokens: {} as Record<string, AccessTokenRow>,
     devices: [] as DeviceRow[],
-    files: [...seededFiles(), ...seededHomeworkFiles(), ...seededMaterialFiles(), ...seededBookFiles()],
+    files: [...seededFiles(), ...seededHomeworkFiles(), ...seededMaterialFiles(), ...seededBookFiles(), ...seededAnnouncementFiles()],
     /** homeworkId → studentId → hand-in state (mutated by homework.handIn, C16). */
     homeworkState: clone(HOMEWORK_STATE),
     /** `userId|METHOD|path|Idempotency-Key` → first response (hand-ins replay it, spec §1.2). */
@@ -189,6 +207,12 @@ export function buildDb() {
     libraryBooks: clone(LIBRARY_BOOKS),
     /** userId → material ids opened (POST /materials/{id}/views, idempotent). "New" = not in here. */
     materialViews: seededMaterialViews(),
+    /** School news (C19; teachers post in C36). */
+    announcements: clone(ANNOUNCEMENTS),
+    /** Conduct notes (C19; teachers add in C36, parents acknowledge/reply in C24/C25). */
+    conductNotes: clone(CONDUCT_NOTES),
+    /** studentId → termId → conduct grade. */
+    conductGrades: clone(CONDUCT_GRADES),
     /** Counter for generated ids (tokens, files). */
     seq: 0,
   };

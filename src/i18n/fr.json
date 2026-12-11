@@ -640,5 +640,48 @@
     "readHint": "Ouvre le livre",
     "emptyTitle": "Aucun livre pour l’instant",
     "emptyBody": "Les livres numériques de la bibliothèque apparaîtront ici."
+  },
+  "conduct": {
+    "title": "Notes de conduite",
+    "gradeEyebrow": "Note de conduite",
+    "gradeBy": "Attribuée par {{by}}",
+    "tile": {
+      "positive": "Positives",
+      "concern": "Remarques",
+      "warning": "Avertissements"
+    },
+    "filter": {
+      "all": "Tout",
+      "positive": "Positives",
+      "concern": "Remarques",
+      "warning": "Avertissements",
+      "label": "Filtrer les notes"
+    },
+    "type": {
+      "positive": "Positive",
+      "concern": "Remarque",
+      "warning": "Avertissement",
+      "detention": "Retenue"
+    },
+    "byOn": "{{by}} · {{date}}",
+    "parentNotified": "Parents informés",
+    "acknowledge": "Accuser réception",
+    "acknowledgeNote": "Accuser réception de la note {{category}}",
+    "acknowledged": "Reçu",
+    "reply": "Répondre",
+    "replyTo": "Répondre à {{name}}",
+    "noMatch": "Aucune note ici",
+    "emptyTitle": "Aucune note de conduite ce trimestre",
+    "emptyBody": "Les notes de tes enseignants apparaîtront ici.",
+    "footer": "Les remarques et avertissements sont partagés avec tes parents.",
+    "footerTalk": "Si tu as des questions, parle à {{name}}.",
+    "footerParent": "Les remarques, avertissements et retenues vous sont transmis."
+  },
+  "news": {
+    "title": "Actualités de l’école",
+    "subtitle": "Annonces de l’école et de la classe",
+    "openAttachment": "Ouvrir la pièce jointe {{name}}",
+    "emptyTitle": "Aucune annonce pour le moment",
+    "emptyBody": "Les nouvelles de l’école et de tes enseignants apparaîtront ici."
   }
 }

@@ -1,0 +1,101 @@
+// #20 Conduct notes (spec-screens #20, prototype S `conduct` @1887, setConductFilter @2077).
+// The term line, then an accent hero with the conduct grade ("Set by Ms. Khoury (homeroom)") and the term
+// counts (Positive / Concerns / Warnings: the server's summary, detentions count as warnings). Chips filter
+// the notes on the phone: All N · Positive · Concerns · Warnings (the prototype has no Warnings chip; the
+// spec has the type, ADR-025). Notes are ConductNoteCards (not tappable). A footer says concerns are shared
+// with parents (by role). Parents use the same screen in C24 (acknowledge / reply on the card).
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import type { ConductNotes } from '../../../api/types/conduct';
+import { useAuth } from '../../../auth/AuthProvider';
+import { HeroCard } from '../../../components/data-display/HeroCard';
+import { StatTiles } from '../../../components/data-display/StatTiles';
+import { ConductNoteCard } from '../../../components/domain/ConductNoteCard';
+import { Screen } from '../../../components/layout/Screen';
+import { Card } from '../../../components/primitives/Card';
+import { FilterChips, type FilterChipOption } from '../../../components/primitives/FilterChips';
+import { Text } from '../../../components/primitives/Text';
+import { useRole } from '../../../hooks/useRole';
+import { useTheme } from '../../../theme';
+import { filterConductNotes, useConductNotes, type ConductFilter } from '../api';
+
+export function ConductScreen() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const role = useRole();
+  const conduct = useConductNotes(user?.studentId);
+  const [filter, setFilter] = useState<ConductFilter>('all');
+
+  return (
+    <Screen
+      testID="conduct"
+      header={{ title: t('conduct.title'), subtitle: conduct.data?.term }}
+      query={conduct}
+      isEmpty={(d: ConductNotes) => d.items.length === 0 && !d.grade}
+      empty={{ icon: 'star', title: t('conduct.emptyTitle'), message: t('conduct.emptyBody') }}
+      skeleton={{ variant: 'card', count: 3 }}
+    >
+      {(d: ConductNotes) => {
+        const chips: FilterChipOption<ConductFilter>[] = [
+          { key: 'all', label: t('conduct.filter.all'), count: d.items.length },
+          { key: 'positive', label: t('conduct.filter.positive') },
+          { key: 'concern', label: t('conduct.filter.concern') },
+          { key: 'warning', label: t('conduct.filter.warning') },
+        ];
+        const visible = filterConductNotes(d.items, filter);
+        return (
+          <View style={{ gap: theme.space[4] }}>
+            <HeroCard
+              testID="conduct.hero"
+              eyebrow={t('conduct.gradeEyebrow')}
+              title={d.grade}
+              caption={d.gradeBy ? t('conduct.gradeBy', { by: d.gradeBy }) : undefined}
+            />
+            <StatTiles
+              testID="conduct.summary"
+              items={[
+                { key: 'positive', value: d.summary.positive, label: t('conduct.tile.positive'), tone: 'success' },
+                { key: 'concern', value: d.summary.concern, label: t('conduct.tile.concern'), ...(d.summary.concern > 0 ? { tone: 'warning' as const } : {}) },
+                { key: 'warning', value: d.summary.warning, label: t('conduct.tile.warning'), ...(d.summary.warning > 0 ? { tone: 'danger' as const } : {}) },
+              ]}
+            />
+            {d.items.length > 0 ? (
+              <View style={{ marginHorizontal: -theme.space.screenPadding }}>
+                <FilterChips
+                  options={chips}
+                  value={filter}
+                  onChange={setFilter}
+                  accessibilityLabel={t('conduct.filter.label')}
+                  testID="conduct.chips"
+                />
+              </View>
+            ) : null}
+            <View style={{ gap: theme.space[3] }} testID="conduct.list">
+              {visible.length === 0 ? (
+                <Card testID="conduct.noMatch">
+                  <Text variant="body" color="textMuted" align="center">
+                    {d.items.length === 0 ? t('conduct.emptyTitle') : t('conduct.noMatch')}
+                  </Text>
+                </Card>
+              ) : (
+                visible.map(note => <ConductNoteCard key={note.id} note={note} testID={`conduct.note.${note.id}`} />)
+              )}
+            </View>
+            <View testID="conduct.footer">
+              <Text variant="caption" color="textMuted" align="center">
+                {t(role === 'parent' ? 'conduct.footerParent' : 'conduct.footer')}
+              </Text>
+              {d.gradeBy && role !== 'parent' ? (
+                <Text variant="caption" color="textMuted" align="center">
+                  {t('conduct.footerTalk', { name: d.gradeBy })}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        );
+      }}
+    </Screen>
+  );
+}

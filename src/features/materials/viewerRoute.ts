@@ -53,6 +53,17 @@ export function kindForContentType(contentType: string): ViewerItem['kind'] {
   return 'pdf';
 }
 
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|heic)$/i;
+const VIDEO_EXT = /\.(mp4|mov|m4v|webm)$/i;
+
+/** The viewer kind for an attachment (announcements, C19): its content type when sent, else the file extension (ADR-025). */
+export function kindForAttachment(file: { name: string; contentType?: string }): ViewerItem['kind'] {
+  if (file.contentType) {
+    return kindForContentType(file.contentType);
+  }
+  return IMAGE_EXT.test(file.name) ? 'boardPhoto' : VIDEO_EXT.test(file.name) ? 'video' : 'pdf';
+}
+
 export function openViewer(navigation: NavigationProp<ParamListBase>, drawerKey: string, items: ViewerItem[], index: number): void {
   if (items.length === 0) {
     return;

@@ -1,0 +1,136 @@
+// School news card (spec-screens #10; prototype S `news` @1809, P `news` @2873; Blueprint C33 Card example).
+// Header: an avatar (the cedar logo for school-wide posts, initials for staff), "Ms. Khoury · Maths EB9 B",
+// the relative time, then an optional tag (server label) and badge (server label + tone). Then the title and
+// body, shown as the server sends them (not translated). Attachments are rows that open in the viewer; a CTA
+// button opens its target screen. Highlighted posts get the accent-soft fill and an accent border.
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import type { Announcement } from '../../../api/types/announcements';
+import { useLanguage } from '../../../i18n/I18nProvider';
+import { useTheme } from '../../../theme';
+import { CedarMark } from '../../navigation/CedarMark';
+import { Button } from '../../primitives/Button';
+import { Icon } from '../../primitives/Icon';
+import { StatusBadge } from '../../primitives/StatusBadge';
+import { Text } from '../../primitives/Text';
+import { usePressFeedback } from '../../primitives/usePressFeedback';
+import { formatAgo } from '../NotificationRow/NotificationRow';
+
+/** "Ms. Khoury" → "K", "Dr. Hana Rahal" → "HR": honorifics (ending in ".") are skipped. */
+export function initialsOf(name: string): string {
+  const words = name.split(/\s+/).filter(w => w && !w.endsWith('.'));
+  return words
+    .slice(0, 2)
+    .map(w => w[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+export interface AnnouncementCardProps {
+  announcement: Announcement;
+  now: Date;
+  onOpenAttachment?: (announcement: Announcement, index: number) => void;
+  onCta?: (announcement: Announcement) => void;
+  testID?: string;
+}
+
+export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta, testID }: AnnouncementCardProps) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const pressFeedback = usePressFeedback();
+  const id = testID ?? `announcement.${a.id}`;
+  const author = a.by.detail ? `${a.by.name} · ${a.by.detail}` : a.by.name;
+  const time = formatAgo(a.at, now, t, language);
+  const avatar = theme.layout.avatar[40];
+  const summary = [author, time, a.tag ?? undefined, a.badge?.label, a.title, a.body].filter(Boolean).join(', ');
+
+  return (
+    <View
+      testID={id}
+      style={[
+        styles.card,
+        {
+          padding: theme.space.cardPadding,
+          gap: theme.space[3],
+          borderRadius: theme.radius.card,
+          backgroundColor: a.isHighlighted ? theme.colors.accentSoft : theme.colors.surface,
+          ...(a.isHighlighted ? { borderWidth: theme.layout.hairline, borderColor: theme.colors.accent } : null),
+        },
+        a.isHighlighted ? null : theme.elevation.card,
+      ]}
+    >
+      <View accessible accessibilityLabel={summary} style={{ gap: theme.space[2] }}>
+        <View style={[styles.row, styles.wrap, { gap: theme.space[3] }]}>
+          <View style={[styles.center, { width: avatar, height: avatar, borderRadius: avatar / 2, backgroundColor: theme.colors.accentFill }]}>
+            {a.scope === 'school' ? (
+              <CedarMark logo size={theme.layout.iconButtonIcon + theme.space[1]} testID={`${id}.cedar`} />
+            ) : (
+              <Text variant="caption" weight={800} color="onAccentFill">
+                {initialsOf(a.by.name)}
+              </Text>
+            )}
+          </View>
+          <View style={styles.fill}>
+            <Text variant="bodySmall" weight={700} numberOfLines={2}>
+              {author}
+            </Text>
+            <Text variant="caption" color="textMuted">
+              {time}
+            </Text>
+          </View>
+          {a.tag ? <StatusBadge label={a.tag} tone="info" size="S" testID={`${id}.tag`} /> : null}
+          {a.badge ? <StatusBadge label={a.badge.label} tone={a.badge.tone} size="S" testID={`${id}.badge`} /> : null}
+        </View>
+        <Text variant="body" weight={800}>
+          {a.title}
+        </Text>
+        <Text variant="bodySmall" color="textMuted">
+          {a.body}
+        </Text>
+      </View>
+      {a.attachments.length > 0 ? (
+        <View style={{ gap: theme.space[2] }}>
+          {a.attachments.map((file, i) => (
+            <Pressable
+              key={file.fileId}
+              onPress={() => onOpenAttachment?.(a, i)}
+              disabled={!onOpenAttachment}
+              accessibilityRole="button"
+              accessibilityLabel={t('news.openAttachment', { name: file.name })}
+              testID={`${id}.attachment.${i}`}
+              style={({ pressed }) => [
+                styles.row,
+                {
+                  gap: theme.space[2],
+                  minHeight: theme.layout.iconButton,
+                  paddingHorizontal: theme.space[3],
+                  borderRadius: theme.radius.input,
+                  backgroundColor: theme.colors.bg,
+                },
+                pressFeedback(pressed),
+              ]}
+            >
+              <Icon name="paperclip" color="accent" />
+              <Text variant="bodySmall" weight={700} numberOfLines={1} style={styles.fill}>
+                {file.name}
+              </Text>
+              <Icon name="chevron-right" color="textMuted" />
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      {a.cta && onCta ? (
+        <Button variant="secondary" fullWidth={false} label={a.cta.label} onPress={() => onCta(a)} testID={`${id}.cta`} />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { alignSelf: 'stretch' },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  wrap: { flexWrap: 'wrap' },
+  fill: { flex: 1, minWidth: 0 },
+  center: { alignItems: 'center', justifyContent: 'center' },
+});

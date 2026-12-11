@@ -33,6 +33,8 @@ import type {
 import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
 import type { HelpContent } from './types/help';
 import type { Library } from './types/library';
+import type { AnnouncementsPage, AnnouncementsQuery } from './types/announcements';
+import type { ConductNotes, ConductQuery } from './types/conduct';
 import type { MaterialsQuery, MaterialsResponse } from './types/materials';
 import type { StudentHomeResponse, TeacherHome } from './types/home';
 import type { NotificationsPage, NotificationsQuery } from './types/notifications';
@@ -111,8 +113,8 @@ export const endpoints = defineRegistry({
 
   // §6e
   announcements: {
-    // #19 SPT CHANGED · TODO types: C19
-    list: def()({ method: 'GET', path: '/announcements?studentId=&mine=&page=&pageSize=', live: false }),
+    // #19 SPT CHANGED · S: school + own class; P: union over children; T: mine=true incl. scheduled
+    list: def<NoBody, AnnouncementsPage, AnnouncementsQuery>()({ method: 'GET', path: '/announcements?studentId=&mine=&page=&pageSize=', live: false }),
     // #20 T CHANGED · TODO types: C36
     create: def()({ method: 'POST', path: '/announcements', live: false }),
   },
@@ -311,8 +313,8 @@ export const endpoints = defineRegistry({
 
   // §6o
   conduct: {
-    // #87 SP · TODO types: C19
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/conduct-notes?termId=', live: false }),
+    // #87 SP · summary covers the whole term; acknowledged/replySent for parents only
+    forStudent: def<NoBody, ConductNotes, ConductQuery>()({ method: 'GET', path: '/students/{studentId}/conduct-notes?termId=', live: false }),
     // #88 T · TODO types: C36
     forClass: def()({ method: 'GET', path: '/conduct-notes?classId=&termId=', live: false }),
     // #89 T · TODO types: C36

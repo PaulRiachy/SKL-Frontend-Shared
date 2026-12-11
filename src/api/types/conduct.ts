@@ -1,0 +1,53 @@
+// §6o Conduct notes (docs/reference/spec-conduct.md #87, spec-screens.md #20).
+// Teacher list/create (#88/#89) are typed in C36, the parent reply (#91) in C25.
+import type { IsoDate, Uuid } from './common';
+
+/** Detentions count as warnings in the summary (spec #20 rule). */
+export type ConductNoteType = 'positive' | 'concern' | 'warning' | 'detention';
+
+export interface ConductNoteAuthor {
+  name: string;
+  /** "teacher" or an office role. The parent reply is only offered when it is a teacher (#91). */
+  role: string;
+}
+
+export interface ConductNote {
+  id: Uuid;
+  type: ConductNoteType;
+  /** Server label ("Homework", "Punctuality"): shown as-is. */
+  category: string;
+  text: string;
+  by: ConductNoteAuthor;
+  date: IsoDate;
+  parentNotified: boolean;
+  /** Parents only. */
+  acknowledged?: boolean;
+  /** Parents only. */
+  replySent?: boolean;
+}
+
+/** The whole term: chips filter on the phone. */
+export interface ConductSummary {
+  positive: number;
+  concern: number;
+  /** Warnings + detentions. */
+  warning: number;
+}
+
+/** GET /students/{studentId}/conduct-notes?termId= */
+export interface ConductNotes {
+  /** Server label: "1st term 2026–2027". */
+  term: string;
+  /** Server label: "Very good". */
+  grade: string;
+  /** "Ms. Khoury (homeroom)". */
+  gradeBy: string;
+  summary: ConductSummary;
+  /** Newest first. */
+  items: ConductNote[];
+}
+
+export interface ConductQuery {
+  /** Default: the active term. */
+  termId?: Uuid;
+}

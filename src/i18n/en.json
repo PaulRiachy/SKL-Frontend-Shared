@@ -640,5 +640,48 @@
     "readHint": "Opens the book",
     "emptyTitle": "No books on your shelf yet",
     "emptyBody": "Digital books from the school library will appear here."
+  },
+  "conduct": {
+    "title": "Conduct notes",
+    "gradeEyebrow": "Conduct grade",
+    "gradeBy": "Set by {{by}}",
+    "tile": {
+      "positive": "Positive",
+      "concern": "Concerns",
+      "warning": "Warnings"
+    },
+    "filter": {
+      "all": "All",
+      "positive": "Positive",
+      "concern": "Concerns",
+      "warning": "Warnings",
+      "label": "Filter notes"
+    },
+    "type": {
+      "positive": "Positive",
+      "concern": "Concern",
+      "warning": "Warning",
+      "detention": "Detention"
+    },
+    "byOn": "{{by}} · {{date}}",
+    "parentNotified": "Parent notified",
+    "acknowledge": "Acknowledge",
+    "acknowledgeNote": "Acknowledge the {{category}} note",
+    "acknowledged": "Acknowledged",
+    "reply": "Reply",
+    "replyTo": "Reply to {{name}}",
+    "noMatch": "No notes here",
+    "emptyTitle": "No conduct notes this term",
+    "emptyBody": "Notes from your teachers will appear here.",
+    "footer": "Concerns and warnings are shared with your parents.",
+    "footerTalk": "If you have questions, talk to {{name}}.",
+    "footerParent": "Concerns, warnings and detentions are shared with you."
+  },
+  "news": {
+    "title": "School news",
+    "subtitle": "School and class announcements",
+    "openAttachment": "Open attachment {{name}}",
+    "emptyTitle": "No announcements yet",
+    "emptyBody": "News from the school and your teachers will appear here."
   }
 }

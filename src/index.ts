@@ -32,6 +32,8 @@ export * from './components/domain/AttendanceCounts';
 export * from './components/domain/AgendaDayCard';
 export * from './components/domain/HomeworkCard';
 export * from './components/domain/FeedbackBlock';
+export * from './components/domain/ConductNoteCard';
+export * from './components/domain/AnnouncementCard';
 export * from './components/inputs/AttachmentDropzone';
 export * from './components/data-display/StatTiles';
 export * from './components/data-display/HeroCard';
@@ -130,7 +132,12 @@ export { MaterialViewerScreen } from './features/materials/screens/MaterialViewe
 export { LibraryScreen } from './features/library/screens/LibraryScreen';
 export { useMaterials, useMarkViewed, flushPendingViews, mergePages, itemsInOrder } from './features/materials/api';
 export { useLibrary } from './features/library/api';
-export { openViewer, viewerRouteFor, toViewerItem, kindForContentType } from './features/materials/viewerRoute';
+export { ConductScreen } from './features/conduct/screens/ConductScreen';
+export { useConductNotes, filterConductNotes, conductFilterOf } from './features/conduct/api';
+export type { ConductFilter } from './features/conduct/api';
+export { SchoolNewsScreen } from './features/announcements/screens/SchoolNewsScreen';
+export { useAnnouncements, announcementItems, ANNOUNCEMENTS_PAGE_SIZE } from './features/announcements/api';
+export { openViewer, viewerRouteFor, toViewerItem, kindForContentType, kindForAttachment } from './features/materials/viewerRoute';
 export type { ViewerItem, ViewerParams } from './features/materials/viewerRoute';
 export { saveOffline, removeOffline, useOfflineFile } from './services/offlineFiles';
 // Auth, session and navigation shell (C08).

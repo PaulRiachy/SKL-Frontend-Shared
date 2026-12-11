@@ -668,5 +668,48 @@
     "readHint": "يفتح الكتاب",
     "emptyTitle": "لا كتب على رفّك بعد",
     "emptyBody": "ستظهر هنا الكتب الرقمية من مكتبة المدرسة."
+  },
+  "conduct": {
+    "title": "ملاحظات السلوك",
+    "gradeEyebrow": "علامة السلوك",
+    "gradeBy": "وضعها {{by}}",
+    "tile": {
+      "positive": "إيجابية",
+      "concern": "ملاحظات",
+      "warning": "إنذارات"
+    },
+    "filter": {
+      "all": "الكل",
+      "positive": "إيجابية",
+      "concern": "ملاحظات",
+      "warning": "إنذارات",
+      "label": "تصفية الملاحظات"
+    },
+    "type": {
+      "positive": "إيجابية",
+      "concern": "ملاحظة",
+      "warning": "إنذار",
+      "detention": "حجز"
+    },
+    "byOn": "{{by}} · {{date}}",
+    "parentNotified": "تم إبلاغ الأهل",
+    "acknowledge": "تأكيد الاطلاع",
+    "acknowledgeNote": "تأكيد الاطلاع على ملاحظة {{category}}",
+    "acknowledged": "تم الاطلاع",
+    "reply": "ردّ",
+    "replyTo": "الردّ على {{name}}",
+    "noMatch": "لا ملاحظات هنا",
+    "emptyTitle": "لا ملاحظات سلوك هذا الفصل",
+    "emptyBody": "ستظهر هنا ملاحظات أساتذتك.",
+    "footer": "تتم مشاركة الملاحظات والإنذارات مع أهلك.",
+    "footerTalk": "إذا كانت لديك أسئلة، تحدّث مع {{name}}.",
+    "footerParent": "تتم مشاركة الملاحظات والإنذارات والحجز معكم."
+  },
+  "news": {
+    "title": "أخبار المدرسة",
+    "subtitle": "إعلانات المدرسة والصف",
+    "openAttachment": "فتح المرفق {{name}}",
+    "emptyTitle": "لا إعلانات بعد",
+    "emptyBody": "ستظهر هنا أخبار المدرسة وأساتذتك."
   }
 }

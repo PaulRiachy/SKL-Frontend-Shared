@@ -117,6 +117,17 @@ export const qk = {
     ...roots.library,
     forStudent: (studentId: string) => keyFor(endpoints.library.forStudent, { path: { studentId } }),
   },
+  conduct: {
+    ...roots.conduct,
+    forStudent: (studentId: string, termId?: string) =>
+      keyFor(endpoints.conduct.forStudent, { path: { studentId }, query: { termId } }),
+  },
+  announcements: {
+    ...roots.announcements,
+    /** The infinite feed for one scope (pages are the query's pages, not part of the key). */
+    list: (scope: { studentId?: string; mine?: boolean } = {}) =>
+      keyFor(endpoints.announcements.list, { query: { studentId: scope.studentId, mine: scope.mine } }),
+  },
   notifications: {
     ...roots.notifications,
     /** The infinite feed (pages are the query's pages, not part of the key). */

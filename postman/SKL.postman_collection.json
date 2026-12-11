@@ -1887,14 +1887,73 @@
             },
             "description": "GET /announcements?studentId=&mine=&page=&pageSize="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/announcements?studentId={{studentId}}&page={{page}}&pageSize={{pageSize}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "announcements"
+                  ],
+                  "query": [
+                    {
+                      "key": "studentId",
+                      "value": "{{studentId}}"
+                    },
+                    {
+                      "key": "mine",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "{{page}}"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "{{pageSize}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"ann-31\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Radicals quiz results are in 📊\",\n      \"body\": \"Class average 14.3/20. Corrections due Monday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-16T07:21:00Z\"\n    },\n    {\n      \"id\": \"ann-30\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": \"School\",\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Independence Day ceremony — Friday 20 November 🇱🇧\",\n      \"body\": \"Flag raising and the national anthem at 8:00 in the playground. Full school uniform please.\",\n      \"attachments\": [],\n      \"cta\": {\n        \"label\": \"Open calendar\",\n        \"targetScreen\": \"calendar\"\n      },\n      \"status\": \"published\",\n      \"at\": \"2026-11-15T09:00:00Z\"\n    },\n    {\n      \"id\": \"ann-29\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": {\n        \"label\": \"Weather\",\n        \"tone\": \"warning\"\n      },\n      \"isHighlighted\": true,\n      \"title\": \"Storm alert ⛈️\",\n      \"body\": \"If the Ministry closes schools due to the storm, Thursday’s classes move online. Check the app by 6:30am.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-14T15:30:00Z\"\n    },\n    {\n      \"id\": \"ann-28\",\n      \"by\": {\n        \"name\": \"Dr. Rahal\",\n        \"detail\": \"Life & Earth Sciences\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Lab safety reminder 🧪\",\n      \"body\": \"Bring your lab coats for Wednesday’s practical.\",\n      \"attachments\": [\n        {\n          \"fileId\": \"fil-ann-28a\",\n          \"name\": \"Lab safety rules.pdf\",\n          \"contentType\": \"application/pdf\"\n        },\n        {\n          \"fileId\": \"fil-ann-28b\",\n          \"name\": \"Lab layout.png\",\n          \"contentType\": \"image/png\"\n        }\n      ],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-13T11:00:00Z\"\n    },\n    {\n      \"id\": \"ann-27\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": \"Exams\",\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"1st term exam timetable published\",\n      \"body\": \"Exams run from 25 November to 4 December. Check your seat number in the app.\",\n      \"attachments\": [\n        {\n          \"fileId\": \"fil-ann-27\",\n          \"name\": \"Exam timetable EB9.pdf\",\n          \"contentType\": \"application/pdf\"\n        }\n      ],\n      \"cta\": {\n        \"label\": \"Exam timetable\",\n        \"targetScreen\": \"examTimetable\"\n      },\n      \"status\": \"published\",\n      \"at\": \"2026-11-11T08:00:00Z\"\n    },\n    {\n      \"id\": \"ann-01\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Parent–teacher meetings\",\n      \"body\": \"Book a slot with your teachers from the app before 30 November.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-10T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-02\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Library opening hours\",\n      \"body\": \"The library is open until 16:00 on weekdays from this week.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-09T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-03\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Football tournament\",\n      \"body\": \"Inter-class football tournament on Saturday. Sign up with Mr. Aoun.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-08T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-04\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Photo day\",\n      \"body\": \"Class photos are taken on Tuesday morning. Full uniform please.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-07T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-05\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Geometry homework reminder\",\n      \"body\": \"Exercises 4 to 9 page 112, due Thursday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-06T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-06\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Book fair\",\n      \"body\": \"The book fair runs all week in the main hall.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-05T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-07\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Science club\",\n      \"body\": \"The science club meets on Wednesdays at 14:30 in Lab 2.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-04T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-08\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Bus route change\",\n      \"body\": \"Route 3 leaves 10 minutes earlier from Monday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-03T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-09\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Arabic poetry contest\",\n      \"body\": \"Submit your poem to your Arabic teacher before Friday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-02T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-10\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Health check\",\n      \"body\": \"The school nurse runs eye checks for EB9 this week.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-01T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-11\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Charity drive\",\n      \"body\": \"Bring warm clothes for the winter charity drive.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-31T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-12\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Maths olympiad\",\n      \"body\": \"Selection test for the maths olympiad on 2 December.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-30T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-13\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Canteen menu\",\n      \"body\": \"The new canteen menu is posted on the board.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-29T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-14\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Field trip forms\",\n      \"body\": \"Return the signed field trip forms by Wednesday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-28T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-15\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Welcome back\",\n      \"body\": \"Welcome to the 2026–2027 school year!\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-27T08:00:00.000Z\"\n    }\n  ],\n  \"total\": 23\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"items\",\"total\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -2742,7 +2801,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxg6l5s2\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxjc528u\"\n}"
             }
           ],
           "event": [
@@ -2910,7 +2969,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxg6l5s5\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxjc528w\"\n}"
             }
           ],
           "event": [
@@ -3266,7 +3325,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxg6l5sa\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxjc5291\"\n}"
             }
           ],
           "event": [
@@ -3769,7 +3828,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxg6l5sf\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxjc5297\"\n}"
             }
           ],
           "event": [
@@ -3851,7 +3910,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxg6l5sk\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxjc5299\"\n}"
             }
           ],
           "event": [
@@ -5302,7 +5361,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxg6l5t5\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxjc529v\"\n}"
             }
           ],
           "event": [
@@ -5384,7 +5443,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxg6l5t7\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxjc529x\"\n}"
             }
           ],
           "event": [
@@ -5667,7 +5726,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxg6l5te\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxjc529z\"\n}"
             }
           ],
           "event": [
@@ -5724,14 +5783,62 @@
             },
             "description": "GET /students/{studentId}/conduct-notes?termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/conduct-notes?termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "conduct-notes"
+                  ],
+                  "query": [
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"term\": \"1st term 2026–2027\",\n  \"grade\": \"Very good\",\n  \"gradeBy\": \"Ms. Khoury (homeroom)\",\n  \"summary\": {\n    \"positive\": 2,\n    \"concern\": 2,\n    \"warning\": 0\n  },\n  \"items\": [\n    {\n      \"id\": \"cn-805\",\n      \"type\": \"positive\",\n      \"category\": \"Behaviour\",\n      \"text\": \"Helped organise the Independence Day ceremony rehearsal.\",\n      \"by\": {\n        \"name\": \"Mr. Nehme\",\n        \"role\": \"teacher\"\n      },\n      \"date\": \"2026-11-13\",\n      \"parentNotified\": false,\n      \"acknowledged\": false,\n      \"replySent\": false\n    },\n    {\n      \"id\": \"cn-803\",\n      \"type\": \"concern\",\n      \"category\": \"Punctuality\",\n      \"text\": \"Arrived late to P1 (08:05).\",\n      \"by\": {\n        \"name\": \"Administration\",\n        \"role\": \"office\"\n      },\n      \"date\": \"2026-11-12\",\n      \"parentNotified\": true,\n      \"acknowledged\": false,\n      \"replySent\": false\n    },\n    {\n      \"id\": \"cn-802\",\n      \"type\": \"concern\",\n      \"category\": \"Homework\",\n      \"text\": \"Map exercise not handed in.\",\n      \"by\": {\n        \"name\": \"Ms. Salameh\",\n        \"role\": \"teacher\"\n      },\n      \"date\": \"2026-11-11\",\n      \"parentNotified\": true,\n      \"acknowledged\": false,\n      \"replySent\": false\n    },\n    {\n      \"id\": \"cn-801\",\n      \"type\": \"positive\",\n      \"category\": \"Participation\",\n      \"text\": \"Excellent explanation of rationalising denominators to the class.\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"role\": \"teacher\"\n      },\n      \"date\": \"2026-11-10\",\n      \"parentNotified\": false,\n      \"acknowledged\": false,\n      \"replySent\": false\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"term\",\"grade\",\"gradeBy\",\"summary\",\"items\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }

@@ -1,6 +1,7 @@
 // Blueprint C02 HomeHero: header-level greeting, language/bell/menu buttons, identity card, KPI grid, loading.
 import React from 'react';
 import { act } from 'react';
+import { StyleSheet } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '../../../test-utils/renderWithProviders';
 import { HomeHero, type HomeHeroProps } from './HomeHero';
@@ -66,5 +67,23 @@ describe('loading', () => {
     });
     expect(screen.getByTestId('home.hero.kpi.0')).toBeBusy();
     expect(screen.getByTestId('home.hero.kpi.1')).toBeBusy();
+  });
+});
+
+describe.each(['en', 'ar'] as const)('top row alignment (%s)', language => {
+  it('the menu button is top-aligned like the language + bell group (same level)', async () => {
+    await renderWithProviders(<HomeHero {...base} />, { language });
+    const alignOf = (node: unknown) => StyleSheet.flatten((node as { props: { style: Parameters<typeof StyleSheet.flatten>[0] } }).props.style)?.alignSelf;
+    // Walk up to the nearest View that sets alignSelf.
+    const align = (id: string) => {
+      let n: unknown = screen.getByTestId(id);
+      while (n && !alignOf(n)) {
+        n = (n as { parent: unknown }).parent;
+      }
+      return alignOf(n);
+    };
+    expect(align('home.hero.menu')).toBe('flex-start');
+    expect(align('home.hero.bell')).toBe('flex-start');
+    expect(align('home.hero.language')).toBe('flex-start');
   });
 });

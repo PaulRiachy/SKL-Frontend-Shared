@@ -55,3 +55,21 @@ export function localeOf(headers: Record<string, string>, explicit?: unknown): L
 export function isLocale(value: unknown): value is Locale {
   return (LOCALES as readonly unknown[]).includes(value);
 }
+
+/** The short staff name the spec uses ("Ms. Khoury", "Dr. Rahal"): the honorific and the last name. */
+export function staffShortName(userId: string, officeName = 'Administration'): string {
+  if (userId === 'office') {
+    return officeName;
+  }
+  const parts = (find.user(userId)?.displayName ?? '').split(' ').filter(Boolean);
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1]}` : (parts[0] ?? officeName);
+}
+
+/** A positive integer query param (default when absent), or null when malformed. */
+export function intParam(value: unknown, fallback: number): number | null {
+  if (value === undefined || value === null || value === '') {
+    return fallback;
+  }
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 ? n : null;
+}
