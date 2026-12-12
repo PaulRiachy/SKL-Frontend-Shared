@@ -17,6 +17,8 @@ export interface InitialsAvatarProps {
   bgColor?: string;
   fg?: ColorToken;
   fgColor?: string;
+  /** Text style of the initials. Default body; title1 for the large Profile avatar. */
+  variant?: 'body' | 'title1';
 }
 
 /** Up to two letters, from a full name ("Omar Haddad" → "OH"). */
@@ -27,7 +29,7 @@ export function initialsOf(name: string): string {
   return (first + last).toUpperCase();
 }
 
-export function InitialsAvatar({ initials, photo, size, bg = 'onAccentFill', bgColor, fg = 'accentFill', fgColor }: InitialsAvatarProps) {
+export function InitialsAvatar({ initials, photo, size, bg = 'onAccentFill', bgColor, fg = 'accentFill', fgColor, variant = 'body' }: InitialsAvatarProps) {
   const theme = useTheme();
   const d = size ?? theme.layout.avatar[48];
   const frame = { width: d, height: d, borderRadius: theme.radius.pill, backgroundColor: bgColor ?? theme.colors[bg] };
@@ -40,7 +42,7 @@ export function InitialsAvatar({ initials, photo, size, bg = 'onAccentFill', bgC
       {photo ? (
         <Image source={{ uri: photo }} style={[styles.photo, { borderRadius: theme.radius.pill }]} />
       ) : (
-        <Text variant="body" weight={800} maxFontSizeMultiplier={INITIALS_MAX_FONT_SCALE} style={fgColor ? { color: fgColor } : undefined} color={fg}>
+        <Text variant={variant} weight={800} maxFontSizeMultiplier={INITIALS_MAX_FONT_SCALE} style={fgColor ? { color: fgColor } : undefined} color={fg}>
           {initials ?? ''}
         </Text>
       )}

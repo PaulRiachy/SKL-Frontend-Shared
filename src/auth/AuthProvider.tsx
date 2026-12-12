@@ -9,6 +9,9 @@
 //   signed out (the drawer unmounts) → THEN the user's data is wiped (query cache, file links, ETag/CMS
 //   cache, `skl.user` MMKV, registered cleanups). Wiping while the drawer is mounted would refetch with
 //   no token and raise a false "session expired". Language and appearance (`skl.prefs`) are kept.
+// - Biometric unlock (C21, ADR-029): with it on, a boot that finds a session stops at `locked` before any
+//   request; `unlock()` resumes it. Signing out (any reason) turns it off.
+// - Password changed (spec #36): the server has already revoked every session, so leave without a logout call.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import type { QueryClient } from '@tanstack/react-query';
@@ -21,8 +24,16 @@ import type { LoginResponse, SessionUser } from '../api/types/auth';
 import { launchArgsReady } from '../dev/launchArgs';
 import { useRole } from '../hooks/useRole';
 import { currentLanguage } from '../i18n';
+import {
+  disableBiometrics,
+  isBiometricUnlockOn,
+  unlockWithBiometrics,
+  type BiometricPromptText,
+  type BiometricResult,
+} from '../services/biometrics';
 import { userStorage } from '../store/mmkv';
 import { createSecureSession, type SecureSession } from '../store/secureSession';
+import type { Role } from '../theme/roleThemes';
 import { roleGate } from './roleGate';
 
 /** How long the splash waits for the boot refresh before entering with the stored user. */
@@ -30,10 +41,12 @@ export const BOOT_REFRESH_DEADLINE_MS = 4_000;
 /** Logout is best effort: never keep the user waiting longer than this. */
 export const LOGOUT_DEADLINE_MS = 5_000;
 
-export type SignOutReason = 'loggedOut' | 'expired';
+export type SignOutReason = 'loggedOut' | 'expired' | 'passwordChanged';
 
 export type AuthState =
   | { status: 'booting' }
+  /** A saved session waiting for the fingerprint or face (C21). */
+  | { status: 'locked'; user: SessionUser }
   | { status: 'signedOut'; reason?: SignOutReason }
   | { status: 'signedIn'; user: SessionUser };
 
@@ -48,6 +61,10 @@ export interface AuthContextValue {
   user: SessionUser | null;
   signIn(email: string, password: string): Promise<SignInResult>;
   signOut(): Promise<void>;
+  /** After a 204 from change-password: back to sign-in, which says so. */
+  passwordChanged(): Promise<void>;
+  /** Lock screen: 'ok' resumes the boot. */
+  unlock(prompt: BiometricPromptText): Promise<BiometricResult>;
 }
 
 type Cleanup = () => void | Promise<void>;
@@ -65,7 +82,8 @@ export function registerLogoutCleanup(fn: Cleanup): () => void {
 }
 
 /** Everything that belongs to the signed-in user. Device prefs (language, appearance) stay. */
-async function wipeUserData(queryClient: QueryClient): Promise<void> {
+async function wipeUserData(queryClient: QueryClient, role: Role): Promise<void> {
+  disableBiometrics(role).catch(() => undefined); // the pref goes at once; nothing here waits for the Keychain
   await queryClient.cancelQueries().catch(() => undefined);
   queryClient.clear();
   clearFileUrlCache();
@@ -116,6 +134,8 @@ export function AuthProvider({
   const bootGen = useRef(0);
   const signingOut = useRef(false);
   const wipePending = useRef(false);
+  /** Resumes the boot that waits on the lock screen. */
+  const resumeBoot = useRef<(() => void) | null>(null);
 
   const onExpired = useRef<() => void>(() => {});
   onExpired.current = () => {
@@ -124,7 +144,7 @@ export function AuthProvider({
     }
     bootGen.current += 1;
     if (stateRef.current.status === 'signedOut') {
-      wipeUserData(queryClient).catch(() => undefined);
+      wipeUserData(queryClient, role).catch(() => undefined);
       return;
     }
     wipePending.current = true;
@@ -155,6 +175,7 @@ export function AuthProvider({
       if (!stored) {
         // Also covers an app killed in the middle of a logout.
         userStorage.clearAll();
+        disableBiometrics(role).catch(() => undefined);
         setState({ status: 'signedOut' });
         return;
       }
@@ -162,9 +183,21 @@ export function AuthProvider({
         await secure.clear();
         if (current()) {
           userStorage.clearAll();
+          disableBiometrics(role).catch(() => undefined);
           setState({ status: 'signedOut' });
         }
         return;
+      }
+      if (isBiometricUnlockOn()) {
+        const unlocked = new Promise<void>(resolve => {
+          resumeBoot.current = resolve;
+        });
+        setState({ status: 'locked', user: stored.user });
+        await unlocked; // never settles when the user logs out instead: that bumps the generation
+        if (!current()) {
+          return;
+        }
+        setState({ status: 'booting' });
       }
       try {
         await withDeadline(refreshOnce(), bootDeadlineMs);
@@ -187,9 +220,9 @@ export function AuthProvider({
   useEffect(() => {
     if (state.status === 'signedOut' && wipePending.current) {
       wipePending.current = false;
-      wipeUserData(queryClient).catch(() => undefined);
+      wipeUserData(queryClient, role).catch(() => undefined);
     }
-  }, [state, queryClient]);
+  }, [state, queryClient, role]);
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<SignInResult> => {
@@ -223,14 +256,26 @@ export function AuthProvider({
     [role, secure],
   );
 
-  const signOut = useCallback(async () => {
+  const unlock = useCallback(
+    async (prompt: BiometricPromptText): Promise<BiometricResult> => {
+      const result = await unlockWithBiometrics(role, prompt);
+      if (result === 'ok' && stateRef.current.status === 'locked') {
+        resumeBoot.current?.();
+        resumeBoot.current = null;
+      }
+      return result;
+    },
+    [role],
+  );
+
+  const leave = useCallback(async (reason: 'loggedOut' | 'passwordChanged') => {
     if (signingOut.current) {
       return;
     }
     signingOut.current = true;
     bootGen.current += 1;
     try {
-      const stored = await secure.read();
+      const stored = reason === 'loggedOut' ? await secure.read() : null;
       if (stored) {
         // With the token still in place (auth: true); a failure must not block leaving. If the access
         // token had expired, withAuth rotates first and logout then carries the pre-rotation token: the
@@ -243,14 +288,17 @@ export function AuthProvider({
       await endSession().catch(() => undefined);
     } finally {
       wipePending.current = true;
-      setState({ status: 'signedOut', reason: 'loggedOut' });
+      setState({ status: 'signedOut', reason });
       signingOut.current = false;
     }
   }, [secure, logoutDeadlineMs]);
 
+  const signOut = useCallback(() => leave('loggedOut'), [leave]);
+  const passwordChanged = useCallback(() => leave('passwordChanged'), [leave]);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ state, user: state.status === 'signedIn' ? state.user : null, signIn, signOut }),
-    [state, signIn, signOut],
+    () => ({ state, user: state.status === 'signedIn' ? state.user : null, signIn, signOut, passwordChanged, unlock }),
+    [state, signIn, signOut, passwordChanged, unlock],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

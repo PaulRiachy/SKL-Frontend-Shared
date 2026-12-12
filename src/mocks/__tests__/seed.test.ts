@@ -8,6 +8,7 @@ import { ATTENDANCE } from '../seed/attendance';
 import { EXAM_ITEMS } from '../seed/exams';
 import { HOMEWORK, HOMEWORK_STATE } from '../seed/homework';
 import { SUBJECTS } from '../seed/school';
+import { FEES } from '../seed/fees';
 import { STUDENT_STATS } from '../seed/state';
 import { GRADES, TERM_HISTORY } from '../seed/grades';
 import { REPORT_CARDS } from '../seed/reportCards';
@@ -100,6 +101,22 @@ describe('grade and report-card seeds (C17)', () => {
       const newest = REPORT_CARDS.find(c => c.studentId === studentId)!;
       const trend = TERM_HISTORY[studentId].trend;
       expect(trend[trend.length - 1].average).toBe(newest.generalAverage);
+    }
+  });
+});
+
+describe('fees seed (C21) agrees with the home summary', () => {
+  it.each(Object.keys(STUDENT_STATS).filter(id => FEES.some(f => f.studentId === id)))('%s', id => {
+    const unpaid = FEES.filter(f => f.studentId === id && f.status === 'unpaid');
+    expect({
+      totalDue: unpaid.reduce((sum, f) => sum + f.amount, 0),
+      nextDueDate: unpaid.map(f => f.dueDate).sort()[0] ?? null,
+    }).toEqual(STUDENT_STATS[id].feesSummary);
+  });
+
+  it('a paid item has its date, method and receipt; an unpaid one has none', () => {
+    for (const f of FEES) {
+      expect([f.paidOn, f.receiptId, f.method].every(v => (v !== null) === (f.status === 'paid'))).toBe(true);
     }
   });
 });

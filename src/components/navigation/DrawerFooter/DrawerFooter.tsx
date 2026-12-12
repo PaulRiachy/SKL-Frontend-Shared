@@ -3,11 +3,12 @@
 // closed by Android back, laid out by the system in RTL. `onLogout` runs only after "Log out" is chosen;
 // the caller calls POST /auth/logout and clears local data (AuthProvider.signOut).
 import React from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../theme';
 import { DrawerItem } from '../DrawerItem';
+import { confirmLogout } from '../../../utils/confirmLogout';
 
 export interface DrawerFooterProps {
   onLogout: () => void;
@@ -26,15 +27,7 @@ export function DrawerFooter({ onLogout, confirm = true, testID = 'drawer.logout
       onLogout();
       return;
     }
-    Alert.alert(
-      t('drawer.logoutTitle'),
-      t('drawer.logoutBody'),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('drawer.logout'), style: 'destructive', onPress: onLogout },
-      ],
-      { cancelable: true },
-    );
+    confirmLogout(t, onLogout);
   };
 
   return (

@@ -19,9 +19,9 @@ const FAQS: { id: string; q: Tr; a: Tr }[] = [
       ar: 'كيف أدفع القسط المدرسي ورسوم الباص؟',
     },
     a: {
-      en: 'Open Fees & payments and pay by card, bank transfer, OMT or Whish Money — or in cash at the Finance Office (Mon–Fri 07:30–14:00). Amounts are in USD and every payment gets a receipt.',
-      fr: 'Ouvrez Frais et paiements et payez par carte, virement bancaire, OMT ou Whish Money — ou en espèces au service financier (lun–ven 07:30–14:00). Les montants sont en USD et chaque paiement donne lieu à un reçu.',
-      ar: 'افتح الأقساط والمدفوعات وادفع بالبطاقة أو بالتحويل المصرفي أو عبر OMT أو Whish Money — أو نقداً في المكتب المالي (الاثنين–الجمعة 07:30–14:00). المبالغ بالدولار الأميركي ويُعطى إيصال عن كل دفعة.',
+      en: 'A parent opens Fees & payments in the Parent app and pays by card — or pays at the Finance Office (Mon–Fri 07:30–14:00). Amounts are in USD and every payment gets a receipt.',
+      fr: 'Un parent ouvre Frais et paiements dans l’app Parent et paie par carte — ou règle au service financier (lun–ven 07:30–14:00). Les montants sont en USD et chaque paiement donne lieu à un reçu.',
+      ar: 'يفتح أحد الوالدين الأقساط والمدفوعات في تطبيق الأهل ويدفع بالبطاقة — أو يدفع في المكتب المالي (الاثنين–الجمعة 07:30–14:00). المبالغ بالدولار الأميركي ويُعطى إيصال عن كل دفعة.',
     },
   },
   {
@@ -32,9 +32,9 @@ const FAQS: { id: string; q: Tr; a: Tr }[] = [
       ar: 'كيف أبلغ عن غياب أو تأخّر؟',
     },
     a: {
-      en: 'Message the Administration before 08:00, or open Attendance and tap “Add reason”. Absences of more than two days need a medical report handed to the school nurse.',
-      fr: "Écrivez à l'administration avant 08:00, ou ouvrez Présences et appuyez sur « Ajouter un motif ». Les absences de plus de deux jours nécessitent un certificat médical remis à l'infirmière.",
-      ar: 'راسل الإدارة قبل الساعة 08:00، أو افتح الحضور واضغط على «إضافة سبب». يحتاج الغياب لأكثر من يومين إلى تقرير طبي يُسلَّم إلى ممرضة المدرسة.',
+      en: 'A parent calls the school before 08:00, or opens Attendance in the Parent app and taps “Add reason”. Absences of more than two days need a medical report handed to the school nurse.',
+      fr: "Un parent appelle l'école avant 08:00, ou ouvre Présences dans l'app Parent et appuie sur « Ajouter un motif ». Les absences de plus de deux jours nécessitent un certificat médical remis à l'infirmière.",
+      ar: 'يتصل أحد الوالدين بالمدرسة قبل الساعة 08:00، أو يفتح الحضور في تطبيق الأهل ويضغط على «إضافة سبب». يحتاج الغياب لأكثر من يومين إلى تقرير طبي يُسلَّم إلى ممرضة المدرسة.',
     },
   },
   {

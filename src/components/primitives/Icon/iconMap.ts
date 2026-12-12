@@ -75,6 +75,15 @@ import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import RotateCw from 'lucide-react-native/icons/rotate-cw';
 import Captions from 'lucide-react-native/icons/captions';
 import ExternalLink from 'lucide-react-native/icons/external-link';
+// C21 settings, profile, fees, help
+import Bus from 'lucide-react-native/icons/bus';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import Mail from 'lucide-react-native/icons/mail';
+import Palette from 'lucide-react-native/icons/palette';
+import Phone from 'lucide-react-native/icons/phone';
+import ScanFace from 'lucide-react-native/icons/scan-face';
+import Shield from 'lucide-react-native/icons/shield';
+import Sun from 'lucide-react-native/icons/sun';
 
 export const iconMap = {
   'arrow-left': ArrowLeft,
@@ -153,6 +162,14 @@ export const iconMap = {
   'rotate-cw': RotateCw,
   captions: Captions,
   'external-link': ExternalLink,
+  bus: Bus,
+  'chevron-down': ChevronDown,
+  mail: Mail,
+  palette: Palette,
+  phone: Phone,
+  'scan-face': ScanFace,
+  shield: Shield,
+  sun: Sun,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;

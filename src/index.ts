@@ -34,6 +34,8 @@ export * from './components/domain/AgendaDayCard';
 export * from './components/domain/HomeworkCard';
 export * from './components/domain/FeedbackBlock';
 export * from './components/domain/ConductNoteCard';
+export * from './components/domain/InvoiceRow';
+export * from './components/domain/SettingsGroup';
 export * from './components/domain/AnnouncementCard';
 export * from './components/inputs/AttachmentDropzone';
 export * from './components/data-display/StatTiles';
@@ -68,6 +70,7 @@ export * from './components/feedback/OfflineBanner';
 export * from './components/overlays/BottomSheet';
 export * from './components/overlays/Toast';
 export * from './components/overlays/LanguageSheet';
+export * from './components/overlays/AppearanceSheet';
 export * from './components/domain/TimelineRow';
 export * from './components/domain/NotificationRow';
 export * from './components/domain/ConversationRow';
@@ -150,6 +153,21 @@ export { useAnnouncements, announcementItems, ANNOUNCEMENTS_PAGE_SIZE } from './
 export { openViewer, viewerRouteFor, toViewerItem, kindForContentType, kindForAttachment } from './features/materials/viewerRoute';
 export type { ViewerItem, ViewerParams } from './features/materials/viewerRoute';
 export { saveOffline, removeOffline, useOfflineFile } from './services/offlineFiles';
+// C21: profile (#33, #34), settings (#35, #36), help (#37), fees and receipts (#30, #32), the biometric lock.
+export { SettingsScreen } from './features/settings/screens/SettingsScreen';
+export { ChangePasswordSheet } from './features/settings/components/ChangePasswordSheet';
+export { StudentProfileScreen } from './features/profile/screens/StudentProfileScreen';
+export { EditProfileSheet } from './features/profile/components/EditProfileSheet';
+export { PROFILE_ROUTE } from './features/profile/routes';
+export { useStudentProfile } from './features/profile/api';
+export { HelpScreen } from './features/help/screens/HelpScreen';
+export { FeesScreen } from './features/fees/screens/FeesScreen';
+export { ReceiptSheet } from './features/fees/components/ReceiptSheet';
+export { useStudentFees, useReceipt } from './features/fees/api';
+export { canUseBiometrics, isBiometricUnlockOn } from './services/biometrics';
+export type { BiometricResult, BiometricPromptText } from './services/biometrics';
+export { useAppVersion } from './hooks/useAppVersion';
+export { formatPhone, normalizePhone } from './utils/phone';
 // Auth, session and navigation shell (C08).
 export { AuthProvider, useAuth, registerLogoutCleanup } from './auth/AuthProvider';
 export type { AuthState, AuthContextValue, SignInResult, SignOutReason } from './auth/AuthProvider';

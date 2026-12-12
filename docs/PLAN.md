@@ -192,7 +192,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Also:** `signalr.ts` with a real client plus the mock emitter, and `BadgesChanged` invalidating badges.
 - **Notes:** students can message their teachers only.
 
-### C21: Profile, settings, help and fees (student) `[ ]`
+### C21: Profile, settings, help and fees (student) `[x]`
 - **Screens:** #33 Profile, #34 Edit profile (phone only), #35 Settings, #36 Change password, #37 Help, #30 Fees (read-only), #32 Payment history and receipt.
 - **Endpoints:**
   - `me.profile` get/patch (403 FIELD_MANAGED_BY_SCHOOL) and `me.preferences` get/patch (optimistic toggles) (§6b)

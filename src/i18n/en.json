@@ -716,5 +716,136 @@
       "sent": "Sent",
       "failed": "Not sent"
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "editHint": "Edit profile",
+    "notifications": "Notifications",
+    "notify": {
+      "push": "Push notifications",
+      "email": "Email notifications",
+      "grades": "Grades posted",
+      "homework": "Homework reminders",
+      "announcements": "Announcements",
+      "messages": "Messages",
+      "attendance": "Attendance alerts",
+      "fees": "Fee reminders",
+      "submissions": "Homework submissions"
+    },
+    "turnedOn": "{{label}} on",
+    "turnedOff": "{{label}} off",
+    "preferences": "Preferences",
+    "language": "Language",
+    "appearance": "Appearance",
+    "appearanceValue": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "appearanceSet": "Appearance: {{value}}",
+    "security": "Security",
+    "biometrics": "Fingerprint or face login",
+    "biometricsHint": "Asked each time the app starts",
+    "biometricsMissing": "Set up a fingerprint or face on this phone first",
+    "biometricsPrompt": "Confirm it’s you",
+    "biometricsFailed": "Not turned on: the scan didn’t go through.",
+    "changePassword": "Change password",
+    "about": "About",
+    "help": "Help & support",
+    "privacy": "Privacy policy",
+    "version": "Version",
+    "linkFailed": "Couldn’t open this on your phone.",
+    "password": {
+      "current": "Current password",
+      "new": "New password",
+      "newPlaceholder": "At least {{min}} characters",
+      "confirm": "Confirm new password",
+      "confirmPlaceholder": "Repeat new password",
+      "submit": "Update password",
+      "sameAsOld": "Choose a password different from the current one",
+      "notice": "You’ll be signed out on every device and asked to sign in again."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "classAndNumber": "{{class}} · Student {{number}}",
+    "average": "{{value}} · {{term}} average",
+    "averageNoTerm": "{{value}} · Term average",
+    "personal": "Personal information",
+    "class": "Class",
+    "homeroom": "Homeroom teacher",
+    "attendance": "Attendance",
+    "officialExam": "Official exam",
+    "email": "Email",
+    "phone": "Phone",
+    "contacts": "Emergency contacts",
+    "contactPhone": "Phone · {{relationship}}",
+    "address": "Address",
+    "noContacts": "No contacts on file. Ask the school office to add one.",
+    "edit": {
+      "title": "Edit profile",
+      "fullName": "Full name",
+      "managed": "Your name and email are managed by the school.",
+      "phoneInvalid": "Use the international format, e.g. {{example}}",
+      "save": "Save changes",
+      "saved": "Profile updated ✓"
+    }
+  },
+  "help": {
+    "title": "Help & support",
+    "phone": "Phone",
+    "email": "Email",
+    "call": "Call",
+    "callA11y": "Call {{name}}",
+    "emailA11y": "Email {{name}}",
+    "faqs": "Frequently asked",
+    "noFaqs": "No questions here yet. Call or email the school."
+  },
+  "fees": {
+    "title": "Fees",
+    "outstanding": "Outstanding balance",
+    "nextDue": "Next due {{date}} · USD",
+    "allPaid": "All paid 🎉",
+    "managedTitle": "Fees are managed by a parent account",
+    "managedBody": "You can see them here, but only a parent can pay.",
+    "invoices": "Invoices",
+    "history": "Payment history",
+    "noInvoices": "No outstanding fees",
+    "noHistory": "No payment history yet",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "dueOn": "Due {{date}}",
+    "paidOn": "Paid {{date}}",
+    "openReceipt": "Opens the receipt",
+    "footer": "Amounts in USD · receipts issued by the Finance Office",
+    "empty": {
+      "title": "No fees yet",
+      "message": "Invoices and payments will appear here."
+    },
+    "receipt": {
+      "title": "Receipt",
+      "amount": "Amount",
+      "status": "Status",
+      "date": "Date",
+      "method": "Paid by",
+      "download": "Download PDF",
+      "opened": "Receipt opened (PDF)"
+    },
+    "method": {
+      "card": "Card",
+      "bankTransfer": "Bank transfer",
+      "omt": "OMT",
+      "whish": "Whish Money",
+      "cash": "Cash"
+    },
+    "itemsDue_one": "{{count}} item to pay",
+    "itemsDue_other": "{{count}} items to pay"
+  },
+  "lock": {
+    "body": "Unlock to open your school space.",
+    "prompt": "Unlock SKL",
+    "unlock": "Unlock",
+    "failed": "That didn’t work. Try again.",
+    "unavailable": "Fingerprint or face isn’t set up on this phone any more. Log out, then sign in with your password."
   }
 }

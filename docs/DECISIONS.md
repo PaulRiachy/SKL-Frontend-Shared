@@ -458,3 +458,18 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Badges | In the mock, every role's `messages` badge is computed from the threads' unread counts, so reading a thread clears it. |
 
 **Why.** The spec gives the endpoint shapes but not the hub contract, the error codes or the cursor format. Writing them down keeps the mock, the Postman collection and the backend aligned. The mock answers a student or parent with a teacher reply about 2 s after a send (API-LAYER §4), which exercises the hub path end to end.
+
+## ADR-029: Profile, settings, help, student fees and the biometric lock (2026-12-12)
+**Decision.** C21 builds #30, #32, #33, #34, #35, #36 and #37 for the student. Choices a later chat might question:
+| Topic | Choice |
+|---|---|
+| Biometric unlock | Device-only switch "Fingerprint or face login" (the prototype says Face ID). With it on, a cold start with a saved session stops at auth state `locked` and shows `LockScreen` before any request; `unlock()` resumes the boot. `services/biometrics.ts` uses a separate keychain entry (`skl.<role>.unlock`, BIOMETRY_ANY) that holds no secret. It gates the UI: the refresh token's own entry is not re-encrypted. Turning it on needs a good scan. No re-lock on return from the background. Android accepts a scan made in the last 5 s. Signing out for any reason turns it off, so a phone whose biometrics were removed can't lock someone out twice. Detox launch arg `stubBiometrics: ok \| cancel`. |
+| Profile | #33 is the detail route `settings.profile` (`PROFILE_ROUTE`); the Home identity card opens it. The Settings identity card opens Edit (#34): phone only, name and email read-only. `contacts[]` is assumed to be `{name, relationship, phone}` (the spec elides it). |
+| Change password | Minimum 8 characters (the prototype says 6). Field errors go by status (400 = current password, 422 = policy) because the codes are ours. After the 204 every session is revoked: the app leaves without a logout call (`passwordChanged()`) and sign-in shows a notice. |
+| Fees | Students: no Pay button, a callout instead. Invoices (unpaid) and Payment history (paid); a paid row opens the receipt sheet. The receipt link is fetched on tap. No "Reference" row: the fee item has no such field (ask the backend). |
+| Help | Call and Email only: the prototype's "Message" goes to the Administration, which students can't message. The two mock FAQs that contradicted the spec (paying by OMT/Whish in the app, messaging the Administration) were reworded. |
+| Saving switches | Two switches can be saving at once, so a response or a rollback touches only its own keys. The refetch is not awaited: offline it retries for seconds and kept the switch on the wrong value. |
+| Reviews (C21) | contract-checker: no blocking finding. design-auditor: one, fixed (the lock screen didn't scroll at large font sizes). Left for later: the mock never answers 429 to change-password; "next" on the keyboard doesn't move between password fields; French `errors.*` uses "vous" while the student app uses "tu" (the user accepted it). |
+
+**Why.** C24/C29 reuse Settings, Edit, Password and Help; C26 adds the checkout on top of InvoiceRow (`selected`/`onToggle`); C28 adds the parent half of the profile response.
+**Ask the backend.** The `contacts[]` shape, a receipt reference, whether `phone` can be null, and whether `officeHours` is a list or one string.

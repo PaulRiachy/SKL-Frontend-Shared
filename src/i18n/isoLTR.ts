@@ -14,3 +14,11 @@ export function isoLTR(fragment: string | number): string {
 export function stripBidi(text: string): string {
   return text.replace(/[⁦-⁩‎‏]/g, '');
 }
+
+/**
+ * Isolates number ranges ("2026–2027", "07:30–14:30") inside a server text, which would otherwise show their
+ * ends swapped in Arabic. The words around them are untouched.
+ */
+export function isoRanges(text: string): string {
+  return text.replace(/\d[\d:.]*\s?[–-]\s?\d[\d:.]*/g, m => isoLTR(m));
+}

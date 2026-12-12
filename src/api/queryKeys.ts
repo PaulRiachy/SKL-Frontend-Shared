@@ -142,6 +142,17 @@ export const qk = {
     /** One thread. The `before` cursor is the infinite query's page param, not part of the key. */
     messages: (conversationId: string) => keyFor(endpoints.messaging.messages, { path: { id: conversationId } }),
   },
+  fees: {
+    ...roots.fees,
+    /** Server-translated titles: the key carries the locale. */
+    forStudent: (studentId: string, locale: string) =>
+      [...keyFor(endpoints.fees.forStudent, { path: { studentId } }), locale] as const,
+  },
+  profiles: {
+    ...roots.profiles,
+    student: (studentId: string, locale: string) =>
+      [...keyFor(endpoints.profiles.student, { path: { studentId } }), locale] as const,
+  },
   help: {
     ...roots.help,
     get: (locale: string) => [...keyFor(endpoints.help.get), locale] as const,

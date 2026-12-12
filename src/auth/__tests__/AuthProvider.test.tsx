@@ -15,6 +15,7 @@ import { db, resetDb } from '../../mocks/db';
 import { setMockScenario } from '../../mocks/scenarios';
 import { DEMO_LOGINS } from '../../mocks/seed/people';
 import { newTestQueryClient, setupMockBackend, waitFor } from '../../mocks/__testutils__/mockApi';
+import { enableBiometrics } from '../../services/biometrics';
 import { prefs, userStorage } from '../../store/mmkv';
 import { sessionServiceFor } from '../../store/secureSession';
 import { AuthProvider, registerLogoutCleanup, useAuth, type AuthContextValue } from '../AuthProvider';
@@ -266,5 +267,85 @@ describe('logout', () => {
     });
     expect(m.auth().state).toEqual({ status: 'signedOut', reason: 'loggedOut' });
     expect(await storedEntry()).toBeNull();
+  });
+});
+
+/** Records every request from here on. */
+function recordCalls(): string[] {
+  const calls: string[] = [];
+  configureApi({
+    transports: {
+      http: mockTransport,
+      mock: req => {
+        calls.push(`${req.method} ${req.url}`);
+        return mockTransport(req);
+      },
+    },
+  });
+  return calls;
+}
+
+describe('biometric unlock (C21, ADR-029)', () => {
+  const prompt = { title: 'Unlock', cancel: 'Cancel' };
+  const read = Keychain.getGenericPassword as jest.Mock;
+
+  /** Signed in with the switch on, then the app is killed and started again. */
+  async function lockedBoot(opts: { strict?: boolean } = {}) {
+    const first = await signedInStudent();
+    await enableBiometrics('student', prompt);
+    await first.unmount();
+    resetSessionForTests(); // the process is gone; the server (mock db) keeps its sessions
+    const calls = recordCalls();
+    const m = await mountAuth(opts);
+    await waitFor(() => expect(m.auth().state.status).toBe('locked'));
+    return { m, calls };
+  }
+
+  afterEach(() => prefs.remove('biometrics'));
+
+  it.each([false, true])('nothing is requested before the scan; a good scan resumes the boot (StrictMode %s)', async strict => {
+    const { m, calls } = await lockedBoot({ strict });
+    expect(m.auth().user).toBeNull();
+    expect(calls).toEqual([]);
+    await act(async () => {
+      expect(await m.auth().unlock(prompt)).toBe('ok');
+    });
+    await waitFor(() => expect(m.auth().state.status).toBe('signedIn'));
+    expect(calls).toEqual(['POST /auth/refresh']);
+  });
+
+  it('a canceled scan stays locked', async () => {
+    const { m, calls } = await lockedBoot();
+    read.mockRejectedValueOnce(new Error('canceled'));
+    await act(async () => {
+      expect(await m.auth().unlock(prompt)).toBe('failed');
+    });
+    expect(m.auth().state.status).toBe('locked');
+    expect(calls).toEqual([]);
+  });
+
+  it('log out from the lock screen: session gone and the switch off', async () => {
+    const { m } = await lockedBoot();
+    await act(async () => {
+      await m.auth().signOut();
+    });
+    expect(m.auth().state).toEqual({ status: 'signedOut', reason: 'loggedOut' });
+    expect(await storedEntry()).toBeNull();
+    expect(prefs.get('biometrics')).toBeUndefined();
+  });
+});
+
+describe('password changed (C21, #36)', () => {
+  it('signs out with its reason, no logout call, and turns biometrics off', async () => {
+    const m = await signedInStudent();
+    await enableBiometrics('student', { title: 'x', cancel: 'y' });
+    const calls = recordCalls();
+    await act(async () => {
+      await m.auth().passwordChanged();
+    });
+    expect(m.auth().state).toEqual({ status: 'signedOut', reason: 'passwordChanged' });
+    expect(await storedEntry()).toBeNull();
+    expect(calls).toEqual([]);
+    expect(prefs.get('biometrics')).toBeUndefined();
   });
 });

@@ -53,6 +53,7 @@ export function SignInScreen() {
   const [sheet, setSheet] = useState<ForgotPasswordMode | null>(null);
 
   const expired = state.status === 'signedOut' && state.reason === 'expired';
+  const passwordChanged = state.status === 'signedOut' && state.reason === 'passwordChanged';
 
   // The emailed reset link: open the reset form once, then clear the params.
   const resetEmail = route.params?.email;
@@ -147,6 +148,7 @@ export function SignInScreen() {
           </View>
 
           {expired ? <Callout tone="warning" title={t('auth.sessionExpired')} testID="signIn.expired" /> : null}
+          {passwordChanged ? <Callout tone="success" title={t('auth.resetDone')} testID="signIn.passwordChanged" /> : null}
 
           <TextField
             label={t('auth.email')}

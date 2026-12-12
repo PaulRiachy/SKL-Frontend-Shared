@@ -31,7 +31,9 @@ import type {
   UpdateProfileResponse,
 } from './types/config';
 import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
+import type { ReceiptLink, StudentFees } from './types/fees';
 import type { HelpContent } from './types/help';
+import type { StudentProfile } from './types/profiles';
 import type { Library } from './types/library';
 import type { AnnouncementsPage, AnnouncementsQuery } from './types/announcements';
 import type { ConductNotes, ConductQuery } from './types/conduct';
@@ -337,14 +339,14 @@ export const endpoints = defineRegistry({
 
   // §6p
   fees: {
-    // #92 SP · TODO types: C21
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/fees', live: false }),
+    // #92 SP
+    forStudent: def<NoBody, StudentFees>()({ method: 'GET', path: '/students/{studentId}/fees', live: false }),
     // #93 P NEW · TODO types: C26
     saveCard: def()({ method: 'POST', path: '/me/cards', live: false }),
     // #94 P CHANGED · TODO types: C26
     pay: def()({ method: 'POST', path: '/students/{studentId}/payments', live: false, idempotent: true }),
-    // #95 SP CHANGED · TODO types: C21
-    receipt: def()({ method: 'GET', path: '/payments/{receiptId}/receipt', live: false }),
+    // #95 SP CHANGED (short-lived PDF link)
+    receipt: def<NoBody, ReceiptLink>()({ method: 'GET', path: '/payments/{receiptId}/receipt', live: false }),
   },
 
   // §6q
@@ -375,8 +377,8 @@ export const endpoints = defineRegistry({
 
   // §6r
   profiles: {
-    // #103 SP CHANGED · TODO types: C28
-    student: def()({ method: 'GET', path: '/students/{studentId}/profile', live: false }),
+    // #103 SP CHANGED (health and pickups for parents only)
+    student: def<NoBody, StudentProfile>()({ method: 'GET', path: '/students/{studentId}/profile', live: false }),
     // #104 P · TODO types: C28
     requestMedicalUpdate: def()({ method: 'POST', path: '/students/{studentId}/medical-update-requests', live: false }),
     // #105 P · TODO types: C28

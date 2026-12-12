@@ -192,6 +192,32 @@ describe('preferences', () => {
   });
 });
 
+describe('two switches in quick succession (C21)', () => {
+  it('both keep their new value; a failed one rolls back only itself', async () => {
+    await signInAs(DEMO_LOGINS.student);
+    const h = await renderHook(() => ({ prefs: usePreferences(), first: useUpdatePreferences(), second: useUpdatePreferences() }));
+    await waitFor(() => expect(h.current().prefs.isSuccess).toBe(true));
+    const before = h.current().prefs.data!.notify;
+    await act(async () => {
+      await Promise.all([
+        h.current().first.mutateAsync({ notify: { push: !before.push } }),
+        h.current().second.mutateAsync({ notify: { email: !before.email } }),
+      ]);
+    });
+    await waitFor(() => expect(h.current().prefs.data!.notify).toEqual({ ...before, push: !before.push, email: !before.email }));
+
+    await act(async () => {
+      await Promise.allSettled([
+        h.current().first.mutateAsync({ notify: { fees: false } }), // not a student key: 400
+        h.current().second.mutateAsync({ notify: { grades: !before.grades } }),
+      ]);
+    });
+    await waitFor(() =>
+      expect(h.current().prefs.data!.notify).toEqual({ ...before, push: !before.push, email: !before.email, grades: !before.grades }),
+    );
+  });
+});
+
 describe('a teacher who is also a parent', () => {
   beforeEach(() => {
     const khoury = db.users.find(u => u.id === 'u-301')!;

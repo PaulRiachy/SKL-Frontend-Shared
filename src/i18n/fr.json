@@ -716,5 +716,136 @@
       "sent": "Envoyé",
       "failed": "Non envoyé"
     }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "editHint": "Modifier le profil",
+    "notifications": "Notifications",
+    "notify": {
+      "push": "Notifications push",
+      "email": "Notifications par e-mail",
+      "grades": "Notes publiées",
+      "homework": "Rappels de devoirs",
+      "announcements": "Annonces",
+      "messages": "Messages",
+      "attendance": "Alertes de présence",
+      "fees": "Rappels de frais",
+      "submissions": "Devoirs rendus"
+    },
+    "turnedOn": "{{label}} : activé",
+    "turnedOff": "{{label}} : désactivé",
+    "preferences": "Préférences",
+    "language": "Langue",
+    "appearance": "Apparence",
+    "appearanceValue": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
+    "appearanceSet": "Apparence : {{value}}",
+    "security": "Sécurité",
+    "biometrics": "Connexion par empreinte ou visage",
+    "biometricsHint": "Demandé à chaque démarrage de l’application",
+    "biometricsMissing": "Configure d’abord une empreinte ou un visage sur ce téléphone",
+    "biometricsPrompt": "Confirme ton identité",
+    "biometricsFailed": "Non activé : la vérification a échoué.",
+    "changePassword": "Changer le mot de passe",
+    "about": "À propos",
+    "help": "Aide et assistance",
+    "privacy": "Politique de confidentialité",
+    "version": "Version",
+    "linkFailed": "Impossible d’ouvrir ceci sur ton téléphone.",
+    "password": {
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "newPlaceholder": "{{min}} caractères minimum",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "confirmPlaceholder": "Répète le nouveau mot de passe",
+      "submit": "Mettre à jour le mot de passe",
+      "sameAsOld": "Choisis un mot de passe différent de l’actuel",
+      "notice": "Tu devras te reconnecter sur tous tes appareils."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "classAndNumber": "{{class}} · Élève {{number}}",
+    "average": "{{value}} · Moyenne, {{term}}",
+    "averageNoTerm": "{{value}} · Moyenne du trimestre",
+    "personal": "Informations personnelles",
+    "class": "Classe",
+    "homeroom": "Professeur principal",
+    "attendance": "Présences",
+    "officialExam": "Examen officiel",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "contacts": "Contacts d’urgence",
+    "contactPhone": "Téléphone · {{relationship}}",
+    "address": "Adresse",
+    "noContacts": "Aucun contact enregistré. Demande au secrétariat d’en ajouter un.",
+    "edit": {
+      "title": "Modifier le profil",
+      "fullName": "Nom complet",
+      "managed": "Ton nom et ton e-mail sont gérés par l’école.",
+      "phoneInvalid": "Utilise le format international, p. ex. {{example}}",
+      "save": "Enregistrer",
+      "saved": "Profil mis à jour ✓"
+    }
+  },
+  "help": {
+    "title": "Aide et assistance",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "call": "Appeler",
+    "callA11y": "Appeler {{name}}",
+    "emailA11y": "Écrire un e-mail à {{name}}",
+    "faqs": "Questions fréquentes",
+    "noFaqs": "Pas encore de questions ici. Appelle l’école ou écris-lui."
+  },
+  "fees": {
+    "title": "Frais scolaires",
+    "outstanding": "Solde à payer",
+    "nextDue": "Prochaine échéance {{date}} · USD",
+    "allPaid": "Tout est payé 🎉",
+    "managedTitle": "Les frais sont gérés par le compte parent",
+    "managedBody": "Tu peux les consulter ici, mais seul un parent peut payer.",
+    "invoices": "Factures",
+    "history": "Historique des paiements",
+    "noInvoices": "Aucun frais à payer",
+    "noHistory": "Aucun paiement pour l’instant",
+    "paid": "Payé",
+    "unpaid": "Impayé",
+    "dueOn": "Échéance {{date}}",
+    "paidOn": "Payé le {{date}}",
+    "openReceipt": "Ouvre le reçu",
+    "footer": "Montants en USD · reçus émis par le service financier",
+    "empty": {
+      "title": "Aucun frais pour l’instant",
+      "message": "Les factures et les paiements apparaîtront ici."
+    },
+    "receipt": {
+      "title": "Reçu",
+      "amount": "Montant",
+      "status": "Statut",
+      "date": "Date",
+      "method": "Moyen de paiement",
+      "download": "Télécharger le PDF",
+      "opened": "Reçu ouvert (PDF)"
+    },
+    "method": {
+      "card": "Carte",
+      "bankTransfer": "Virement bancaire",
+      "omt": "OMT",
+      "whish": "Whish Money",
+      "cash": "Espèces"
+    },
+    "itemsDue_one": "{{count}} élément à payer",
+    "itemsDue_other": "{{count}} éléments à payer"
+  },
+  "lock": {
+    "body": "Déverrouille pour ouvrir ton espace scolaire.",
+    "prompt": "Déverrouiller SKL",
+    "unlock": "Déverrouiller",
+    "failed": "Ça n’a pas marché. Réessaie.",
+    "unavailable": "L’empreinte ou le visage n’est plus configuré sur ce téléphone. Déconnecte-toi, puis connecte-toi avec ton mot de passe."
   }
 }

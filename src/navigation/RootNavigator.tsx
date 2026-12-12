@@ -1,4 +1,4 @@
-// Root (ARCHITECTURE §5, §7): a splash while the session boots, then AuthStack (signed out) or the
+// Root (ARCHITECTURE §5, §7): a splash while the session boots (the lock screen when biometric unlock is on), then AuthStack (signed out) or the
 // role drawer (signed in). Swapping the screens on auth state is the React Navigation auth flow: the
 // signed-in tree unmounts on logout, so nothing of it survives.
 import React from 'react';
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../auth/AuthProvider';
 import { Text } from '../components/primitives/Text';
+import { LockScreen } from '../features/auth/screens/LockScreen';
 import { useTheme } from '../theme';
 import { AuthStack } from './AuthStack';
 
@@ -28,6 +29,9 @@ export function RootNavigator({ drawer }: { drawer: React.ComponentType }) {
   const { state } = useAuth();
   if (state.status === 'booting') {
     return <Splash />;
+  }
+  if (state.status === 'locked') {
+    return <LockScreen />;
   }
   return (
     <Root.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>

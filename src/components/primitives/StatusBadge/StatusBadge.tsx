@@ -41,10 +41,12 @@ export interface StatusBadgeProps {
   label: string;
   tone: StatusTone;
   size?: StatusBadgeSize;
+  /** Let a long label wrap (Profile's term average at large font scales). Default: one line. */
+  wrap?: boolean;
   testID?: string;
 }
 
-export function StatusBadge({ label, tone, size = 'M', testID }: StatusBadgeProps) {
+export function StatusBadge({ label, tone, size = 'M', wrap = false, testID }: StatusBadgeProps) {
   const theme = useTheme();
   const colors = toneColors[tone];
   return (
@@ -60,7 +62,7 @@ export function StatusBadge({ label, tone, size = 'M', testID }: StatusBadgeProp
         },
       ]}
     >
-      <Text variant="caption" weight={700} color={colors.fg} numberOfLines={1}>
+      <Text variant="caption" weight={700} color={colors.fg} numberOfLines={wrap ? undefined : 1}>
         {label}
       </Text>
     </View>

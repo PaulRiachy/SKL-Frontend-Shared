@@ -34,9 +34,9 @@ afterAll(() => {
 
 describe('readLaunchArgs', () => {
   it('keeps only valid values (Detox sends strings; the lib JSON-parses them)', () => {
-    setArgs({ mockScenario: 'errors', resetDb: 'true', language: 'ar', other: 'x' });
-    expect(readLaunchArgs()).toEqual({ mockScenario: 'errors', resetDb: true, language: 'ar' });
-    setArgs({ mockScenario: 'chaos', resetDb: false, language: 'de' });
+    setArgs({ mockScenario: 'errors', resetDb: 'true', language: 'ar', stubBiometrics: 'ok', other: 'x' });
+    expect(readLaunchArgs()).toEqual({ mockScenario: 'errors', resetDb: true, language: 'ar', stubBiometrics: 'ok' });
+    setArgs({ mockScenario: 'chaos', resetDb: false, language: 'de', stubBiometrics: 'yes' });
     expect(readLaunchArgs()).toEqual({});
   });
 });
@@ -69,6 +69,7 @@ describe('applyLaunchArgs', () => {
     userStorage.set('activeChild', 'stu-1');
     prefs.set('language', 'ar');
     prefs.set('appearance', 'dark');
+    prefs.set('biometrics', 'on');
     db.sessions.push({ familyId: 'f', userId: 'u-1041', gen: 0, revoked: false } as (typeof db.sessions)[number]);
 
     setArgs({ resetDb: true });
@@ -80,6 +81,7 @@ describe('applyLaunchArgs', () => {
     expect(userStorage.getAllKeys()).toEqual([]);
     expect(prefs.get('language')).toBeUndefined();
     expect(prefs.get('appearance')).toBeUndefined();
+    expect(prefs.get('biometrics')).toBeUndefined();
   });
 
   it('language: sets the override (after resetDb cleared it)', () => {

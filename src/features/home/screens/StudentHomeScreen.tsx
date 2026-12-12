@@ -32,6 +32,7 @@ import { useTheme } from '../../../theme';
 import { beirutDay, daysBetween, formatDay, formatTime, weekOf } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/format';
 import { useBadges, useCmsConfig, useProfile } from '../../config/api';
+import { PROFILE_ROUTE } from '../../profile/routes';
 import { useTimetableWeek } from '../../timetable/api';
 import { splitTodayAt, type TodaySplit } from '../../timetable/today';
 import { useStudentHome } from '../api';
@@ -82,7 +83,8 @@ export function StudentHomeScreen() {
         name: fullName,
         line2: [className, school].filter(Boolean).join(' · ') || undefined,
         actionLabel: knownKeys.has('settings') ? t('home.profile') : undefined,
-        onAction: () => open('settings'),
+        // #33 sits in the settings stack (C21); back leads to Settings.
+        onAction: () => navigation.navigate('settings', { screen: PROFILE_ROUTE, initial: false }),
         testID: 'home.hero.identity',
       }}
       kpis={

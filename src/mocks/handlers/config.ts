@@ -4,6 +4,7 @@ import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
 import type { AcademicTerm, Badges, CmsConfig, Preferences, ProfileChild } from '../../api/types/config';
 import type { Locale } from '../../api/types/common';
 import type { Role } from '../../theme/roleThemes';
+import { normalizePhone } from '../../utils/phone';
 import { withCaller } from '../auth';
 import { db, find } from '../db';
 import { CMS_VERSION, ROLE_ACCENT, quickAccessFor, sidebarFor } from '../seed/cms';
@@ -33,12 +34,6 @@ function cmsConfig(role: Role, locale: Locale): CmsConfig {
     sidebar: sidebarFor(role, locale),
     links: { privacyPolicy: db.school.privacyPolicy },
   };
-}
-
-/** E.164 after removing spaces, dashes, dots and brackets ("+961 70 204 041" → "+96170204041"). */
-export function normalizePhone(raw: string): string | null {
-  const phone = raw.replace(/[\s\-.()]/g, '');
-  return /^\+[1-9]\d{6,14}$/.test(phone) ? phone : null;
 }
 
 export function registerConfigHandlers(): void {

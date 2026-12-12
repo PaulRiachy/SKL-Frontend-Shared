@@ -22,6 +22,6 @@ export type SupportCategory = 'account' | 'technical' | 'other';
 export interface HelpContent {
   school: HelpSchool;
   faqs: HelpFaq[];
-  /** Teachers only (omitted for students and parents). */
+  /** Teachers only (null for students and parents). */
   supportCategories: SupportCategory[] | null;
 }

@@ -6,6 +6,7 @@ import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 import type { Locale } from '../../api/types/common';
 import type {
+  NotifyKey,
   Preferences,
   Profile,
   UpdatePreferencesRequest,
@@ -51,11 +52,16 @@ export function useProfile() {
 export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
+    networkMode: 'always', // offline fails at once (a message), instead of waiting for the network
     mutationFn: (body: UpdateProfileRequest) => api.call(endpoints.config.updateProfile, { body }),
     onSuccess: res => {
       qc.setQueryData<Profile>(qk.config.profile(), old => (old ? { ...old, phone: res.phone } : old));
+      // #33 shows the phone too.
+      qc.invalidateQueries({ queryKey: qk.profiles.all });
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: qk.config.profile() }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: qk.config.profile() }); // not awaited: see useUpdatePreferences
+    },
   });
 }
 
@@ -66,11 +72,21 @@ export function usePreferences() {
   });
 }
 
-/** Merge patch (#13). The switch flips at once (optimistic) and rolls back on an error. */
+/**
+ * Merge patch (#13). The switch flips at once (optimistic) and rolls back on an error.
+ * Two switches can be in flight together, so a response or a rollback touches only the keys it patched
+ * (the full answer of the first would undo the second), and the refetch waits for the last one.
+ * The refetch isn't awaited: offline it retries for seconds, and the switch would stay busy on the wrong value.
+ */
 export function useUpdatePreferences() {
   const qc = useQueryClient();
   const key = qk.config.preferences();
+  const mutationKey = ['config', 'updatePreferences'];
+  const merge = (notify: Preferences['notify']) =>
+    qc.setQueryData<Preferences>(key, old => (old ? { notify: { ...old.notify, ...notify } } : old));
   return useMutation({
+    mutationKey,
+    networkMode: 'always', // offline: the switch flips back at once
     mutationFn: (patch: UpdatePreferencesRequest) => api.call(endpoints.config.updatePreferences, { body: patch }),
     onMutate: async patch => {
       await qc.cancelQueries({ queryKey: key });
@@ -80,13 +96,37 @@ export function useUpdatePreferences() {
       }
       return { previous };
     },
-    onError: (_e, _patch, ctx) => {
-      if (ctx?.previous) {
-        qc.setQueryData(key, ctx.previous);
+    onError: (_e, patch, ctx) => {
+      const before = ctx?.previous?.notify;
+      if (before) {
+        qc.setQueryData<Preferences>(key, old => {
+          if (!old) {
+            return old;
+          }
+          const notify = { ...old.notify };
+          for (const k of Object.keys(patch.notify) as NotifyKey[]) {
+            if (before[k] === undefined) {
+              delete notify[k];
+            } else {
+              notify[k] = before[k];
+            }
+          }
+          return { notify };
+        });
       }
     },
-    onSuccess: res => qc.setQueryData(key, res),
-    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+    onSuccess: (res, patch) =>
+      merge(
+        Object.fromEntries(
+          (Object.keys(patch.notify) as NotifyKey[]).map(k => [k, res.notify[k] ?? patch.notify[k]]),
+        ) as Preferences['notify'],
+      ),
+    onSettled: () => {
+      // 1 = this mutation, still counted while it settles.
+      if (qc.isMutating({ mutationKey }) <= 1) {
+        qc.invalidateQueries({ queryKey: key });
+      }
+    },
   });
 }
 

@@ -16,6 +16,7 @@ import { ToastProvider } from '../components/overlays/Toast';
 import { wirePendingViewsFlush } from '../features/materials/api';
 import { wireOnlineManager } from '../hooks/useNetworkStatus';
 import { deleteAllOffline } from '../services/offlineFiles';
+import { AppVersionContext } from '../hooks/useAppVersion';
 import { RoleProvider } from '../hooks/useRole';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { createMmkvEtagStore } from '../store/etagStoreMmkv';
@@ -27,9 +28,11 @@ export interface AppRootProps {
   role: Role;
   /** The app's signed-in navigator, from `createRoleDrawer`. */
   drawer: React.ComponentType;
+  /** Shown in Settings. Keep it equal to the Android versionName. */
+  appVersion?: string;
 }
 
-function ThemedNavigation({ role, drawer }: AppRootProps) {
+function ThemedNavigation({ role, drawer }: Pick<AppRootProps, 'role' | 'drawer'>) {
   const theme = useTheme();
   const navTheme = useMemo<NavTheme>(() => {
     const base = theme.isDark ? DarkTheme : DefaultTheme;
@@ -55,7 +58,7 @@ function ThemedNavigation({ role, drawer }: AppRootProps) {
   );
 }
 
-export function AppRoot({ role, drawer }: AppRootProps) {
+export function AppRoot({ role, drawer, appVersion = '' }: AppRootProps) {
   // One QueryClient for the app's lifetime: logout clears it (AuthProvider), never replaces it.
   const [queryClient] = useState(() => {
     configureApi({ etagStore: createMmkvEtagStore() });
@@ -73,6 +76,7 @@ export function AppRoot({ role, drawer }: AppRootProps) {
       <GestureHandlerRootView style={styles.root}>
         <I18nProvider>
           <RoleProvider role={role}>
+            <AppVersionContext.Provider value={appVersion}>
             <ThemeProvider role={role}>
               <QueryClientProvider client={queryClient}>
                 <AuthProvider queryClient={queryClient}>
@@ -84,6 +88,7 @@ export function AppRoot({ role, drawer }: AppRootProps) {
                 </AuthProvider>
               </QueryClientProvider>
             </ThemeProvider>
+            </AppVersionContext.Provider>
           </RoleProvider>
         </I18nProvider>
       </GestureHandlerRootView>

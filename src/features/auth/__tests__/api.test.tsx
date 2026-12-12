@@ -1,8 +1,8 @@
 // C13: §6a password recovery hooks against the mock backend (spec #4 #5, spec-screens #02).
 import { act } from 'react-test-renderer';
 import { DEMO_LOGINS } from '../../../mocks/seed/people';
-import { renderHook, setupMockBackend } from '../../../mocks/__testutils__/mockApi';
-import { useForgotPassword, useResetPassword } from '../api';
+import { renderHook, setupMockBackend, signInAs } from '../../../mocks/__testutils__/mockApi';
+import { useChangePassword, useForgotPassword, useResetPassword } from '../api';
 
 setupMockBackend();
 
@@ -47,5 +47,20 @@ describe('useResetPassword', () => {
     const h = await renderHook(() => useResetPassword());
     const res = await run(() => h.current().mutateAsync({ email: DEMO_LOGINS.student, token: 'ok', newPassword: '1' }));
     expect(res.error).toMatchObject({ status: 422, code: 'PASSWORD_POLICY' });
+  });
+});
+
+describe('useChangePassword (C21, #36)', () => {
+  it('400 WRONG_PASSWORD, 422 PASSWORD_POLICY, then 204 and only the new password signs in', async () => {
+    await signInAs(DEMO_LOGINS.student);
+    const h = await renderHook(() => useChangePassword());
+    const wrong = await run(() => h.current().mutateAsync({ currentPassword: 'nope', newPassword: 'newpass123' }));
+    expect(wrong.error).toMatchObject({ status: 400, code: 'WRONG_PASSWORD' });
+    const weak = await run(() => h.current().mutateAsync({ currentPassword: 'secret123', newPassword: 'short' }));
+    expect(weak.error).toMatchObject({ status: 422, code: 'PASSWORD_POLICY' });
+    const ok = await run(() => h.current().mutateAsync({ currentPassword: 'secret123', newPassword: 'newpass123' }));
+    expect(ok.error).toBeUndefined();
+    await expect(signInAs(DEMO_LOGINS.student)).rejects.toMatchObject({ status: 401 });
+    await expect(signInAs(DEMO_LOGINS.student, 'newpass123')).resolves.toMatchObject({ user: { id: 'u-1041' } });
   });
 });

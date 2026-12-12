@@ -7,6 +7,7 @@ import { registerCalendarHandlers } from './calendar';
 import { registerConductHandlers } from './conduct';
 import { registerConfigHandlers } from './config';
 import { registerExamsHandlers } from './exams';
+import { registerFeesHandlers } from './fees';
 import { registerFilesHandlers } from './files';
 import { registerGradesHandlers } from './grades';
 import { registerHelpHandlers } from './help';
@@ -16,6 +17,7 @@ import { registerLibraryHandlers } from './library';
 import { registerMaterialsHandlers } from './materials';
 import { registerMessagingHandlers } from './messaging';
 import { registerNotificationsHandlers } from './notifications';
+import { registerProfilesHandlers } from './profiles';
 import { registerReportCardsHandlers } from './reportCards';
 import { registerTimetableHandlers } from './timetable';
 
@@ -37,6 +39,8 @@ export function registerAllHandlers(): void {
   registerAnnouncementsHandlers();
   registerNotificationsHandlers();
   registerMessagingHandlers();
+  registerFeesHandlers();
+  registerProfilesHandlers();
   registerHelpHandlers();
   registerFilesHandlers();
 }

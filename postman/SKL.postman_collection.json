@@ -975,7 +975,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"notifications\": 3,\n  \"messages\": 2,\n  \"agendaUnsigned\": 2,\n  \"missingHomework\": 1,\n  \"newMaterials\": 3,\n  \"pendingSlips\": 1,\n  \"unackedReportCards\": 1,\n  \"unackedConductNotes\": 2\n}"
+              "body": "{\n  \"notifications\": 3,\n  \"messages\": 1,\n  \"agendaUnsigned\": 2,\n  \"missingHomework\": 1,\n  \"newMaterials\": 3,\n  \"pendingSlips\": 1,\n  \"unackedReportCards\": 1,\n  \"unackedConductNotes\": 2\n}"
             }
           ],
           "event": [
@@ -2406,7 +2406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxjfre84\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxk5bw6s\"\n}"
             }
           ],
           "event": [
@@ -2522,7 +2522,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxjfre85\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxk5bw6z\"\n}"
             }
           ],
           "event": [
@@ -2612,7 +2612,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxjfre87\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxk5bw77\"\n}"
             }
           ],
           "event": [
@@ -2996,7 +2996,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxjfre8g\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxk5bw8m\"\n}"
             }
           ],
           "event": [
@@ -3164,7 +3164,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxjfre8h\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxk5bw8v\"\n}"
             }
           ],
           "event": [
@@ -3520,7 +3520,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxjfre8k\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxk5bw9p\"\n}"
             }
           ],
           "event": [
@@ -4023,7 +4023,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxjfre8n\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxk5bwaf\"\n}"
             }
           ],
           "event": [
@@ -4105,7 +4105,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxjfre8t\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxk5bwao\"\n}"
             }
           ],
           "event": [
@@ -5556,7 +5556,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxjfre96\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxk5bwcz\"\n}"
             }
           ],
           "event": [
@@ -5638,7 +5638,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxjfre97\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxk5bwd6\"\n}"
             }
           ],
           "event": [
@@ -5921,7 +5921,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxjfre99\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxk5bwdd\"\n}"
             }
           ],
           "event": [
@@ -6237,14 +6237,56 @@
             },
             "description": "GET /students/{studentId}/fees"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/fees",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "fees"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"currency\": \"USD\",\n  \"outstanding\": 1770,\n  \"outstandingCount\": 2,\n  \"nextDue\": \"2026-11-30\",\n  \"items\": [\n    {\n      \"feeId\": \"fee-1\",\n      \"category\": \"bus\",\n      \"title\": \"School bus — 1st term\",\n      \"detail\": \"Bus 7 · Achrafieh – Sassine – Badaro\",\n      \"amount\": 320,\n      \"dueDate\": \"2026-11-30\",\n      \"status\": \"unpaid\",\n      \"paidOn\": null,\n      \"receiptId\": null,\n      \"method\": null\n    },\n    {\n      \"feeId\": \"fee-0\",\n      \"category\": \"tuition\",\n      \"title\": \"Tuition — 2nd instalment\",\n      \"detail\": \"2026–2027\",\n      \"amount\": 1450,\n      \"dueDate\": \"2026-12-15\",\n      \"status\": \"unpaid\",\n      \"paidOn\": null,\n      \"receiptId\": null,\n      \"method\": null\n    },\n    {\n      \"feeId\": \"fee-2\",\n      \"category\": \"tuition\",\n      \"title\": \"Tuition — 1st instalment\",\n      \"detail\": \"2026–2027\",\n      \"amount\": 1450,\n      \"dueDate\": \"2026-10-15\",\n      \"status\": \"paid\",\n      \"paidOn\": \"2026-10-05\",\n      \"receiptId\": \"rcpt-1074\",\n      \"method\": \"card\"\n    },\n    {\n      \"feeId\": \"fee-3\",\n      \"category\": \"books\",\n      \"title\": \"Books & uniform\",\n      \"detail\": \"EB9 book list\",\n      \"amount\": 380,\n      \"dueDate\": \"2026-09-15\",\n      \"status\": \"paid\",\n      \"paidOn\": \"2026-09-14\",\n      \"receiptId\": \"rcpt-1111\",\n      \"method\": \"cash\"\n    }\n  ],\n  \"savedCards\": [\n    {\n      \"savedCardId\": \"card-4242\",\n      \"brand\": \"visa\",\n      \"last4\": \"4242\",\n      \"expiryMonth\": 8,\n      \"expiryYear\": 2028,\n      \"isDefault\": true\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"currency\",\"outstanding\",\"outstandingCount\",\"nextDue\",\"items\",\"savedCards\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6360,14 +6402,56 @@
             },
             "description": "GET /payments/{receiptId}/receipt"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/payments/{{receiptId}}/receipt",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "{{receiptId}}",
+                    "receipt"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxk5bwee\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6701,14 +6785,56 @@
             },
             "description": "GET /students/{studentId}/profile"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"fullName\": \"Omar Haddad\",\n  \"studentNo\": \"ARZ-S-1041\",\n  \"class\": \"EB9 B · Brevet class\",\n  \"homeroom\": \"Ms. Khoury\",\n  \"termAverage\": 15.6,\n  \"attendanceRate\": 97,\n  \"officialExam\": \"Brevet · June 2027\",\n  \"email\": \"o.haddad@alarz.edu.lb\",\n  \"phone\": \"+96170204041\",\n  \"contacts\": [\n    {\n      \"name\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"name\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"address\": \"Achrafieh, Beirut\",\n  \"health\": {\n    \"dateOfBirth\": \"2012-03-14\",\n    \"bloodType\": \"O+\",\n    \"allergies\": [],\n    \"medicalNotes\": \"Mild asthma\"\n  },\n  \"emergencyContacts\": [\n    {\n      \"name\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"name\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"authorizedPickups\": [\n    {\n      \"pickupId\": \"pk-1\",\n      \"fullName\": \"Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"medicalUpdateRequest\": null\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"fullName\",\"studentNo\",\"class\",\"homeroom\",\"termAverage\",\"attendanceRate\",\"officialExam\",\"email\",\"phone\",\"contacts\",\"address\",\"health\",\"emergencyContacts\",\"authorizedPickups\",\"medicalUpdateRequest\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7106,7 +7232,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"school\": {\n    \"name\": \"Al-Arz School\",\n    \"location\": \"Achrafieh, Beirut\",\n    \"officeHours\": [\n      \"Mon–Fri 07:30–14:30\"\n    ],\n    \"phone\": \"+9611200450\",\n    \"email\": \"info@alarz.edu.lb\"\n  },\n  \"faqs\": [\n    {\n      \"id\": \"pay-fees\",\n      \"question\": \"How do I pay tuition and bus fees?\",\n      \"answer\": \"Open Fees & payments and pay by card, bank transfer, OMT or Whish Money — or in cash at the Finance Office (Mon–Fri 07:30–14:00). Amounts are in USD and every payment gets a receipt.\",\n      \"sortOrder\": 1\n    },\n    {\n      \"id\": \"report-absence\",\n      \"question\": \"How do I report an absence or late arrival?\",\n      \"answer\": \"Message the Administration before 08:00, or open Attendance and tap “Add reason”. Absences of more than two days need a medical report handed to the school nurse.\",\n      \"sortOrder\": 2\n    },\n    {\n      \"id\": \"brevet-registration\",\n      \"question\": \"When and how is Brevet registration done?\",\n      \"answer\": \"The school registers all EB9 students for the official Brevet exams with the Ministry of Education (MEHE). The Registrar will ask for an individual civil registry extract (إخراج قيد) and two passport photos — the deadline is announced in School news.\",\n      \"sortOrder\": 3\n    },\n    {\n      \"id\": \"cant-log-in\",\n      \"question\": \"I can't log in to the app\",\n      \"answer\": \"Use the email address you gave the school at registration and tap “Forgot?” on the sign-in screen. If it still doesn't work, contact the IT office at it@alarz.edu.lb.\",\n      \"sortOrder\": 4\n    }\n  ],\n  \"supportCategories\": [\n    \"account\",\n    \"technical\",\n    \"other\"\n  ]\n}"
+              "body": "{\n  \"school\": {\n    \"name\": \"Al-Arz School\",\n    \"location\": \"Achrafieh, Beirut\",\n    \"officeHours\": [\n      \"Mon–Fri 07:30–14:30\"\n    ],\n    \"phone\": \"+9611200450\",\n    \"email\": \"info@alarz.edu.lb\"\n  },\n  \"faqs\": [\n    {\n      \"id\": \"pay-fees\",\n      \"question\": \"How do I pay tuition and bus fees?\",\n      \"answer\": \"A parent opens Fees & payments in the Parent app and pays by card — or pays at the Finance Office (Mon–Fri 07:30–14:00). Amounts are in USD and every payment gets a receipt.\",\n      \"sortOrder\": 1\n    },\n    {\n      \"id\": \"report-absence\",\n      \"question\": \"How do I report an absence or late arrival?\",\n      \"answer\": \"A parent calls the school before 08:00, or opens Attendance in the Parent app and taps “Add reason”. Absences of more than two days need a medical report handed to the school nurse.\",\n      \"sortOrder\": 2\n    },\n    {\n      \"id\": \"brevet-registration\",\n      \"question\": \"When and how is Brevet registration done?\",\n      \"answer\": \"The school registers all EB9 students for the official Brevet exams with the Ministry of Education (MEHE). The Registrar will ask for an individual civil registry extract (إخراج قيد) and two passport photos — the deadline is announced in School news.\",\n      \"sortOrder\": 3\n    },\n    {\n      \"id\": \"cant-log-in\",\n      \"question\": \"I can't log in to the app\",\n      \"answer\": \"Use the email address you gave the school at registration and tap “Forgot?” on the sign-in screen. If it still doesn't work, contact the IT office at it@alarz.edu.lb.\",\n      \"sortOrder\": 4\n    }\n  ],\n  \"supportCategories\": [\n    \"account\",\n    \"technical\",\n    \"other\"\n  ]\n}"
             }
           ],
           "event": [

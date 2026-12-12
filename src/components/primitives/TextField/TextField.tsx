@@ -2,7 +2,7 @@
 // Variants: text · email · phone · password (show/hide) · read-only (grey fill, lock icon).
 // Decision (C14 notes): in Edit profile only the phone is editable; name and email are read-only.
 import React, { useState } from 'react';
-import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { I18nManager, StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme';
 import { Icon } from '../Icon';
@@ -45,6 +45,9 @@ const typeProps: Record<TextFieldType, Partial<TextInputProps>> = {
   password: { autoCapitalize: 'none', autoCorrect: false, autoComplete: 'password', textContentType: 'password' },
 };
 
+/** U+200E LEFT-TO-RIGHT MARK. */
+const LRM = '\u200e';
+
 /** Emails, phone numbers and passwords stay left-to-right in Arabic (Blueprint §2.6). */
 const ltrTypes: ReadonlySet<TextFieldType> = new Set(['email', 'phone', 'password']);
 
@@ -70,6 +73,9 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const editable = !readOnly && !disabled;
+  // Android picks a field's direction from its first strong letter. A phone number has none, so in Arabic
+  // "+961 …" would show the "+" on the right: an invisible left-to-right mark in front settles it.
+  const markLtr = type === 'phone' && I18nManager.isRTL && value !== '';
 
   return (
     <FieldShell
@@ -89,8 +95,8 @@ export function TextField({
         accessibilityLabel={requirement ? `${label}, ${t(`common.${requirement}`)}` : label}
         accessibilityHint={accessibilityHint ?? error ?? (readOnly ? t('common.readOnly') : helper)}
         accessibilityState={{ disabled: !editable }}
-        value={value}
-        onChangeText={onChange}
+        value={markLtr ? `${LRM}${value}` : value}
+        onChangeText={type === 'phone' ? text => onChange(text.split(LRM).join('')) : onChange}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textMuted}
         editable={editable}

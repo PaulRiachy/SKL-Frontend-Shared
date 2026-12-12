@@ -121,11 +121,11 @@ export interface Profile {
   fullName: string;
   displayName: string;
   email: string;
-  /** E.164. */
-  phone: string;
+  /** E.164. Null when the school has none (same value as StudentProfile.phone). */
+  phone: string | null;
   roles: Role[];
   schoolName: string;
-  /** Parents only (omitted for other roles). */
+  /** Parents only (null for other roles). */
   children: ProfileChild[] | null;
 }
 

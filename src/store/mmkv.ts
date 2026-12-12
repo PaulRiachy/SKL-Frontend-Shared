@@ -1,5 +1,6 @@
 // MMKV stores (ARCHITECTURE §5). Two instances, split by what survives a logout:
-// - `skl.prefs`: device preferences (appearance, language; biometrics later). Kept on logout.
+// - `skl.prefs`: device preferences (appearance, language, biometrics). Kept on logout, except
+//   biometrics, which belongs to the saved session (services/biometrics.ts).
 // - `skl.user`: data that belongs to the signed-in user (CMS config cache; active child and offline
 //   index later). Wiped on logout and on session expiry (AuthProvider).
 // Under Jest, jest.setup.js swaps in an in-memory store.
@@ -15,6 +16,8 @@ export interface PrefValues {
   language: 'en' | 'ar' | 'fr';
   /** Language whose layout direction the last boot tried to fix with a restart (loop guard). */
   directionFixFor: 'en' | 'ar' | 'fr';
+  /** Biometric unlock at app start (C21). Absent = off. */
+  biometrics: 'on';
 }
 export type PrefKey = keyof PrefValues;
 

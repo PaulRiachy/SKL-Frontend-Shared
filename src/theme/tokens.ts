@@ -200,6 +200,8 @@ export const layout = {
   statusBadge: { S: 20, M: 24 },
   /** SubjectAvatar sizes (Blueprint C30). */
   avatar: { 32: 32, 40: 40, 48: 48 },
+  /** Profile hero avatar (prototype 84 × 84). */
+  profileAvatar: 84,
   checkbox: 24,
   /** Prototype `.switch`: 44 × 26 track, 20 knob inset 3. */
   toggle: { width: 44, height: 26, thumb: 20, inset: 3 },

@@ -7,6 +7,7 @@
 // - stubPicker: true → the attachment picker returns a fixed PDF without opening the system UI (C16)
 // - stubExternal: true → links (report-card PDF) are recorded instead of leaving the app (C17)
 // - stubDownload: true → "Save offline" records a fake copy without blob-util or the network (C18)
+// - stubBiometrics: 'ok' | 'cancel' → the fingerprint/face prompt is skipped and answers that (C21)
 // Any of them means a Detox run: LogBox is silenced so its toast never covers a tap target (Detox turns
 // animations off, which makes Reanimated warn about reduced motion on every launch).
 import { LogBox } from 'react-native';
@@ -27,6 +28,7 @@ export interface SklLaunchArgs {
   stubPicker?: boolean;
   stubExternal?: boolean;
   stubDownload?: boolean;
+  stubBiometrics?: 'ok' | 'cancel';
 }
 
 /** Reads and validates the args. Unknown or malformed values are dropped. Never throws. */
@@ -56,6 +58,9 @@ export function readLaunchArgs(): SklLaunchArgs {
   }
   if (raw.stubDownload === true || raw.stubDownload === 'true') {
     out.stubDownload = true;
+  }
+  if (raw.stubBiometrics === 'ok' || raw.stubBiometrics === 'cancel') {
+    out.stubBiometrics = raw.stubBiometrics;
   }
   return out;
 }
@@ -87,6 +92,8 @@ export function applyLaunchArgs(role: Role): SklLaunchArgs {
     // Device prefs too, so a test never inherits Arabic or dark mode from the previous one.
     prefs.remove('language');
     prefs.remove('appearance');
+    // The Keychain entry of the biometric unlock does nothing without its pref.
+    prefs.remove('biometrics');
     ready = createSecureSession(role)
       .clear()
       .catch(() => undefined);
