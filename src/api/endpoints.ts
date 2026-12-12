@@ -53,6 +53,16 @@ import type {
 } from './types/homework';
 import type { GradesQuery, StudentGrades, SubjectGrades } from './types/grades';
 import type { ReportCard, ReportCardList, ReportCardPdf } from './types/reportCards';
+import type {
+  ConversationsPage,
+  ConversationsQuery,
+  MessagesPage,
+  MessagesQuery,
+  SendMessageRequest,
+  SendMessageResponse,
+  StartConversationRequest,
+  StartConversationResponse,
+} from './types/messaging';
 
 export const endpoints = defineRegistry({
   // §6a
@@ -131,14 +141,14 @@ export const endpoints = defineRegistry({
 
   // §6f
   messaging: {
-    // #24 SPT CHANGED · TODO types: C20
-    conversations: def()({ method: 'GET', path: '/conversations?studentId=&page=', live: false }),
-    // #25 SPT · TODO types: C20
-    startConversation: def()({ method: 'POST', path: '/conversations', live: false }),
-    // #26 participant · TODO types: C20
-    messages: def()({ method: 'GET', path: '/conversations/{id}/messages?before=&after=&limit=', live: false }),
-    // #27 participant · TODO types: C20
-    send: def()({ method: 'POST', path: '/conversations/{id}/messages', live: false, idempotent: true }),
+    // #24 SPT CHANGED · P: the active child's threads · T: all their threads
+    conversations: def<NoBody, ConversationsPage, ConversationsQuery>()({ method: 'GET', path: '/conversations?studentId=&page=', live: false }),
+    // #25 SPT · 201, the existing thread if there is one · 403 not a teacher of the class / not linked
+    startConversation: def<StartConversationRequest, StartConversationResponse>()({ method: 'POST', path: '/conversations', live: false }),
+    // #26 participant · `before` cursor · opening sets last_read_at (ConversationRead)
+    messages: def<NoBody, MessagesPage, MessagesQuery>()({ method: 'GET', path: '/conversations/{id}/messages?before=&after=&limit=', live: false }),
+    // #27 participant · Idempotency-Key · 400 empty / > 2000 chars · 429 above 30 per minute
+    send: def<SendMessageRequest, SendMessageResponse>()({ method: 'POST', path: '/conversations/{id}/messages', live: false, idempotent: true }),
   },
 
   // §6g

@@ -91,13 +91,14 @@ describe('useCmsConfig', () => {
 describe('useBadges', () => {
   it('student, parent (per child) and teacher shapes', async () => {
     await signInAs(DEMO_LOGINS.student);
-    expect((await settled(() => useBadges())).current().data).toEqual({ agenda: 1, notifications: 2, messages: 4 });
+    expect((await settled(() => useBadges())).current().data).toEqual({ agenda: 1, notifications: 2, messages: 1 });
 
     await signInAs(DEMO_LOGINS.parent);
     const omar = await settled(() => useBadges('stu-1041'));
     expect(omar.current().data).toEqual({
       notifications: 3,
-      messages: 2,
+      // Since C20 the mock derives `messages` from the threads' unread counts (ADR-028).
+      messages: 1,
       agendaUnsigned: 2,
       missingHomework: 1,
       newMaterials: 3,
@@ -109,7 +110,7 @@ describe('useBadges', () => {
     await signInAs(DEMO_LOGINS.teacher);
     expect((await settled(() => useBadges())).current().data).toEqual({
       notifications: 2,
-      messages: 2,
+      messages: 0,
       reportCardsPending: 3,
       agendaUnsigned: 7,
       lessonLogMissing: 1,

@@ -130,6 +130,12 @@ export function callerOf(req: Pick<MockRequest, 'headers'>): Caller {
   return { ok: true, user, familyId: row.familyId };
 }
 
+/** The user behind a live mock access token, or null (the mock SignalR hub routes events with it, C20). */
+export function userIdOfAccessToken(token: string | null): string | null {
+  const row = token ? db.accessTokens[token] : undefined;
+  return row && !row.expired ? row.userId : null;
+}
+
 /** Wraps a handler body that needs a signed-in user. */
 export function withCaller<R>(
   req: Pick<MockRequest, 'headers'>,

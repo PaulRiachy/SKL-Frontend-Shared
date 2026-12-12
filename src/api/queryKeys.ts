@@ -133,6 +133,15 @@ export const qk = {
     /** The infinite feed (pages are the query's pages, not part of the key). */
     list: () => keyFor(endpoints.notifications.list),
   },
+  messaging: {
+    ...roots.messaging,
+    /** Students and teachers: no studentId. Parents: one list per active child. */
+    conversations: (studentId?: string) => keyFor(endpoints.messaging.conversations, { query: { studentId } }),
+    /** Prefix of every conversations list (any studentId): invalidate after a send or a hub event. */
+    conversationsAll: () => [endpoints.messaging.conversations.module, endpoints.messaging.conversations.name] as const,
+    /** One thread. The `before` cursor is the infinite query's page param, not part of the key. */
+    messages: (conversationId: string) => keyFor(endpoints.messaging.messages, { path: { id: conversationId } }),
+  },
   help: {
     ...roots.help,
     get: (locale: string) => [...keyFor(endpoints.help.get), locale] as const,

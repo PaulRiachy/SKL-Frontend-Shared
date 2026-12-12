@@ -9,6 +9,7 @@ import { db, find } from '../db';
 import { CMS_VERSION, ROLE_ACCENT, quickAccessFor, sidebarFor } from '../seed/cms';
 import { notifyKeysFor } from '../seed/state';
 import { accessStudent, isLocale } from './access';
+import { parentUnreadMessages, studentUnreadMessages, teacherUnreadMessages } from './messaging';
 
 const ROLES: readonly Role[] = ['student', 'parent', 'teacher'];
 export const CMS_ETAG = `"cms-v${CMS_VERSION}"`;
@@ -60,19 +61,22 @@ export function registerConfigHandlers(): void {
       const studentId = req.query.studentId ? String(req.query.studentId) : undefined;
       // A teacher who is also a parent: ?studentId= asks for the parent workspace (per child).
       if (user.roles.includes('teacher') && !(studentId && user.roles.includes('parent'))) {
-        return { body: db.teacherBadges[user.id] ?? zeroTeacher() };
+        return { body: { ...(db.teacherBadges[user.id] ?? zeroTeacher()), messages: teacherUnreadMessages(user.id) } };
       }
       if (user.roles.includes('parent')) {
         const access = accessStudent(user, studentId);
         if (!access.ok) {
           return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required for parents');
         }
-        return { body: db.parentBadges[user.id]?.[access.student.id] ?? zeroParent() };
+        const seeded = db.parentBadges[user.id]?.[access.student.id] ?? zeroParent();
+        return { body: { ...seeded, messages: parentUnreadMessages(user.id, access.student.id) } };
       }
       if (studentId && studentId !== user.studentId) {
         return problem(403, 'NOT_LINKED', 'Not your student record');
       }
-      return { body: db.studentBadges[user.id] ?? { agenda: 0, notifications: 0, messages: 0 } };
+      const seeded = db.studentBadges[user.id] ?? { agenda: 0, notifications: 0, messages: 0 };
+      // Messages (every role): the unread count over the caller's threads (C20), so reading a thread clears it.
+      return { body: { ...seeded, messages: studentUnreadMessages(user.id) } };
     }),
   );
 

@@ -98,7 +98,10 @@
     "WRONG_PASSWORD": "كلمة المرور الحالية غير صحيحة.",
     "PASSWORD_POLICY": "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.",
     "INVALID_RESET_TOKEN": "هذا الرابط غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا.",
-    "RENDER_TIMEOUT": "يستغرق تجهيز ملف PDF وقتًا طويلًا. حاول مجددًا."
+    "RENDER_TIMEOUT": "يستغرق تجهيز ملف PDF وقتًا طويلًا. حاول مجددًا.",
+    "NOT_A_TEACHER_OF_CLASS": "يمكنك مراسلة أساتذة صفّك فقط.",
+    "NOT_A_PARTICIPANT": "لست مشاركًا في هذه المحادثة.",
+    "MESSAGE_TOO_LONG": "هذه الرسالة طويلة جدًا (2000 حرف كحدّ أقصى)."
   },
   "auth": {
     "school": "مدرسة الأرز",
@@ -711,5 +714,39 @@
     "openAttachment": "فتح المرفق {{name}}",
     "emptyTitle": "لا إعلانات بعد",
     "emptyBody": "ستظهر هنا أخبار المدرسة وأساتذتك."
+  },
+  "messaging": {
+    "title": "الرسائل",
+    "newMessage": "رسالة جديدة",
+    "newMessageTitle": "راسِل أستاذًا",
+    "newMessageBody": "أساتذة صفّك الذين لم تراسلهم بعد.",
+    "noContacts": "لديك محادثة مع كل أساتذتك.",
+    "youPrefix": "أنت: {{text}}",
+    "you": "أنت",
+    "noMessagesYet": "لا رسائل بعد",
+    "unreadCount_zero": "لا رسائل غير مقروءة",
+    "unreadCount_one": "رسالة واحدة غير مقروءة",
+    "unreadCount_two": "رسالتان غير مقروءتين",
+    "unreadCount_few": "{{count}} رسائل غير مقروءة",
+    "unreadCount_many": "{{count}} رسالة غير مقروءة",
+    "unreadCount_other": "{{count}} رسالة غير مقروءة",
+    "openHint": "يفتح المحادثة",
+    "emptyTitle": "لا رسائل بعد",
+    "emptyBody": "ابدأ محادثة مع أحد أساتذتك.",
+    "startCta": "راسِل أستاذًا",
+    "placeholder": "اكتب رسالة…",
+    "inputLabel": "الرسالة",
+    "send": "إرسال",
+    "sending": "جارٍ الإرسال",
+    "notSent": "لم تُرسَل · اضغط لإعادة المحاولة",
+    "retryLabel": "لم تُرسَل. أعد إرسال هذه الرسالة",
+    "rateLimited": "ترسل الرسائل بسرعة كبيرة. انتظر دقيقة ثم حاول مجددًا.",
+    "newThreadHint": "اكتب رسالتك الأولى إلى {{name}}.",
+    "olderLoading": "جارٍ تحميل الرسائل الأقدم",
+    "status": {
+      "sending": "جارٍ الإرسال",
+      "sent": "أُرسِلت",
+      "failed": "لم تُرسَل"
+    }
   }
 }

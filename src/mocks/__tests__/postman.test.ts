@@ -37,7 +37,7 @@ it('mocked entries carry a saved example and a status test', () => {
   expect(out.mocked).toEqual(
     expect.arrayContaining(['auth.login', 'config.cms', 'config.badges', 'home.student', 'home.teacher', 'help.get', 'files.upload', 'files.get']),
   );
-  expect(out.mocked).toHaveLength(40); // auth 7, config 7, home 2, timetable 1, calendar 1, exams 1, attendance 1, agenda 1, homework 3, grades 2, reportCards 3, notifications 3, help 1, files 2, materials 2, library 1, conduct 1, announcements 1
+  expect(out.mocked).toHaveLength(44); // auth 7, config 7, home 2, timetable 1, calendar 1, exams 1, attendance 1, agenda 1, homework 3, grades 2, reportCards 3, notifications 3, help 1, files 2, materials 2, library 1, conduct 1, announcements 1, messaging 4
   const item = (id: string) => out.collection.item.flatMap(f => f.item).find(i => i.name === id)!;
   const login = item('auth.login');
   expect(login.request.auth).toEqual({ type: 'noauth' });

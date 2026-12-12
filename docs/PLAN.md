@@ -185,7 +185,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** `students.conductNotes` (§6o), `announcements.list` (paged) (§6e).
 - **Components:** ConductNoteCard (C55), and an announcement card with attachments (opened in the viewer).
 
-### C20: Messaging and SignalR `[ ]`
+### C20: Messaging and SignalR `[x]`
 - **Screens:** #08 Messages, #09 Chat.
 - **Endpoints:** `conversations.list`, `.start`, `.messages` (cursor), `.send` (idempotent, 429 rate limit) (§6f).
 - **Components:** ConversationRow (C62), ChatBubble (C63: sending, sent, failed with retry), ChatComposer (C20: rate-limited state).

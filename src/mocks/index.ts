@@ -21,3 +21,4 @@ export { mockClock, MOCK_NOW_ISO } from './clock';
 export { setMockScenario, MOCK_SCENARIOS } from './scenarios';
 export { expireAccessTokens } from './auth';
 export { DEMO_LOGINS } from './seed/people';
+export { mockHub, setMockReplyDelay, resetMockRealtime, cancelMockReplies } from './realtime';

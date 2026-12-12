@@ -10,6 +10,7 @@ import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavTheme } 
 import { QueryClientProvider } from '@tanstack/react-query';
 import { configureApi } from '../api/client';
 import { createQueryClient } from '../api/queryClient';
+import { stopChatHub } from '../api/signalr';
 import { AuthProvider, registerLogoutCleanup } from '../auth/AuthProvider';
 import { ToastProvider } from '../components/overlays/Toast';
 import { wirePendingViewsFlush } from '../features/materials/api';
@@ -63,6 +64,8 @@ export function AppRoot({ role, drawer }: AppRootProps) {
     // C18: views made offline are sent when back online; saved-offline files go with the user's data.
     wirePendingViewsFlush(client);
     registerLogoutCleanup(deleteAllOffline);
+    // C20: the chat hub goes with the session.
+    registerLogoutCleanup(stopChatHub);
     return client;
   });
   return (

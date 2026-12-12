@@ -10,6 +10,7 @@ import { configureSession, resetSessionForTests, setSession } from '../../api/se
 import { clearMockHandlers, resetMockOptions } from '../../api/transport/mock';
 import type { LoginResponse } from '../../api/types/auth';
 import { mockClock } from '../clock';
+import { resetMockRealtime } from '../realtime';
 import { resetDb } from '../db';
 import { installMocks } from '../index';
 import { setMockScenario } from '../scenarios';
@@ -35,6 +36,7 @@ export function setupMockBackend(): void {
     resetMockOptions();
     setMockScenario(null);
     mockClock.reset();
+    resetMockRealtime();
   });
 }
 

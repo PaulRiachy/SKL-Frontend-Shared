@@ -98,7 +98,10 @@
     "WRONG_PASSWORD": "The current password is wrong.",
     "PASSWORD_POLICY": "This password is too weak. Use at least 8 characters.",
     "INVALID_RESET_TOKEN": "This link is invalid or has expired. Ask for a new one.",
-    "RENDER_TIMEOUT": "The PDF is taking too long to prepare. Try again."
+    "RENDER_TIMEOUT": "The PDF is taking too long to prepare. Try again.",
+    "NOT_A_TEACHER_OF_CLASS": "You can only message teachers of your class.",
+    "NOT_A_PARTICIPANT": "You're not part of this conversation.",
+    "MESSAGE_TOO_LONG": "This message is too long (2000 characters at most)."
   },
   "auth": {
     "school": "Al-Arz School",
@@ -683,5 +686,35 @@
     "openAttachment": "Open attachment {{name}}",
     "emptyTitle": "No announcements yet",
     "emptyBody": "News from the school and your teachers will appear here."
+  },
+  "messaging": {
+    "title": "Messages",
+    "newMessage": "New message",
+    "newMessageTitle": "Message a teacher",
+    "newMessageBody": "Teachers of your class you haven't messaged yet.",
+    "noContacts": "You already have a conversation with each of your teachers.",
+    "youPrefix": "You: {{text}}",
+    "you": "You",
+    "noMessagesYet": "No messages yet",
+    "unreadCount_one": "{{count}} unread message",
+    "unreadCount_other": "{{count}} unread messages",
+    "openHint": "Opens the conversation",
+    "emptyTitle": "No messages yet",
+    "emptyBody": "Start a conversation with one of your teachers.",
+    "startCta": "Message a teacher",
+    "placeholder": "Message…",
+    "inputLabel": "Message",
+    "send": "Send",
+    "sending": "Sending",
+    "notSent": "Not sent · Tap to retry",
+    "retryLabel": "Not sent. Retry sending this message",
+    "rateLimited": "You're sending messages too fast. Wait a minute, then try again.",
+    "newThreadHint": "Write your first message to {{name}}.",
+    "olderLoading": "Loading older messages",
+    "status": {
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "Not sent"
+    }
   }
 }

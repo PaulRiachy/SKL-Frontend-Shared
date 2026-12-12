@@ -88,6 +88,7 @@ chat would otherwise question.
 | react-native-restart | 0.0.30 | added in C05; new-arch TurboModule (codegen `RNRestartSpec`) |
 | @react-native-community/netinfo | 12.0.1 | added in C11 (OfflineBanner, TanStack `onlineManager`); Jest uses the library's own mock |
 | react-native-pdf · react-native-blob-util · react-native-video | 7.0.5 · 1.2.0 · 6.20.0 | added in C18 (viewer, Save offline); pdf needs blob-util as a peer; blob-util needs RN ≥ 0.84. Jest: virtual mocks in each app's `jest.setup.js` |
+| @microsoft/signalr | 11.0.0 | added in C20 (chat hub `/hubs/chat`, `api/signalr.ts`); plain JS, no native code, so no APK rebuild and no Jest mock (only the mock hub runs in Jest). Newer than the 8.x in the plan: the client protocol is the same, latest stable at install time |
 
 The rest of the list is installed and pinned (and added here) by the card that first needs it:
 - C04: lucide (done)
@@ -95,7 +96,7 @@ The rest of the list is installed and pinned (and added here) by the card that f
 - C09: Storybook, Detox
 - C15: calendar-events, notifee
 - C18: pdf, video, blob-util (done)
-- C20: signalr
+- C20: signalr (done)
 - C39: firebase
 - the first form card: react-hook-form + zod
 
@@ -439,3 +440,21 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Open question | Empty lists: `[]` or `null`? We assume `[]` (types say `T[]`). Ask the backend team. Required fields the spec always fills (`room`, `location`) stay non-null. Widen one if the backend sends `null` for it. |
 
 **Why.** This is how the real backend sends data. With `?` types, a `null` would get past TypeScript and break `!== undefined` checks at runtime (for example "Rank null of null", or `formatMark(null)`).
+
+## ADR-028: Messaging assumptions and the chat hub (2026-12-11)
+**Decision.** C20 builds §6f (#24–#27) and the SignalR hub with these assumptions, to confirm with the backend:
+| Topic | Assumption |
+|---|---|
+| Extra fields | `with.subjectCode` and `canStart[].subjectCode` (colour the initials avatar; null for students/parents). `about.className` is `string \| null`; `about` and `last` are null when absent (ADR-027). |
+| Error codes (ours) | 403 `NOT_A_TEACHER_OF_CLASS` (S/P to a non-class teacher), 403 `NOT_LINKED` (T to a student/parent outside their classes), 403 `NOT_A_PARTICIPANT`, 404 `NOT_FOUND` (unknown thread; the spec lists only 403), 400 `VALIDATION` (empty), 400 `MESSAGE_TOO_LONG` (> 2000 after trimming), 429 `RATE_LIMITED`. |
+| Rate limit | 30 per minute per user, counting both #25 starts and #27 sends. After a 429 the composer is blocked for 60 s. |
+| Cursor | `nextBefore` is the id of the oldest message in the page (opaque to the app). `after` returns every newer message with no limit and does not mark the thread read; only a first page (no cursor) does. |
+| #25 retries | #25 has no Idempotency-Key in the spec. A retried first message can be stored twice if the first request reached the server. Ask the backend to accept a key on #25. |
+| canStart | Students: their class teachers without a thread. Parents: the child's teachers. Teachers: empty (they start threads from a class roster, C29). Not paged. |
+| Hub groups | The server adds a connection to the group of each of its user's threads on connect; the client invokes nothing. |
+| Hub payloads | `ReceiveMessage {conversationId, message: ChatMessage}`, `ConversationRead {conversationId, userId, at}`, `BadgesChanged {}` (no payload: the app refetches /badges). The app works out `isMine` from `message.from.userId`, so one group broadcast is enough. |
+| Read while open | A message that arrives in an open thread makes the screen refetch the thread, which marks it read (no separate "read" call in the spec). |
+| Hybrid mode | The live hub is used only when every `messaging.*` registry entry is `live`; otherwise the mock hub. |
+| Badges | In the mock, every role's `messages` badge is computed from the threads' unread counts, so reading a thread clears it. |
+
+**Why.** The spec gives the endpoint shapes but not the hub contract, the error codes or the cursor format. Writing them down keeps the mock, the Postman collection and the backend aligned. The mock answers a student or parent with a teacher reply about 2 s after a send (API-LAYER §4), which exercises the hub path end to end.

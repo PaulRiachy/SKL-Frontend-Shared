@@ -13,6 +13,7 @@ import { LogBox } from 'react-native';
 import { LaunchArguments } from 'react-native-launch-arguments';
 import { isLanguage, type Language } from '../i18n/languages';
 import { resetDb } from '../mocks/db';
+import { cancelMockReplies } from '../mocks/realtime';
 import { MOCK_SCENARIOS, setMockScenario } from '../mocks/scenarios';
 import { prefs, userStorage } from '../store/mmkv';
 import { createSecureSession } from '../store/secureSession';
@@ -81,6 +82,7 @@ export function applyLaunchArgs(role: Role): SklLaunchArgs {
   }
   if (applied.resetDb) {
     resetDb();
+    cancelMockReplies();
     userStorage.clearAll();
     // Device prefs too, so a test never inherits Arabic or dark mode from the previous one.
     prefs.remove('language');

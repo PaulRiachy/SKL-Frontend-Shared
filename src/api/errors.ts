@@ -129,6 +129,10 @@ export const KNOWN_ERROR_CODES = [
   'WRONG_PASSWORD',
   'PASSWORD_POLICY',
   'INVALID_RESET_TOKEN',
+  // Messaging (spec §6f, C20; our codes, ADR-028).
+  'NOT_A_TEACHER_OF_CLASS',
+  'NOT_A_PARTICIPANT',
+  'MESSAGE_TOO_LONG',
 ] as const;
 
 /**

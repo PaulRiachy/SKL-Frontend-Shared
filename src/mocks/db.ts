@@ -26,6 +26,7 @@ import { ANNOUNCEMENTS } from './seed/announcements';
 import { CONDUCT_GRADES, CONDUCT_NOTES } from './seed/conduct';
 import { DEMO_VIDEO_URI, demoPdfUri } from './seed/materialPdfs';
 import type { NotifyPrefs } from './seed/types';
+import { CONVERSATIONS } from './seed/messaging';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
 export interface SessionFamily {
@@ -213,6 +214,12 @@ export function buildDb() {
     conductNotes: clone(CONDUCT_NOTES),
     /** studentId → termId → conduct grade. */
     conductGrades: clone(CONDUCT_GRADES),
+    /** Teacher ↔ student/parent threads with their messages (C20). */
+    conversations: clone(CONVERSATIONS),
+    /** userId → wall-clock times of recent sends (429 above 30 per minute, spec #27). */
+    messageSendLog: {} as Record<string, number[]>,
+    /** The newest generated message time (keeps mock sends in order under the pinned clock). */
+    lastMessageAt: null as string | null,
     /** Counter for generated ids (tokens, files). */
     seq: 0,
   };

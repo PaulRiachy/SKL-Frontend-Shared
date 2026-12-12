@@ -262,4 +262,9 @@ export const layout = {
   lockBox: 44,
   /** Number columns of the report card (mark, class average) and grade rows (min width). */
   numColumn: 52,
+  /**
+   * Messaging (C20/C62/C63): prototype `.avatar` 44 (list) / 40 (chat header), `.bub` max 80 %, radius 16 with
+   * a 5 px tail corner (rounded to 4), `.chatbar` send button 40, composer input grows to about 5 lines.
+   */
+  chat: { avatar: 44, headerAvatar: 40, bubbleMaxWidth: '80%', bubbleRadius: 16, bubbleTail: 4, sendButton: 40, inputMaxHeight: 120 },
 } as const;

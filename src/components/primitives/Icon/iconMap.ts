@@ -33,6 +33,7 @@ import Newspaper from 'lucide-react-native/icons/newspaper';
 import NotebookTabs from 'lucide-react-native/icons/notebook-tabs';
 import Search from 'lucide-react-native/icons/search';
 import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
+import Plus from 'lucide-react-native/icons/plus';
 import Settings from 'lucide-react-native/icons/settings';
 import Star from 'lucide-react-native/icons/star';
 import User from 'lucide-react-native/icons/user';
@@ -108,6 +109,7 @@ export const iconMap = {
   'notebook-tabs': NotebookTabs,
   search: Search,
   'send-horizontal': SendHorizontal,
+  plus: Plus,
   settings: Settings,
   star: Star,
   user: User,

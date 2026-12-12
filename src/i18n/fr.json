@@ -98,7 +98,10 @@
     "WRONG_PASSWORD": "Le mot de passe actuel est incorrect.",
     "PASSWORD_POLICY": "Ce mot de passe est trop faible. Utilisez au moins 8 caractères.",
     "INVALID_RESET_TOKEN": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
-    "RENDER_TIMEOUT": "La préparation du PDF prend trop de temps. Réessaie."
+    "RENDER_TIMEOUT": "La préparation du PDF prend trop de temps. Réessaie.",
+    "NOT_A_TEACHER_OF_CLASS": "Tu peux seulement écrire aux professeurs de ta classe.",
+    "NOT_A_PARTICIPANT": "Tu ne fais pas partie de cette conversation.",
+    "MESSAGE_TOO_LONG": "Ce message est trop long (2000 caractères au maximum)."
   },
   "auth": {
     "school": "École Al-Arz",
@@ -683,5 +686,35 @@
     "openAttachment": "Ouvrir la pièce jointe {{name}}",
     "emptyTitle": "Aucune annonce pour le moment",
     "emptyBody": "Les nouvelles de l’école et de tes enseignants apparaîtront ici."
+  },
+  "messaging": {
+    "title": "Messages",
+    "newMessage": "Nouveau message",
+    "newMessageTitle": "Écrire à un professeur",
+    "newMessageBody": "Les professeurs de ta classe à qui tu n'as pas encore écrit.",
+    "noContacts": "Tu as déjà une conversation avec chacun de tes professeurs.",
+    "youPrefix": "Toi : {{text}}",
+    "you": "Toi",
+    "noMessagesYet": "Aucun message pour l'instant",
+    "unreadCount_one": "{{count}} message non lu",
+    "unreadCount_other": "{{count}} messages non lus",
+    "openHint": "Ouvre la conversation",
+    "emptyTitle": "Aucun message",
+    "emptyBody": "Commence une conversation avec un de tes professeurs.",
+    "startCta": "Écrire à un professeur",
+    "placeholder": "Message…",
+    "inputLabel": "Message",
+    "send": "Envoyer",
+    "sending": "Envoi en cours",
+    "notSent": "Non envoyé · Touche pour réessayer",
+    "retryLabel": "Non envoyé. Réessayer d'envoyer ce message",
+    "rateLimited": "Tu envoies des messages trop vite. Attends une minute puis réessaie.",
+    "newThreadHint": "Écris ton premier message à {{name}}.",
+    "olderLoading": "Chargement des anciens messages",
+    "status": {
+      "sending": "Envoi en cours",
+      "sent": "Envoyé",
+      "failed": "Non envoyé"
+    }
   }
 }

@@ -14,6 +14,7 @@ import { registerHomeHandlers } from './home';
 import { registerHomeworkHandlers } from './homework';
 import { registerLibraryHandlers } from './library';
 import { registerMaterialsHandlers } from './materials';
+import { registerMessagingHandlers } from './messaging';
 import { registerNotificationsHandlers } from './notifications';
 import { registerReportCardsHandlers } from './reportCards';
 import { registerTimetableHandlers } from './timetable';
@@ -35,6 +36,7 @@ export function registerAllHandlers(): void {
   registerConductHandlers();
   registerAnnouncementsHandlers();
   registerNotificationsHandlers();
+  registerMessagingHandlers();
   registerHelpHandlers();
   registerFilesHandlers();
 }

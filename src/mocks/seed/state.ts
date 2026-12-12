@@ -67,7 +67,8 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
 };
 
 export const STUDENT_BADGES: Record<string, StudentBadges> = {
-  'u-1041': { agenda: 1, notifications: 2, messages: 4 },
+  // messages: derived from the conversations' unread counts since C20 (1 = Ms. Khoury's last message).
+  'u-1041': { agenda: 1, notifications: 2, messages: 1 },
   'u-3188': { agenda: 0, notifications: 1, messages: 0 },
 };
 
