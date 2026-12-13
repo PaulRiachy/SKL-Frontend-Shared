@@ -7,6 +7,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { Announcement } from '../../../api/types/announcements';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { CedarMark } from '../../navigation/CedarMark';
@@ -43,6 +44,13 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta
   const author = a.by.detail ? `${a.by.name} · ${a.by.detail}` : a.by.name;
   const time = formatAgo(a.at, now, t, language);
   const avatar = theme.layout.avatar[40];
+  const large = useLargeText();
+  const tags = (
+    <>
+      {a.tag ? <StatusBadge label={a.tag} tone="info" size="S" testID={`${id}.tag`} /> : null}
+      {a.badge ? <StatusBadge label={a.badge.label} tone={a.badge.tone} size="S" testID={`${id}.badge`} /> : null}
+    </>
+  );
   const summary = [author, time, a.tag ?? undefined, a.badge?.label, a.title, a.body].filter(Boolean).join(', ');
 
   return (
@@ -72,16 +80,16 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta
             )}
           </View>
           <View style={styles.fill}>
-            <Text variant="bodySmall" weight={700} numberOfLines={2}>
+            <Text variant="bodySmall" weight={700}>
               {author}
             </Text>
             <Text variant="caption" color="textMuted">
               {time}
             </Text>
           </View>
-          {a.tag ? <StatusBadge label={a.tag} tone="info" size="S" testID={`${id}.tag`} /> : null}
-          {a.badge ? <StatusBadge label={a.badge.label} tone={a.badge.tone} size="S" testID={`${id}.badge`} /> : null}
+          {large ? null : tags}
         </View>
+        {large && (a.tag || a.badge) ? <View style={[styles.row, styles.wrap, { gap: theme.space[2] }]}>{tags}</View> : null}
         <Text variant="body" weight={800}>
           {a.title}
         </Text>

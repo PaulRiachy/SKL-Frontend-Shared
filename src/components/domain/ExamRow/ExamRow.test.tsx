@@ -10,7 +10,7 @@ it('upcoming: reads the summary, opens and adds to calendar', async () => {
   await renderWithProviders(
     <ExamRow date="2026-11-26" subject="French" subjectCode="Fr" start="08:00" end="10:00" room="Hall A" countdown={10} state="next" onPress={onPress} onAddToCalendar={onAdd} testID="r" />,
   );
-  expect(screen.getByText('in 10 d')).toBeOnTheScreen();
+  expect(screen.getByText('in 10 d', { includeHiddenElements: true })).toBeOnTheScreen();
   const card = screen.getByLabelText(/^French, Thursday 26 November 2026, 08:00.+10:00 · Hall A, in 10 d$/);
   await fireEvent.press(card);
   expect(onPress).toHaveBeenCalled();

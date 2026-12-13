@@ -1,8 +1,8 @@
 // Blueprint C45 Callout. Agenda signature state, missed-class card, fees managed by a parent, report
 // card locked. Variants: info · warning · danger · success (…Soft fill, …On text, ADR-015).
 // Pressable when `onPress` is given; it is then read as one button "Title. Text".
-import React from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import React, { useEffect } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme, type ColorToken } from '../../../theme';
 import { Icon, type IconName } from '../../primitives/Icon';
 import { Text } from '../../primitives/Text';
@@ -20,6 +20,8 @@ export interface CalloutProps {
   trailing?: React.ReactNode;
   onPress?: () => void;
   accessibilityHint?: string;
+  /** Appears in answer to an action: screen readers say it without moving the focus. */
+  announce?: boolean;
   testID?: string;
 }
 
@@ -30,10 +32,16 @@ const toneStyle: Record<CalloutTone, { bg: ColorToken; fg: ColorToken; border: C
   success: { bg: 'successSoft', fg: 'successOn', border: 'success', icon: 'circle-check' },
 };
 
-export function Callout({ tone = 'info', icon, title, text, trailing, onPress, accessibilityHint, testID }: CalloutProps) {
+export function Callout({ tone = 'info', icon, title, text, trailing, onPress, accessibilityHint, announce = false, testID }: CalloutProps) {
   const theme = useTheme();
   const pressFeedback = usePressFeedback();
   const t = toneStyle[tone];
+  const spoken = announce ? [title, text].filter(Boolean).join('. ') : undefined;
+  useEffect(() => {
+    if (spoken) {
+      AccessibilityInfo.announceForAccessibility(spoken);
+    }
+  }, [spoken]);
   const frame: StyleProp<ViewStyle> = [
     styles.row,
     {

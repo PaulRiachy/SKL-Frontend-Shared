@@ -17,6 +17,7 @@ import { StatusBadge, toneColors } from '../../../components/primitives/StatusBa
 import { SubjectAvatar } from '../../../components/primitives/SubjectAvatar';
 import { Text } from '../../../components/primitives/Text';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -65,13 +66,16 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const large = useLargeText();
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
   const avg = data.average === null ? undefined : formatAverage(data.average, language);
 
   return (
     <View style={{ gap: theme.space[4] }}>
-      <View style={[styles.head, { gap: theme.space[3] }]}>
-        <SubjectAvatar code={code ?? data.subject.slice(0, 2)} size={48} accessibilityLabel={data.subject} />
+      {/* Large text: the marks go under the words, here and in each row. */}
+      <View style={[large ? null : styles.head, { gap: theme.space[3] }]}>
+        <View style={[styles.head, large ? null : styles.flex, { gap: theme.space[3] }]}>
+        <SubjectAvatar code={code ?? data.subject.slice(0, 2)} size={48} />
         <View style={styles.flex}>
           <Text variant="bodySmall" color="textMuted">
             {data.teacher}
@@ -80,9 +84,10 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
             {t('grades.sheet.gradedCount', { count: data.assessments.length })}
           </Text>
         </View>
+        </View>
         {avg ? (
           <View
-            style={[styles.end, { gap: theme.space[1] }]}
+            style={[large ? styles.under : styles.end, { gap: large ? theme.space[2] : theme.space[1] }]}
             accessible
             accessibilityLabel={[t('grades.outOf20Value', { value: avg }), data.mention ? t(mentionKey(data.mention)) : undefined]
               .filter(Boolean)
@@ -124,12 +129,12 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
                 accessible
                 accessibilityLabel={[a.name, meta, raw, t('grades.outOf20Value', { value: formatAverage(a.outOf20, language) })].join(', ')}
                 style={[
-                  styles.row,
-                  { gap: theme.space[3], paddingVertical: theme.space[3], paddingHorizontal: theme.space[4] },
+                  large ? null : styles.row,
+                  { gap: large ? theme.space[1] : theme.space[3], paddingVertical: theme.space[3], paddingHorizontal: theme.space[4] },
                   i > 0 ? { borderTopWidth: theme.layout.hairline, borderTopColor: theme.colors.border } : null,
                 ]}
               >
-                <View style={[styles.flex, { gap: theme.space[1] }]}>
+                <View style={[large ? null : styles.flex, { gap: theme.space[1] }]}>
                   <Text variant="body" weight={600}>
                     {a.name}
                   </Text>
@@ -137,7 +142,7 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
                     {meta}
                   </Text>
                 </View>
-                <View style={styles.end}>
+                <View style={large ? [styles.under, { gap: theme.space[2] }] : styles.end}>
                   <Text variant="body" weight={800} tabular>
                     {raw}
                   </Text>
@@ -162,5 +167,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   end: { alignItems: 'flex-end' },
+  under: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
 });

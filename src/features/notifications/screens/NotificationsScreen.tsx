@@ -3,7 +3,7 @@
 // turns read at once) and opens its target through routeForTarget; a target the app can't open yet
 // stays here with a toast. The header check marks all as read (prototype `markNotifs`).
 // Parents: switching to the row's child first ("Now viewing Maya") is not built yet; it lands with C24.
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
@@ -18,6 +18,7 @@ import { useNow } from '../../../hooks/useNow';
 import { useRole } from '../../../hooks/useRole';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { routeForTarget } from '../../../navigation/linking';
+import { openDrawerKey } from '../../../navigation/openDrawerKey';
 import { useTheme } from '../../../theme';
 import { feedItems, feedUnread, useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from '../api';
 
@@ -41,13 +42,16 @@ export function NotificationsScreen() {
       }
       const route = routeForTarget(n.target);
       if (route && knownKeys.has(route.name)) {
-        navigation.navigate(route.name, route.params);
+        openDrawerKey(navigation, route.name, route.params);
       } else {
         toast.show({ message: t('notifications.cantOpen') });
       }
     },
     [markRead, knownKeys, navigation, toast, t],
   );
+
+  // The spinner belongs to the pull: a background refetch doesn't show it.
+  const [pulling, setPulling] = useState(false);
 
   const onMarkAll = () => {
     markAll.mutate(undefined, {
@@ -71,7 +75,7 @@ export function NotificationsScreen() {
           },
         ],
       }}
-      query={feed}
+      query={{ ...feed, isError: feed.isError && !feed.isFetchNextPageError }}
       isEmpty={d => feedItems(d).length === 0}
       empty={{ icon: 'bell', title: t('notifications.emptyTitle'), message: t('notifications.emptyBody') }}
       skeleton={{ variant: 'list', count: 5 }}
@@ -87,7 +91,8 @@ export function NotificationsScreen() {
           contentContainerStyle={{ padding: theme.space.screenPadding }}
           onEndReachedThreshold={0.4}
           onEndReached={() => {
-            if (feed.hasNextPage && !feed.isFetchingNextPage) {
+            // After a failure only Try again asks: the footer changes the height, which fires this again.
+            if (feed.hasNextPage && !feed.isFetchingNextPage && !feed.isFetchNextPageError) {
               feed.fetchNextPage();
             }
           }}
@@ -107,9 +112,10 @@ export function NotificationsScreen() {
           }
           refreshControl={
             <RefreshControl
-              refreshing={feed.isRefetching && !feed.isFetchingNextPage}
+              refreshing={pulling}
               onRefresh={() => {
-                feed.refetch();
+                setPulling(true);
+                feed.refetch().finally(() => setPulling(false));
               }}
               colors={[theme.colors.accent]}
               tintColor={theme.colors.accent}

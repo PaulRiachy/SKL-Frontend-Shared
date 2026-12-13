@@ -43,9 +43,8 @@ export function LanguageSheet({ visible, onClose, testID = 'languageSheet' }: La
               choose(lang);
             }}
             divider={i < LANGUAGES.length - 1}
-            accessibilityLabel={
-              lang === language ? `${t(`common.language.${lang}`)}, ${t('common.selected')}` : t(`common.language.${lang}`)
-            }
+            accessibilityRole="radio"
+            accessibilityState={{ checked: lang === language }}
             testID={`${testID}.${lang}`}
           />
           </View>

@@ -6,6 +6,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useLargeText, useTextWidth } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme, type ColorToken } from '../../../theme';
 import { addSchoolDays, formatDay } from '../../../utils/dates';
@@ -54,6 +55,9 @@ export function WeekStrip({
   const pressFeedback = usePressFeedback();
   const days = [0, 1, 2, 3, 4].map(i => addSchoolDays(weekOf, i));
   const dot = theme.layout.weekStrip.dot;
+  // Large text: the five days wrap instead of cutting their names.
+  const large = useLargeText();
+  const pillWidth = useTextWidth(theme.layout.minTouch);
 
   // "Signed n/m" over the past days of the week (today included), from the API statuses.
   const pastDays = days.filter(d => statusByDate[d] && statusByDate[d] !== 'upcoming');
@@ -70,7 +74,7 @@ export function WeekStrip({
           accessibilityLabel={t('agenda.prevWeek')}
           testID={`${testID}.prev`}
         />
-        <View style={[styles.row, styles.days, { gap: theme.space[1] }]} accessibilityRole="tablist" accessibilityLabel={t('agenda.days')}>
+        <View style={[styles.row, styles.days, large ? styles.wrap : null, { gap: theme.space[1] }]} accessibilityRole="tablist" accessibilityLabel={t('agenda.days')}>
           {days.map(date => {
             const selected = date === value;
             const isToday = date === today;
@@ -96,6 +100,7 @@ export function WeekStrip({
                 }}
                 style={({ pressed }) => [
                   styles.pill,
+                  large ? { flexBasis: pillWidth } : null,
                   {
                     minHeight: theme.layout.weekStrip.pillHeight,
                     paddingVertical: theme.space[2],
@@ -108,7 +113,7 @@ export function WeekStrip({
                   pressFeedback(pressed),
                 ]}
               >
-                <Text variant="caption" weight={600} color={selected ? 'onAccent' : 'textMuted'} numberOfLines={1}>
+                <Text variant="caption" weight={600} color={selected ? 'onAccent' : 'textMuted'} numberOfLines={1} adjustsFontSizeToFit>
                   {formatDay(date, language, language === 'ar' ? 'weekday' : 'weekdayShort')}
                 </Text>
                 <Text variant="title2" weight={800} color={selected ? 'onAccent' : 'text'} tabular>

@@ -11,7 +11,7 @@ jest.mock('@gorhom/bottom-sheet', () => ({
 
 it('lists the languages and marks the current one', async () => {
   await renderWithProviders(<LanguageSheet visible onClose={() => {}} />);
-  expect(screen.getByLabelText('English, Selected')).toBeOnTheScreen();
+  expect(screen.getByRole('radio', { name: 'English', checked: true })).toBeOnTheScreen();
   expect(screen.getByText('العربية')).toBeOnTheScreen();
   expect(screen.getByText('Français')).toBeOnTheScreen();
 });

@@ -68,11 +68,18 @@ function ViewerBody({ item, onClose, onNext, t }: BodyProps) {
   }, [item.materialId, item.kind, markViewed]);
 
   const uri = local ?? link.data?.url;
+  const linkFailed = useRef(false);
+  const noLink = link.isError && !link.data && !local;
   useEffect(() => {
-    if (link.isError && !local) {
+    if (noLink) {
+      linkFailed.current = true;
       setState('error');
+    } else if (linkFailed.current && uri) {
+      // The link came after all (back online): the file starts loading now.
+      linkFailed.current = false;
+      setState('loading');
     }
-  }, [link.isError, local]);
+  }, [noLink, uri]);
 
   const onRenderError = () => {
     if (local || refreshed.current) {

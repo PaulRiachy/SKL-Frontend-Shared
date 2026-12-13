@@ -4,8 +4,8 @@ import { act } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '../../../test-utils/renderWithProviders';
-import { contrastRatio, palette } from '../../../theme';
-import { ToastProvider, useToast, type ToastContextValue } from './Toast';
+import { contrastRatio, palette, space } from '../../../theme';
+import { ToastProvider, useToast, useToastInset, type ToastContextValue } from './Toast';
 
 let api: ToastContextValue;
 function Grab() {
@@ -79,4 +79,24 @@ it('useToast throws outside the provider', async () => {
   const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
   await expect(renderWithProviders(<Grab />)).rejects.toThrow('useToast must be used inside <ToastProvider>');
   spy.mockRestore();
+});
+
+it('useToastInset: the covered height while the toast is up, 0 after (C22)', async () => {
+  const seen: number[] = [];
+  function Inset() {
+    seen.push(useToastInset());
+    return null;
+  }
+  await renderWithProviders(
+    <ToastProvider>
+      <Grab />
+      <Inset />
+    </ToastProvider>,
+  );
+  expect(seen.at(-1)).toBe(0);
+  await act(async () => api.show({ message: 'Saved' }));
+  await fireEvent(screen.getByTestId('toast'), 'layout', { nativeEvent: { layout: { height: 60 } } });
+  expect(seen.at(-1)).toBe(60 + space[4]);
+  await act(async () => api.hide());
+  expect(seen.at(-1)).toBe(0);
 });

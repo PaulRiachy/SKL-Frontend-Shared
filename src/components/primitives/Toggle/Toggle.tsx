@@ -15,6 +15,8 @@ export interface ToggleProps {
   onError?: (error: unknown) => void;
   /** The setting's name: a Toggle has no visible label of its own. */
   accessibilityLabel: string;
+  /** Why it is off limits, or what it does (the row's muted line). */
+  accessibilityHint?: string;
   testID?: string;
 }
 
@@ -22,7 +24,7 @@ function isPromise(x: unknown): x is Promise<unknown> {
   return !!x && typeof (x as Promise<unknown>).then === 'function';
 }
 
-export function Toggle({ value, onChange, disabled = false, onError, accessibilityLabel, testID }: ToggleProps) {
+export function Toggle({ value, onChange, disabled = false, onError, accessibilityLabel, accessibilityHint, testID }: ToggleProps) {
   const theme = useTheme();
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(value);
@@ -75,6 +77,7 @@ export function Toggle({ value, onChange, disabled = false, onError, accessibili
       testID={testID}
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ checked: shown, disabled, busy: saving }}
       disabled={inactive}
       onPress={press}

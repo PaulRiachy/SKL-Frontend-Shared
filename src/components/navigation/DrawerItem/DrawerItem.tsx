@@ -5,6 +5,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { HUGE_TEXT_SCALE, useLargeText } from '../../../hooks/useLargeText';
 import { useTheme, type ColorToken } from '../../../theme';
 import { formatBadge } from '../../primitives/IconButton';
 import { Icon, iconOrFallback } from '../../primitives/Icon';
@@ -28,6 +29,7 @@ const BADGE_MAX_FONT_SCALE = 1.5;
 
 export function DrawerItem({ icon, label, badge, active = false, destructive = false, onPress, testID, badgeTestID }: DrawerItemProps) {
   const theme = useTheme();
+  const huge = useLargeText(HUGE_TEXT_SCALE);
   const { t } = useTranslation();
   const hasBadge = typeof badge === 'number' && badge > 0;
   const a11yLabel = hasBadge ? `${label}, ${t('drawer.badge', { count: badge })}` : label;
@@ -60,7 +62,8 @@ export function DrawerItem({ icon, label, badge, active = false, destructive = f
       ]}
     >
       <Icon name={iconOrFallback(icon)} color={iconColor} />
-      <Text style={styles.grow} weight={600} color={fg} numberOfLines={2}>
+      <View style={[huge ? styles.under : styles.line, { gap: huge ? theme.space[1] : theme.space[3] }]}>
+      <Text style={huge ? null : styles.grow} weight={600} color={fg} numberOfLines={2}>
         {label}
       </Text>
       {hasBadge ? (
@@ -84,6 +87,7 @@ export function DrawerItem({ icon, label, badge, active = false, destructive = f
           </Text>
         </View>
       ) : null}
+      </View>
     </Pressable>
   );
 }
@@ -91,5 +95,7 @@ export function DrawerItem({ icon, label, badge, active = false, destructive = f
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
+  line: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  under: { flex: 1, alignItems: 'flex-start' },
   badge: { alignItems: 'center', justifyContent: 'center' },
 });

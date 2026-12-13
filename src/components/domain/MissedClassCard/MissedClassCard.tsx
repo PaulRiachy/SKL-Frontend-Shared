@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { MissedLessons } from '../../../api/types/materials';
 import { useLanguage } from '../../../i18n/I18nProvider';
+import { isoParts } from '../../../i18n/isoLTR';
 import { useTheme } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
 import { Icon } from '../../primitives/Icon';
@@ -75,7 +76,7 @@ export function MissedClassCard({ missed, onOpen, testID = 'missedClassCard' }: 
             ]}
           >
             <Text variant="bodySmall" weight={700} style={styles.text} numberOfLines={2}>
-              {lesson}
+              {isoParts(lesson)}
             </Text>
             <Icon name="chevron-right" size={theme.layout.iconButtonIcon} color="textMuted" />
           </Pressable>

@@ -96,9 +96,7 @@ function Form({ profile, onClose }: { profile: Profile; onClose: () => void }) {
         testID="editProfile.phone"
       />
       {formError ? (
-        <View accessibilityLiveRegion="polite">
-          <Callout tone="danger" title={formError} testID="editProfile.error" />
-        </View>
+        <Callout announce tone="danger" title={formError} testID="editProfile.error" />
       ) : null}
       <Button
         label={t('profile.edit.save')}

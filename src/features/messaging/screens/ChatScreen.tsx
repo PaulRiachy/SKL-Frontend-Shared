@@ -7,7 +7,7 @@
 // while the thread is open refetches it, which marks it read (spec #26).
 // No thread yet (from "Message a teacher"): the first send creates it (#25) and the screen switches to it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, FlatList, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
 import type { ChatMessage } from '../../../api/types/messaging';
@@ -85,9 +85,20 @@ export function ChatScreen() {
     }
     if (seen.current && seen.current !== newest.id && !newest.isMine) {
       refetch().catch(() => undefined);
+      AccessibilityInfo.announceForAccessibility(`${newest.from.name}: ${newest.text}`);
     }
     seen.current = newest.id;
   }, [newest, refetch]);
+
+  const failed = outbox.items.filter(o => o.status === 'failed').length;
+  const failedBefore = useRef(0);
+  useEffect(() => {
+    // Only a new failure: retrying one of two lowers the count.
+    if (failed > failedBefore.current) {
+      AccessibilityInfo.announceForAccessibility(t('messaging.status.failed'));
+    }
+    failedBefore.current = failed;
+  }, [failed, t]);
 
   const onSend = () => {
     outbox.send(draft);
@@ -152,7 +163,8 @@ export function ChatScreen() {
       contentContainerStyle={{ padding: theme.space.screenPadding }}
       onEndReachedThreshold={0.3}
       onEndReached={() => {
-        if (thread.hasNextPage && !thread.isFetchingNextPage) {
+        // After a failure only Try again asks: the footer changes the height, which fires this again.
+        if (thread.hasNextPage && !thread.isFetchingNextPage && !thread.isFetchNextPageError) {
           thread.fetchNextPage();
         }
       }}
@@ -176,7 +188,7 @@ export function ChatScreen() {
           leading: 'back',
           avatar: <ChatAvatar name={contact.name} subjectCode={contact.subjectCode} size={theme.layout.chat.headerAvatar} onAccent />,
         }}
-        query={conversationId ? thread : undefined}
+        query={conversationId ? { ...thread, isError: thread.isError && !thread.isFetchNextPageError } : undefined}
         skeleton={{ variant: 'list', count: 4 }}
         scroll={false}
         footer={composer}

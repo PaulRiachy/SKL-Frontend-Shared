@@ -149,6 +149,7 @@
   },
   "drawer": {
     "open": "فتح القائمة",
+    "close": "إغلاق القائمة",
     "logout": "تسجيل الخروج",
     "logoutTitle": "تسجيل الخروج؟",
     "logoutBody": "ستحتاج إلى بريدك الإلكتروني وكلمة المرور لتسجيل الدخول مجددًا.",
@@ -209,7 +210,11 @@
       "positiveNote": "ملاحظة إيجابية من {{by}}",
       "nextExam": "الامتحان القادم",
       "examTimetable": "جدول الامتحانات",
-      "daysToGo": "يومًا متبقيًا",
+      "daysToGo_one": "يوم متبقٍ",
+      "daysToGo_two": "يومان متبقيان",
+      "daysToGo_few": "أيام متبقية",
+      "daysToGo_many": "يومًا متبقيًا",
+      "daysToGo_other": "يوم متبقٍ",
       "open": "فتح {{title}}"
     },
     "noTerm": {
@@ -342,8 +347,11 @@
     "title": "جدول الامتحانات",
     "subtitle": "{{session}} · {{range}}",
     "nextExam": "الامتحان التالي",
-    "dayAway": "يوم متبقٍ",
-    "daysAway": "أيام متبقية",
+    "daysAway_one": "يوم متبقٍ",
+    "daysAway_two": "يومان متبقيان",
+    "daysAway_few": "أيام متبقية",
+    "daysAway_many": "يومًا متبقيًا",
+    "daysAway_other": "يوم متبقٍ",
     "todayAway": "اليوم",
     "addAll": "إضافة كل الامتحانات إلى الروزنامة",
     "tabs": {

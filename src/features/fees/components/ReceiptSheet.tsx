@@ -90,9 +90,7 @@ function Body({ fee, onClose }: { fee: FeeItem; onClose: () => void }) {
       <KeyValueCard rows={rows} testID="receipt.details" />
       {/* In the sheet, not a toast: the sheet stays open for another try. */}
       {error ? (
-        <View accessibilityLiveRegion="polite">
-          <Callout tone="danger" title={error} testID="receipt.error" />
-        </View>
+        <Callout announce tone="danger" title={error} testID="receipt.error" />
       ) : null}
       <Button
         label={t('fees.receipt.download')}

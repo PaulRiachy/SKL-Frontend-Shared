@@ -20,7 +20,7 @@ it('marks the current appearance and stores a new one', async () => {
       <AppearanceSheet visible onClose={onClose} />
     </ToastProvider>,
   );
-  expect(screen.getByLabelText('Light, Selected')).toBeOnTheScreen();
+  expect(screen.getByRole('radio', { name: 'Light', checked: true })).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('appearanceSheet.dark'));
   expect(onClose).toHaveBeenCalled();
   expect(prefs.get('appearance')).toBe('dark');

@@ -221,6 +221,20 @@ describe('#05 notifications', () => {
     expect(db.studentBadges['u-1041'].notifications).toBe(1);
   });
 
+  it('a homework notification opens that homework, and the drawer then opens the plain list', async () => {
+    const sheetOpen = () => byId('homeworkSheet').some(n => n.props.visible === true);
+    await openFeed();
+    await press('notifications.row.ntf-2');
+    await waitFor(() => expect(sheetOpen() && has('homeworkSheet.title')).toBe(true), 5000);
+    expect(textsOf('homeworkSheet.title').join(' ')).toContain('Map exercise');
+    await press('homeworkSheet.close');
+    expect(sheetOpen()).toBe(false);
+    await press('drawer.item.home');
+    await press('drawer.item.homework');
+    await waitFor(() => expect(has('homework.stats')).toBe(true), 5000);
+    expect(sheetOpen()).toBe(false);
+  });
+
   it('mark all as read clears every unread dot', async () => {
     await openFeed();
     await press('notifications.markAll');
@@ -343,7 +357,12 @@ describe('#07 calendar', () => {
     expect(has('calendar.empty')).toBe(false);
     expect(has('calendar.list')).toBe(false);
     expect(has('calendar.grid.dots.2027-01-01')).toBe(false);
-  });
+    // Once it has failed, the grid stays and says so under it, so the student can go back (C22).
+    await waitFor(() => expect(has('calendar.monthError')).toBe(true), 8000);
+    expect(has('calendar.error')).toBe(false);
+    await press('calendar.grid.prev');
+    await waitFor(() => expect(has('calendar.list')).toBe(true));
+  }, 20000);
 
   it('a deadline opens the homework screen', async () => {
     await openCalendar();
@@ -388,6 +407,23 @@ describe('#22 agenda', () => {
     await waitFor(() => expect(has('agenda.nothingYet')).toBe(true), 5000);
     expect(textsOf('agenda.dayStatus')).toContain('Upcoming');
   });
+
+  it('a week that fails keeps the strip, to go back (offline)', async () => {
+    await openAgenda();
+    await waitFor(() => expect(has('agenda.day')).toBe(true), 5000);
+    await act(async () => setMockScenario('offline'));
+    // One week back may be prefetched; three are not.
+    await press('agenda.week.prev');
+    await press('agenda.week.prev');
+    await press('agenda.week.prev');
+    await waitFor(() => expect(has('agenda.weekError')).toBe(true), 8000);
+    expect(has('agenda.error')).toBe(false);
+    expect(has('agenda.nothingYet')).toBe(false);
+    await press('agenda.week.next');
+    await press('agenda.week.next');
+    await press('agenda.week.next');
+    await waitFor(() => expect(has('agenda.day')).toBe(true));
+  }, 20000);
 });
 
 describe('#25 attendance', () => {

@@ -2,12 +2,12 @@
 // Variants: text · email · phone · password (show/hide) · read-only (grey fill, lock icon).
 // Decision (C14 notes): in Edit profile only the phone is editable; name and email are read-only.
 import React, { useState } from 'react';
-import { I18nManager, StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { I18nManager, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme';
 import { Icon } from '../Icon';
 import { IconButton } from '../IconButton';
-import { MAX_FONT_SCALE } from '../Text';
+import { MAX_FONT_SCALE, Text } from '../Text';
 import { FieldShell, type FieldRequirement } from './FieldShell';
 
 export type TextFieldType = 'text' | 'email' | 'phone' | 'password';
@@ -17,7 +17,11 @@ type PassThrough = Omit<
   'value' | 'onChange' | 'onChangeText' | 'style' | 'secureTextEntry' | 'multiline' | 'placeholderTextColor' | 'editable'
 >;
 
+/** For `ref.current?.focus()` from the previous field's `onSubmitEditing`. */
+export type TextFieldHandle = React.ComponentRef<typeof TextInput>;
+
 export interface TextFieldProps extends PassThrough {
+  ref?: React.Ref<TextFieldHandle>;
   label: string;
   value: string;
   onChange: (text: string) => void;
@@ -52,6 +56,7 @@ const LRM = '\u200e';
 const ltrTypes: ReadonlySet<TextFieldType> = new Set(['email', 'phone', 'password']);
 
 export function TextField({
+  ref,
   label,
   value,
   onChange,
@@ -88,12 +93,27 @@ export function TextField({
       disabled={disabled}
       testID={testID}
     >
+      {readOnly ? (
+        // Text, not an input: a long value wraps instead of being cut where it can't be scrolled (C22).
+        <View
+          testID={testID}
+          accessible
+          accessibilityLabel={`${label}, ${value}`}
+          accessibilityHint={accessibilityHint ?? t('common.readOnly')}
+          style={[styles.input, styles.readOnly, { minHeight: theme.layout.inputHeight, paddingVertical: theme.space[2] }]}
+        >
+          <Text variant="body" style={ltrTypes.has(type) && styles.ltr}>
+            {value}
+          </Text>
+        </View>
+      ) : (
       <TextInput
+        ref={ref}
         {...typeProps[type]}
         {...rest}
         testID={testID}
         accessibilityLabel={requirement ? `${label}, ${t(`common.${requirement}`)}` : label}
-        accessibilityHint={accessibilityHint ?? error ?? (readOnly ? t('common.readOnly') : helper)}
+        accessibilityHint={accessibilityHint ?? error ?? helper}
         accessibilityState={{ disabled: !editable }}
         value={markLtr ? `${LRM}${value}` : value}
         onChangeText={type === 'phone' ? text => onChange(text.split(LRM).join('')) : onChange}
@@ -117,11 +137,12 @@ export function TextField({
           ltrTypes.has(type) && styles.ltr,
         ]}
       />
+      )}
       {type === 'password' && editable ? (
         <IconButton
           variant="plain"
           icon={revealed ? 'eye-off' : 'eye'}
-          accessibilityLabel={revealed ? t('common.hidePassword') : t('common.showPassword')}
+          accessibilityLabel={`${revealed ? t('common.hidePassword') : t('common.showPassword')}, ${label}`}
           testID={testID ? `${testID}.reveal` : undefined}
           onPress={() => setRevealed(v => !v)}
         />
@@ -135,6 +156,7 @@ export function TextField({
 
 const styles = StyleSheet.create({
   input: { flex: 1, paddingHorizontal: 0, paddingVertical: 0 },
+  readOnly: { justifyContent: 'center' },
   // Logical start alignment would flip in RTL; these values are always written left to right.
   ltr: { writingDirection: 'ltr', textAlign: 'left' },
 });

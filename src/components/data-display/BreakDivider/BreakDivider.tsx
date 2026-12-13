@@ -3,6 +3,7 @@
 // fills the row, the label, then a short stub at the end. Muted caption text. Read as one line.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTextWidth } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -20,6 +21,7 @@ export interface BreakDividerProps {
 export function BreakDivider({ time, label, testID = 'breakDivider' }: BreakDividerProps) {
   const theme = useTheme();
   const { language } = useLanguage();
+  const timeWidth = useTextWidth(theme.layout.timeColumn);
   const shown = formatTime(time);
   const rule = { height: theme.layout.hairline, backgroundColor: theme.colors.border };
 
@@ -30,7 +32,7 @@ export function BreakDivider({ time, label, testID = 'breakDivider' }: BreakDivi
       accessibilityLabel={`${label}, ${shown}`}
       style={[styles.row, { gap: theme.space[3], paddingVertical: theme.space[1] }]}
     >
-      <View style={[styles.time, { width: theme.layout.timeColumn }]}>
+      <View style={[styles.time, { width: timeWidth }]}>
         <Text variant="caption" weight={600} color="textMuted" tabular>
           {language === 'ar' ? isoLTR(shown) : shown}
         </Text>

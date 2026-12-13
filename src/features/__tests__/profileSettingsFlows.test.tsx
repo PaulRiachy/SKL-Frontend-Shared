@@ -158,7 +158,8 @@ describe('#35 settings, #34 edit profile', () => {
     await openKey('settings', 'settings.notify.grades.switch');
     await press('settings.identity');
     await waitFor(() => expect(has('editProfile.save')).toBe(true));
-    expect(all('editProfile.name').find(n => n.props.editable !== undefined)!.props.editable).toBe(false);
+    expect(has('editProfile.name')).toBe(true);
+    expect(all('editProfile.name').some(n => n.props.onChangeText)).toBe(false);
     await type('editProfile.phone', '12');
     await press('editProfile.save');
     expect(allTexts().some(s => s.startsWith('Use the international format'))).toBe(true);

@@ -13,6 +13,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AgendaDay, AgendaHomework, AgendaPeriod, AgendaRemark } from '../../../api/types/agenda';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme, type ColorToken } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
@@ -53,9 +54,9 @@ function Section({ icon, title, testID, children }: { icon: IconName; title: str
   return (
     <Card testID={testID}>
       <View style={{ gap: theme.space[3] }}>
-        <View style={[styles.row, { gap: theme.space[2] }]} accessibilityRole="header">
+        <View style={[styles.row, { gap: theme.space[2] }]}>
           <Icon name={icon} size={theme.space[4]} color="textMuted" />
-          <Text variant="overline" color="textMuted">
+          <Text variant="overline" color="textMuted" accessibilityRole="header">
             {title}
           </Text>
         </View>
@@ -80,16 +81,23 @@ function PressRow({
 }) {
   const theme = useTheme();
   const pressFeedback = usePressFeedback();
+  const row = [styles.row, { gap: theme.space[3], minHeight: theme.layout.minTouch }];
+  if (!onPress) {
+    // A plain View: TalkBack reads a disabled Pressable as "disabled".
+    return (
+      <View testID={testID} accessible accessibilityLabel={accessibilityLabel} style={row}>
+        {children}
+      </View>
+    );
+  }
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
-      disabled={!onPress}
-      accessible
-      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
-      style={({ pressed }) => [styles.row, { gap: theme.space[3], minHeight: theme.layout.minTouch }, onPress ? pressFeedback(pressed) : null]}
+      style={({ pressed }) => [row, pressFeedback(pressed)]}
     >
       {children}
     </Pressable>
@@ -100,6 +108,7 @@ export function AgendaDayCard({ day, onOpenLesson, onOpenHomework, testID = 'age
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const large = useLargeText();
   const covered = day.periods.filter(p => !p.laterToday);
   const later = day.periods.filter(p => p.laterToday);
   const hasHomework = day.homeworkGiven.length > 0 || day.homeworkDue.length > 0;
@@ -121,16 +130,21 @@ export function AgendaDayCard({ day, onOpenLesson, onOpenHomework, testID = 'age
       >
         <SubjectAvatar code={hw.subjectCode ?? codeOf(hw.subject ?? hw.title)} size={32} />
         <View style={styles.grow}>
-          <Text variant="bodySmall" weight={700} numberOfLines={2}>
+          <Text variant="bodySmall" weight={700}>
             {hw.title}
           </Text>
           {sub ? (
-            <Text variant="caption" color="textMuted" numberOfLines={1}>
+            <Text variant="caption" color="textMuted">
               {sub}
             </Text>
           ) : null}
+          {large ? (
+            <View style={[styles.row, { marginTop: theme.space[1] }]}>
+              <StatusBadge label={status} tone={badge.tone} size="S" />
+            </View>
+          ) : null}
         </View>
-        <StatusBadge label={status} tone={badge.tone} size="S" />
+        {large ? null : <StatusBadge label={status} tone={badge.tone} size="S" />}
       </PressRow>
     );
   };
@@ -142,6 +156,25 @@ export function AgendaDayCard({ day, onOpenLesson, onOpenHomework, testID = 'age
           {covered.map(p => {
             const canOpen = !!p.lessonId && !!onOpenLesson;
             const title = p.topic ?? p.subject;
+            const files = p.materials ? (
+                  <View
+                    style={[
+                      styles.row,
+                      {
+                        gap: theme.space[1],
+                        paddingHorizontal: theme.space[2],
+                        minHeight: theme.layout.statusBadge.S,
+                        borderRadius: theme.radius.pill,
+                        backgroundColor: theme.colors.accentSoft,
+                      },
+                    ]}
+                  >
+                    <Icon name="paperclip" size={theme.space[3]} color="accent" />
+                    <Text variant="caption" weight={700} color="accent" tabular>
+                      {String(p.materials)}
+                    </Text>
+                  </View>
+                ) : null;
             return (
               <PressRow
                 key={p.period}
@@ -163,32 +196,15 @@ export function AgendaDayCard({ day, onOpenLesson, onOpenHomework, testID = 'age
                 </Text>
                 <SubjectAvatar code={p.subjectCode ?? codeOf(p.subject)} size={32} />
                 <View style={styles.grow}>
-                  <Text variant="bodySmall" weight={700} numberOfLines={2}>
+                  <Text variant="bodySmall" weight={700}>
                     {title}
                   </Text>
-                  <Text variant="caption" color="textMuted" numberOfLines={1}>
+                  <Text variant="caption" color="textMuted">
                     {[p.subject, p.teacher].filter(Boolean).join(' · ')}
                   </Text>
+                  {large && files ? <View style={[styles.row, { marginTop: theme.space[1] }]}>{files}</View> : null}
                 </View>
-                {p.materials ? (
-                  <View
-                    style={[
-                      styles.row,
-                      {
-                        gap: theme.space[1],
-                        paddingHorizontal: theme.space[2],
-                        minHeight: theme.layout.statusBadge.S,
-                        borderRadius: theme.radius.pill,
-                        backgroundColor: theme.colors.accentSoft,
-                      },
-                    ]}
-                  >
-                    <Icon name="paperclip" size={theme.space[3]} color="accent" />
-                    <Text variant="caption" weight={700} color="accent" tabular>
-                      {String(p.materials)}
-                    </Text>
-                  </View>
-                ) : null}
+                {large ? null : files}
               </PressRow>
             );
           })}

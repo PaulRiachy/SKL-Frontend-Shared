@@ -89,7 +89,7 @@ export function ErrorState({ error, title, message, onRetry, retrying = false, c
   }
 
   return (
-    <View testID={testID} style={[styles.full, { gap: theme.space[3], padding: theme.space[6] }]}>
+    <View testID={testID} accessibilityLiveRegion="polite" style={[styles.full, { gap: theme.space[3], padding: theme.space[6] }]}>
       <View
         style={[
           styles.circle,

@@ -6,6 +6,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
 import { SkeletonBone } from '../../feedback/Skeleton';
 import { Button } from '../../primitives/Button';
@@ -27,6 +28,7 @@ export interface HeroCardProps {
   /** Line under the title ("Tue 24 Nov · 08:00–10:00 · Room 12"). */
   caption?: string;
   value?: string | number;
+  /** Under the value. Alone (exam day: "today") it takes the value's place. */
   valueCaption?: string;
   action?: { label: string; onPress: () => void; testID?: string };
   chips?: HeroCardChip[];
@@ -38,6 +40,7 @@ export function HeroCard({ eyebrow, title, caption, value, valueCaption, action,
   const theme = useTheme();
   const { t } = useTranslation();
   const showBones = useDelayedFlag(loading);
+  const large = useLargeText();
   const card = {
     padding: theme.space.cardPadding,
     borderRadius: theme.radius.card,
@@ -67,15 +70,15 @@ export function HeroCard({ eyebrow, title, caption, value, valueCaption, action,
   }
 
   const hasValue = value !== undefined && value !== null && value !== '';
-  const summary = [eyebrow, title, caption, hasValue ? `${value}${valueCaption ? ` ${valueCaption}` : ''}` : undefined]
+  const summary = [eyebrow, title, caption, hasValue ? `${value}${valueCaption ? ` ${valueCaption}` : ''}` : valueCaption]
     .filter(Boolean)
     .join(', ');
 
   return (
     <View testID={testID} style={{ gap: theme.space[3] }}>
       <View style={card}>
-        <View accessible accessibilityLabel={summary} style={[styles.row, { gap: theme.space[3] }]}>
-          <View style={styles.grow}>
+        <View accessible accessibilityLabel={summary} style={[large ? styles.stacked : styles.row, { gap: theme.space[3] }]}>
+          <View style={large ? null : styles.grow}>
             <Text variant="overline" color="onAccentFill">
               {eyebrow}
             </Text>
@@ -91,16 +94,20 @@ export function HeroCard({ eyebrow, title, caption, value, valueCaption, action,
             ) : null}
           </View>
           {hasValue ? (
-            <View style={styles.end}>
+            <View style={large ? null : styles.end}>
               <Text testID={`${testID}.value`} variant="display" tabular color="onAccentFill" maxFontSizeMultiplier={VALUE_MAX_FONT_SCALE}>
                 {String(value)}
               </Text>
               {valueCaption ? (
-                <Text variant="caption" color="onAccentFill" align="center">
+                <Text variant="caption" color="onAccentFill" align={large ? undefined : 'center'}>
                   {valueCaption}
                 </Text>
               ) : null}
             </View>
+          ) : valueCaption ? (
+            <Text testID={`${testID}.value`} variant="title2" weight={800} color="onAccentFill">
+              {valueCaption}
+            </Text>
           ) : null}
         </View>
         {action ? (
@@ -120,6 +127,7 @@ export function HeroCard({ eyebrow, title, caption, value, valueCaption, action,
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  stacked: { alignItems: 'flex-start' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
   grow: { flex: 1 },
   end: { alignItems: 'center' },

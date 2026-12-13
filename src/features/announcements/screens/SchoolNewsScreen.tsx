@@ -76,7 +76,8 @@ export function SchoolNewsScreen() {
           contentContainerStyle={{ padding: theme.space.screenPadding }}
           onEndReachedThreshold={0.4}
           onEndReached={() => {
-            if (feed.hasNextPage && !feed.isFetchingNextPage) {
+            // After a failure only Try again asks: the footer changes the height, which fires this again.
+            if (feed.hasNextPage && !feed.isFetchingNextPage && !feed.isFetchNextPageError) {
               feed.fetchNextPage();
             }
           }}

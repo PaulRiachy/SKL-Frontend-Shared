@@ -63,7 +63,15 @@ export function VideoRenderer({ uri, captionsUrl, durationSec, onFirstPlay, onNe
 
   return (
     <View style={styles.fill} testID={testID}>
-      <Pressable style={styles.fill} onPress={() => (paused ? play() : setPaused(true))} accessibilityRole="button" accessibilityLabel={paused ? t('viewer.play') : t('viewer.pause')} testID={`${testID}.surface`}>
+      {/* A bigger touch target for the Play button below, which is the one screen readers use. */}
+      <Pressable
+        style={styles.fill}
+        onPress={() => (paused ? play() : setPaused(true))}
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        testID={`${testID}.surface`}
+      >
         <Video
           ref={ref}
           source={{
@@ -112,7 +120,7 @@ export function VideoRenderer({ uri, captionsUrl, durationSec, onFirstPlay, onNe
         <View style={{ height: theme.layout.statusBar, borderRadius: theme.radius.pill, backgroundColor: theme.colors.border }} testID={`${testID}.progress`}>
           <View style={[styles.fullHeight, { width: `${progress * 100}%`, borderRadius: theme.radius.pill, backgroundColor: theme.colors.accent }]} />
         </View>
-        <View style={[styles.row, styles.ltr, { gap: theme.space[1] }]}>
+        <View style={[styles.row, styles.wrap, styles.ltr, { gap: theme.space[1] }]}>
           <IconButton
             icon={paused ? 'play' : 'pause'}
             variant="plain"
@@ -138,6 +146,7 @@ export function VideoRenderer({ uri, captionsUrl, durationSec, onFirstPlay, onNe
             <IconButton
               icon="captions"
               variant={cc ? 'outline' : 'plain'}
+              selected={cc}
               onPress={() => setCc(v => !v)}
               accessibilityLabel={t('viewer.captions')}
               testID={`${testID}.cc`}
@@ -152,6 +161,7 @@ export function VideoRenderer({ uri, captionsUrl, durationSec, onFirstPlay, onNe
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
+  wrap: { flexWrap: 'wrap' },
   center: { alignItems: 'center', justifyContent: 'center' },
   fullHeight: { height: '100%' },
   // Media controls keep their order in Arabic (Blueprint §2.6).

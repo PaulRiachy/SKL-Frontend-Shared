@@ -20,7 +20,7 @@ it('a signed day: covered lessons, homework, notes and two remarks', async () =>
   await fireEvent.press(screen.getByTestId('agendaDay.period.2'));
   expect(onOpenLesson).toHaveBeenCalledWith('les-71', expect.objectContaining({ period: 2 }));
   // A lesson without materials is not a button.
-  expect(screen.getByTestId('agendaDay.period.1')).toBeDisabled();
+  expect(screen.getByTestId('agendaDay.period.1')).not.toHaveProp('accessibilityRole', 'button');
   await fireEvent.press(screen.getByTestId('agendaDay.homework.due.hw-366'));
   expect(onOpenHomework).toHaveBeenCalledWith('hw-366');
 });

@@ -26,6 +26,8 @@ export function LockScreen() {
 
   const ask = useCallback(async () => {
     setBusy(true);
+    // A second failed scan shows (and announces) its message again.
+    setResult(null);
     const r = await unlock({ title: t('lock.prompt'), cancel: t('common.cancel') });
     // On 'ok' the root navigator has already left this screen.
     if (r !== 'ok') {
@@ -75,8 +77,9 @@ export function LockScreen() {
           </Text>
         </View>
         {result ? (
-          <View accessibilityLiveRegion="polite">
+          <View>
             <Callout
+              announce
               tone={unavailable ? 'warning' : 'info'}
               title={t(unavailable ? 'lock.unavailable' : 'lock.failed')}
               testID="lock.message"

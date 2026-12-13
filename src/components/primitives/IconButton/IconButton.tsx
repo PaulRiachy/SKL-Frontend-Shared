@@ -18,6 +18,8 @@ export interface IconButtonProps {
   badge?: number;
   variant?: IconButtonVariant;
   disabled?: boolean;
+  /** On/off buttons (captions): read as selected or not. */
+  selected?: boolean;
   onPress: () => void;
   accessibilityLabel: string;
   testID?: string;
@@ -37,6 +39,7 @@ export function IconButton({
   badge,
   variant = 'outline',
   disabled = false,
+  selected,
   onPress,
   accessibilityLabel,
   testID,
@@ -54,7 +57,7 @@ export function IconButton({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
-      accessibilityState={{ disabled }}
+      accessibilityState={selected === undefined ? { disabled } : { disabled, selected }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [

@@ -3,6 +3,7 @@
 // Each row is read as one element: "Label, value".
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
 import { Card } from '../../primitives/Card';
 import { StatusBadge, type StatusBadgeProps } from '../../primitives/StatusBadge';
@@ -24,6 +25,7 @@ export interface KeyValueCardProps {
 
 export function KeyValueCard({ rows, testID }: KeyValueCardProps) {
   const theme = useTheme();
+  const large = useLargeText();
   return (
     <Card testID={testID} style={{ paddingVertical: theme.space[1] }}>
       {rows.map((row, i) => (
@@ -33,8 +35,8 @@ export function KeyValueCard({ rows, testID }: KeyValueCardProps) {
           accessible
           accessibilityLabel={`${row.label}, ${row.value ?? row.badge?.label ?? ''}`}
           style={[
-            styles.row,
-            { gap: theme.space[3], paddingVertical: theme.space[3] },
+            large ? styles.stacked : styles.row,
+            { gap: large ? theme.space[1] : theme.space[3], paddingVertical: theme.space[3] },
             i < rows.length - 1 ? { borderBottomWidth: theme.layout.hairline, borderBottomColor: theme.colors.border } : null,
           ]}
         >
@@ -56,6 +58,7 @@ export function KeyValueCard({ rows, testID }: KeyValueCardProps) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  stacked: { alignItems: 'flex-start' },
   label: { flexShrink: 1 },
   value: { flexShrink: 1 },
 });

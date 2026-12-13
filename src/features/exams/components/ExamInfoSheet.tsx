@@ -11,6 +11,7 @@ import { BottomSheet } from '../../../components/overlays/BottomSheet';
 import { Button } from '../../../components/primitives/Button';
 import { Card } from '../../../components/primitives/Card';
 import { Text } from '../../../components/primitives/Text';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -29,6 +30,7 @@ export interface ExamInfoSheetProps {
 
 export function ExamInfoSheet({ target, onClose, onAddToCalendar, onRemind }: ExamInfoSheetProps) {
   const theme = useTheme();
+  const large = useLargeText();
   const { t } = useTranslation();
   const { language } = useLanguage();
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
@@ -68,11 +70,11 @@ export function ExamInfoSheet({ target, onClose, onAddToCalendar, onRemind }: Ex
       </View>
     ) : null;
     footer = (
-      <View style={[styles.row, { gap: theme.space[3] }]}>
-        <View style={styles.grow}>
+      <View style={[large ? null : styles.row, { gap: theme.space[3] }]}>
+        <View style={large ? null : styles.grow}>
           <Button label={t('exams.addToCalendar')} icon="calendar-plus" fullWidth onPress={() => onAddToCalendar(item)} testID="examSheet.addToCalendar" />
         </View>
-        <View style={styles.grow}>
+        <View style={large ? null : styles.grow}>
           <Button label={t('exams.remindMe')} icon="bell-ring" variant="secondary" fullWidth onPress={() => onRemind(item)} testID="examSheet.remind" />
         </View>
       </View>

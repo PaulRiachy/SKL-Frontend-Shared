@@ -2,7 +2,8 @@
 // - Kind tile (board photo · PDF · slides · video · link), the title with a "new" dot, the meta line
 //   ("Past paper · PDF · 3 pages · 520 KB", "Video · 04:50", "Link · crdp.org").
 // - Videos not saved offline add "~18 MB · best on Wi-Fi".
-// - End side: "Saved offline" (check) or the download button (progress while downloading). Links get neither.
+// - "Saved offline" (check) under the meta line, or the download button at the end (progress while
+//   downloading). Links get neither.
 // - `hidden` (teacher, C35): the row is dimmed.
 // Kind colours use status tokens (ADR-024: the prototype's raw hexes are not tokens).
 // Titles come from the server as-is (ADR-020).
@@ -111,16 +112,8 @@ export function MaterialRow({
     .join(', ');
 
   let end: React.ReactNode = null;
-  if (!isLink && saved) {
-    end = (
-      <View style={[styles.row, { gap: theme.space[1] }]} testID={`${testID}.saved`}>
-        <Icon name="check" size={theme.layout.iconButtonIcon} color="successOn" />
-        <Text variant="caption" weight={700} color="successOn">
-          {t('materials.savedOffline')}
-        </Text>
-      </View>
-    );
-  } else if (!isLink && download === 'downloading') {
+  // Saved: said under the meta line. At the end it squeezed the title out at large font sizes (C22).
+  if (!isLink && download === 'downloading') {
     const percent = Math.round(progress * 100);
     end = (
       <View
@@ -132,13 +125,13 @@ export function MaterialRow({
         <ActivityIndicator color={theme.colors.accent} />
       </View>
     );
-  } else if (!isLink && onDownload) {
+  } else if (!isLink && !saved && onDownload) {
     end = (
       <IconButton
         icon={download === 'error' ? 'circle-alert' : 'download'}
         variant="plain"
         onPress={onDownload}
-        accessibilityLabel={download === 'error' ? t('materials.downloadFailed') : t('materials.downloadName', { title: m.title })}
+        accessibilityLabel={download === 'error' ? `${m.title}, ${t('materials.downloadFailed')}` : t('materials.downloadName', { title: m.title })}
         testID={`${testID}.download`}
       />
     );
@@ -169,7 +162,7 @@ export function MaterialRow({
         </View>
         <View style={[styles.text, { gap: theme.space[1] }]}>
           <View style={[styles.row, { gap: theme.space[2] }]}>
-            <Text variant="body" weight={700} style={styles.shrink} numberOfLines={2}>
+            <Text variant="body" weight={700} style={styles.shrink}>
               {m.title}
             </Text>
             {m.isNew ? (
@@ -184,13 +177,21 @@ export function MaterialRow({
               />
             ) : null}
           </View>
-          <Text variant="caption" color="textMuted" numberOfLines={1}>
+          <Text variant="caption" color="textMuted">
             {meta}
           </Text>
           {wifi ? (
-            <Text variant="caption" color="warningOn" numberOfLines={1}>
+            <Text variant="caption" color="warningOn">
               {wifi}
             </Text>
+          ) : null}
+          {!isLink && saved ? (
+            <View style={[styles.row, { gap: theme.space[1] }]} testID={`${testID}.saved`}>
+              <Icon name="check" size={theme.space[4]} color="successOn" />
+              <Text variant="caption" weight={700} color="successOn" style={styles.shrink}>
+                {t('materials.savedOffline')}
+              </Text>
+            </View>
           ) : null}
         </View>
       </Pressable>

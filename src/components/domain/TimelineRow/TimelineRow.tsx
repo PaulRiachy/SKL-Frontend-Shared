@@ -13,6 +13,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { HUGE_TEXT_SCALE, useLargeText, useTextWidth } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -68,10 +69,14 @@ export function TimelineRow({
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const large = useLargeText();
+  // Huge text: the time goes above the lesson instead of beside it, so the subject keeps a full line.
+  const huge = useLargeText(HUGE_TEXT_SCALE);
+  const timeWidth = useTextWidth(theme.layout.timeColumn);
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
   const time = ltr(formatTime(start));
   const periodLabel = t('timeline.period', { period });
-  const detail = [room ? t('timeline.room', { room }) : undefined, person].filter(Boolean).join(' · ');
+  const detail = [room ? t('timeline.room', { room: ltr(room) }) : undefined, person].filter(Boolean).join(' · ');
   const endsLabel = (now || highlight === 'now') && end ? t('timeline.ends', { time: ltr(formatTime(end)) }) : undefined;
   const lead = highlight
     ? t(highlight === 'now' ? 'timeline.nowPeriod' : 'timeline.nextPeriod', { period })
@@ -80,9 +85,27 @@ export function TimelineRow({
     .filter(Boolean)
     .join(', ');
 
+  // An online lesson has its own Join stop, so the row can't be one element: the text carries the row's label
+  // and the time column is skipped (C22).
+  const split = !!joinUrl && !onPress;
+  const textA11y = split ? { accessible: true, accessibilityLabel: label } : null;
+  const timeA11y = split ? ({ importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true } as const) : null;
+  const joinPill =
+    joinUrl && onJoin ? (
+      <JoinPill
+        onPress={() => onJoin(joinUrl)}
+        testID={`${testID}.join`}
+        accessibilityLabel={t('timeline.joinLabel', { subject })}
+      />
+    ) : null;
+  const under = (node: React.ReactNode) =>
+    large && node ? <View style={[styles.under, { marginTop: theme.space[2] }]}>{node}</View> : null;
+
   const highlighted = highlight ? (
     <View
       style={[
+        // First: in dark mode the elevation is a border, which must not cover the accent one.
+        theme.elevation.card,
         {
           gap: theme.space[3],
           padding: theme.space.cardPadding,
@@ -91,10 +114,9 @@ export function TimelineRow({
           borderWidth: theme.layout.focusBorder,
           borderColor: theme.colors.accent,
         },
-        theme.elevation.card,
       ]}
     >
-      <View style={[styles.inline, styles.between, { gap: theme.space[2] }]}>
+      <View style={[styles.inline, styles.between, { gap: theme.space[2] }]} {...timeA11y}>
         <View
           testID={`${testID}.tag`}
           style={{
@@ -117,24 +139,21 @@ export function TimelineRow({
         </Text>
       </View>
       <View style={[styles.row, { gap: theme.space[3] }]}>
-        <SubjectAvatar code={code} color={color} size={40} accessibilityLabel={subject} />
+        <SubjectAvatar code={code} color={color} size={40} />
         <View style={styles.grow}>
-          <Text variant="body" weight={800} numberOfLines={2}>
-            {subject}
-          </Text>
-          {detail ? (
-            <Text variant="caption" color="textMuted" numberOfLines={2}>
-              {detail}
+          <View {...textA11y}>
+            <Text variant="body" weight={800}>
+              {subject}
             </Text>
-          ) : null}
+            {detail ? (
+              <Text variant="caption" color="textMuted">
+                {detail}
+              </Text>
+            ) : null}
+          </View>
+          {under(joinPill)}
         </View>
-        {joinUrl && onJoin ? (
-          <JoinPill
-            onPress={() => onJoin(joinUrl)}
-            testID={`${testID}.join`}
-            accessibilityLabel={t('timeline.joinLabel', { subject })}
-          />
-        ) : null}
+        {large ? null : joinPill}
       </View>
     </View>
   ) : null;
@@ -142,9 +161,10 @@ export function TimelineRow({
   // Past (timetable): dim the content only. Opacity on the elevated card itself renders as grey blocks on
   // Android in light mode (the shadow shows through), so the card stays solid.
   const dim = past ? { opacity: theme.layout.disabledOpacity } : null;
+  const mark = now ? <AccentTag label={t('timeline.now')} testID={`${testID}.now`} /> : joinPill;
   const timeline = timeOutside ? (
-    <View style={[styles.row, styles.stretch, { gap: theme.space[3] }]}>
-      <View style={[styles.time, styles.center, { width: theme.layout.timeColumn }, dim]}>
+    <View style={huge ? { gap: theme.space[1] } : [styles.row, styles.stretch, { gap: theme.space[3] }]}>
+      <View style={[huge ? [styles.inline, { gap: theme.space[2] }] : [styles.time, styles.center, { width: timeWidth }], dim]} {...timeA11y}>
         <Text variant="bodySmall" weight={800} tabular>
           {time}
         </Text>
@@ -155,7 +175,8 @@ export function TimelineRow({
       <View
         style={[
           styles.row,
-          styles.grow,
+          huge ? null : styles.grow,
+          theme.elevation.card,
           {
             gap: theme.space[3],
             minHeight: theme.layout.listRowMinHeight,
@@ -166,31 +187,25 @@ export function TimelineRow({
             borderWidth: now ? theme.layout.focusBorder : theme.layout.hairline,
             borderColor: now ? theme.colors.accent : theme.colors.border,
           },
-          theme.elevation.card,
         ]}
       >
         <View style={dim}>
-          <SubjectAvatar code={code} color={color} size={40} accessibilityLabel={subject} />
+          <SubjectAvatar code={code} color={color} size={40} />
         </View>
         <View style={[styles.grow, dim]}>
-          <Text variant="body" weight={700} numberOfLines={2}>
-            {subject}
-          </Text>
-          {detail ? (
-            <Text variant="caption" color="textMuted" numberOfLines={2}>
-              {detail}
+          <View {...textA11y}>
+            <Text variant="body" weight={700}>
+              {subject}
             </Text>
-          ) : null}
+            {detail ? (
+              <Text variant="caption" color="textMuted">
+                {detail}
+              </Text>
+            ) : null}
+          </View>
+          {under(mark)}
         </View>
-        {now ? (
-          <AccentTag label={t('timeline.now')} testID={`${testID}.now`} />
-        ) : joinUrl && onJoin ? (
-          <JoinPill
-            onPress={() => onJoin(joinUrl)}
-            testID={`${testID}.join`}
-            accessibilityLabel={t('timeline.joinLabel', { subject })}
-          />
-        ) : null}
+        {large ? null : mark}
       </View>
     </View>
   ) : null;
@@ -198,9 +213,10 @@ export function TimelineRow({
   const body = highlighted ?? timeline ?? (
     <View
       style={[
-        styles.row,
+        huge ? null : styles.row,
+        theme.elevation.card,
         {
-          gap: theme.space[3],
+          gap: huge ? theme.space[1] : theme.space[3],
           minHeight: theme.layout.listRowMinHeight,
           paddingVertical: theme.space[3],
           paddingHorizontal: theme.space.cardPadding,
@@ -209,10 +225,9 @@ export function TimelineRow({
         },
         now ? { borderWidth: theme.layout.focusBorder, borderColor: theme.colors.accent } : null,
         past ? { opacity: theme.layout.disabledOpacity } : null,
-        theme.elevation.card,
       ]}
     >
-      <View style={[styles.time, { minWidth: theme.layout.timeColumn }]}>
+      <View style={huge ? [styles.inline, { gap: theme.space[2] }] : [styles.time, { minWidth: timeWidth }]} {...timeA11y}>
         <Text variant="bodySmall" weight={700} tabular>
           {time}
         </Text>
@@ -220,8 +235,10 @@ export function TimelineRow({
           {periodLabel}
         </Text>
       </View>
-      <SubjectAvatar code={code} color={color} size={40} accessibilityLabel={subject} />
+      <View style={[styles.row, huge ? null : styles.grow, { gap: theme.space[3] }]}>
+      <SubjectAvatar code={code} color={color} size={40} />
       <View style={styles.grow}>
+        <View {...textA11y}>
         {now ? (
           <View style={[styles.inline, { gap: theme.space[2], marginBottom: theme.space[1] }]}>
             <StatusBadge label={t('timeline.now')} tone="success" size="S" testID={`${testID}.now`} />
@@ -232,22 +249,19 @@ export function TimelineRow({
             ) : null}
           </View>
         ) : null}
-        <Text variant="body" weight={700} numberOfLines={2}>
+        <Text variant="body" weight={700}>
           {subject}
         </Text>
         {detail ? (
-          <Text variant="caption" color="textMuted" numberOfLines={2}>
+          <Text variant="caption" color="textMuted">
             {detail}
           </Text>
         ) : null}
+        </View>
+        {under(joinPill)}
       </View>
-      {joinUrl && onJoin ? (
-        <JoinPill
-            onPress={() => onJoin(joinUrl)}
-            testID={`${testID}.join`}
-            accessibilityLabel={t('timeline.joinLabel', { subject })}
-          />
-      ) : null}
+      </View>
+      {large ? null : joinPill}
     </View>
   );
 
@@ -265,7 +279,7 @@ export function TimelineRow({
     );
   }
   return (
-    <View testID={testID} accessible={!joinUrl} accessibilityLabel={label}>
+    <View testID={testID} accessible={!split} accessibilityLabel={split ? undefined : label}>
       {body}
     </View>
   );
@@ -328,6 +342,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   inline: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   time: { alignItems: 'center' },
+  under: { alignItems: 'flex-start' },
   grow: { flex: 1 },
   between: { justifyContent: 'space-between' },
 });

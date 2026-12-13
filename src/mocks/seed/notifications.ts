@@ -36,7 +36,7 @@ export const NOTIFICATIONS: SeedNotification[] = [
     title: 'Homework missing',
     text: "History & Geography · Map exercise — Lebanon's regions · was due Tue 10 Nov",
     studentId: 'stu-1041',
-    target: { screen: 'Homework', params: { homeworkId: 'hw-map-1' } },
+    target: { screen: 'Homework', params: { homeworkId: 'hw-366' } },
     read: false,
     at: '2026-11-16T06:41:00Z',
   },

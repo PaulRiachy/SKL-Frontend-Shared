@@ -5,6 +5,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { CalendarItemType } from '../../../api/types/calendar';
+import { useTextWidth } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { eventColorFor, useTheme } from '../../../theme';
@@ -44,6 +45,7 @@ export function EventRow({
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
   const colors = eventColorFor(type);
+  const dateWidth = useTextWidth(theme.layout.eventDateBlock);
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
 
   const day = String(Number(date.slice(8, 10)));
@@ -60,11 +62,11 @@ export function EventRow({
 
   const content = (
     <>
-      <View style={[styles.dateBlock, { width: theme.layout.eventDateBlock }]}>
+      <View style={[styles.dateBlock, { width: dateWidth }]}>
         <Text variant="title2" weight={800} color={colors.text} tabular>
           {day}
         </Text>
-        <Text variant="caption" color="textMuted" numberOfLines={1}>
+        <Text variant="caption" color="textMuted" align="center">
           {weekday}
         </Text>
       </View>
@@ -79,13 +81,12 @@ export function EventRow({
         ]}
       />
       <View style={styles.grow}>
-        <Text variant="body" weight={700} numberOfLines={3}>
+        <Text variant="body" weight={700}>
           {title}
         </Text>
         <Text
           variant="caption"
           color="textMuted"
-          numberOfLines={2}
           testID={`${testID}.meta`}
         >
           {meta}

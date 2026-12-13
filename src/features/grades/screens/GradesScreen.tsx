@@ -51,6 +51,7 @@ export function GradesScreen() {
                 mention={g.mention}
                 rank={g.rank ?? undefined}
                 classSize={g.classSize ?? undefined}
+                chipsLabel={t('grades.subjectsCount', { count: g.subjects.length })}
                 chips={
                   <StatusBadge
                     label={t('grades.subjectsCount', { count: g.subjects.length })}

@@ -30,7 +30,7 @@ import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { buildQuickAccessModel } from '../../../navigation/quickAccessModel';
 import { useTheme } from '../../../theme';
 import { beirutDay, daysBetween, formatDay, formatTime, weekOf } from '../../../utils/dates';
-import { formatNumber } from '../../../utils/format';
+import { formatAverage } from '../../../utils/format';
 import { useBadges, useCmsConfig, useProfile } from '../../config/api';
 import { PROFILE_ROUTE } from '../../profile/routes';
 import { useTimetableWeek } from '../../timetable/api';
@@ -91,7 +91,7 @@ export function StudentHomeScreen() {
         data
           ? [
               {
-                value: data.termAverage === null ? '—' : formatNumber(data.termAverage, language, 1),
+                value: data.termAverage === null ? '—' : formatAverage(data.termAverage, language),
                 unit: data.termAverage === null ? undefined : '/20',
                 label: t('home.kpi.average'),
                 onPress: knownKeys.has('grades') ? () => open('grades') : undefined,
@@ -108,6 +108,7 @@ export function StudentHomeScreen() {
       loadingKpiCount={2}
       onLanguage={() => setLanguageOpen(true)}
       languageLabel={language.toUpperCase()}
+      languageName={t(`common.language.${language}`)}
       onBell={() => open('notifications')}
       badge={badges.data?.notifications}
     />
@@ -163,6 +164,17 @@ export function StudentHomeScreen() {
               }}
               today={today}
               quick={
+                cms.isError && !cms.data ? (
+                  <ErrorState
+                    compact
+                    error={cms.error}
+                    onRetry={() => {
+                      cms.refetch();
+                    }}
+                    retrying={cms.isFetching}
+                    testID="home.quick.error"
+                  />
+                ) : (
                 <QuickAccessGrid
                   items={quick.items}
                   columns={quick.columns}
@@ -172,6 +184,7 @@ export function StudentHomeScreen() {
                   loading={cms.isPending}
                   testID="home.quick"
                 />
+                )
               }
               onOpen={open}
               canOpen={key => knownKeys.has(key)}
@@ -203,6 +216,7 @@ function HomeBody({ data, split, timetable, today, quick, onOpen, canOpen }: Hom
   const models = data.cards.map(toModel).filter((m): m is NonNullable<typeof m> => m !== null && canOpen(m.target));
   const current = split.now ?? split.next;
 
+  const examDays = data.nextExam ? daysBetween(today, data.nextExam.date) : 0;
   const nextExam = data.nextExam ? (
     <HeroCard
       key="nextExam"
@@ -210,8 +224,8 @@ function HomeBody({ data, split, timetable, today, quick, onOpen, canOpen }: Hom
       eyebrow={t('home.cards.nextExam')}
       title={data.nextExam.subject}
       caption={`${formatDay(data.nextExam.date, language, 'medium')} · ${formatTime(data.nextExam.start)}`}
-      value={daysBetween(today, data.nextExam.date)}
-      valueCaption={t('home.cards.daysToGo')}
+      value={examDays <= 0 ? undefined : examDays}
+      valueCaption={examDays <= 0 ? t('exams.todayAway') : t('home.cards.daysToGo', { count: examDays })}
       action={canOpen('examTimetable') ? { label: t('home.cards.examTimetable'), onPress: () => onOpen('examTimetable') } : undefined}
     />
   ) : null;

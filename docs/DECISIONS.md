@@ -473,3 +473,16 @@ The rest of the list is installed and pinned (and added here) by the card that f
 
 **Why.** C24/C29 reuse Settings, Edit, Password and Help; C26 adds the checkout on top of InvoiceRow (`selected`/`onToggle`); C28 adds the parent half of the profile response.
 **Ask the backend.** The `contacts[]` shape, a receipt reference, whether `phone` can be null, and whether `officeHours` is a list or one string.
+
+## ADR-030: Cross-section links, large text and offline queries (2026-12-13)
+**Decision.** Choices from the Student hardening (C22) that the Parent and Teacher apps inherit:
+| Topic | Choice |
+|---|---|
+| Links with params | Each drawer key is its own native stack, so `navigate(key, params)` gives the params to the stack and not to its root screen. `openDrawerKey()` addresses `<key>.root` with `pop: true`. Screens clear the param after using it, so the same link works again. Choosing a key in the drawer never re-sends params. Tests must check that the item opened, not only the section. |
+| Large text | `useLargeText()`: from 112% "text · value" rows stack; `HUGE_TEXT_SCALE` (140%) for tabs, tiles and date columns. Text stops growing at 200%. Jest starts at 100% (`setFontScale(2)` in a test). |
+| Screen readers | While a sheet is open the screen behind it is hidden from TalkBack (`SheetBackground` in AppRoot). `SubjectAvatar` is decorative unless it gets a label. |
+| Toast | `Screen` adds `useToastInset()` under the content and the footer; opening the drawer puts the toast away. |
+| Offline | Queries and mutations use `networkMode: 'always'`: they fail at once as `offline` with Try again, instead of pausing without a message. Exception: marking a notification read waits for the network. |
+| Paging that fails | `useLastShown()` keeps the last week, month or tab on screen with the error next to it. |
+
+**Why.** The links bug passed every earlier test, since they only checked that the section opened. The rest keeps 200% text, TalkBack and offline behaviour the same in all three apps.

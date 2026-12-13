@@ -26,7 +26,7 @@ export function ZoomToolbar({ zoom, onZoomIn, onZoomOut, onFit, canZoomIn, canZo
   return (
     <View style={[styles.row, { gap: theme.space[1], paddingHorizontal: theme.space[2], backgroundColor: theme.colors.surface }]} testID={testID}>
       <IconButton icon="zoom-out" variant="plain" disabled={!canZoomOut} onPress={onZoomOut} accessibilityLabel={t('viewer.zoomOut')} testID={`${testID}.out`} />
-      <Text variant="caption" weight={700} tabular testID={`${testID}.value`}>
+      <Text variant="caption" weight={700} tabular accessibilityLiveRegion="polite" testID={`${testID}.value`}>
         {isoLTR(`${Math.round(zoom * 100)}%`)}
       </Text>
       <IconButton icon="zoom-in" variant="plain" disabled={!canZoomIn} onPress={onZoomIn} accessibilityLabel={t('viewer.zoomIn')} testID={`${testID}.in`} />
@@ -38,6 +38,6 @@ export function ZoomToolbar({ zoom, onZoomIn, onZoomOut, onFit, canZoomIn, canZo
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   fill: { flex: 1 },
 });

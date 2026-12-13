@@ -77,5 +77,5 @@ it('submitted late and marked: handed-in line, badge, feedback', async () => {
   );
   expect(screen.getByText('14/20')).toBeOnTheScreen();
   expect(screen.getByLabelText(/Handed in 14 Nov · late/)).toBeOnTheScreen();
-  expect(screen.getByLabelText('Feedback · Mr. Daccache: Bon travail.')).toBeOnTheScreen();
+  expect(screen.getByLabelText(/Feedback · Mr\. Daccache: Bon travail\.$/)).toBeOnTheScreen();
 });

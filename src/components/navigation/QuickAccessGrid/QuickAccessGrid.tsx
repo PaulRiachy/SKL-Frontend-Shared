@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme';
+import { HUGE_TEXT_SCALE, useLargeText } from '../../../hooks/useLargeText';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
 import { SkeletonBone } from '../../feedback/Skeleton';
 import { formatBadge } from '../../primitives/IconButton';
@@ -50,6 +51,9 @@ export interface QuickAccessGridProps {
 const BADGE_MAX_FONT_SCALE = 1.5;
 /** Labels wrap to two lines (French runs ~30 % longer). */
 const LABEL_LINES = 2;
+/** Larger text: the same tiles in fewer columns, so a label never breaks mid-word (4 × 82 dp on a 360 dp phone). */
+const LARGE_COLUMNS = 3;
+const HUGE_COLUMNS = 2;
 
 function chunk<T>(items: T[], size: number): T[][] {
   const pages: T[][] = [];
@@ -64,6 +68,7 @@ function Tile({ item, width, onPress, testID }: { item: QuickAccessItem; width: 
   const { t } = useTranslation();
   const pressFeedback = usePressFeedback();
   const qa = theme.layout.quickAccess;
+  const large = useLargeText();
   const hasBadge = typeof item.badge === 'number' && item.badge > 0;
   const label = hasBadge ? t('common.badgeCount', { label: item.label, count: item.badge }) : item.label;
   return (
@@ -115,7 +120,7 @@ function Tile({ item, width, onPress, testID }: { item: QuickAccessItem; width: 
             color="textMuted"
             align="center"
             numberOfLines={LABEL_LINES}
-            style={{ maxWidth: qa.labelWidth }}
+            style={{ maxWidth: large ? width : qa.labelWidth }}
           >
             {item.label}
           </Text>
@@ -133,8 +138,8 @@ export function pagerIsMirrored(): boolean {
 export function QuickAccessGrid({
   items,
   onPress,
-  columns = 4,
-  rowsPerPage = 2,
+  columns: cmsColumns = 4,
+  rowsPerPage: cmsRows = 2,
   alignment = 'start',
   loading = false,
   testID = 'home.quickAccess',
@@ -142,6 +147,10 @@ export function QuickAccessGrid({
   const theme = useTheme();
   const { t } = useTranslation();
   const showBones = useDelayedFlag(loading);
+  const huge = useLargeText(HUGE_TEXT_SCALE);
+  const large = useLargeText();
+  const columns = Math.min(cmsColumns, huge ? HUGE_COLUMNS : large ? LARGE_COLUMNS : cmsColumns);
+  const rowsPerPage = columns < cmsColumns ? Math.ceil((cmsColumns * cmsRows) / Math.max(1, columns)) : cmsRows;
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
   const perPage = Math.max(1, columns * rowsPerPage);

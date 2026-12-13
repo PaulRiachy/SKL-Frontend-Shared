@@ -14,6 +14,7 @@ import { IconButton } from '../../../components/primitives/IconButton';
 import { StatusBadge } from '../../../components/primitives/StatusBadge';
 import { Text } from '../../../components/primitives/Text';
 import { usePressFeedback } from '../../../components/primitives/usePressFeedback';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useOfflineFile } from '../../../services/offlineFiles';
 import { useTheme } from '../../../theme';
 import { useSaveOffline } from '../../materials/components/MaterialRowItem';
@@ -28,6 +29,8 @@ function BookCard({ book, onOpen }: { book: LibraryBook; onOpen: () => void }) {
   const save = useSaveOffline();
   const subtitle = `${book.author} · ${t('library.ebook')}`;
   const saved = offline.status === 'saved';
+  const large = useLargeText();
+  const read = <StatusBadge label={t('library.read')} tone="info" size="S" />;
   return (
     <View style={[styles.row, { gap: theme.space[2], padding: theme.space[3], borderRadius: theme.radius.card, backgroundColor: theme.colors.surface }, theme.elevation.card]}>
       <Pressable
@@ -42,10 +45,10 @@ function BookCard({ book, onOpen }: { book: LibraryBook; onOpen: () => void }) {
           <Icon name="book" color="accent" />
         </View>
         <View style={[styles.fill, { gap: theme.space[1] }]}>
-          <Text variant="body" weight={800} numberOfLines={2}>
+          <Text variant="body" weight={800}>
             {book.title}
           </Text>
-          <Text variant="caption" color="textMuted" numberOfLines={1}>
+          <Text variant="caption" color="textMuted">
             {subtitle}
           </Text>
           {saved ? (
@@ -53,8 +56,9 @@ function BookCard({ book, onOpen }: { book: LibraryBook; onOpen: () => void }) {
               {t('materials.savedOffline')}
             </Text>
           ) : null}
+          {large ? <View style={styles.row}>{read}</View> : null}
         </View>
-        <StatusBadge label={t('library.read')} tone="info" size="S" />
+        {large ? null : read}
       </Pressable>
       {saved ? null : (
         <IconButton

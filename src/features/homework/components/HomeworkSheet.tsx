@@ -205,7 +205,7 @@ function SheetBody({
   return (
     <View style={{ gap: theme.space[4] }}>
       <View style={[styles.row, { gap: theme.space[3] }]}>
-        <SubjectAvatar code={d.subjectCode ?? (d.subject ?? '').slice(0, 2)} size={48} accessibilityLabel={d.subject ?? undefined} />
+        <SubjectAvatar code={d.subjectCode ?? (d.subject ?? '').slice(0, 2)} size={48} />
         <Text variant="bodySmall" color="textMuted" style={styles.grow}>
           {[d.subject, d.teacher].filter(Boolean).join(' · ')}
         </Text>

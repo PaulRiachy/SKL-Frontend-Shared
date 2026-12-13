@@ -56,7 +56,7 @@ export function MonthCalendar({ month, eventsByDate, value, onChange, onMonthCha
       ]}
     >
       <View style={[styles.head, { marginBottom: theme.space[2] }]}>
-        <Text variant="title2" weight={800} accessibilityRole="header" testID={`${testID}.title`}>
+        <Text variant="title2" weight={800} accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title} testID={`${testID}.title`}>
           {title}
         </Text>
         <View style={[styles.row, { gap: theme.space[2] }]}>
@@ -160,6 +160,7 @@ export function MonthCalendar({ month, eventsByDate, value, onChange, onMonthCha
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   row: { flexDirection: 'row' },
+  title: { flexShrink: 1 },
   cell: { flex: 1 },
   day: { alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row' },

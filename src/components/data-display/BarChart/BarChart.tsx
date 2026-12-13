@@ -9,12 +9,15 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../i18n/I18nProvider';
+import { isoLTR } from '../../../i18n/isoLTR';
 import { useTheme } from '../../../theme';
 import { formatAverage } from '../../../utils/format';
 import { StatusBadge } from '../../primitives/StatusBadge';
 import { Text } from '../../primitives/Text';
 
 const PAST_OPACITY = 0.45;
+/** "trimestre" under a quarter-width bar breaks mid-word above this; the chart's own label reads every point. */
+const LABEL_MAX_FONT_SCALE = 1.3;
 
 export interface BarChartPoint {
   label: string;
@@ -41,10 +44,11 @@ export function BarChart({ points, delta, title, testID = 'barChart' }: BarChart
     const pct = Math.max(minBarPct, Math.min(1, (v - scaleMin) / (scaleMax - scaleMin)));
     return Math.round(pct * plotHeight);
   };
+  const signed = (d: number) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${formatAverage(Math.abs(d), language)}`;
   const deltaLabel =
     delta === null || delta === undefined
       ? undefined
-      : t('grades.deltaVsLast', { delta: `${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${formatAverage(Math.abs(delta), language)}` });
+      : t('grades.deltaVsLast', { delta: language === 'ar' ? isoLTR(signed(delta)) : signed(delta) });
   const a11y = [
     heading,
     deltaLabel,
@@ -60,7 +64,7 @@ export function BarChart({ points, delta, title, testID = 'barChart' }: BarChart
           {heading}
         </Text>
         {deltaLabel ? (
-          <StatusBadge label={deltaLabel} tone={delta! >= 0 ? 'success' : 'warning'} size="S" testID={`${testID}.delta`} />
+          <StatusBadge wrap label={deltaLabel} tone={delta! >= 0 ? 'success' : 'warning'} size="S" testID={`${testID}.delta`} />
         ) : null}
       </View>
       {points.length < 2 ? (
@@ -101,7 +105,7 @@ export function BarChart({ points, delta, title, testID = 'barChart' }: BarChart
               const last = i === points.length - 1;
               return (
                 <View key={`${p.label}-${i}`} style={styles.slot}>
-                  <Text variant="caption" color={last ? 'text' : 'textMuted'} weight={last ? 700 : 500} numberOfLines={1}>
+                  <Text variant="caption" color={last ? 'text' : 'textMuted'} weight={last ? 700 : 500} align="center" maxFontSizeMultiplier={LABEL_MAX_FONT_SCALE}>
                     {p.label}
                   </Text>
                   <Text variant="caption" color="text" weight={700} tabular>
@@ -118,7 +122,7 @@ export function BarChart({ points, delta, title, testID = 'barChart' }: BarChart
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' },
   plot: { flexDirection: 'row', alignItems: 'flex-end' },
   labels: { flexDirection: 'row' },
   slot: { flex: 1, alignItems: 'center' },

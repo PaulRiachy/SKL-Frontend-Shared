@@ -9,6 +9,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { MaterialItem, MaterialLessonGroup, MaterialSubjectGroup } from '../../../api/types/materials';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
 import { StatusBadge } from '../../primitives/StatusBadge';
 import { SubjectAvatar } from '../../primitives/SubjectAvatar';
@@ -60,15 +61,17 @@ function Rows({ items, renderItem }: { items: MaterialItem[]; renderItem: Lesson
 export function LessonGroupCard({ lesson, renderItem, highlighted, testID = 'lessonGroupCard' }: LessonGroupCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const large = useLargeText();
   const newCount = lesson.items.filter(i => i.isNew).length;
   const kicker = `${lesson.subject} · ${t('materials.period', { period: lesson.period })}`;
   const label = [kicker, lesson.absent ? t('materials.absent') : undefined, lesson.lesson, lesson.teacher, newCount ? t('materials.newCount', { count: newCount }) : undefined]
     .filter(Boolean)
     .join(', ');
+  const fresh = newCount > 0 ? <StatusBadge label={t('materials.newCount', { count: newCount })} tone="danger" size="S" testID={`${testID}.new`} /> : null;
   return (
     <Shell highlighted={highlighted} testID={testID}>
       <View style={[styles.row, { gap: theme.space[3] }]} accessible accessibilityRole="header" accessibilityLabel={label}>
-        <SubjectAvatar code={lesson.subjectCode ?? lesson.subject.slice(0, 2)} size={40} accessibilityLabel={lesson.subject} />
+        <SubjectAvatar code={lesson.subjectCode ?? lesson.subject.slice(0, 2)} size={40} />
         <View style={[styles.text, { gap: theme.space[1] }]}>
           <View style={[styles.row, styles.wrap, { gap: theme.space[2] }]}>
             <Text variant="caption" weight={700} color="textMuted">
@@ -80,12 +83,13 @@ export function LessonGroupCard({ lesson, renderItem, highlighted, testID = 'les
             {lesson.lesson}
           </Text>
           {lesson.teacher ? (
-            <Text variant="bodySmall" color="textMuted" numberOfLines={1}>
+            <Text variant="bodySmall" color="textMuted">
               {lesson.teacher}
             </Text>
           ) : null}
+          {large && fresh ? <View style={styles.row}>{fresh}</View> : null}
         </View>
-        {newCount > 0 ? <StatusBadge label={t('materials.newCount', { count: newCount })} tone="danger" size="S" testID={`${testID}.new`} /> : null}
+        {large ? null : fresh}
       </View>
       <Rows items={lesson.items} renderItem={renderItem} />
     </Shell>
@@ -105,7 +109,7 @@ export function SubjectGroupCard({ group, renderItem, testID = 'subjectGroupCard
   return (
     <Shell testID={testID}>
       <View style={[styles.row, { gap: theme.space[3] }]} accessible accessibilityRole="header" accessibilityLabel={`${group.subject}, ${files}`}>
-        <SubjectAvatar code={group.subjectCode ?? group.subject.slice(0, 2)} size={32} accessibilityLabel={group.subject} />
+        <SubjectAvatar code={group.subjectCode ?? group.subject.slice(0, 2)} size={32} />
         <Text variant="body" weight={800} style={styles.text}>
           {group.subject}
         </Text>

@@ -3,16 +3,14 @@
 // label 11 muted. A tile with a tone colours its value (Missing in red when above 0: the caller decides,
 // from what the API returns). Values are displayed, never computed. Loading: bones after 300 ms.
 import React from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme, type ColorToken } from '../../../theme';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
 import { SkeletonBone } from '../../feedback/Skeleton';
 import { toneColors, type StatusTone } from '../../primitives/StatusBadge';
 import { Text } from '../../primitives/Text';
-
-/** Above this font scale four tiles no longer fit one row on a 360 dp phone: wrap to 2 × 2. */
-const WRAP_FONT_SCALE = 1.3;
 
 export interface StatTileItem {
   key: string;
@@ -36,8 +34,8 @@ export function StatTiles({ items, loading = false, loadingCount = 4, compact = 
   const theme = useTheme();
   const { t } = useTranslation();
   const showBones = useDelayedFlag(loading);
-  const { fontScale } = useWindowDimensions();
-  const wrap = fontScale > WRAP_FONT_SCALE;
+  // Four tiles no longer fit one row: wrap to 2 × 2.
+  const wrap = useLargeText();
   const tile = compact
     ? {
         ...(wrap ? styles.half : styles.quarter),

@@ -2,7 +2,8 @@
 // Leading icon/avatar · title · subtitle · trailing value / badge / chevron. The divider is inset to the
 // text (it sits under the text column, not under the leading tile). Chevrons mirror in RTL (Icon).
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type AccessibilityRole, type AccessibilityState } from 'react-native';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
 import { Icon, type IconName } from '../../primitives/Icon';
 import { StatusBadge, type StatusTone } from '../../primitives/StatusBadge';
@@ -27,6 +28,12 @@ export interface ListRowProps {
   divider?: boolean;
   /** Defaults to title, subtitle, value and badge joined. */
   accessibilityLabel?: string;
+  accessibilityHint?: string;
+  /** With `onPress`. Default 'button'; a picker's options are 'radio' with `checked`. */
+  accessibilityRole?: AccessibilityRole;
+  accessibilityState?: AccessibilityState;
+  /** The trailing control says the title and subtitle itself (a switch): don't read them twice. */
+  labelledByTrailing?: boolean;
   testID?: string;
 }
 
@@ -43,6 +50,10 @@ export function ListRow({
   disabled = false,
   divider = false,
   accessibilityLabel,
+  accessibilityHint,
+  accessibilityRole = 'button',
+  accessibilityState,
+  labelledByTrailing = false,
   testID,
 }: ListRowProps) {
   const theme = useTheme();
@@ -65,6 +76,21 @@ export function ListRow({
       </View>
     ) : null);
 
+  const large = useLargeText();
+  // Large text: the end side goes under the title. A pressable row keeps its trailing mark (a check) at the end.
+  const trailingUnder = large && !onPress;
+  const ends = (
+    <>
+      {value ? (
+        <Text variant="bodySmall" color="textMuted" tabular>
+          {value}
+        </Text>
+      ) : null}
+      {badge ? <StatusBadge label={badge.label} tone={badge.tone} size="S" /> : null}
+    </>
+  );
+  const hasUnder = large && !!(value || badge || (trailingUnder && trailing));
+
   const body = (
     <>
       {lead}
@@ -80,23 +106,30 @@ export function ListRow({
           divider && { borderBottomWidth: theme.layout.hairline, borderBottomColor: theme.colors.border },
         ]}
       >
-        <View style={[styles.texts, { gap: theme.space[1] }]}>
-          <Text variant="body" weight={600}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text variant="bodySmall" color="textMuted">
-              {subtitle}
+        <View style={[styles.texts, { gap: hasUnder ? theme.space[2] : theme.space[1] }]}>
+          <View
+            style={{ gap: theme.space[1] }}
+            importantForAccessibility={labelledByTrailing ? 'no-hide-descendants' : 'auto'}
+            accessibilityElementsHidden={labelledByTrailing}
+          >
+            <Text variant="body" weight={600}>
+              {title}
             </Text>
+            {subtitle ? (
+              <Text variant="bodySmall" color="textMuted">
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+          {hasUnder ? (
+            <View style={[styles.under, { gap: theme.space[2] }]}>
+              {ends}
+              {trailingUnder ? trailing : null}
+            </View>
           ) : null}
         </View>
-        {value ? (
-          <Text variant="bodySmall" color="textMuted" tabular>
-            {value}
-          </Text>
-        ) : null}
-        {badge ? <StatusBadge label={badge.label} tone={badge.tone} size="S" /> : null}
-        {trailing}
+        {large ? null : ends}
+        {trailingUnder ? null : trailing}
         {chevron ? <Icon name="chevron-right" size={theme.layout.iconButtonIcon} color="textMuted" testID={testID ? `${testID}.chevron` : undefined} /> : null}
       </View>
     </>
@@ -120,9 +153,10 @@ export function ListRow({
   return (
     <Pressable
       testID={testID}
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ ...accessibilityState, disabled }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -140,4 +174,5 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   texts: { flex: 1 },
+  under: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
 });

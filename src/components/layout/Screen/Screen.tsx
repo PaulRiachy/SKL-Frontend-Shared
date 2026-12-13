@@ -12,17 +12,20 @@
 //           isEmpty={d => d.items.length === 0} empty={{ title: …, message: … }} skeleton={{ variant: 'list' }}>
 //     {data => <HomeworkList items={data.items} />}
 //   </Screen>
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useContext, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { errorStateCopy } from '../../../api/errors';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
+import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { useTheme } from '../../../theme';
 import { EmptyState, type EmptyStateProps } from '../../feedback/EmptyState';
 import { ErrorState } from '../../feedback/ErrorState';
 import { OfflineBanner } from '../../feedback/OfflineBanner';
 import { Skeleton, type SkeletonProps } from '../../feedback/Skeleton';
+import { useToastInset } from '../../overlays/Toast';
 import { ScreenHeader, type ScreenHeaderProps } from '../../navigation/ScreenHeader';
 
 /** The parts of a TanStack `UseQueryResult` the Screen reads. */
@@ -69,7 +72,7 @@ export interface ScreenProps<T> {
   scroll?: boolean;
   /** Sticky bottom area (buttons), above the bottom inset. */
   footer?: React.ReactNode;
-  /** Full ErrorState: Help & support. */
+  /** Full ErrorState: Help & support. Default: opens the app's `help` drawer screen (#37), when it has one. */
   onHelp?: () => void;
   /**
    * Full-bleed top that scrolls with the content (Home hero, C02). Use with `header={false}`: the hero
@@ -108,6 +111,8 @@ export function Screen<T>({
   const theme = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // A toast floats over the bottom for a few seconds: everything under it moves clear (C22).
+  const toastInset = useToastInset();
   const [scrolled, setScrolled] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const state = screenState(query, isEmpty);
@@ -150,16 +155,26 @@ export function Screen<T>({
     [heroHeight, onEndReached],
   );
 
+  // Read the context directly: stories and tests render a Screen without a navigator.
+  const navigation = useContext(NavigationContext);
+  const hasHelp = useDrawerKeys().has('help') && testID !== 'help';
+  const openHelp = onHelp ?? (navigation && hasHelp ? () => navigation.navigate('help' as never) : undefined);
+
   const id = (part: string) => `${testID}.${part}`;
   const retry = query ? () => query.refetch() : undefined;
 
   let body: React.ReactNode;
   switch (state) {
     case 'loading':
-      body = showSkeleton ? <Skeleton testID={id('skeleton')} {...skeleton} /> : null;
+      body = showSkeleton ? (
+        // `scroll={false}`: the list pads its own content, so the states pad themselves.
+        <View style={scroll ? null : { padding: theme.space.screenPadding }}>
+          <Skeleton testID={id('skeleton')} {...skeleton} />
+        </View>
+      ) : null;
       break;
     case 'error':
-      body = <ErrorState testID={id('error')} error={query?.error} onRetry={retry} retrying={query?.isFetching} onHelp={onHelp} />;
+      body = <ErrorState testID={id('error')} error={query?.error} onRetry={retry} retrying={query?.isFetching} onHelp={openHelp} />;
       break;
     case 'empty':
       body = <EmptyState testID={id('empty')} title={t('common.emptyTitle')} message={t('common.emptyBody')} {...empty} />;
@@ -170,7 +185,9 @@ export function Screen<T>({
         <View testID={id('content')} style={[{ gap: theme.space[4] }, scroll ? null : styles.flex]}>
           {/* Offline with cached data: the OfflineBanner already says so. */}
           {state === 'staleError' && errorStateCopy(query?.error).kind !== 'offline' ? (
-            <ErrorState compact testID={id('staleError')} error={query?.error} onRetry={retry} retrying={query?.isFetching} />
+            <View style={scroll ? null : { paddingHorizontal: theme.space.screenPadding, paddingTop: theme.space[4] }}>
+              <ErrorState compact testID={id('staleError')} error={query?.error} onRetry={retry} retrying={query?.isFetching} />
+            </View>
           ) : null}
           {content}
         </View>
@@ -180,7 +197,7 @@ export function Screen<T>({
 
   // Full-screen states centre in the remaining space; content scrolls.
   const fills = state === 'error' || state === 'empty';
-  const bottomPad = footer ? theme.space[4] : insets.bottom + theme.space[4];
+  const bottomPad = footer ? theme.space[4] : insets.bottom + theme.space[4] + toastInset;
   const banner = <OfflineBanner lastSyncedAt={query?.dataUpdatedAt} testID={id('offline')} />;
 
   return (
@@ -234,7 +251,7 @@ export function Screen<T>({
           )}
         </ScrollView>
       ) : (
-        <View style={[styles.flex, { paddingBottom: footer ? theme.space[0] : insets.bottom }]}>{body}</View>
+        <View style={[styles.flex, { paddingBottom: footer ? theme.space[0] : insets.bottom + toastInset }]}>{body}</View>
       )}
       {hero && scroll && collapsedHeader && collapsed ? (
         <View style={[styles.pinned, { top: theme.space[0] }]}>
@@ -248,7 +265,7 @@ export function Screen<T>({
             gap: theme.space[2],
             paddingHorizontal: theme.space.screenPadding,
             paddingTop: theme.space[3],
-            paddingBottom: insets.bottom + theme.space[3],
+            paddingBottom: insets.bottom + theme.space[3] + toastInset,
             backgroundColor: theme.colors.surface,
             borderTopWidth: theme.layout.hairline,
             borderTopColor: theme.colors.border,

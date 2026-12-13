@@ -67,10 +67,12 @@ export function SettingsScreen() {
 
   const name = profile.data?.fullName ?? user?.fullName ?? '';
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
+  // Arabic: both parts are isolated, so a right-to-left mark in front gives the line its direction.
   const line2 = [home.data?.student.class, profile.data?.email]
     .filter((s): s is string => !!s)
     .map(ltr)
-    .join(' · ');
+    .join(' · ')
+    .replace(/^(?=.)/, language === 'ar' ? '\u200f' : '');
   const privacy = cms.data?.links.privacyPolicy;
 
   const about: SettingsRow[] = [];
@@ -108,7 +110,7 @@ export function SettingsScreen() {
               subtitle={line2 || undefined}
               chevron={!!profile.data}
               onPress={profile.data ? () => setSheet('edit') : undefined}
-              accessibilityLabel={profile.data ? [name, line2, t('settings.editHint')].filter(Boolean).join(', ') : undefined}
+              accessibilityHint={profile.data ? t('settings.editHint') : undefined}
             />
           </Card>
           {profile.isError && !profile.data ? (

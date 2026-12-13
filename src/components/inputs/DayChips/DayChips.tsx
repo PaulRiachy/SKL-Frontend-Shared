@@ -3,7 +3,7 @@
 // Today (Asia/Beirut, the default selection) keeps an accent outline and accent text when not selected.
 // The chips share the row evenly (user review 2026-12-08: Mon–Fri fill the row); when the labels need more
 // room (Arabic full day names, large fonts) the row scrolls instead of truncating. hitSlop gives a 44 target.
-import React from 'react';
+import React, { useCallback, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme';
@@ -35,9 +35,16 @@ export function DayChips({ days, value, onChange, today, accessibilityLabel, tes
   const { t } = useTranslation();
   const pressFeedback = usePressFeedback();
   const slop = (theme.layout.minTouch - theme.layout.chipHeight) / 2;
+  // When the row scrolls, the selected day (today at first) must not sit outside the screen.
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const reveal = useCallback(
+    (x: number) => scroll.current?.scrollTo({ x: Math.max(0, x - theme.space[6]), animated: false }),
+    [theme.space],
+  );
 
   return (
     <ScrollView
+      ref={scroll}
       horizontal
       showsHorizontalScrollIndicator={false}
       testID={testID}
@@ -56,6 +63,7 @@ export function DayChips({ days, value, onChange, today, accessibilityLabel, tes
             key={day.date}
             testID={`${testID}.${day.date}`}
             accessibilityRole="tab"
+            onLayout={selected ? e => reveal(e.nativeEvent.layout.x) : undefined}
             accessibilityLabel={label}
             accessibilityState={{ selected }}
             hitSlop={{ top: slop, bottom: slop }}

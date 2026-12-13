@@ -10,19 +10,26 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
+import { useQueryClient } from '@tanstack/react-query';
+import { getFileUrl } from '../../../api/files';
+import { qk } from '../../../api/queryKeys';
 import type { AgendaDay, AgendaWeek } from '../../../api/types/agenda';
 import { useAuth } from '../../../auth/AuthProvider';
 import { AgendaDayCard, AgendaSignature } from '../../../components/domain/AgendaDayCard';
+import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
 import { WeekStrip } from '../../../components/inputs/WeekStrip';
-import { Screen } from '../../../components/layout/Screen';
+import { Screen, type ScreenQuery } from '../../../components/layout/Screen';
 import { Card } from '../../../components/primitives/Card';
 import { Icon } from '../../../components/primitives/Icon';
 import { StatusBadge, type StatusTone } from '../../../components/primitives/StatusBadge';
 import { Text } from '../../../components/primitives/Text';
+import { useLastShown } from '../../../hooks/useLastShown';
 import { useNow } from '../../../hooks/useNow';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
+import { openDrawerKey } from '../../../navigation/openDrawerKey';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
 import { addSchoolDays, beirutDay, formatDay, isSchoolDate, weekdayIndex, weekOf } from '../../../utils/dates';
 import { useAgendaWeek, useSignatureImage } from '../api';
@@ -46,8 +53,28 @@ function hasEntries(day: AgendaDay): boolean {
 }
 
 function DaySignature({ day }: { day: AgendaDay }) {
-  const image = useSignatureImage(day.signature?.imageFileId);
-  return <AgendaSignature status={day.status} signature={day.signature ?? undefined} imageUri={image.data?.url} testID="agenda.signature" />;
+  const qc = useQueryClient();
+  const fileId = day.signature?.imageFileId;
+  const image = useSignatureImage(fileId);
+  return (
+    <AgendaSignature
+      status={day.status}
+      signature={day.signature ?? undefined}
+      imageUri={image.data?.url}
+      imageError={image.error ?? undefined}
+      onRetryImage={() => {
+        if (!fileId || !image.data) {
+          image.refetch();
+          return;
+        }
+        // There was a link and the picture still failed: refetch would give the same one from the cache.
+        getFileUrl(fileId, { force: true })
+          .then(fresh => qc.setQueryData(qk.files.url(fileId), fresh))
+          .catch(() => undefined);
+      }}
+      testID="agenda.signature"
+    />
+  );
 }
 
 export function AgendaScreen() {
@@ -59,6 +86,7 @@ export function AgendaScreen() {
   const route = useRoute<RouteProp<AgendaParams, 'agenda'>>();
   const knownKeys = useDrawerKeys();
   const today = beirutDay(useNow());
+  const large = useLargeText();
 
   const asked = route.params?.date;
   const [selected, setSelected] = useState<string>(() => agendaDayFor(asked && isSchoolDate(asked) ? asked : today));
@@ -66,10 +94,24 @@ export function AgendaScreen() {
   useEffect(() => {
     if (asked && isSchoolDate(asked)) {
       setSelected(agendaDayFor(asked));
+      // So the same day can be asked for again.
+      navigation.setParams({ date: undefined });
     }
-  }, [asked]);
+  }, [asked, navigation]);
   const week = weekOf(selected).start;
   const agenda = useAgendaWeek(user?.studentId, week);
+  // A week or month that fails (offline) says so under the arrows: the strip or grid stays, to go back.
+  const loaded = agenda.isPlaceholderData ? undefined : agenda.data;
+  const lastShown = useLastShown(loaded, user?.studentId ?? undefined);
+  const shown = agenda.data ?? lastShown;
+  const query: ScreenQuery<AgendaWeek> = {
+    data: shown,
+    error: agenda.error,
+    isError: agenda.isError && (!!loaded || !shown),
+    isFetching: agenda.isFetching,
+    dataUpdatedAt: agenda.dataUpdatedAt,
+    refetch: () => agenda.refetch(),
+  };
 
   const moveWeek = (direction: -1 | 1) => {
     const monday = addSchoolDays(week, 7 * direction);
@@ -79,20 +121,20 @@ export function AgendaScreen() {
   };
 
   const openLesson =
-    knownKeys.has('materials') ? (lessonId: string) => navigation.navigate('materials', { lessonId }) : undefined;
+    knownKeys.has('materials') ? (lessonId: string) => openDrawerKey(navigation, 'materials', { lessonId }) : undefined;
   const openHomework =
-    knownKeys.has('homework') ? (homeworkId: string) => navigation.navigate('homework', { homeworkId }) : undefined;
+    knownKeys.has('homework') ? (homeworkId: string) => openDrawerKey(navigation, 'homework', { homeworkId }) : undefined;
 
   return (
     <Screen
       testID="agenda"
       header={{ title: t('agenda.title'), subtitle: t('agenda.subtitle', { date: formatDay(week, language, 'short') }) }}
-      query={agenda}
+      query={query}
       skeleton={{ variant: 'card', count: 3 }}
     >
       {(data: AgendaWeek) => {
-        // keepPreviousData: the last week stays while the next loads; its days must not show as this week's.
-        const pending = agenda.isPlaceholderData;
+        // The last week stays while the next loads (or fails); its days must not show as this week's.
+        const pending = !loaded;
         const day = pending ? undefined : data.days.find(d => d.date === selected);
         const statusByDate = pending ? {} : Object.fromEntries(data.days.map(d => [d.date, d.status]));
         const isToday = selected === today;
@@ -115,8 +157,8 @@ export function AgendaScreen() {
               onPrevWeek={() => moveWeek(-1)}
               onNextWeek={() => moveWeek(1)}
             />
-            <View style={[styles.row, { gap: theme.space[2] }]}>
-              <Text variant="title2" weight={800} style={styles.grow} accessibilityRole="header" testID="agenda.dayTitle">
+            <View style={[large ? null : styles.row, { gap: theme.space[2] }]}>
+              <Text variant="title2" weight={800} style={large ? null : styles.grow} accessibilityRole="header" accessibilityLiveRegion="polite" testID="agenda.dayTitle">
                 {dayTitle}
               </Text>
               {day ? (
@@ -124,7 +166,19 @@ export function AgendaScreen() {
               ) : null}
             </View>
             {pending ? (
-              agenda.isError ? null : <Skeleton variant="card" count={2} testID="agenda.daySkeleton" />
+              agenda.isError ? (
+                <ErrorState
+                  compact
+                  error={agenda.error}
+                  onRetry={() => {
+                    agenda.refetch();
+                  }}
+                  retrying={agenda.isFetching}
+                  testID="agenda.weekError"
+                />
+              ) : (
+                <Skeleton variant="card" count={2} testID="agenda.daySkeleton" />
+              )
             ) : !day || !hasEntries(day) ? (
               <Card testID="agenda.nothingYet">
                 <View style={[styles.center, { gap: theme.space[2], paddingVertical: theme.space[4] }]}>

@@ -173,7 +173,7 @@ export function ExamTimetableScreen() {
                   valueCaption={
                     nextDays <= 0
                       ? t("exams.todayAway")
-                      : t(nextDays === 1 ? "exams.dayAway" : "exams.daysAway")
+                      : t("exams.daysAway", { count: nextDays })
                   }
                   action={{
                     label: t("exams.addAll"),

@@ -6,6 +6,8 @@
 //   toast.show({ message: t('homework.submitted'), tone: 'success' });
 //
 // ToastProvider sits in AppRoot (and the Storybook decorator); useToast throws outside it.
+// While a toast is up, `useToastInset()` is the height it covers above the bottom safe area: `Screen` adds it to
+// its bottom padding, so the last rows and a sticky footer stay reachable (C22). Opening the drawer hides the toast.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
@@ -36,6 +38,12 @@ export interface ToastContextValue {
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
+const ToastInsetContext = createContext(0);
+
+/** Height the visible toast covers above the bottom safe area; 0 without a toast (or a provider). */
+export function useToastInset(): number {
+  return useContext(ToastInsetContext);
+}
 
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
@@ -58,6 +66,7 @@ interface ActiveToast extends ToastOptions {
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const theme = useTheme();
   const [toast, setToast] = useState<ActiveToast | null>(null);
+  const [height, setHeight] = useState(0);
   const nextId = useRef(0);
 
   const hide = useCallback(() => setToast(null), []);
@@ -77,17 +86,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, [toast, defaultDuration]);
 
   const value = useMemo(() => ({ show, hide }), [show, hide]);
+  const inset = toast && height > 0 ? height + theme.space[4] : 0;
   return (
     <ToastContext.Provider value={value}>
       <View style={styles.root}>
-        {children}
-        {toast ? <ToastView key={toast.id} toast={toast} onHide={hide} /> : null}
+        <ToastInsetContext.Provider value={inset}>{children}</ToastInsetContext.Provider>
+        {toast ? <ToastView key={toast.id} toast={toast} onHide={hide} onHeight={setHeight} /> : null}
       </View>
     </ToastContext.Provider>
   );
 }
 
-function ToastView({ toast, onHide }: { toast: ActiveToast; onHide: () => void }) {
+function ToastView({ toast, onHide, onHeight }: { toast: ActiveToast; onHide: () => void; onHeight: (height: number) => void }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -95,6 +105,7 @@ function ToastView({ toast, onHide }: { toast: ActiveToast; onHide: () => void }
   return (
     <Animated.View
       testID="toast"
+      onLayout={e => onHeight(e.nativeEvent.layout.height)}
       entering={FadeInDown.duration(theme.motion.press)}
       exiting={FadeOutDown.duration(theme.motion.press)}
       pointerEvents="box-none"

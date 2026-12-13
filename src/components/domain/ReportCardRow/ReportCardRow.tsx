@@ -5,6 +5,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -34,6 +35,7 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
   const { t } = useTranslation();
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
+  const large = useLargeText();
   const title = `${term} · ${language === 'ar' ? isoLTR(year) : year}`;
   const rankLabel = rank != null && classSize != null ? t('grades.rankOf', { rank, size: classSize }) : undefined;
   const meta = [rankLabel, t('reportCards.conductValue', { value: t(mentionKey(conduct)) })].filter(Boolean).join(' · ');
@@ -43,6 +45,15 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
   const a11y = [title, meta, t('grades.outOf20Value', { value: avg }), mentionLabel, acknowledged ? t('reportCards.acknowledged') : undefined]
     .filter(Boolean)
     .join(', ');
+
+  const end = (
+    <View style={[large ? styles.under : styles.end, { gap: large ? theme.space[2] : theme.space[1] }]}>
+      <Text variant="body" weight={800} tabular testID={`${testID}.average`}>
+        {mark}
+      </Text>
+      <StatusBadge label={mentionLabel} tone={toneFor20(average)} size="S" testID={`${testID}.mention`} />
+    </View>
+  );
 
   return (
     <Pressable
@@ -67,10 +78,10 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
         <Icon name="file-text" color="accent" size={theme.layout.iconButtonIcon} />
       </View>
       <View style={[styles.main, { gap: theme.space[1] }]}>
-        <Text variant="body" weight={700} numberOfLines={1}>
+        <Text variant="body" weight={700}>
           {title}
         </Text>
-        <Text variant="bodySmall" color="textMuted" numberOfLines={2}>
+        <Text variant="bodySmall" color="textMuted">
           {meta}
         </Text>
         {acknowledged ? (
@@ -78,13 +89,9 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
             <StatusBadge label={t('reportCards.acknowledged')} tone="success" size="S" testID={`${testID}.acknowledged`} />
           </View>
         ) : null}
+        {large ? end : null}
       </View>
-      <View style={[styles.end, { gap: theme.space[1] }]}>
-        <Text variant="body" weight={800} tabular testID={`${testID}.average`}>
-          {mark}
-        </Text>
-        <StatusBadge label={mentionLabel} tone={toneFor20(average)} size="S" testID={`${testID}.mention`} />
-      </View>
+      {large ? null : end}
     </Pressable>
   );
 }
@@ -95,4 +102,5 @@ const styles = StyleSheet.create({
   main: { flex: 1 },
   badgeRow: { flexDirection: 'row' },
   end: { alignItems: 'flex-end' },
+  under: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
 });

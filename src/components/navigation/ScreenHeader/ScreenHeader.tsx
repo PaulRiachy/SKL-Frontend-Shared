@@ -91,11 +91,11 @@ export function ScreenHeader({
       ) : null}
       {avatar ? <View importantForAccessibility="no-hide-descendants">{avatar}</View> : null}
       <View style={styles.titles}>
-        <Text testID={`${screen}.title`} variant="title2" weight={800} color="onAccentFill" accessibilityRole="header" numberOfLines={1}>
+        <Text testID={`${screen}.title`} variant="title2" weight={800} color="onAccentFill" accessibilityRole="header" numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="bodySmall" color="onAccentFill" numberOfLines={1}>
+          <Text variant="bodySmall" color="onAccentFill" numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}

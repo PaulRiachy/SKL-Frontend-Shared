@@ -3,8 +3,8 @@
 // - reset: opened by the emailed link (`<scheme>://reset-password?email=&token=`, linking.ts) →
 //   new password + confirmation (checked on the phone) → POST /auth/reset-password → back to sign-in.
 // Errors: 400 INVALID_RESET_TOKEN, 422 PASSWORD_POLICY, 429 RATE_LIMITED via errors.* (never raw codes).
-import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isAppError } from '../../../api/errors';
 import { Callout } from '../../../components/feedback/Callout';
@@ -12,8 +12,9 @@ import { BottomSheet } from '../../../components/overlays/BottomSheet';
 import { useToast } from '../../../components/overlays/Toast';
 import { Button } from '../../../components/primitives/Button';
 import { Text } from '../../../components/primitives/Text';
-import { TextField } from '../../../components/primitives/TextField';
+import { TextField, type TextFieldHandle } from '../../../components/primitives/TextField';
 import { useLanguage } from '../../../i18n/I18nProvider';
+import { isoLTR } from '../../../i18n/isoLTR';
 import { useTheme } from '../../../theme';
 import { haptics } from '../../../utils/haptics';
 import { useForgotPassword, useResetPassword } from '../api';
@@ -73,12 +74,21 @@ function RequestForm({ initialEmail, onClose }: { initialEmail: string; onClose:
     forgot.mutate({ email: email.trim(), locale: language });
   };
 
+  const sent = forgot.isSuccess;
+  useEffect(() => {
+    if (sent) {
+      AccessibilityInfo.announceForAccessibility(t('auth.forgotSentTitle'));
+    }
+  }, [sent, t]);
+
   if (forgot.isSuccess) {
     return (
       <View style={{ gap: theme.space[4] }} testID="forgot.sent">
-        <Text variant="title2">{t('auth.forgotSentTitle')}</Text>
+        <Text variant="title2" accessibilityRole="header">
+          {t('auth.forgotSentTitle')}
+        </Text>
         <Text variant="body" color="textMuted">
-          {t('auth.forgotSentBody', { email: email.trim(), minutes: forgot.data.expiresInMinutes })}
+          {t('auth.forgotSentBody', { email: language === 'ar' ? isoLTR(email.trim()) : email.trim(), minutes: forgot.data.expiresInMinutes })}
         </Text>
         <Button label={t('auth.backToSignIn')} onPress={onClose} testID="forgot.back" />
       </View>
@@ -102,7 +112,7 @@ function RequestForm({ initialEmail, onClose }: { initialEmail: string; onClose:
         testID="forgot.email"
       />
       {forgot.isError ? (
-        <Callout tone="danger" title={t(errorMessageKey(forgot.error))} testID="forgot.error" />
+        <Callout tone="danger" title={t(errorMessageKey(forgot.error))} announce testID="forgot.error" />
       ) : null}
       <Button label={t('auth.forgotSend')} loading={forgot.isPending} onPress={submit} testID="forgot.submit" />
     </View>
@@ -126,6 +136,7 @@ function ResetForm({
   const { t } = useTranslation();
   const toast = useToast();
   const resetPassword = useResetPassword();
+  const confirmRef = useRef<TextFieldHandle>(null);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});
@@ -166,9 +177,13 @@ function ResetForm({
         value={password}
         onChange={setPassword}
         error={errors.password}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => confirmRef.current?.focus()}
         testID="reset.password"
       />
       <TextField
+        ref={confirmRef}
         label={t('auth.confirmPassword')}
         type="password"
         autoComplete="new-password"
@@ -181,7 +196,7 @@ function ResetForm({
         testID="reset.confirm"
       />
       {resetPassword.isError ? (
-        <Callout tone="danger" title={t(errorMessageKey(resetPassword.error))} testID="reset.error" />
+        <Callout tone="danger" title={t(errorMessageKey(resetPassword.error))} announce testID="reset.error" />
       ) : null}
       {isAppError(resetPassword.error) && resetPassword.error.code === 'INVALID_RESET_TOKEN' && onRequestNew ? (
         <Button variant="secondary" label={t('auth.requestNewLink')} onPress={() => onRequestNew(email)} testID="reset.requestNew" />

@@ -7,8 +7,8 @@
 // viewer (#28) with the tab's files as "Next attachment"; a link opens the link sheet (view recorded on tap).
 // The `lessonId` route param (Agenda) and a missed-lesson tap jump to a lesson card and highlight it.
 // Parents get the same screen for a child in C24 (`studentId` prop).
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
 import type { MaterialItem, MaterialLessonGroup, MaterialsResponse, MaterialsView } from '../../../api/types/materials';
@@ -16,6 +16,7 @@ import { useAuth } from '../../../auth/AuthProvider';
 import { LessonGroupCard, SubjectGroupCard } from '../../../components/domain/LessonGroupCard';
 import { MissedClassCard } from '../../../components/domain/MissedClassCard';
 import { EmptyState } from '../../../components/feedback/EmptyState';
+import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
 import { Screen, type ScreenQuery, type ScrollViewHandle } from '../../../components/layout/Screen';
@@ -23,6 +24,7 @@ import { Card } from '../../../components/primitives/Card';
 import { FilterChips } from '../../../components/primitives/FilterChips';
 import { SegmentedControl } from '../../../components/primitives/SegmentedControl';
 import { Text } from '../../../components/primitives/Text';
+import { useLastShown } from '../../../hooks/useLastShown';
 import { useNow } from '../../../hooks/useNow';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -37,6 +39,7 @@ type MaterialsParams = { materials: { lessonId?: string } | undefined };
 const TABS: MaterialsView[] = ['lessons', 'revision', 'textbooks'];
 const ALL = 'all';
 const HIGHLIGHT_MS = 1600;
+type ViewHandle = React.ComponentRef<typeof View>;
 
 function isEmptyResponse(view: MaterialsView, d: MaterialsResponse): boolean {
   switch (view) {
@@ -86,55 +89,69 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
 
   const feed = useMaterials(studentId, tab, subject === ALL ? undefined : subject);
   const merged = useMemo(() => mergePages(feed.data), [feed.data]);
+  const lastShown = useLastShown(feed.isPlaceholderData ? undefined : merged, studentId ?? undefined);
+  const shown = merged ?? lastShown;
+  /** The page on screen is the chosen tab's own. */
+  const fresh = !!merged && !feed.isPlaceholderData;
   const query: ScreenQuery<MaterialsResponse> = {
-    data: merged,
+    data: shown,
     error: feed.error,
-    isError: feed.isError,
+    // Once a page has been shown, a tab that fails says so under the tabs, so the student can go back (ADR-024).
+    // A failed older page says so at the end of the list.
+    isError: feed.isError && !feed.isFetchNextPageError && (!!merged || !shown),
     isFetching: feed.isFetching,
     dataUpdatedAt: feed.dataUpdatedAt,
     refetch: () => feed.refetch(),
   };
 
   // A subject the new tab doesn't have goes back to "All" (prototype setMatTab).
-  const available = merged?.availableSubjects;
+  const available = shown?.availableSubjects;
   useEffect(() => {
     if (subject !== ALL && available && !available.some(s => s.subjectId === subject)) {
       setSubject(ALL);
     }
   }, [available, subject]);
 
-  // Jump to a lesson card: from the Agenda (route param) or a missed-lesson tap.
+  // Jump to a lesson card: from the Agenda (route param) or a missed-lesson tap. The card is measured when it is
+  // needed: its place depends on everything above it (tabs, chips, missed cards, text size).
   const scrollRef = useRef<ScrollViewHandle>(null);
-  const listY = useRef(0);
-  const groupY = useRef<Record<string, number>>({});
-  const dayY = useRef<Record<string, number>>({});
-  const jumpTo = (lessonId: string) => {
-    const y = groupY.current[lessonId];
-    if (y !== undefined) {
-      scrollRef.current?.scrollTo({ y: Math.max(0, listY.current + y - theme.space[4]), animated: true });
+  const bodyRef = useRef<ViewHandle>(null);
+  const lessonRefs = useRef<Record<string, ViewHandle | null>>({});
+  const jumpTo = useCallback((lessonId: string) => {
+    const body = bodyRef.current;
+    if (body) {
+      // The body starts one screen padding down, which stays as the gap above the card.
+      lessonRefs.current[lessonId]?.measureLayout(body, (_x, y) => scrollRef.current?.scrollTo({ y, animated: true }));
     }
     setHighlight(lessonId);
-  };
+  }, []);
   const asked = route.params?.lessonId;
   useEffect(() => {
     if (asked) {
       setTab('lessons');
       setSubject(ALL);
-      setHighlight(asked);
     }
   }, [asked]);
+  // The jump waits for the lessons, however long they take, and also works when they were already on screen.
+  useEffect(() => {
+    if (!asked || !fresh || tab !== 'lessons' || subject !== ALL) {
+      return;
+    }
+    const found = !!merged?.groups?.some(g => g.lessonId === asked);
+    if (found) {
+      jumpTo(asked);
+    }
+    if (found || !feed.isFetching) {
+      navigation.setParams({ lessonId: undefined });
+    }
+  }, [asked, fresh, tab, subject, merged, feed.isFetching, jumpTo, navigation]);
   useEffect(() => {
     if (!highlight) {
       return undefined;
     }
-    const timer = setTimeout(() => {
-      setHighlight(null);
-      if (asked) {
-        navigation.setParams({ lessonId: undefined });
-      }
-    }, HIGHLIGHT_MS);
+    const timer = setTimeout(() => setHighlight(null), HIGHLIGHT_MS);
     return () => clearTimeout(timer);
-  }, [highlight, asked, navigation]);
+  }, [highlight]);
 
   const viewerList = useMemo(() => {
     const caption = (m: MaterialItem): string | undefined => {
@@ -168,7 +185,7 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
     date === today ? t('materials.todayHeader', { date: formatDay(date, language, 'medium') }) : formatDay(date, language, 'medium');
 
   // Tab or subject switch: keep the old page hidden; a skeleton only after 300 ms (CONVENTIONS).
-  const showTabSkeleton = useDelayedFlag(feed.isPlaceholderData);
+  const showTabSkeleton = useDelayedFlag(!!shown && !fresh && !feed.isError);
 
   const lessons = (d: MaterialsResponse) => {
     const groups = d.groups ?? [];
@@ -183,36 +200,24 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
               const target = groups.filter(g => g.date === missed.date && g.absent)[i];
               if (target) {
                 jumpTo(target.lessonId);
+                // The list jumps but the focus stays: say where it went.
+                AccessibilityInfo.announceForAccessibility([target.subject, dayHeader(target.date)].join(', '));
               }
             }}
           />
         ))}
-        <View
-          style={{ gap: theme.space[4] }}
-          onLayout={e => {
-            listY.current = e.nativeEvent.layout.y;
-          }}
-        >
+        <View style={{ gap: theme.space[4] }}>
           {byDay(groups).map(day => (
-            <View
-              key={day.date}
-              style={{ gap: theme.space[3] }}
-              onLayout={e => {
-                dayY.current[day.date] = e.nativeEvent.layout.y;
-              }}
-            >
+            <View key={day.date} style={{ gap: theme.space[3] }}>
               <Text variant="caption" weight={700} color="textMuted" accessibilityRole="header" testID={`materials.day.${day.date}`}>
                 {dayHeader(day.date)}
               </Text>
               {day.groups.map(g => (
                 <View
                   key={g.lessonId}
-                  onLayout={e => {
-                    // Relative to the list: the day block's y is added by its own onLayout below.
-                    groupY.current[g.lessonId] = (dayY.current[day.date] ?? 0) + e.nativeEvent.layout.y;
-                    if (highlight === g.lessonId && asked === g.lessonId) {
-                      jumpTo(g.lessonId);
-                    }
+                  collapsable={false}
+                  ref={node => {
+                    lessonRefs.current[g.lessonId] = node;
                   }}
                 >
                   <LessonGroupCard lesson={g} renderItem={row} highlighted={highlight === g.lessonId} testID={`materials.lesson.${g.lessonId}`} />
@@ -225,6 +230,15 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
           <Text variant="caption" color="textMuted" align="center" testID="materials.loadingMore">
             {t('materials.loadingMore')}
           </Text>
+        ) : feed.isFetchNextPageError ? (
+          <ErrorState
+            compact
+            error={feed.error}
+            onRetry={() => {
+              feed.fetchNextPage().catch(() => undefined);
+            }}
+            testID="materials.moreError"
+          />
         ) : null}
       </View>
     );
@@ -239,13 +253,13 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
         skeleton={{ variant: 'card', count: 3 }}
         scrollRef={scrollRef}
         onEndReached={() => {
-          if (tab === 'lessons' && feed.hasNextPage && !feed.isFetchingNextPage) {
+          if (tab === 'lessons' && feed.hasNextPage && !feed.isFetchingNextPage && !feed.isFetchNextPageError) {
             feed.fetchNextPage().catch(() => undefined);
           }
         }}
       >
         {(d: MaterialsResponse) => (
-          <View style={{ gap: theme.space[4] }}>
+          <View ref={bodyRef} collapsable={false} style={{ gap: theme.space[4] }}>
             <SegmentedControl
               segments={TABS.map(key => ({ key, label: t(`materials.tabs.${key}`) }))}
               value={tab}
@@ -255,11 +269,22 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
             <View style={{ marginHorizontal: -theme.space.screenPadding }}>
               <FilterChips options={chips} value={subject} onChange={setSubject} accessibilityLabel={t('materials.subjectsLabel')} testID="materials.chips" />
             </View>
-            {feed.isPlaceholderData && showTabSkeleton ? <Skeleton variant="card" count={2} testID="materials.tabSkeleton" /> : null}
-            {!feed.isPlaceholderData && tab === 'lessons' ? lessons(d) : null}
-            {!feed.isPlaceholderData && tab === 'revision' && (d.subjects ?? []).length > 0 ? (
+            {!merged && feed.isError ? (
+              <ErrorState
+                compact
+                error={feed.error}
+                onRetry={() => {
+                  feed.refetch();
+                }}
+                retrying={feed.isFetching}
+                testID="materials.tabError"
+              />
+            ) : null}
+            {showTabSkeleton ? <Skeleton variant="card" count={2} testID="materials.tabSkeleton" /> : null}
+            {fresh && tab === 'lessons' ? lessons(d) : null}
+            {fresh && tab === 'revision' && (d.subjects ?? []).length > 0 ? (
               <View style={{ gap: theme.space[4] }}>
-                <Card tone="accent" testID="materials.revisionIntro">
+                <Card tone="accentSoft" testID="materials.revisionIntro">
                   <Text variant="body" weight={800}>
                     {t('materials.revisionTitle')}
                   </Text>
@@ -272,7 +297,7 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
                 ))}
               </View>
             ) : null}
-            {!feed.isPlaceholderData && tab === 'textbooks' && (d.items ?? []).length > 0 ? (
+            {fresh && tab === 'textbooks' && (d.items ?? []).length > 0 ? (
               <View style={{ gap: theme.space[3] }}>
                 <Text variant="bodySmall" color="textMuted">
                   {t('materials.textbooksIntro')}
@@ -286,7 +311,7 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
                 </Card>
               </View>
             ) : null}
-            {!feed.isPlaceholderData && isEmptyResponse(tab, d) ? (
+            {fresh && isEmptyResponse(tab, d) ? (
               <EmptyState icon="book-open" title={t('materials.emptyTitle')} message={t('materials.emptyBody')} testID="materials.empty" />
             ) : null}
           </View>

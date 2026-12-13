@@ -149,6 +149,7 @@
   },
   "drawer": {
     "open": "Open menu",
+    "close": "Close menu",
     "logout": "Log out",
     "logoutTitle": "Log out?",
     "logoutBody": "You'll need your email and password to sign in again.",
@@ -209,7 +210,8 @@
       "positiveNote": "Positive note from {{by}}",
       "nextExam": "Next exam",
       "examTimetable": "Exam timetable",
-      "daysToGo": "days to go",
+      "daysToGo_one": "day to go",
+      "daysToGo_other": "days to go",
       "open": "Open {{title}}"
     },
     "noTerm": {
@@ -342,8 +344,8 @@
     "title": "Exam timetable",
     "subtitle": "{{session}} · {{range}}",
     "nextExam": "Next exam",
-    "dayAway": "day away",
-    "daysAway": "days away",
+    "daysAway_one": "day away",
+    "daysAway_other": "days away",
     "todayAway": "today",
     "addAll": "Add all exams to calendar",
     "tabs": {

@@ -27,10 +27,16 @@ export function createQueryClient(): QueryClient {
         retry: shouldRetry,
         staleTime: 30_000,
         refetchOnWindowFocus: false,
+        // Offline, TanStack would pause a first load: a skeleton with no message and no Try again (C22). Run it:
+        // it fails as `offline` (ErrorState, or the cached data stays), and the reconnect refetches.
+        networkMode: 'always',
+        refetchOnReconnect: true,
       },
       mutations: {
         // Mutations are retried by the user (with the same Idempotency-Key), never automatically.
         retry: 0,
+        // Offline: fail at once with a message. Paused, the button would spin and the request go out later (C22).
+        networkMode: 'always',
       },
     },
   });

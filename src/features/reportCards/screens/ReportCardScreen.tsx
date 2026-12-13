@@ -24,6 +24,7 @@ import { Card } from '../../../components/primitives/Card';
 import { StatusBadge, toneColors } from '../../../components/primitives/StatusBadge';
 import { SubjectAvatar } from '../../../components/primitives/SubjectAvatar';
 import { Text } from '../../../components/primitives/Text';
+import { useLargeText, useTextWidth } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { alignForScript } from '../../../i18n/scriptAlign';
@@ -62,6 +63,8 @@ function Body({ rc }: { rc: ReportCard }) {
   const { language } = useLanguage();
   const toast = useToast();
   const pdf = useReportCardPdf();
+  const large = useLargeText();
+  const numWidth = useTextWidth(theme.layout.numColumn);
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
   const avg = (n: number) => formatAverage(n, language);
   const hairline = { borderTopWidth: theme.layout.hairline, borderTopColor: theme.colors.border };
@@ -84,6 +87,8 @@ function Body({ rc }: { rc: ReportCard }) {
       });
   };
 
+  const year = <StatusBadge label={ltr(rc.year)} tone="info" size="S" testID="reportCard.year" />;
+
   return (
     <View style={{ gap: theme.space[4] }}>
       {/* School header */}
@@ -104,16 +109,17 @@ function Body({ rc }: { rc: ReportCard }) {
             <Text variant="bodySmall" color="textMuted">
               {rc.school.nameAr}
             </Text>
+            {large ? <View style={[styles.row, { marginTop: theme.space[1] }]}>{year}</View> : null}
           </View>
-          <StatusBadge label={ltr(rc.year)} tone="info" size="S" testID="reportCard.year" />
+          {large ? null : year}
         </View>
-        <View style={[styles.row, hairline, { marginTop: theme.space[3], paddingTop: theme.space[3], gap: theme.space[3] }]}>
+        <View style={[large ? styles.stacked : styles.row, hairline, { marginTop: theme.space[3], paddingTop: theme.space[3], gap: theme.space[3] }]}>
           {[
             { k: 'student', label: t('reportCards.detail.student'), value: rc.student.fullName },
             { k: 'id', label: t('reportCards.detail.id'), value: ltr(rc.student.studentNo) },
             { k: 'classTerm', label: t('reportCards.detail.classTerm'), value: `${ltr(rc.class)} · ${rc.term}` },
           ].map(f => (
-            <View key={f.k} style={styles.flex} accessible accessibilityLabel={`${f.label}: ${f.value}`}>
+            <View key={f.k} style={large ? null : styles.flex} accessible accessibilityLabel={`${f.label}: ${f.value}`}>
               <Text variant="caption" color="textMuted">
                 {f.label}
               </Text>
@@ -127,6 +133,8 @@ function Body({ rc }: { rc: ReportCard }) {
 
       {/* Subjects */}
       <Card style={[styles.flush, { paddingVertical: theme.space[1] }]} testID="reportCard.subjects">
+        {/* Large text: each subject names its two marks on a second line, so the column heads go. */}
+        {large ? null : (
         <View
           style={[styles.row, { paddingHorizontal: theme.space[4], paddingVertical: theme.space[2], gap: theme.space[3] }]}
           importantForAccessibility="no-hide-descendants"
@@ -135,17 +143,18 @@ function Body({ rc }: { rc: ReportCard }) {
           <Text variant="overline" color="textMuted" style={styles.flex}>
             {t('reportCards.detail.subject')}
           </Text>
-          <View style={[styles.num, { minWidth: theme.layout.numColumn }]}>
+          <View style={[styles.num, { minWidth: numWidth }]}>
             <Text variant="overline" color="textMuted">
               {t('reportCards.detail.mark')}
             </Text>
           </View>
-          <View style={[styles.num, { minWidth: theme.layout.numColumn }]}>
+          <View style={[styles.num, { minWidth: numWidth }]}>
             <Text variant="overline" color="textMuted">
               {t('reportCards.detail.classAverage')}
             </Text>
           </View>
         </View>
+        )}
         {rc.subjects.map((s, i) => {
           const rtlComment = hasArabic(s.comment);
           return (
@@ -165,23 +174,37 @@ function Body({ rc }: { rc: ReportCard }) {
               <View style={[styles.row, { gap: theme.space[3] }]}>
                 <SubjectAvatar code={s.code ?? s.name.slice(0, 2)} size={32} />
                 <View style={styles.flex}>
-                  <Text variant="body" weight={700} numberOfLines={2}>
+                  <Text variant="body" weight={700}>
                     {s.name}
                   </Text>
-                  <Text variant="caption" color="textMuted" numberOfLines={1}>
+                  <Text variant="caption" color="textMuted">
                     {s.teacher}
                   </Text>
+                  {large ? (
+                    <View style={[styles.row, styles.wrap, { columnGap: theme.space[3], marginTop: theme.space[1] }]}>
+                      <Text variant="body" weight={800} tabular color={toneColors[toneFor20(s.mark)].fg}>
+                        {`${t('reportCards.detail.mark')} ${avg(s.mark)}`}
+                      </Text>
+                      <Text variant="bodySmall" color="textMuted" tabular>
+                        {`${t('reportCards.detail.classAverage')} ${avg(s.classAverage)}`}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
-                <View style={[styles.num, { minWidth: theme.layout.numColumn }]}>
+                {large ? null : (
+                <>
+                <View style={[styles.num, { minWidth: numWidth }]}>
                   <Text variant="body" weight={800} tabular color={toneColors[toneFor20(s.mark)].fg}>
                     {avg(s.mark)}
                   </Text>
                 </View>
-                <View style={[styles.num, { minWidth: theme.layout.numColumn }]}>
+                <View style={[styles.num, { minWidth: numWidth }]}>
                   <Text variant="bodySmall" color="textMuted" tabular>
                     {avg(s.classAverage)}
                   </Text>
                 </View>
+                </>
+                )}
               </View>
               {s.comment ? (
                 <Text
@@ -226,8 +249,8 @@ function Body({ rc }: { rc: ReportCard }) {
         <Text variant="bodySmall" color="textMuted" style={{ marginTop: theme.space[2] }}>
           {`— ${rc.homeroom.name}`}
         </Text>
-        <View style={[styles.row, hairline, { marginTop: theme.space[3], paddingTop: theme.space[3], gap: theme.space[3] }]}>
-          <View style={styles.flex}>
+        <View style={[large ? styles.stacked : styles.row, hairline, { marginTop: theme.space[3], paddingTop: theme.space[3], gap: theme.space[3] }]}>
+          <View style={large ? null : styles.flex} accessible>
             <Text variant="bodySmall" weight={700}>
               {rc.homeroom.name}
             </Text>
@@ -235,7 +258,7 @@ function Body({ rc }: { rc: ReportCard }) {
               {t('reportCards.detail.homeroomRole')}
             </Text>
           </View>
-          <View style={styles.flex} testID="reportCard.coordinator">
+          <View style={large ? null : styles.flex} accessible testID="reportCard.coordinator">
             <Text variant="bodySmall" weight={700}>
               {rc.coordinatorApproved ? rc.coordinator : t('reportCards.detail.pending')}
             </Text>
@@ -268,6 +291,8 @@ const styles = StyleSheet.create({
   rtl: { writingDirection: 'rtl' },
   ltr: { writingDirection: 'ltr' },
   row: { flexDirection: 'row', alignItems: 'center' },
+  stacked: { alignItems: 'stretch' },
+  wrap: { flexWrap: 'wrap' },
   centre: { alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   num: { alignItems: 'flex-end' },

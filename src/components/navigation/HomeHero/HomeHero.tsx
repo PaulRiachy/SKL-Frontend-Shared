@@ -9,6 +9,7 @@ import { StatusBar, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { DrawerActions, NavigationContext } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HUGE_TEXT_SCALE, useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
 import { KpiTile, type KpiTileProps } from '../../data-display/KpiTile';
 import { IconButton } from '../../primitives/IconButton';
@@ -29,6 +30,8 @@ export interface HomeHeroProps {
   onLanguage: () => void;
   /** Current language code shown in the pill ("EN"). */
   languageLabel: string;
+  /** The language's name for screen readers. Default: the pill's code. */
+  languageName?: string;
   onBell: () => void;
   /** Unread notifications, from GET /badges. */
   badge?: number;
@@ -43,10 +46,10 @@ export interface HomeHeroProps {
 
 const KPI_COLUMNS = 2;
 
-function pairs<T>(items: T[]): T[][] {
+function inRows<T>(items: T[], columns: number): T[][] {
   const rows: T[][] = [];
-  for (let i = 0; i < items.length; i += KPI_COLUMNS) {
-    rows.push(items.slice(i, i + KPI_COLUMNS));
+  for (let i = 0; i < items.length; i += columns) {
+    rows.push(items.slice(i, i + columns));
   }
   return rows;
 }
@@ -60,6 +63,7 @@ export function HomeHero({
   onMenu,
   onLanguage,
   languageLabel,
+  languageName,
   onBell,
   badge,
   insetTop = true,
@@ -70,6 +74,9 @@ export function HomeHero({
   const theme = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const large = useLargeText();
+  // "15.6/20" doesn't fit half the width at 200%: a grade must never break across lines.
+  const kpiColumns = useLargeText(HUGE_TEXT_SCALE) ? 1 : KPI_COLUMNS;
   // Read the context directly: stories and tests render the hero without a navigator.
   const navigation = useContext(NavigationContext);
   const handleMenu = onMenu ?? (() => navigation?.dispatch(DrawerActions.openDrawer()));
@@ -78,6 +85,23 @@ export function HomeHero({
     loading && kpis.length === 0
       ? Array.from({ length: loadingKpiCount }, (_, i) => ({ label: '', loading: true, testID: `${testID}.kpi.${i}` }))
       : kpis.map((k, i) => ({ testID: `${testID}.kpi.${i}`, ...k, loading: loading || k.loading, tone: 'onAccent' as const }));
+
+  // Large text: the greeting gets the full width, under the three buttons.
+  const welcome = (
+    <View style={large ? null : styles.grow}>
+      <Text variant="bodySmall" color="onAccentFill">
+        {date}
+      </Text>
+      <Text testID={`${testID}.greeting`} variant="title1" color="onAccentFill" accessibilityRole="header">
+        {greeting}
+      </Text>
+      {subtitle ? (
+        <Text variant="caption" color="onAccentFill">
+          {subtitle}
+        </Text>
+      ) : null}
+    </View>
+  );
 
   return (
     <View style={{ paddingTop: insetTop ? insets.top : theme.space[0] }}>
@@ -110,25 +134,13 @@ export function HomeHero({
             testID={`${testID}.menu`}
           />
         </View>
-        <View style={styles.grow}>
-          <Text variant="bodySmall" color="onAccentFill" numberOfLines={2}>
-            {date}
-          </Text>
-          <Text testID={`${testID}.greeting`} variant="title1" color="onAccentFill" accessibilityRole="header" numberOfLines={2}>
-            {greeting}
-          </Text>
-          {subtitle ? (
-            <Text variant="caption" color="onAccentFill" numberOfLines={1}>
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
+        {large ? <View style={styles.grow} /> : welcome}
         <View style={[styles.row, styles.top, { gap: theme.space[2] }]}>
           <IconButton
             variant="translucent"
             icon="globe"
             label={languageLabel}
-            accessibilityLabel={t('home.hero.language', { language: languageLabel })}
+            accessibilityLabel={t('home.hero.language', { language: languageName ?? languageLabel })}
             onPress={onLanguage}
             testID={`${testID}.language`}
           />
@@ -142,15 +154,16 @@ export function HomeHero({
           />
         </View>
       </View>
+      {large ? welcome : null}
       <IdentityCard testID={`${testID}.identity`} {...identity} />
       {tiles.length > 0 ? (
         <View style={{ gap: theme.space[3] }}>
-          {pairs(tiles).map((row, r) => (
+          {inRows(tiles, kpiColumns).map((row, r) => (
             <View key={r} style={[styles.row, { gap: theme.space[3] }]}>
               {row.map((kpi, i) => (
                 <KpiTile key={kpi.testID ?? i} {...kpi} />
               ))}
-              {row.length < KPI_COLUMNS ? <View style={styles.grow} /> : null}
+              {row.length < kpiColumns ? <View style={styles.grow} /> : null}
             </View>
           ))}
         </View>

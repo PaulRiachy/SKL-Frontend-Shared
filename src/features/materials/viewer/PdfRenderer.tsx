@@ -17,6 +17,7 @@ import { ZoomToolbar } from "./ZoomToolbar";
 export const PDF_MIN_ZOOM = 0.6;
 export const PDF_MAX_ZOOM = 2.5;
 export const PDF_ZOOM_STEP = 0.25;
+const SCALE_NUDGE = 0.001;
 
 export interface PdfRendererProps {
   uri: string;
@@ -44,6 +45,14 @@ export function PdfRenderer({
   const theme = useTheme();
   const { t } = useTranslation();
   const [zoom, setZoom] = useState(1);
+  // What the page shows: a pinch changes it without the `scale` prop (which redraws the document).
+  const [shown, setShown] = useState(1);
+  const zoomTo = (next: number) => {
+    const z = clamp(next, PDF_MIN_ZOOM, PDF_MAX_ZOOM);
+    setShown(z);
+    // Fit after a pinch asks for the same `scale` again: a hair's difference makes the native view apply it.
+    setZoom((old) => (old === z ? z + SCALE_NUDGE : z));
+  };
   const [page, setPage] = useState(1);
   const [count, setCount] = useState(pages ?? 0);
   const [target, setTarget] = useState(1);
@@ -78,6 +87,7 @@ export function PdfRenderer({
         variant="bodySmall"
         weight={700}
         tabular
+        accessibilityLiveRegion="polite"
         testID={`${testID}.counter`}
       >
         {counter}
@@ -93,21 +103,18 @@ export function PdfRenderer({
     </View>
   ) : (
     <ZoomToolbar
-      zoom={zoom}
-      onZoomIn={() =>
-        setZoom((z) => clamp(z + PDF_ZOOM_STEP, PDF_MIN_ZOOM, PDF_MAX_ZOOM))
-      }
-      onZoomOut={() =>
-        setZoom((z) => clamp(z - PDF_ZOOM_STEP, PDF_MIN_ZOOM, PDF_MAX_ZOOM))
-      }
-      onFit={() => setZoom(1)}
-      canZoomIn={zoom < PDF_MAX_ZOOM}
-      canZoomOut={zoom > PDF_MIN_ZOOM}
+      zoom={shown}
+      onZoomIn={() => zoomTo(shown + PDF_ZOOM_STEP)}
+      onZoomOut={() => zoomTo(shown - PDF_ZOOM_STEP)}
+      onFit={() => zoomTo(1)}
+      canZoomIn={shown < PDF_MAX_ZOOM}
+      canZoomOut={shown > PDF_MIN_ZOOM}
       end={
         <Text
           variant="caption"
           weight={700}
           tabular
+          accessibilityLiveRegion="polite"
           testID={`${testID}.counter`}
         >
           {counter}
@@ -152,6 +159,9 @@ export function PdfRenderer({
             setCount(n);
             onPage(p, n);
           }}
+          onScaleChanged={(s) =>
+            setShown(clamp(s, PDF_MIN_ZOOM, PDF_MAX_ZOOM))
+          }
           onError={onError}
         />
       </View>

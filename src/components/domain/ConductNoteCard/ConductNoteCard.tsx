@@ -7,6 +7,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { ConductNote, ConductNoteType } from '../../../api/types/conduct';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
@@ -36,6 +37,7 @@ export function ConductNoteCard({ note, onAcknowledge, onReply, testID }: Conduc
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const large = useLargeText();
   const style = TYPE_STYLE[note.type];
   const colors = toneColors[style.tone];
   const id = testID ?? `conductNote.${note.id}`;
@@ -80,8 +82,8 @@ export function ConductNoteCard({ note, onAcknowledge, onReply, testID }: Conduc
           <Icon name={style.icon} color={colors.fg} />
         </View>
         <View style={[styles.fill, { gap: theme.space[1] }]}>
-          <View style={[styles.head, { gap: theme.space[2] }]}>
-            <Text variant="body" weight={800} style={styles.fill}>
+          <View style={[large ? styles.stacked : styles.head, { gap: large ? theme.space[1] : theme.space[2] }]}>
+            <Text variant="body" weight={800} style={large ? null : styles.fill}>
               {note.category}
             </Text>
             <StatusBadge label={typeLabel} tone={style.tone} size="S" testID={`${id}.type`} />
@@ -132,6 +134,7 @@ const styles = StyleSheet.create({
   card: { alignSelf: 'stretch' },
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   head: { flexDirection: 'row', alignItems: 'center' },
+  stacked: { alignItems: 'flex-start' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   fill: { flex: 1, minWidth: 0 },
   center: { alignItems: 'center', justifyContent: 'center' },

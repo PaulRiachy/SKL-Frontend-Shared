@@ -5,6 +5,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { subjectColor, useTheme } from '../../../theme';
 import { formatAverage, mentionKey, type Mention } from '../../../utils/format';
@@ -38,6 +39,7 @@ export function ProgressRow({ code, color, title, meta, value, mention, onPress,
   const { t } = useTranslation();
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
+  const large = useLargeText();
   const fill = subjectColor(code, color);
   const shown = value === null ? '—' : formatAverage(value, language);
   const mentionLabel = mention ? t(mentionKey(mention)) : undefined;
@@ -50,6 +52,19 @@ export function ProgressRow({ code, color, title, meta, value, mention, onPress,
   ]
     .filter(Boolean)
     .join(', ');
+
+  const end = (
+    <View style={[large ? styles.under : styles.end, { minWidth: theme.layout.numColumn, columnGap: theme.space[2] }]}>
+      <Text variant="title2" weight={800} testID={`${testID}.value`}>
+        {shown}
+      </Text>
+      {mentionLabel ? (
+        <Text variant="caption" weight={700} color={tone ? toneColors[tone].fg : 'textMuted'}>
+          {mentionLabel}
+        </Text>
+      ) : null}
+    </View>
+  );
 
   return (
     <Pressable
@@ -65,10 +80,10 @@ export function ProgressRow({ code, color, title, meta, value, mention, onPress,
         onPress ? pressFeedback(pressed) : null,
       ]}
     >
-      <SubjectAvatar code={code} color={color} size={32} accessibilityLabel={title} />
+      <SubjectAvatar code={code} color={color} size={32} />
       <View style={[styles.main, { gap: theme.space[2] }]}>
-        <View style={[styles.line, { gap: theme.space[2] }]}>
-          <Text variant="body" weight={700} numberOfLines={1} style={styles.title}>
+        <View style={large ? null : [styles.line, { gap: theme.space[2] }]}>
+          <Text variant="body" weight={700} numberOfLines={large ? undefined : 1} style={styles.title}>
             {title}
           </Text>
           {meta ? (
@@ -78,17 +93,9 @@ export function ProgressRow({ code, color, title, meta, value, mention, onPress,
           ) : null}
         </View>
         <ProgressBar value={value === null ? 0 : value / MAX} rawColor={fill} />
+        {large ? end : null}
       </View>
-      <View style={[styles.end, { minWidth: theme.layout.numColumn }]}>
-        <Text variant="title2" weight={800} testID={`${testID}.value`}>
-          {shown}
-        </Text>
-        {mentionLabel ? (
-          <Text variant="caption" weight={700} numberOfLines={1} color={tone ? toneColors[tone].fg : 'textMuted'}>
-            {mentionLabel}
-          </Text>
-        ) : null}
-      </View>
+      {large ? null : end}
     </Pressable>
   );
 }
@@ -99,4 +106,5 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'baseline' },
   title: { flexShrink: 1 },
   end: { alignItems: 'flex-end' },
+  under: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
 });

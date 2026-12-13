@@ -184,11 +184,14 @@ export function AttachmentDropzone({
           </View>
         ) : null}
       </View>
-      {error ? (
-        <Text variant="caption" color="dangerOn" accessibilityLiveRegion="polite" accessibilityRole="alert" testID={`${testID}.error`}>
-          {error}
-        </Text>
-      ) : null}
+      {/* Always mounted: a live region that appears together with its text is not read out. */}
+      <View accessibilityLiveRegion="polite">
+        {error ? (
+          <Text variant="caption" color="dangerOn" accessibilityRole="alert" testID={`${testID}.error`}>
+            {error}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }

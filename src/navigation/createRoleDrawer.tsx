@@ -4,16 +4,19 @@
 // - Each drawer route is its own native stack (the root screen draws a menu ScreenHeader). A key can add
 //   detail screens: `{ root, details: { 'reportCards.detail': ReportCardScreen } }` (C17); a detail draws a back
 //   ScreenHeader and is reached with `navigation.navigate('reportCards.detail', params)` from its root.
+//   To open another key with params (a homework, a lesson), use `openDrawerKey`.
 // - No drawerPosition: React Navigation follows the layout direction, so the drawer opens from the
 //   right in Arabic. Android back: closes the drawer, then goes to Home (`firstRoute`), then exits.
 import React, { useMemo } from 'react';
 import { PixelRatio, useWindowDimensions } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createDrawerNavigator, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { createNativeStackNavigator, type NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { ChatRealtime } from '../features/messaging/realtime';
 import { useTheme } from '../theme';
 import { DrawerKeysContext } from './drawerKeys';
+import { rootRouteFor } from './openDrawerKey';
 import { RoleDrawerContent } from './RoleDrawerContent';
 
 /** A key's stack: its root screen plus detail screens (route name → screen). */
@@ -55,7 +58,7 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
       const options = useRootScreenOptions();
       return (
         <Stack.Navigator>
-          <Stack.Screen name={`${key}.root`} component={Root} options={options} />
+          <Stack.Screen name={rootRouteFor(key)} component={Root} options={options} />
           {details.map(([name, Detail]) => (
             <Stack.Screen key={name} name={name} component={Detail} options={options} />
           ))}
@@ -71,6 +74,7 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
 
   function RoleDrawer() {
     const theme = useTheme();
+    const { t } = useTranslation();
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const panel = theme.layout.drawer;
@@ -84,6 +88,7 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
         screenOptions={{
           headerShown: false,
           drawerType: 'front',
+          overlayAccessibilityLabel: t('drawer.close'),
           // Prototype `.drawer`: 82 % of the screen, at most 300. Rounded to a whole physical pixel: on a
           // fractional density (e.g. 2.625) 300 dp ends on a half pixel and the closed drawer's edge
           // anti-aliases one pixel column into view (seen on the phone in C12).

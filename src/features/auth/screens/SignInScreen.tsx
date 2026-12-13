@@ -4,7 +4,7 @@
 // - Server errors: loginErrorKey (ADR-012/013), wrong role, the traceId for 5xx, "session ended".
 // - The emailed reset link lands here with `?email=&token=` and opens the sheet on the reset form.
 // "Remember me" is not built: the session is always kept in Keychain (ADR-013, ADR-017).
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -20,9 +20,10 @@ import { useToast } from '../../../components/overlays/Toast';
 import { Button } from '../../../components/primitives/Button';
 import { IconButton } from '../../../components/primitives/IconButton';
 import { Text } from '../../../components/primitives/Text';
-import { TextField } from '../../../components/primitives/TextField';
+import { TextField, type TextFieldHandle } from '../../../components/primitives/TextField';
 import { useRole } from '../../../hooks/useRole';
 import { useLanguage } from '../../../i18n/I18nProvider';
+import { isoLTR } from '../../../i18n/isoLTR';
 import { useTheme } from '../../../theme';
 import { haptics } from '../../../utils/haptics';
 import { ForgotPasswordSheet, type ForgotPasswordMode } from './ForgotPasswordSheet';
@@ -44,6 +45,7 @@ export function SignInScreen() {
   const route = useRoute<RouteProp<AuthStackParamList, 'signIn'>>();
   const navigation = useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
   const [email, setEmail] = useState('');
+  const passwordRef = useRef<TextFieldHandle>(null);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<SignInFieldErrors>({});
@@ -147,8 +149,8 @@ export function SignInScreen() {
             </Text>
           </View>
 
-          {expired ? <Callout tone="warning" title={t('auth.sessionExpired')} testID="signIn.expired" /> : null}
-          {passwordChanged ? <Callout tone="success" title={t('auth.resetDone')} testID="signIn.passwordChanged" /> : null}
+          {expired ? <Callout tone="warning" title={t('auth.sessionExpired')} announce testID="signIn.expired" /> : null}
+          {passwordChanged ? <Callout tone="success" title={t('auth.resetDone')} announce testID="signIn.passwordChanged" /> : null}
 
           <TextField
             label={t('auth.email')}
@@ -159,10 +161,13 @@ export function SignInScreen() {
             error={fieldErrors.email ? t(fieldErrors.email) : undefined}
             textContentType="username"
             returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => passwordRef.current?.focus()}
             disabled={busy}
             testID="signIn.email"
           />
           <TextField
+            ref={passwordRef}
             label={t('auth.password')}
             type="password"
             value={password}
@@ -194,8 +199,8 @@ export function SignInScreen() {
           </View>
 
           {error ? (
-            <View accessibilityLiveRegion="polite" style={{ gap: theme.space[1] }}>
-              <Callout tone="danger" title={error} text={traceId ? t('common.reference', { traceId }) : undefined} testID="signIn.error" />
+            <View>
+              <Callout announce tone="danger" title={error} text={traceId ? t('common.reference', { traceId: language === 'ar' ? isoLTR(traceId) : traceId }) : undefined} testID="signIn.error" />
             </View>
           ) : null}
 

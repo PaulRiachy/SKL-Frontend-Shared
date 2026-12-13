@@ -2,6 +2,7 @@
 // Variants: title with count · tone (Missing in red) · end-side hint or action link.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useTheme, type ColorToken } from '../../../theme';
 import { Text } from '../../primitives/Text';
 
@@ -28,11 +29,12 @@ export interface SectionHeaderProps {
 export function SectionHeader({ title, count, tone = 'default', hint, action, testID }: SectionHeaderProps) {
   const theme = useTheme();
   const titleColor: ColorToken = tone === 'danger' ? 'dangerOn' : 'text';
+  const large = useLargeText();
   const hasCount = typeof count === 'number';
   return (
-    <View testID={testID} style={[styles.row, { gap: theme.space[2], minHeight: theme.layout.minTouch }]}>
+    <View testID={testID} style={large && (action || hint) ? null : [styles.row, { gap: theme.space[2], minHeight: theme.layout.minTouch }]}>
       <View style={[styles.title, { gap: theme.space[2] }]}>
-        <Text variant="body" weight={800} color={titleColor} accessibilityRole="header" numberOfLines={1} style={styles.shrink}>
+        <Text variant="body" weight={800} color={titleColor} accessibilityRole="header" numberOfLines={2} style={styles.shrink}>
           {hasCount ? `${title} · ${count}` : title}
         </Text>
       </View>
@@ -53,7 +55,7 @@ export function SectionHeader({ title, count, tone = 'default', hint, action, te
           </Text>
         </Pressable>
       ) : hint ? (
-        <Text variant="caption" color="textMuted" numberOfLines={1}>
+        <Text variant="caption" color="textMuted" style={styles.shrink}>
           {hint}
         </Text>
       ) : null}

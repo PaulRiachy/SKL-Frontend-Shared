@@ -5,7 +5,7 @@
 // Radius 28, 280 ms spring (none with reduce motion), sheet elevation, footer above the bottom inset.
 // Android back closes the sheet first (useBackHandler, ARCHITECTURE §7). Focus moves to the title.
 // Controlled: `visible` opens it; every close path (swipe, backdrop, back, ×) calls `onClose`.
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,16 +13,20 @@ import { useTranslation } from 'react-i18next';
 import {
   BottomSheetBackdrop,
   BottomSheetFooter,
+  BottomSheetHandle,
   BottomSheetModal,
   BottomSheetScrollView,
   useBottomSheetSpringConfigs,
   type BottomSheetBackdropProps,
+  type BottomSheetBackgroundProps,
   type BottomSheetFooterProps,
+  type BottomSheetHandleProps,
 } from '@gorhom/bottom-sheet';
 import { useBackHandler } from '../../../navigation/useBackHandler';
 import { useTheme } from '../../../theme';
 import { IconButton } from '../../primitives/IconButton';
 import { Text } from '../../primitives/Text';
+import { useSheetPresence } from './sheetPresence';
 
 export type BottomSheetVariant = 'auto' | 'full';
 
@@ -40,6 +44,17 @@ export interface BottomSheetProps {
 }
 
 const FULL_SNAP = ['100%'];
+
+/**
+ * gorhom labels the sheet, its handle and its backdrop in English and makes the sheet one accessible element.
+ * TalkBack gets the content itself, and × to close (C22). null removes a default.
+ */
+const NOT_A11Y = { accessible: false, accessibilityLabel: null, accessibilityRole: null, accessibilityHint: null } as const;
+
+/** The library's own background is a TalkBack stop called "Bottom Sheet", in English (C22). */
+function PlainBackground({ style, pointerEvents }: BottomSheetBackgroundProps) {
+  return <View pointerEvents={pointerEvents} style={style} />;
+}
 
 export function BottomSheet({ visible, onClose, title, footer, variant = 'auto', testID, children }: BottomSheetProps) {
   const theme = useTheme();
@@ -70,6 +85,8 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
     }
   }, [visible]);
 
+  useSheetPresence(visible);
+
   useBackHandler(visible, () => {
     onClose();
     return true;
@@ -93,9 +110,23 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
   const scrim = theme.layout.scrimOpacity;
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={scrim} pressBehavior="close" />
+      <BottomSheetBackdrop {...props} {...NOT_A11Y} appearsOnIndex={0} disappearsOnIndex={-1} opacity={scrim} pressBehavior="close" />
     ),
     [scrim],
+  );
+
+  const handleIndicator = useMemo(
+    () => ({
+      backgroundColor: theme.colors.border,
+      width: theme.layout.sheetHandle.width,
+      height: theme.layout.sheetHandle.height,
+      borderRadius: theme.radius.pill,
+    }),
+    [theme],
+  );
+  const renderHandle = useCallback(
+    (props: BottomSheetHandleProps) => <BottomSheetHandle {...props} {...NOT_A11Y} indicatorStyle={handleIndicator} />,
+    [handleIndicator],
   );
 
   const renderFooter = useCallback(
@@ -140,12 +171,9 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
         { backgroundColor: theme.colors.surface, borderRadius: theme.radius.sheet },
         theme.isDark ? theme.elevation.sheet : null,
       ]}
-      handleIndicatorStyle={{
-        backgroundColor: theme.colors.border,
-        width: theme.layout.sheetHandle.width,
-        height: theme.layout.sheetHandle.height,
-        borderRadius: theme.radius.pill,
-      }}
+      backgroundComponent={PlainBackground}
+      {...NOT_A11Y}
+      handleComponent={renderHandle}
       style={theme.isDark ? undefined : theme.elevation.sheet}
     >
       <BottomSheetScrollView

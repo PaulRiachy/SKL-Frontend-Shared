@@ -14,7 +14,7 @@ export interface SubjectAvatarProps {
   /** Subject colour from the CMS; falls back to the known palette. */
   color?: string | null;
   size?: SubjectAvatarSize;
-  /** Subject name for screen readers. Defaults to the code. */
+  /** Only where the subject is written nowhere else. By default the chip is decorative: the row says the subject (C22). */
   accessibilityLabel?: string;
   testID?: string;
 }
@@ -28,9 +28,11 @@ export function SubjectAvatar({ code, color, size = 40, accessibilityLabel, test
   return (
     <View
       testID={testID}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={accessibilityLabel ?? code}
+      accessible={!!accessibilityLabel}
+      accessibilityRole={accessibilityLabel ? 'image' : undefined}
+      accessibilityLabel={accessibilityLabel}
+      importantForAccessibility={accessibilityLabel ? 'yes' : 'no-hide-descendants'}
+      accessibilityElementsHidden={!accessibilityLabel}
       style={[
         styles.base,
         {

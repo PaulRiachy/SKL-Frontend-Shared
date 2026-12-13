@@ -14,10 +14,12 @@ import { useAuth } from '../../../auth/AuthProvider';
 import { EventRow } from '../../../components/data-display/EventRow';
 import { MonthCalendar } from '../../../components/data-display/MonthCalendar';
 import { SectionHeader } from '../../../components/data-display/SectionHeader';
+import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
-import { Screen } from '../../../components/layout/Screen';
+import { Screen, type ScreenQuery } from '../../../components/layout/Screen';
 import { Card } from '../../../components/primitives/Card';
 import { Text } from '../../../components/primitives/Text';
+import { useLastShown } from '../../../hooks/useLastShown';
 import { useNow } from '../../../hooks/useNow';
 import { useRole } from '../../../hooks/useRole';
 import { useLanguage } from '../../../i18n/I18nProvider';
@@ -53,6 +55,18 @@ export function CalendarScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const studentId = role === 'student' ? user?.studentId : undefined;
   const calendar = useCalendarMonth(studentId, month, { asTeacher: role === 'teacher', allChildren: role === 'parent' });
+  // A week or month that fails (offline) says so under the arrows: the strip or grid stays, to go back.
+  const loaded = calendar.isPlaceholderData ? undefined : calendar.data;
+  const lastShown = useLastShown(loaded, user?.studentId ?? undefined);
+  const shown = calendar.data ?? lastShown;
+  const query: ScreenQuery<CalendarRange> = {
+    data: shown,
+    error: calendar.error,
+    isError: calendar.isError && (!!loaded || !shown),
+    isFetching: calendar.isFetching,
+    dataUpdatedAt: calendar.dataUpdatedAt,
+    refetch: () => calendar.refetch(),
+  };
 
   const changeMonth = (direction: -1 | 1) => {
     setSelected(null);
@@ -63,14 +77,14 @@ export function CalendarScreen() {
     <Screen
       testID="calendar"
       header={{ title: t('calendar.title') }}
-      query={calendar}
+      query={query}
       skeleton={{ variant: 'card', count: 2 }}
     >
       {(data: CalendarRange) => {
         // keepPreviousData keeps the last month on screen while the next one loads: its items must not
         // leak into the new month, and "no events" must not be said for a month we don't have yet. Until
-        // it arrives the list shows a skeleton; if it fails, Screen's compact error on top says so.
-        const pending = calendar.isPlaceholderData;
+        // it arrives the list shows a skeleton; if it fails, a compact error under the grid says so.
+        const pending = !loaded;
         const items = pending ? [] : data.items.filter(i => monthOf(i.date) === month);
         const list = listFor(items, month, today, selected);
         const heading =
@@ -109,7 +123,19 @@ export function CalendarScreen() {
                 }
               />
               {pending ? (
-                calendar.isError ? null : <Skeleton variant="list" count={3} testID="calendar.listSkeleton" />
+                calendar.isError ? (
+                <ErrorState
+                  compact
+                  error={calendar.error}
+                  onRetry={() => {
+                    calendar.refetch();
+                  }}
+                  retrying={calendar.isFetching}
+                  testID="calendar.monthError"
+                />
+              ) : (
+                <Skeleton variant="list" count={3} testID="calendar.listSkeleton" />
+              )
               ) : list.items.length === 0 ? (
                 <Card testID="calendar.empty">
                   <Text variant="bodySmall" color="textMuted" align="center">

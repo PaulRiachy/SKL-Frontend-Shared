@@ -13,6 +13,7 @@ import { useToast } from '../../../components/overlays/Toast';
 import { Button } from '../../../components/primitives/Button';
 import { Card } from '../../../components/primitives/Card';
 import { Text } from '../../../components/primitives/Text';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { isoLTR, isoRanges } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { openExternal } from '../../../services/openExternal';
@@ -37,6 +38,7 @@ function Body({ d }: { d: HelpContent }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const toast = useToast();
+  const large = useLargeText();
   const { school } = d;
   const faqs = [...d.faqs].sort((a, b) => a.sortOrder - b.sortOrder);
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
@@ -81,10 +83,10 @@ function Body({ d }: { d: HelpContent }) {
               accessible
               accessibilityLabel={`${r.label}, ${r.value}`}
               style={[
-                styles.row,
-                styles.between,
+                large ? null : styles.row,
+                large ? null : styles.between,
                 {
-                  gap: theme.space[3],
+                  gap: large ? theme.space[1] : theme.space[3],
                   paddingVertical: theme.space[3],
                   borderTopWidth: theme.layout.hairline,
                   borderTopColor: theme.colors.border,
@@ -100,8 +102,8 @@ function Body({ d }: { d: HelpContent }) {
             </View>
           ))}
         </View>
-        <View style={[styles.row, { gap: theme.space[3], marginTop: theme.space[2] }]}>
-          <View style={styles.grow}>
+        <View style={[large ? null : styles.row, { gap: theme.space[3], marginTop: theme.space[2] }]}>
+          <View style={large ? null : styles.grow}>
             <Button
               label={t('help.call')}
               icon="phone"
@@ -110,7 +112,7 @@ function Body({ d }: { d: HelpContent }) {
               testID="help.call"
             />
           </View>
-          <View style={styles.grow}>
+          <View style={large ? null : styles.grow}>
             <Button
               label={t('help.email')}
               icon="mail"

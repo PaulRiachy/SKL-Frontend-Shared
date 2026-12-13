@@ -177,6 +177,7 @@ export { RoleProvider, useRole } from './hooks/useRole';
 export { AppRoot } from './navigation/AppRoot';
 export type { AppRootProps } from './navigation/AppRoot';
 export { createRoleDrawer } from './navigation/createRoleDrawer';
+export { openDrawerKey } from './navigation/openDrawerKey';
 export type { RoleDrawerOptions, RoleDrawerScreen, RoleDrawerStack } from './navigation/createRoleDrawer';
 export { createPlaceholderScreen } from './navigation/PlaceholderScreen';
 export { buildDrawerModel, labelForKey } from './navigation/drawerModel';

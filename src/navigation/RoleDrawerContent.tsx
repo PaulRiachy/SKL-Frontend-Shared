@@ -1,15 +1,16 @@
 // Drawer content (ARCHITECTURE §7): adapts the navigator to DrawerMenu (blueprint C08–C12).
 // Groups, order, labels and icons come from GET /cms/config `sidebar`; counters from GET /badges; keys the
 // app doesn't map are hidden (buildDrawerModel). Log out confirms in DrawerFooter, then signs out.
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CommonActions, DrawerActions } from '@react-navigation/native';
-import type { DrawerContentComponentProps } from '@react-navigation/drawer';
+import { useDrawerStatus, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
 import { DrawerFooter } from '../components/navigation/DrawerFooter';
 import { DrawerHeader } from '../components/navigation/DrawerHeader';
 import { DrawerMenu } from '../components/navigation/DrawerMenu';
 import { initialsOf } from '../components/navigation/InitialsAvatar';
+import { useToast } from '../components/overlays/Toast';
 import { useBadges, useCmsConfig, useProfile } from '../features/config/api';
 import { useStudentHome } from '../features/home/api';
 import { useRole } from '../hooks/useRole';
@@ -25,6 +26,14 @@ export function RoleDrawerContent({ knownKeys, state, navigation }: RoleDrawerCo
   const role = useRole();
   const { language } = useLanguage();
   const { user, signOut } = useAuth();
+  // A toast would sit on the Log out row: opening the drawer puts it away (C22).
+  const { hide: hideToast } = useToast();
+  const drawerOpen = useDrawerStatus() === 'open';
+  useEffect(() => {
+    if (drawerOpen) {
+      hideToast();
+    }
+  }, [drawerOpen, hideToast]);
   const cms = useCmsConfig(role, language);
   // Parents: per child, from the active child (C23). Until then no parent badges.
   const badges = useBadges(undefined, { enabled: role !== 'parent' });
@@ -48,8 +57,9 @@ export function RoleDrawerContent({ knownKeys, state, navigation }: RoleDrawerCo
     }
     const event = navigation.emit({ type: 'drawerItemPress', target: route.key, canPreventDefault: true });
     if (!event.defaultPrevented) {
+      // Without the route's params: those belong to the link that opened it (a homework, a lesson), not to the drawer.
       navigation.dispatch({
-        ...(key === activeKey ? DrawerActions.closeDrawer() : CommonActions.navigate(route.name, route.params)),
+        ...(key === activeKey ? DrawerActions.closeDrawer() : CommonActions.navigate(route.name)),
         target: state.key,
       });
     }

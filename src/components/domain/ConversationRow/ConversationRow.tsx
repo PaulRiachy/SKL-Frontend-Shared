@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { ConversationSummary } from '../../../api/types/messaging';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import type { Language } from '../../../i18n/languages';
 import { onSubjectFor, subjectColor, useTheme } from '../../../theme';
@@ -49,8 +50,8 @@ export interface ChatAvatarProps {
 /** Initials disc. Decorative: the row or header reads the name. */
 export function ChatAvatar({ name, subjectCode, size, onAccent = false, testID }: ChatAvatarProps) {
   const theme = useTheme();
-  const bg = onAccent ? theme.colors.onAccent : subjectCode ? subjectColor(subjectCode) : theme.colors.accent;
-  const fg = onAccent ? theme.colors.accent : subjectCode ? onSubjectFor(bg) : theme.colors.onAccent;
+  const bg = onAccent ? theme.colors.onAccentFill : subjectCode ? subjectColor(subjectCode) : theme.colors.accent;
+  const fg = onAccent ? theme.colors.accentFill : subjectCode ? onSubjectFor(bg) : theme.colors.onAccent;
   return (
     <View
       testID={testID}
@@ -82,6 +83,7 @@ export function ConversationRow({ conversation: c, onPress, now, divider = false
   const id = testID ?? `messages.row.${c.conversationId}`;
   const time = c.last ? formatChatStamp(c.last.at, now, t, language) : '';
   const preview = c.last ? (c.last.isMine ? t('messaging.youPrefix', { text: c.last.text }) : c.last.text) : t('messaging.noMessagesYet');
+  const large = useLargeText();
   const unread = c.unread > 0;
   const label = [
     c.with.name,
@@ -114,8 +116,8 @@ export function ConversationRow({ conversation: c, onPress, now, divider = false
     >
       <ChatAvatar name={c.with.name} subjectCode={c.with.subjectCode} size={theme.layout.chat.avatar} />
       <View style={styles.grow}>
-        <View style={[styles.head, { gap: theme.space[2] }]}>
-          <Text variant="body" weight={unread ? 800 : 700} numberOfLines={1} style={styles.grow}>
+        <View style={large ? null : [styles.head, { gap: theme.space[2] }]}>
+          <Text variant="body" weight={unread ? 800 : 700} numberOfLines={large ? undefined : 1} style={large ? null : styles.grow}>
             {c.with.name}
           </Text>
           <Text variant="caption" color={unread ? 'accent' : 'textMuted'} tabular testID={`${id}.time`}>

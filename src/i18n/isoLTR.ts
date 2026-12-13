@@ -10,6 +10,15 @@ export function isoLTR(fragment: string | number): string {
   return `${LRI}${fragment}${PDI}`;
 }
 
+/**
+ * A server label already joined with " · " ("Arabic · نص «الأرز»"): each part keeps its own direction (U+2068
+ * FIRST STRONG ISOLATE), so quotes and dashes at the edge of an Arabic title stay with it in an English line.
+ */
+export function isoParts(text: string): string {
+  const parts = text.split(' · ');
+  return parts.length > 1 ? parts.map(p => `\u2068${p}${PDI}`).join(' · ') : text;
+}
+
 /** Removes isolate marks again (for tests, copy-to-clipboard and accessibility labels). */
 export function stripBidi(text: string): string {
   return text.replace(/[⁦-⁩‎‏]/g, '');

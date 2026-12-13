@@ -4,6 +4,7 @@
 // text 13/700, the others muted. Read as tabs.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { HUGE_TEXT_SCALE, useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
 import { Text } from '../Text';
 import { usePressFeedback } from '../usePressFeedback';
@@ -24,12 +25,15 @@ export function SegmentedControl<K extends string = string>({ segments, value, o
   const theme = useTheme();
   const inset = theme.space[1];
   const pressFeedback = usePressFeedback();
+  // Three labels side by side break mid-word at the biggest text sizes: one per line then.
+  const huge = useLargeText(HUGE_TEXT_SCALE);
+  const stacked = huge && segments.length > 2;
   return (
     <View
       testID={testID}
       accessibilityRole="tablist"
       style={[
-        styles.track,
+        stacked ? null : styles.track,
         { padding: inset, gap: inset, borderRadius: theme.radius.input, backgroundColor: theme.colors.neutralSoft },
       ]}
     >
@@ -50,6 +54,7 @@ export function SegmentedControl<K extends string = string>({ segments, value, o
             }}
             style={({ pressed }) => [
               styles.segment,
+              stacked ? null : styles.grow,
               {
                 minHeight: theme.layout.chipHeight,
                 paddingHorizontal: theme.space[2],
@@ -72,5 +77,6 @@ export function SegmentedControl<K extends string = string>({ segments, value, o
 
 const styles = StyleSheet.create({
   track: { flexDirection: 'row' },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  segment: { alignItems: 'center', justifyContent: 'center' },
+  grow: { flex: 1 },
 });

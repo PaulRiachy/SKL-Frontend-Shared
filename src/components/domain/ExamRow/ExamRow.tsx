@@ -1,12 +1,13 @@
 // Blueprint C42 ExamRow (with DateBadge). Exam timetable (#19), prototype `examList` @2083:
 // - upcoming (`next` | `later`): DateBadge on the start side, then a card with the subject chip, the name,
 //   "08:00–10:00 · Hall A", and at the end a countdown tag ("in 10 d", accent when next) over a
-//   calendar-plus button (`onAddToCalendar`). The card opens the exam sheet (`onPress`).
+//   calendar-plus button (`onAddToCalendar`), both inside the card. Large text: they go under the text (C22). The card opens the exam sheet (`onPress`).
 // - `done`: a card with the subject chip, the name, "Thu 23 Oct", and the result + an x/20 badge.
 // The countdown is passed in (days from today, computed by the screen like the timetable's "Now").
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { HUGE_TEXT_SCALE, useLargeText } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -77,6 +78,8 @@ export function ExamRow({
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
   const done = state === 'done';
+  const large = useLargeText();
+  const huge = useLargeText(HUGE_TEXT_SCALE);
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
 
   const time = start && end ? formatTimeRange(start, end, language) : undefined;
@@ -94,51 +97,79 @@ export function ExamRow({
     .filter(Boolean)
     .join(', ');
 
+  const calendar = onAddToCalendar ? (
+    <IconButton
+      icon="calendar-plus"
+      variant="plain"
+      onPress={onAddToCalendar}
+      accessibilityLabel={t('exams.addToCalendarFor', { name: subject })}
+      testID={`${testID}.addToCalendar`}
+    />
+  ) : null;
+  const marks = done ? (
+    <>
+      {result ? (
+        <Text variant="body" weight={800} tabular>
+          {ltr(result)}
+        </Text>
+      ) : null}
+      {outOf20 != null && scoreLabel ? (
+        <StatusBadge label={scoreLabel} tone={toneFor20(outOf20)} size="S" testID={`${testID}.score`} />
+      ) : null}
+    </>
+  ) : countdownLabel ? (
+    <StatusBadge label={countdownLabel} tone={state === 'next' ? 'info' : 'neutral'} size="S" testID={`${testID}.countdown`} />
+  ) : null;
+
+  // The card holds two siblings, never a button inside a button: the row (opens the exam) and the calendar button.
   const card = (
-    <Pressable
-      testID={`${testID}.card`}
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={label}
-      accessibilityHint={onPress ? t('exams.openExam') : undefined}
-      style={({ pressed }) => [
-        styles.card,
+    <View
+      style={[
+        large ? null : styles.card,
         {
-          gap: theme.space[3],
+          gap: large ? theme.space[1] : theme.space[3],
           padding: theme.space[3],
           borderRadius: theme.radius.card,
           backgroundColor: theme.colors.surface,
           borderWidth: theme.layout.hairline,
           borderColor: theme.colors.border,
         },
-        onPress ? pressFeedback(pressed) : null,
       ]}
     >
-      <SubjectAvatar code={subjectCode ?? codeOf(subject)} size={40} accessibilityLabel={subject} />
-      <View style={styles.text}>
-        <Text variant="body" weight={800} numberOfLines={1}>
-          {subject}
-        </Text>
-        <Text variant="bodySmall" color="textMuted" numberOfLines={1} tabular>
-          {meta}
-        </Text>
-      </View>
-      {done ? (
-        <View style={[styles.end, { gap: theme.space[1] }]}>
-          {result ? (
-            <Text variant="body" weight={800} tabular>
-              {ltr(result)}
-            </Text>
-          ) : null}
-          {outOf20 != null && scoreLabel ? (
-            <StatusBadge label={scoreLabel} tone={toneFor20(outOf20)} size="S" testID={`${testID}.score`} />
-          ) : null}
+      <Pressable
+        testID={`${testID}.card`}
+        onPress={onPress}
+        disabled={!onPress}
+        accessible
+        accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityLabel={label}
+        accessibilityHint={onPress ? t('exams.openExam') : undefined}
+        style={({ pressed }) => [styles.card, large ? null : styles.grow, { gap: theme.space[3] }, onPress ? pressFeedback(pressed) : null]}
+      >
+        <SubjectAvatar code={subjectCode ?? codeOf(subject)} size={40} />
+        <View style={styles.text}>
+          <Text variant="body" weight={800}>
+            {subject}
+          </Text>
+          <Text variant="bodySmall" color="textMuted" tabular>
+            {meta}
+          </Text>
+          {large ? <View style={[styles.under, { gap: theme.space[2], marginTop: theme.space[1] }]}>{marks}</View> : null}
         </View>
-      ) : countdownLabel ? (
-        <StatusBadge label={countdownLabel} tone={state === 'next' ? 'info' : 'neutral'} size="S" testID={`${testID}.countdown`} />
-      ) : null}
-    </Pressable>
+        {!large && done ? <View style={[styles.end, { gap: theme.space[1] }]}>{marks}</View> : null}
+      </Pressable>
+      {done ? null : large ? (
+        calendar
+      ) : (
+        <View style={styles.end}>
+          {/* Part of the row for a finger; its text is already in the row's label. */}
+          <Pressable onPress={onPress} disabled={!onPress} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            {marks}
+          </Pressable>
+          {calendar}
+        </View>
+      )}
+    </View>
   );
 
   if (done) {
@@ -146,18 +177,10 @@ export function ExamRow({
   }
 
   return (
-    <View testID={testID} style={[styles.row, { gap: theme.space[2] }]}>
+    // Huge text: the date goes above the card, or "Mathematics" breaks mid-word beside it.
+    <View testID={testID} style={[huge ? styles.stacked : styles.row, { gap: theme.space[2] }]}>
       <DateBadge date={date} variant={state === 'next' ? 'next' : 'later'} testID={`${testID}.date`} />
-      <View style={styles.grow}>{card}</View>
-      {onAddToCalendar ? (
-        <IconButton
-          icon="calendar-plus"
-          variant="plain"
-          onPress={onAddToCalendar}
-          accessibilityLabel={t('exams.addToCalendarFor', { name: subject })}
-          testID={`${testID}.addToCalendar`}
-        />
-      ) : null}
+      <View style={huge ? styles.full : styles.grow}>{card}</View>
     </View>
   );
 }
@@ -165,7 +188,10 @@ export function ExamRow({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
+  stacked: { alignItems: 'flex-start' },
+  full: { alignSelf: 'stretch' },
   card: { flexDirection: 'row', alignItems: 'center' },
   text: { flex: 1, minWidth: 0 },
   end: { alignItems: 'flex-end' },
+  under: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
 });

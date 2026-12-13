@@ -6,6 +6,7 @@ import React from 'react';
 import { Linking } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import * as Keychain from 'react-native-keychain';
+import { onlineManager } from '@tanstack/react-query';
 import { setupMockBackend, waitFor } from '../../mocks/__testutils__/mockApi';
 import { db } from '../../mocks/db';
 import { DEMO_LOGINS } from '../../mocks/seed/people';
@@ -16,6 +17,7 @@ import { offlineIndex } from '../../store/offlineIndex';
 import { AppRoot } from '../../navigation/AppRoot';
 import { createRoleDrawer } from '../../navigation/createRoleDrawer';
 import { createPlaceholderScreen } from '../../navigation/PlaceholderScreen';
+import { AgendaScreen } from '../agenda/screens/AgendaScreen';
 import { HomeworkScreen } from '../homework/screens/HomeworkScreen';
 import { StudentHomeScreen } from '../home/screens/StudentHomeScreen';
 import { LibraryScreen } from '../library/screens/LibraryScreen';
@@ -38,6 +40,7 @@ const keychain = Keychain as unknown as typeof Keychain & { __reset: () => void 
 const Drawer = createRoleDrawer({
   screens: {
     home: StudentHomeScreen,
+    agenda: AgendaScreen,
     homework: { root: HomeworkScreen, details: { [viewerRouteFor('homework')]: MaterialViewerScreen } },
     materials: { root: MaterialsScreen, details: { [viewerRouteFor('materials')]: MaterialViewerScreen } },
     library: { root: LibraryScreen, details: { [viewerRouteFor('library')]: MaterialViewerScreen } },
@@ -103,6 +106,23 @@ describe('#27 class materials', () => {
     expect(has('materials.lesson.les-62.absent')).toBe(true);
     expect(has('materials.item.mat-501.new')).toBe(true);
     expect(textsOf('materials.item.mat-502')).toContain('PDF · 2 pages · 280 KB');
+  });
+
+  it('a lesson tapped in the Agenda is highlighted, also when another tab was left open', async () => {
+    await signInAndOpen('materials', 'materials.lesson.les-82');
+    await press('materials.tabs.textbooks');
+    await waitFor(() => expect(has('materials.textbooks')).toBe(true), 5000);
+    await press('drawer.item.agenda');
+    await waitFor(() => expect(has('agenda.week.prev')).toBe(true), 5000);
+    await press('agenda.week.prev');
+    await waitFor(() => expect(has('agenda.week.2026-11-10')).toBe(true), 5000);
+    await press('agenda.week.2026-11-10');
+    await waitFor(() => expect(has('agenda.day.period.2')).toBe(true), 5000);
+    await press('agenda.day.period.2');
+    const highlighted = () => byId('materials.lesson.les-71').some(n => n.props.highlighted === true);
+    await waitFor(() => expect(highlighted()).toBe(true), 5000);
+    // Only for a moment, and not again by itself.
+    await waitFor(() => expect(highlighted()).toBe(false), 5000);
   });
 
   it('tabs and subject chips', async () => {
@@ -178,7 +198,14 @@ describe('#28 offline', () => {
     await waitFor(() => expect(has('viewer.error')).toBe(true), 8000);
     expect(textsOf('viewer.error').join(' ')).toContain('You’re offline and this file isn’t saved on your phone.');
     expect(has('viewer.retry')).toBe(true);
-  });
+    // Back online the link arrives by itself (refetchOnReconnect): the error goes away (C22).
+    await act(async () => setMockScenario('default'));
+    await act(async () => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+    await waitFor(() => expect(has('viewer.error')).toBe(false), 8000);
+  }, 20000);
 });
 
 describe('#29 library', () => {

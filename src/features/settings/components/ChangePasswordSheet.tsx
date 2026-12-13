@@ -2,7 +2,7 @@
 // confirmation is checked on the phone only. On 204 the server has signed out every device, this one too, so
 // the app goes back to sign-in, which says the password changed. The policy (422) is the server's; the phone
 // checks the length first (8, the mock's and the error text's rule; the prototype says 6, ADR-029).
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isAppError } from '../../../api/errors';
@@ -11,7 +11,7 @@ import { Callout } from '../../../components/feedback/Callout';
 import { BottomSheet } from '../../../components/overlays/BottomSheet';
 import { Button } from '../../../components/primitives/Button';
 import { Text } from '../../../components/primitives/Text';
-import { TextField } from '../../../components/primitives/TextField';
+import { TextField, type TextFieldHandle } from '../../../components/primitives/TextField';
 import { useTheme } from '../../../theme';
 import { haptics } from '../../../utils/haptics';
 import { useChangePassword } from '../../auth/api';
@@ -43,6 +43,8 @@ function Form() {
   const { t } = useTranslation();
   const { passwordChanged } = useAuth();
   const change = useChangePassword();
+  const nextRef = useRef<TextFieldHandle>(null);
+  const confirmRef = useRef<TextFieldHandle>(null);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -102,9 +104,12 @@ function Form() {
         onChange={setCurrent}
         error={errors.current}
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => nextRef.current?.focus()}
         testID="password.current"
       />
       <TextField
+        ref={nextRef}
         label={t('settings.password.new')}
         type="password"
         autoComplete="new-password"
@@ -114,9 +119,12 @@ function Form() {
         placeholder={t('settings.password.newPlaceholder', { min: MIN_NEW_PASSWORD_LENGTH })}
         error={errors.next}
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => confirmRef.current?.focus()}
         testID="password.new"
       />
       <TextField
+        ref={confirmRef}
         label={t('settings.password.confirm')}
         type="password"
         autoComplete="new-password"
@@ -132,9 +140,7 @@ function Form() {
         testID="password.confirm"
       />
       {formError ? (
-        <View accessibilityLiveRegion="polite">
-          <Callout tone="danger" title={formError} testID="password.error" />
-        </View>
+        <Callout announce tone="danger" title={formError} testID="password.error" />
       ) : null}
       <Button
         label={t('settings.password.submit')}

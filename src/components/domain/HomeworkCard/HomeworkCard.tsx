@@ -13,6 +13,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { StudentHomeworkItem } from '../../../api/types/homework';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import type { Language } from '../../../i18n/languages';
 import { useTheme } from '../../../theme';
@@ -99,6 +100,7 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
   const { t } = useTranslation();
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
+  const large = useLargeText();
   const missing = hw.status === 'missing';
   const handedIn = hw.status === 'submitted' || hw.status === 'marked';
   const badge = homeworkStatusBadge(hw, today, language, t);
@@ -147,7 +149,12 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
 
   const redo = !handedIn && hw.redo ? t('homework.redoReason', { reason: hw.redo.reason }) : undefined;
   const subjectLine = hw.teacher ? `${hw.subject} · ${hw.teacher}` : hw.subject;
-  const label = [hw.title, subjectLine, badge.label, lineText, redo].filter(Boolean).join(', ');
+  const feedback =
+    hw.status === 'marked' && hw.feedback
+      ? `${hw.feedbackBy ? t('homework.feedbackBy', { author: hw.feedbackBy }) : t('homework.feedback')}: ${hw.feedback}`
+      : undefined;
+  const statusBadge = <StatusBadge label={badge.label} tone={badge.tone} size="S" testID={`${testID}.status`} />;
+  const label = [hw.title, subjectLine, badge.label, lineText, redo, feedback].filter(Boolean).join(', ');
 
   return (
     <Pressable
@@ -170,17 +177,18 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
       ]}
     >
       <View style={[styles.row, { gap: theme.space[3] }]}>
-        <SubjectAvatar code={hw.subjectCode ?? hw.subject.slice(0, 2)} size={40} accessibilityLabel={hw.subject} />
+        <SubjectAvatar code={hw.subjectCode ?? hw.subject.slice(0, 2)} size={40} />
         <View style={[styles.text, { gap: theme.space[1] }]}>
           <Text variant="body" weight={800}>
             {hw.title}
           </Text>
-          <Text variant="bodySmall" color="textMuted" numberOfLines={1}>
+          <Text variant="bodySmall" color="textMuted">
             {subjectLine}
           </Text>
           {line}
+          {large ? <View style={styles.under}>{statusBadge}</View> : null}
         </View>
-        <StatusBadge label={badge.label} tone={badge.tone} size="S" testID={`${testID}.status`} />
+        {large ? null : statusBadge}
       </View>
       {redo ? (
         <Text variant="caption" weight={700} color="warningOn" testID={`${testID}.redo`}>
@@ -188,7 +196,10 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
         </Text>
       ) : null}
       {hw.status === 'marked' && hw.feedback ? (
-        <FeedbackBlock author={hw.feedbackBy ?? undefined} text={hw.feedback} numberOfLines={3} testID={`${testID}.feedback`} />
+        // The card's label already reads it.
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <FeedbackBlock author={hw.feedbackBy ?? undefined} text={hw.feedback} numberOfLines={3} testID={`${testID}.feedback`} />
+        </View>
       ) : null}
     </Pressable>
   );
@@ -197,4 +208,5 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   text: { flex: 1, minWidth: 0 },
+  under: { flexDirection: 'row' },
 });

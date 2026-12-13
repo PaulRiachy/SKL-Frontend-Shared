@@ -3,6 +3,7 @@
 // `later` = surface with a hairline border. Decorative for screen readers: the row reads the full date.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTextWidth } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
@@ -20,6 +21,7 @@ export interface DateBadgeProps {
 export function DateBadge({ date, variant = 'later', testID = 'dateBadge' }: DateBadgeProps) {
   const theme = useTheme();
   const { language } = useLanguage();
+  const width = useTextWidth(theme.layout.dateBadge);
   const next = variant === 'next';
   const small = next ? 'onAccentFill' : 'textMuted';
   // Arabic has no abbreviations (dates.ts): the full words, shrunk to fit.
@@ -34,7 +36,7 @@ export function DateBadge({ date, variant = 'later', testID = 'dateBadge' }: Dat
       style={[
         styles.box,
         {
-          width: theme.layout.dateBadge,
+          width,
           paddingVertical: theme.space[2],
           paddingHorizontal: theme.space[1],
           borderRadius: theme.radius.input,

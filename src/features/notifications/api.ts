@@ -48,6 +48,8 @@ async function refresh(qc: QueryClient) {
 export function useMarkNotificationRead() {
   const qc = useQueryClient();
   return useMutation({
+    // Nobody waits for this one: offline it stays pending (the row reads as read) and goes out on reconnect.
+    networkMode: 'online',
     mutationFn: (id: string) => api.call(endpoints.notifications.markRead, { path: { id } }),
     onMutate: async id => {
       await qc.cancelQueries({ queryKey: qk.notifications.list() });

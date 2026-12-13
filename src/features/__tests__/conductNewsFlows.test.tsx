@@ -145,6 +145,17 @@ describe('#10 school news', () => {
     expect(list().props.data[22].id).toBe('ann-18');
   });
 
+  it('a next page that fails waits for Try again, instead of asking again at every layout (C22)', async () => {
+    await signInAndOpen('news', 'news.card.ann-31');
+    const list = () => all('news.list').find(n => typeof n.props.onEndReached === 'function')!;
+    await act(async () => setMockScenario('offline'));
+    await act(async () => list().props.onEndReached());
+    await waitFor(() => expect(has('news.moreError')).toBe(true), 8000);
+    await act(async () => list().props.onEndReached());
+    expect(has('news.moreError')).toBe(true);
+    expect(has('news.more')).toBe(false);
+  }, 20000);
+
   it('empty scenario', async () => {
     await act(async () => setMockScenario('empty'));
     await signInAndOpen('news', 'news.empty');

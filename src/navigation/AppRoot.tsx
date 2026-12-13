@@ -12,6 +12,7 @@ import { configureApi } from '../api/client';
 import { createQueryClient } from '../api/queryClient';
 import { stopChatHub } from '../api/signalr';
 import { AuthProvider, registerLogoutCleanup } from '../auth/AuthProvider';
+import { SheetBackground } from '../components/overlays/BottomSheet';
 import { ToastProvider } from '../components/overlays/Toast';
 import { wirePendingViewsFlush } from '../features/materials/api';
 import { wireOnlineManager } from '../hooks/useNetworkStatus';
@@ -82,7 +83,9 @@ export function AppRoot({ role, drawer, appVersion = '' }: AppRootProps) {
                 <AuthProvider queryClient={queryClient}>
                   <ToastProvider>
                     <BottomSheetModalProvider>
-                      <ThemedNavigation role={role} drawer={drawer} />
+                      <SheetBackground>
+                        <ThemedNavigation role={role} drawer={drawer} />
+                      </SheetBackground>
                     </BottomSheetModalProvider>
                   </ToastProvider>
                 </AuthProvider>

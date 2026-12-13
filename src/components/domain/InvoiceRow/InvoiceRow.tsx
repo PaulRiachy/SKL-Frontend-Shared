@@ -6,6 +6,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { FeeCategory, FeeItem } from '../../../api/types/fees';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { isoRanges } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -40,6 +41,7 @@ export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider =
   const { t } = useTranslation();
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
+  const large = useLargeText();
   const paid = fee.status === 'paid';
   const when =
     paid && fee.paidOn
@@ -50,6 +52,15 @@ export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider =
   const status = t(paid ? 'fees.paid' : 'fees.unpaid');
   const label = [fee.title, meta, amount, status].join(', ');
   const box = theme.layout.checkbox;
+
+  const price = (
+    <View style={[large ? styles.under : styles.end, { gap: large ? theme.space[2] : theme.space[1] }]}>
+      <Text variant="body" weight={800} tabular testID={`${testID}.amount`}>
+        {amount}
+      </Text>
+      <StatusBadge label={status} tone={statusTone(fee.status)} size="S" testID={`${testID}.status`} />
+    </View>
+  );
 
   const body = (
     <>
@@ -94,13 +105,9 @@ export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider =
         <Text variant="bodySmall" color="textMuted">
           {meta}
         </Text>
+        {large ? price : null}
       </View>
-      <View style={[styles.end, { gap: theme.space[1] }]}>
-        <Text variant="body" weight={800} tabular testID={`${testID}.amount`}>
-          {amount}
-        </Text>
-        <StatusBadge label={status} tone={statusTone(fee.status)} size="S" testID={`${testID}.status`} />
-      </View>
+      {large ? null : price}
       {onPress && !onToggle ? <Icon name="chevron-right" size={theme.layout.iconButtonIcon} color="textMuted" /> : null}
     </>
   );
@@ -141,4 +148,5 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   main: { flex: 1 },
   end: { alignItems: 'flex-end' },
+  under: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
 });

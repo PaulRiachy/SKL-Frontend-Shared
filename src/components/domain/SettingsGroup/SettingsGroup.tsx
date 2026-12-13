@@ -41,6 +41,7 @@ export function SettingsGroup({ label, rows, testID = 'settingsGroup' }: Setting
       case 'toggle':
         return {
           ...base,
+          labelledByTrailing: true,
           trailing: (
             <Toggle
               value={row.value}
@@ -48,6 +49,7 @@ export function SettingsGroup({ label, rows, testID = 'settingsGroup' }: Setting
               onError={row.onError}
               disabled={row.disabled}
               accessibilityLabel={row.label}
+              accessibilityHint={row.hint}
               testID={`${id}.switch`}
             />
           ),

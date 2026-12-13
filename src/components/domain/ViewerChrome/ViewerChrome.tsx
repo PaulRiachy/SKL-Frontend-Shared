@@ -10,6 +10,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
 import { Button } from '../../primitives/Button';
 import { Icon } from '../../primitives/Icon';
@@ -61,6 +62,7 @@ export function ViewerChrome({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const saved = save === 'saved';
+  const large = useLargeText();
   const slow = useDelayedFlag(state === 'loading');
   const overlay = state !== 'ready' && (state !== 'loading' || slow);
   return (
@@ -74,10 +76,10 @@ export function ViewerChrome({
       >
         <IconButton icon="x" variant="plain" onPress={onClose} accessibilityLabel={t('viewer.close')} testID={`${testID}.close`} />
         <View style={[styles.text, { gap: theme.space[1] }]} accessible accessibilityRole="header" accessibilityLabel={`${title}, ${subtitle}`}>
-          <Text variant="body" weight={800} numberOfLines={1} testID={`${testID}.title`}>
+          <Text variant="body" weight={800} numberOfLines={2} testID={`${testID}.title`}>
             {title}
           </Text>
-          <Text variant="caption" color="textMuted" numberOfLines={1} testID={`${testID}.subtitle`}>
+          <Text variant="caption" color="textMuted" numberOfLines={2} testID={`${testID}.subtitle`}>
             {subtitle}
           </Text>
         </View>
@@ -96,10 +98,16 @@ export function ViewerChrome({
         <View style={{ paddingHorizontal: theme.space[3], paddingVertical: theme.space[2], backgroundColor: theme.colors.surface }}>{toolbar}</View>
       ) : null}
       <View style={styles.fill}>
-        {children}
+        {/* Covered by the overlay: screen readers must not reach the document under it. */}
+        {/* collapsable={false}: otherwise the view is flattened and un-flattened with the overlay, which re-attaches
+            (and reloads) the native PDF. */}
+        <View collapsable={false} style={styles.fill} importantForAccessibility={overlay ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={overlay}>
+          {children}
+        </View>
         {overlay ? (
           <View
             style={[StyleSheet.absoluteFill, styles.center, { gap: theme.space[3], padding: theme.space[6], backgroundColor: theme.colors.bg }]}
+            accessibilityLiveRegion="polite"
             testID={`${testID}.${state}`}
           >
             {state === 'error' ? (
@@ -125,7 +133,7 @@ export function ViewerChrome({
       </View>
       <View
         style={[
-          styles.row,
+          large ? null : styles.row,
           {
             gap: theme.space[3],
             paddingHorizontal: theme.space.screenPadding,
@@ -138,7 +146,7 @@ export function ViewerChrome({
         ]}
       >
         {onSave ? (
-          <View style={styles.text}>
+          <View style={large ? null : styles.text}>
             <Button
               label={saved ? t('viewer.savedOffline') : (saveLabel ?? t('viewer.saveOffline'))}
               icon={saved ? 'check' : 'download'}
@@ -149,7 +157,7 @@ export function ViewerChrome({
             />
           </View>
         ) : null}
-        <View style={styles.text}>
+        <View style={large ? null : styles.text}>
           <Button
             label={onNext ? t('viewer.next') : t('viewer.close')}
             onPress={onNext ?? onClose}

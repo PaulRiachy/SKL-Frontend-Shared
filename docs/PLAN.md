@@ -202,7 +202,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Components:** SettingsGroup (C66), InvoiceRow (C64), and the Callout "fees managed by a parent".
 - **Settings:** language, appearance and biometrics (device-only).
 
-### C22: Student hardening `[ ]`
+### C22: Student hardening `[x]`
 - **Do:**
   - Complete the Detox suite: every module, plus the `empty` and `errors` scenarios.
   - Run the design-auditor over every Student screen (in parallel subagents, grouped by module) and fix its findings.

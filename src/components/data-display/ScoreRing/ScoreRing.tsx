@@ -17,7 +17,7 @@ import { Text } from '../../primitives/Text';
 
 const TRACK_OPACITY = 0.16;
 /** The value sits in a fixed ring: cap its growth like HeroCard's value (200 % would overflow the 72-px ring). */
-const VALUE_MAX_FONT_SCALE = 1.5;
+const VALUE_MAX_FONT_SCALE = { M: 1.5, S: 1.2 } as const;
 const MAX = 20;
 
 export interface ScoreRingProps {
@@ -30,12 +30,14 @@ export interface ScoreRingProps {
   title?: string;
   /** Extra chips under the mention (e.g. "8 subjects", "▲ +0.9"). */
   chips?: React.ReactNode;
+  /** What the extra chips say: the ring is read as one element. */
+  chipsLabel?: string;
   /** M: grades hero · S: report-card summary. */
   size?: 'M' | 'S';
   testID?: string;
 }
 
-export function ScoreRing({ value, mention, rank, classSize, title, chips, size = 'M', testID = 'scoreRing' }: ScoreRingProps) {
+export function ScoreRing({ value, mention, rank, classSize, title, chips, chipsLabel, size = 'M', testID = 'scoreRing' }: ScoreRingProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -54,6 +56,7 @@ export function ScoreRing({ value, mention, rank, classSize, title, chips, size 
     value === null ? `${heading}: ${t('grades.noMarkYet')}` : t('grades.ringLabel', { title: heading, value: shown }),
     mentionLabel,
     rankLabel,
+    chipsLabel,
   ]
     .filter(Boolean)
     .join(', ');
@@ -82,13 +85,13 @@ export function ScoreRing({ value, mention, rank, classSize, title, chips, size 
             variant={size === 'M' ? 'title1' : 'title2'}
             weight={800}
             testID={`${testID}.value`}
-            maxFontSizeMultiplier={VALUE_MAX_FONT_SCALE}
+            maxFontSizeMultiplier={VALUE_MAX_FONT_SCALE[size]}
             numberOfLines={1}
             adjustsFontSizeToFit
           >
             {shown}
           </Text>
-          <Text variant="caption" color="textMuted" weight={600} maxFontSizeMultiplier={VALUE_MAX_FONT_SCALE}>
+          <Text variant="caption" color="textMuted" weight={600} maxFontSizeMultiplier={VALUE_MAX_FONT_SCALE[size]}>
             {t('grades.outOf20Short')}
           </Text>
         </View>

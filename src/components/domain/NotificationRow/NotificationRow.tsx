@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { NotificationItem, NotificationType } from '../../../api/types/notifications';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import type { Language } from '../../../i18n/languages';
 import { useTheme, type ColorToken } from '../../../theme';
@@ -75,6 +76,7 @@ export function NotificationRow({ notification: n, onPress, now, showChild = fal
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const large = useLargeText();
   const style = TYPE_STYLE[n.type] ?? FALLBACK;
   const time = formatAgo(n.at, now, t, language);
   const child = showChild && n.studentFirstName ? n.studentFirstName : undefined;
@@ -95,8 +97,8 @@ export function NotificationRow({ notification: n, onPress, now, showChild = fal
           padding: theme.space.cardPadding,
           borderRadius: theme.radius.card,
           backgroundColor: theme.colors.surface,
-          borderStartWidth: n.read ? 0 : theme.layout.statusBar,
-          borderStartColor: theme.colors.accent,
+          // Read: no start border at all, so the dark elevation's outline keeps its own width and colour there.
+          ...(n.read ? null : { borderStartWidth: theme.layout.statusBar, borderStartColor: theme.colors.accent }),
           opacity: pressed ? theme.layout.pressedOpacity : 1,
         },
         theme.elevation.card,
@@ -116,8 +118,8 @@ export function NotificationRow({ notification: n, onPress, now, showChild = fal
         <Icon name={style.icon} size={theme.layout.iconButtonIcon} color={style.tint.fg} />
       </View>
       <View style={styles.grow}>
-        <View style={[styles.head, { gap: theme.space[2] }]}>
-          <Text variant="body" weight={n.read ? 600 : 800} style={styles.grow}>
+        <View style={large ? null : [styles.head, { gap: theme.space[2] }]}>
+          <Text variant="body" weight={n.read ? 600 : 800} style={large ? null : styles.grow}>
             {n.title}
           </Text>
           <Text variant="caption" color="textMuted" tabular testID={`${id}.time`}>

@@ -41,7 +41,8 @@ export function AppearanceSheet({ visible, onClose, testID = 'appearanceSheet' }
                 }
               }}
               divider={i < OPTIONS.length - 1}
-              accessibilityLabel={selected ? `${label}, ${t('common.selected')}` : label}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
               testID={`${testID}.${option}`}
             />
           );

@@ -149,6 +149,7 @@
   },
   "drawer": {
     "open": "Ouvrir le menu",
+    "close": "Fermer le menu",
     "logout": "Se déconnecter",
     "logoutTitle": "Se déconnecter ?",
     "logoutBody": "Il faudra votre e-mail et votre mot de passe pour vous reconnecter.",
@@ -209,7 +210,8 @@
       "positiveNote": "Remarque positive de {{by}}",
       "nextExam": "Prochain examen",
       "examTimetable": "Calendrier des examens",
-      "daysToGo": "jours restants",
+      "daysToGo_one": "jour restant",
+      "daysToGo_other": "jours restants",
       "open": "Ouvrir {{title}}"
     },
     "noTerm": {
@@ -342,8 +344,8 @@
     "title": "Calendrier des examens",
     "subtitle": "{{session}} · {{range}}",
     "nextExam": "Prochain examen",
-    "dayAway": "jour restant",
-    "daysAway": "jours restants",
+    "daysAway_one": "jour restant",
+    "daysAway_other": "jours restants",
     "todayAway": "aujourd’hui",
     "addAll": "Ajouter tous les examens au calendrier",
     "tabs": {
