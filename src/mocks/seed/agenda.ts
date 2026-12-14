@@ -56,6 +56,19 @@ export const AGENDA_TOPICS: Record<string, Record<string, (string | null)[]>> = 
     // Today (09:41): P1–P2 are logged, P3–P7 are "Later today".
     '2026-11-16': ['القواعد: التمييز', 'Ch.4 Thales’ theorem — converse', null, null, null, null, null],
   },
+  // EB6 A (Maya): made up, the last school day and this morning (C24).
+  'cls-eb6a': {
+    '2026-11-13': [
+      'Plant cells — wall, membrane, nucleus',
+      'Reading — “The old cedar”',
+      'Dictée préparée — corrections',
+      'Decimals — comparing and ordering',
+      'قراءة: في القرية',
+      'L’imparfait — exercices',
+      'Cedar collage — finishing',
+    ],
+    '2026-11-16': ['القواعد: الفعل والفاعل', 'Fractions — equivalent fractions', null, null, null, null, null],
+  },
 };
 
 /** Lessons with class materials: classId → date → period → {lessonId, materials}. Prototype MAT_LESSONS. */
@@ -97,6 +110,13 @@ export const AGENDA_REMARKS: Record<string, Record<string, { by: string; type: '
       { by: 'Ms. Khoury', type: 'positive', text: 'Excellent explanation of rationalising denominators to the class.' },
     ],
     '2026-11-13': [{ by: 'Mr. Nehme', type: 'positive', text: 'Helped organise the Independence Day rehearsal.' }],
+  },
+  // Her notes in seed/conduct.ts (C24).
+  'stu-3188': {
+    '2026-11-09': [{ by: 'Ms. Abi Nader', type: 'concern', text: 'Talking during the French dictation after two reminders.' }],
+    '2026-11-13': [
+      { by: 'Administration', type: 'concern', text: 'Detention on Friday 20 November, 14:30–15:30, for repeated disruption in class.' },
+    ],
   },
 };
 

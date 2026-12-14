@@ -99,7 +99,7 @@ describe('useBadges', () => {
       notifications: 3,
       // Since C20 the mock derives `messages` from the threads' unread counts (ADR-028).
       messages: 1,
-      agendaUnsigned: 2,
+      agendaUnsigned: 1, // Fri 13 Nov; today is not counted (C24)
       missingHomework: 1,
       newMaterials: 3,
       pendingSlips: 1,

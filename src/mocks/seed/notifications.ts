@@ -125,7 +125,7 @@ export const NOTIFICATIONS: SeedNotification[] = [
     userId: 'u-201',
     type: 'material',
     title: 'New material',
-    text: 'Sciences · The water cycle — slides',
+    text: 'French · Fiche — la description',
     studentId: 'stu-3188',
     target: { screen: 'Materials', params: null },
     read: false,

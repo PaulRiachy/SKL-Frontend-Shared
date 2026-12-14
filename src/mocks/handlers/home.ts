@@ -7,12 +7,20 @@ import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, find } from '../db';
 import { listOrEmpty } from '../scenarios';
+import { unsignedDatesOf } from './agenda';
 import { homeworkItemsOf } from './homework';
 import { accessStudent } from './access';
 
 /** The school date in Asia/Beirut (UTC+2 in winter, +3 in summer; the mock clock sits in November). */
 export function beirutDate(now: Date = mockClock.now()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Beirut' }).format(now);
+}
+
+/** "Fri 13 Nov", as the seeded server labels write it. */
+function shortDay(date: string): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
+    .format(new Date(`${date}T12:00:00Z`))
+    .replace(',', '');
 }
 
 function activeTerm() {
@@ -36,7 +44,12 @@ export function registerHomeHandlers(): void {
       const todo = homework.filter(h => h.status === 'todo').length;
       const missing = homework.filter(h => h.status === 'missing');
       const cards = stats.cards.map(c => (c.type === 'agenda' ? { ...c, homeworkToDo: todo } : c));
+      const unsigned = unsignedDatesOf(s, beirutDate());
       const forChild = stats.forChild.flatMap(item => {
+        if (item.type === 'agendaUnsigned') {
+          // The same days as the agenda's `unsignedDates` (C24).
+          return unsigned.length ? [{ ...item, detail: unsigned.map(shortDay).join(', '), count: unsigned.length }] : [];
+        }
         if (item.type !== 'missingHomework') {
           return [item];
         }

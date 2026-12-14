@@ -15,7 +15,6 @@ import {
   type ExamTimetable,
   type StudentExamTimetable,
 } from "../../../api/types/exams";
-import { useAuth } from "../../../auth/AuthProvider";
 import { HeroCard } from "../../../components/data-display/HeroCard";
 import { ListGroup } from "../../../components/data-display/ListGroup";
 import { SectionHeader } from "../../../components/data-display/SectionHeader";
@@ -26,6 +25,7 @@ import { Card } from "../../../components/primitives/Card";
 import { SegmentedControl } from "../../../components/primitives/SegmentedControl";
 import { Text } from "../../../components/primitives/Text";
 import { useNow } from "../../../hooks/useNow";
+import { useStudentScope, withChildName } from "../../../hooks/useStudentScope";
 import { isoLTR } from "../../../i18n/isoLTR";
 import { useLanguage } from "../../../i18n/I18nProvider";
 import {
@@ -59,10 +59,11 @@ export function ExamTimetableScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { user } = useAuth();
+  const scope = useStudentScope();
+  const { studentId } = scope;
   const toast = useToast();
   const today = beirutDay(useNow());
-  const timetable = useExamTimetable(user?.studentId);
+  const timetable = useExamTimetable(studentId);
   const [tab, setTab] = useState<Tab>("upcoming");
   const [sheet, setSheet] = useState<ExamSheetTarget | null>(null);
   const ltr = (s: string) => (language === "ar" ? isoLTR(s) : s);
@@ -138,7 +139,7 @@ export function ExamTimetableScreen() {
     <>
       <Screen
         testID="exams"
-        header={{ title: t("exams.title"), subtitle }}
+        header={{ title: t("exams.title"), subtitle: withChildName(scope, subtitle) }}
         query={timetable}
         isEmpty={isEmptyTimetable}
         empty={{

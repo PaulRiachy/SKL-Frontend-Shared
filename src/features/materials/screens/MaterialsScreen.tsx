@@ -6,13 +6,12 @@
 // Subject chips ("All" + the tab's subjects) filter on the server (`subjectId`). A row opens the Material
 // viewer (#28) with the tab's files as "Next attachment"; a link opens the link sheet (view recorded on tap).
 // The `lessonId` route param (Agenda) and a missed-lesson tap jump to a lesson card and highlight it.
-// Parents get the same screen for a child in C24 (`studentId` prop).
+// Parents get the same screen for the active child (C24).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
 import type { MaterialItem, MaterialLessonGroup, MaterialsResponse, MaterialsView } from '../../../api/types/materials';
-import { useAuth } from '../../../auth/AuthProvider';
 import { LessonGroupCard, SubjectGroupCard } from '../../../components/domain/LessonGroupCard';
 import { MissedClassCard } from '../../../components/domain/MissedClassCard';
 import { EmptyState } from '../../../components/feedback/EmptyState';
@@ -26,6 +25,8 @@ import { SegmentedControl } from '../../../components/primitives/SegmentedContro
 import { Text } from '../../../components/primitives/Text';
 import { useLastShown } from '../../../hooks/useLastShown';
 import { useNow } from '../../../hooks/useNow';
+import { useCopyContext } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { beirutDay, formatDay } from '../../../utils/dates';
@@ -67,20 +68,16 @@ function byDay(groups: MaterialLessonGroup[]): { date: string; groups: MaterialL
   return days;
 }
 
-export interface MaterialsScreenProps {
-  /** Parent app (C24): the selected child. Default: the signed-in student. */
-  studentId?: string;
-}
-
-export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps = {}) {
+export function MaterialsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { user } = useAuth();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const route = useRoute<RouteProp<MaterialsParams, 'materials'>>();
   const today = beirutDay(useNow());
-  const studentId = forStudent ?? user?.studentId;
+  const scope = useStudentScope();
+  const { studentId } = scope;
+  const copy = useCopyContext();
   const [tab, setTab] = useState<MaterialsView>('lessons');
   const [subject, setSubject] = useState<string>(ALL);
   const [linkItem, setLinkItem] = useState<MaterialItem | null>(null);
@@ -89,7 +86,7 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
 
   const feed = useMaterials(studentId, tab, subject === ALL ? undefined : subject);
   const merged = useMemo(() => mergePages(feed.data), [feed.data]);
-  const lastShown = useLastShown(feed.isPlaceholderData ? undefined : merged, studentId ?? undefined);
+  const lastShown = useLastShown(feed.isPlaceholderData ? undefined : merged, studentId);
   const shown = merged ?? lastShown;
   /** The page on screen is the chosen tab's own. */
   const fresh = !!merged && !feed.isPlaceholderData;
@@ -248,7 +245,7 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
     <>
       <Screen
         testID="materials"
-        header={{ title: t('materials.title') }}
+        header={{ title: t('materials.title'), subtitle: withChildName(scope) }}
         query={query}
         skeleton={{ variant: 'card', count: 3 }}
         scrollRef={scrollRef}
@@ -300,7 +297,7 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
             {fresh && tab === 'textbooks' && (d.items ?? []).length > 0 ? (
               <View style={{ gap: theme.space[3] }}>
                 <Text variant="bodySmall" color="textMuted">
-                  {t('materials.textbooksIntro')}
+                  {t('materials.textbooksIntro', copy)}
                 </Text>
                 <Card testID="materials.textbooks">
                   {(d.items ?? []).map((m, i) => (
@@ -312,7 +309,7 @@ export function MaterialsScreen({ studentId: forStudent }: MaterialsScreenProps 
               </View>
             ) : null}
             {fresh && isEmptyResponse(tab, d) ? (
-              <EmptyState icon="book-open" title={t('materials.emptyTitle')} message={t('materials.emptyBody')} testID="materials.empty" />
+              <EmptyState icon="book-open" title={t('materials.emptyTitle')} message={t('materials.emptyBody', copy)} testID="materials.empty" />
             ) : null}
           </View>
         )}

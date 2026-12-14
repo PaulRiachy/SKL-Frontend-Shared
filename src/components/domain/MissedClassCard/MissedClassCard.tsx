@@ -7,6 +7,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { MissedLessons } from '../../../api/types/materials';
+import { useCopyContext } from '../../../hooks/useRole';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { isoParts } from '../../../i18n/isoLTR';
 import { useTheme } from '../../../theme';
@@ -25,9 +26,11 @@ export function MissedClassCard({ missed, onOpen, testID = 'missedClassCard' }: 
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const copy = useCopyContext();
   const pressFeedback = usePressFeedback();
   const reasonKey = missed.reason === 'excused' ? 'excused' : 'unexcused';
   const subtitle = t('materials.missedSubtitle', {
+    ...copy,
     date: formatDay(missed.date, language, 'medium'),
     reason: t(`materials.missedReason.${reasonKey}`),
   });

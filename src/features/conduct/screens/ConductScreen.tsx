@@ -3,12 +3,11 @@
 // counts (Positive / Concerns / Warnings: the server's summary, detentions count as warnings). Chips filter
 // the notes on the phone: All N · Positive · Concerns · Warnings (the prototype has no Warnings chip; the
 // spec has the type, ADR-025). Notes are ConductNoteCards (not tappable). A footer says concerns are shared
-// with parents (by role). Parents use the same screen in C24 (acknowledge / reply on the card).
+// with parents (by role). Parents see what is still to acknowledge (C24); the actions are C25.
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { ConductNotes } from '../../../api/types/conduct';
-import { useAuth } from '../../../auth/AuthProvider';
 import { HeroCard } from '../../../components/data-display/HeroCard';
 import { StatTiles } from '../../../components/data-display/StatTiles';
 import { ConductNoteCard } from '../../../components/domain/ConductNoteCard';
@@ -16,25 +15,28 @@ import { Screen } from '../../../components/layout/Screen';
 import { Card } from '../../../components/primitives/Card';
 import { FilterChips, type FilterChipOption } from '../../../components/primitives/FilterChips';
 import { Text } from '../../../components/primitives/Text';
-import { useRole } from '../../../hooks/useRole';
+import { useCopyContext, useRole } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useTheme } from '../../../theme';
 import { filterConductNotes, useConductNotes, type ConductFilter } from '../api';
 
 export function ConductScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const scope = useStudentScope();
+  const { studentId } = scope;
+  const copy = useCopyContext();
   const role = useRole();
-  const conduct = useConductNotes(user?.studentId);
+  const conduct = useConductNotes(studentId);
   const [filter, setFilter] = useState<ConductFilter>('all');
 
   return (
     <Screen
       testID="conduct"
-      header={{ title: t('conduct.title'), subtitle: conduct.data?.term }}
+      header={{ title: t('conduct.title'), subtitle: withChildName(scope, conduct.data?.term) }}
       query={conduct}
       isEmpty={(d: ConductNotes) => d.items.length === 0 && !d.grade}
-      empty={{ icon: 'star', title: t('conduct.emptyTitle'), message: t('conduct.emptyBody') }}
+      empty={{ icon: 'star', title: t('conduct.emptyTitle'), message: t('conduct.emptyBody', copy) }}
       skeleton={{ variant: 'card', count: 3 }}
     >
       {(d: ConductNotes) => {

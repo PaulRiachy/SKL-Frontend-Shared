@@ -225,6 +225,16 @@ function Body({ rc }: { rc: ReportCard }) {
       {/* Summary */}
       <Card testID="reportCard.summary">
         <ScoreRing testID="reportCard.ring" size="S" value={rc.generalAverage} mention={rc.mention} rank={rc.rank ?? undefined} classSize={rc.classSize ?? undefined} />
+        {/* Parents only (null for students). Signing is C25. */}
+        {rc.acknowledged === null ? null : (
+          <View style={[styles.row, { marginTop: theme.space[3] }]}>
+            <StatusBadge
+              label={t(rc.acknowledged ? 'reportCards.acknowledged' : 'reportCards.toAcknowledge')}
+              tone={rc.acknowledged ? 'success' : 'warning'}
+              testID={`reportCard.${rc.acknowledged ? 'acknowledged' : 'toAcknowledge'}`}
+            />
+          </View>
+        )}
       </Card>
       <KeyValueCard
         testID="reportCard.facts"

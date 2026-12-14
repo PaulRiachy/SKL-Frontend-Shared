@@ -1,7 +1,7 @@
 // §6b Config, badges and me handlers (spec-config-me.md #8–#14).
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
-import type { AcademicTerm, Badges, CmsConfig, Preferences, ProfileChild } from '../../api/types/config';
+import type { AcademicTerm, Badges, CmsConfig, ParentBadges, Preferences, ProfileChild } from '../../api/types/config';
 import type { Locale } from '../../api/types/common';
 import type { Role } from '../../theme/roleThemes';
 import { normalizePhone } from '../../utils/phone';
@@ -9,7 +9,11 @@ import { withCaller } from '../auth';
 import { db, find } from '../db';
 import { CMS_VERSION, ROLE_ACCENT, quickAccessFor, sidebarFor } from '../seed/cms';
 import { notifyKeysFor } from '../seed/state';
+import type { SeedStudent, SeedUser } from '../seed/types';
 import { accessStudent, isLocale } from './access';
+import { unsignedDatesOf } from './agenda';
+import { beirutDate } from './home';
+import { homeworkItemsOf } from './homework';
 import { parentUnreadMessages, studentUnreadMessages, teacherUnreadMessages } from './messaging';
 
 const ROLES: readonly Role[] = ['student', 'parent', 'teacher'];
@@ -63,8 +67,7 @@ export function registerConfigHandlers(): void {
         if (!access.ok) {
           return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required for parents');
         }
-        const seeded = db.parentBadges[user.id]?.[access.student.id] ?? zeroParent();
-        return { body: { ...seeded, messages: parentUnreadMessages(user.id, access.student.id) } };
+        return { body: parentBadgesOf(user, access.student) };
       }
       if (studentId && studentId !== user.studentId) {
         return problem(403, 'NOT_LINKED', 'Not your student record');
@@ -171,6 +174,20 @@ export function registerConfigHandlers(): void {
       };
     }),
   );
+}
+
+/** Counted from the same data as the screens, so a badge never disagrees with the list it opens (C24). */
+function parentBadgesOf(user: SeedUser, student: SeedStudent): ParentBadges {
+  return {
+    ...(db.parentBadges[user.id]?.[student.id] ?? zeroParent()),
+    messages: parentUnreadMessages(user.id, student.id),
+    agendaUnsigned: unsignedDatesOf(student, beirutDate()).length,
+    missingHomework: homeworkItemsOf(student.id).filter(h => h.status === 'missing').length,
+    unackedReportCards: db.reportCards.filter(c => c.studentId === student.id && !c.acknowledgedBy).length,
+    unackedConductNotes: db.conductNotes.filter(
+      n => n.studentId === student.id && n.termId === db.school.activeTermId && n.type !== 'positive' && !n.acknowledged,
+    ).length,
+  };
 }
 
 function zeroTeacher() {

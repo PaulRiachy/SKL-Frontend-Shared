@@ -20,6 +20,7 @@ import { ChatComposer } from '../../../components/inputs/ChatComposer';
 import { Screen } from '../../../components/layout/Screen';
 import { Text } from '../../../components/primitives/Text';
 import { useNow } from '../../../hooks/useNow';
+import { useStudentScope } from '../../../hooks/useStudentScope';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { beirutDay, formatDay, formatTime, relativeDay } from '../../../utils/dates';
@@ -57,6 +58,9 @@ export function ChatScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const route = useRoute<RouteProp<Record<typeof CHAT_ROUTE, ChatRouteParams>, typeof CHAT_ROUTE>>();
   const { contact, studentId } = route.params;
+  const scope = useStudentScope();
+  // Parents: which child the chat is about (the same teacher can have both).
+  const about = scope.childLine && studentId === scope.studentId ? t('messaging.about', { name: scope.firstName }) : undefined;
   const [conversationId, setConversationId] = useState<string | null>(route.params.conversationId);
   const [draft, setDraft] = useState('');
   const thread = useMessages(conversationId);
@@ -184,7 +188,7 @@ export function ChatScreen() {
         testID="chat"
         header={{
           title: contact.name,
-          subtitle: contact.detail,
+          subtitle: [contact.detail, about].filter(Boolean).join(' · '),
           leading: 'back',
           avatar: <ChatAvatar name={contact.name} subjectCode={contact.subjectCode} size={theme.layout.chat.headerAvatar} onAccent />,
         }}

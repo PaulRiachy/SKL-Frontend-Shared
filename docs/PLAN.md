@@ -224,7 +224,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
   - Add the parent seed (Fadi Haddad with Omar and Maya).
 - **Done when:** login, switching child and Home all work for both children.
 
-### C24: Shared screens in the parent variant `[ ]`
+### C24: Shared screens in the parent variant `[x]`
 - **Do:**
   - Add parent routes for #05, #06, #07, #10, #12–#17, #19, #20, #22, #25, #27, #28, #30 and #33–#37 using the shared screens. (#10 and #33–#37 were added in C02: no card covered their parent variants.)
   - Check each shared hook and mock against the parent response shape. Parent-only fields include `acknowledged`, `pendingAlerts`, `signature.note` and `savedCards`.

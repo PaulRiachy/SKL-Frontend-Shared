@@ -100,7 +100,8 @@
     "INVALID_RESET_TOKEN": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
     "RENDER_TIMEOUT": "La préparation du PDF prend trop de temps. Réessaie.",
     "NOT_A_TEACHER_OF_CLASS": "Tu peux seulement écrire aux professeurs de ta classe.",
-    "NOT_A_PARTICIPANT": "Tu ne fais pas partie de cette conversation.",
+    "NOT_A_TEACHER_OF_CLASS_parent": "Vous pouvez seulement écrire aux professeurs de votre enfant.",
+    "NOT_A_PARTICIPANT": "Cette conversation n’est pas accessible avec ce compte.",
     "MESSAGE_TOO_LONG": "Ce message est trop long (2000 caractères au maximum)."
   },
   "auth": {
@@ -271,6 +272,7 @@
     "noClassesBody": "Choisissez un autre jour pour voir ses cours.",
     "weekEmptyTitle": "Pas encore d’emploi du temps",
     "weekEmptyBody": "Votre emploi du temps s’affichera ici dès que l’école le publiera.",
+    "weekEmptyBody_parent": "L’emploi du temps s’affichera ici dès que l’école le publiera.",
     "openCalendar": "Ouvrir le calendrier",
     "days": "Jour de la semaine",
     "break": "Récréation"
@@ -305,6 +307,7 @@
     "title": "Agenda",
     "subtitle": "Semaine du {{date}}",
     "intro": "Cahier de liaison · signé chaque soir par ton parent",
+    "intro_parent": "Cahier de liaison · {{name}} · à signer chaque soir",
     "days": "Jours de la semaine",
     "prevWeek": "Semaine précédente",
     "nextWeek": "Semaine suivante",
@@ -342,11 +345,18 @@
     "signedBy": "Signé par {{name}} · {{day}}, {{time}}",
     "signatureImage": "Signature de {{name}}",
     "askParent": "Demande à ton parent de signer l’agenda dans l’application parents.",
+    "askParent_parent": "Cette page attend votre signature.",
+    "signTonight": "À signer ce soir, après avoir vérifié les devoirs.",
+    "toSign_one": "{{count}} jour à signer",
+    "toSign_other": "{{count}} jours à signer",
+    "toSignMore": "+{{count}} de plus",
+    "toSignHint": "Ouvre le premier jour non signé",
     "signatureOpens": "La signature s’ouvre le jour même.",
     "nothingYet": "Rien pour l’instant",
     "nothingYetBody": "Les enseignants remplissent l’agenda pendant la journée.",
     "emptyTitle": "Pas encore d’agenda",
     "emptyBody": "Ton agenda s’affichera ici dès que les enseignants le rempliront.",
+    "emptyBody_parent": "L’agenda s’affichera ici dès que les enseignants le rempliront.",
     "noteFromParent": "Mot du parent"
   },
   "attendance": {
@@ -358,7 +368,21 @@
     "countsLabel": "Décompte des présences",
     "recentDays": "Derniers jours",
     "emptyTitle": "Pas encore de présences",
-    "emptyBody": "Tes présences s’afficheront ici après le premier jour d’école."
+    "emptyBody": "Tes présences s’afficheront ici après le premier jour d’école.",
+    "emptyBody_parent": "Les présences s’afficheront ici après le premier jour d’école.",
+    "alert": {
+      "title": {
+        "late": "Retard · {{date}}",
+        "absent": "Absence · {{date}}"
+      },
+      "minutesLate": "{{count}} min de retard",
+      "excuse": {
+        "pending": "Aucun motif donné",
+        "submitted": "Motif envoyé au secrétariat",
+        "accepted": "Motif accepté",
+        "rejected": "Motif refusé"
+      }
+    }
   },
   "exams": {
     "title": "Calendrier des examens",
@@ -394,10 +418,10 @@
     "remindMe": "Me le rappeler",
     "openExam": "Affiche la salle, la place et le programme",
     "added": "{{name}} · {{day}} ajouté au calendrier 📅",
-    "addedAll": "{{count}} examens ajoutés à ton calendrier 📅",
+    "addedAll": "{{count}} examens ajoutés au calendrier 📅",
     "reminderSet": "Rappel de révision activé 🔔",
-    "calendarDenied": "Autorise l’accès au calendrier dans les Réglages pour ajouter les examens.",
-    "calendarFailed": "Impossible d’ajouter à ton calendrier.",
+    "calendarDenied": "L’accès au calendrier doit être autorisé dans les Réglages pour ajouter les examens.",
+    "calendarFailed": "Impossible d’ajouter au calendrier.",
     "emptyTitle": "Pas encore d’examens",
     "emptyBody": "Le calendrier des examens s’affichera ici dès que l’école le publiera.",
     "result": "Résultat",
@@ -419,13 +443,16 @@
       "submitted": "Rendus",
       "marked": "Corrigés",
       "missingHint": "En retard — rends-le au plus vite",
+      "missingHint_parent": "En retard — pas encore rendu",
       "todoHint": "Triés par date limite",
       "submittedHint": "En attente de correction",
-      "markedHint": "Corrigés par tes professeurs"
+      "markedHint": "Corrigés par tes professeurs",
+      "markedHint_parent": "Corrigés par les professeurs"
     },
     "nothingHere": "Rien ici",
     "emptyTitle": "Pas encore de devoirs",
     "emptyBody": "Les devoirs donnés par tes professeurs ce trimestre apparaîtront ici.",
+    "emptyBody_parent": "Les devoirs donnés ce trimestre apparaîtront ici.",
     "feedback": "Commentaire",
     "feedbackBy": "Commentaire · {{author}}",
     "signedBy": "— {{author}}",
@@ -436,6 +463,7 @@
     "inDays_other": "dans {{count}} jours",
     "overdueSince": "En retard depuis le {{date}}",
     "reminderSent": "Rappel envoyé à ton parent · {{date}}",
+    "reminderSent_parent": "Rappel envoyé · {{date}}",
     "handedIn": "Rendu le {{date}}",
     "late": "en retard",
     "onTime": "à temps",
@@ -447,9 +475,12 @@
       "handedIn": "Rendu le",
       "reminder": "Rappel",
       "reminderValue": "Envoyé au parent · {{date}}",
+      "reminderValue_parent": "Envoyé · {{date}}",
       "instructions": "Consignes",
       "teacherFeedback": "Commentaire du professeur",
       "yourWork": "Ton travail",
+      "yourWork_parent": "Travail rendu",
+      "messageTeacher": "Écrire au professeur",
       "waiting": "{{name}} · en attente de correction",
       "redoTitle": "À refaire",
       "overdueWarning": "Ce travail est en retard — il sera marqué comme rendu en retard.",
@@ -481,6 +512,7 @@
   },
   "grades": {
     "title": "Mes notes",
+    "title_parent": "Notes",
     "subtitle": "Trimestre en cours · notes sur 20",
     "generalAverage": "Moyenne générale",
     "rankOf": "Rang {{rank}} sur {{size}}",
@@ -494,6 +526,7 @@
     "thisTerm": "Ce trimestre",
     "deltaVsLast": "{{delta}} depuis le trimestre dernier",
     "firstTermOnly": "Le graphique de progression apparaît après ton deuxième trimestre.",
+    "firstTermOnly_parent": "Le graphique de progression apparaît après le deuxième trimestre.",
     "bySubject": "Par matière",
     "tapForDetail": "Touche pour le détail",
     "marksCount_one": "{{count}} note",
@@ -503,7 +536,8 @@
     "openSubjectHint": "Affiche les notes de cette matière",
     "empty": {
       "title": "Pas encore de notes",
-      "message": "Tes notes apparaîtront ici dès que tes enseignants les publieront."
+      "message": "Tes notes apparaîtront ici dès que tes enseignants les publieront.",
+      "message_parent": "Les notes apparaîtront ici dès que les enseignants les publieront."
     },
     "sheet": {
       "gradedCount_one": "{{count}} évaluation notée",
@@ -533,15 +567,18 @@
     "daysLeft_other": "{{count}} jours restants",
     "notifyMe": "Me prévenir",
     "notifySet": "Rappel activé",
-    "notifyHint": "Te prévient le {{date}}",
-    "notifyToast": "On te préviendra le {{date}}",
+    "notifyHint": "Rappel le {{date}}",
+    "notifyToast": "Rappel prévu le {{date}}",
     "footer": "Les bulletins sont validés par le coordinateur pédagogique et partagés en même temps avec tes parents.",
+    "footer_parent": "Les bulletins sont validés par le coordinateur pédagogique avant leur publication.",
     "conductValue": "Conduite {{value}}",
     "acknowledged": "Signé",
+    "toAcknowledge": "Signature requise",
     "openHint": "Ouvre le bulletin",
     "empty": {
       "title": "Pas encore de bulletin",
-      "message": "Tes bulletins apparaîtront ici dès leur publication."
+      "message": "Tes bulletins apparaîtront ici dès leur publication.",
+      "message_parent": "Les bulletins apparaîtront ici dès leur publication."
     },
     "detail": {
       "title": "Bulletin · {{term}}",
@@ -577,6 +614,7 @@
     "subjectsLabel": "Filtrer par matière",
     "missedTitle": "Vous avez manqué un cours ?",
     "missedSubtitle": "Vous étiez absent le {{date}} ({{reason}})",
+    "missedSubtitle_parent": "Absence le {{date}} ({{reason}})",
     "missedReason": {
       "excused": "justifié",
       "unexcused": "non justifié"
@@ -588,11 +626,13 @@
     "period": "P{{period}}",
     "emptyTitle": "Rien pour l’instant",
     "emptyBody": "Les notes, photos du tableau et fichiers de vos professeurs apparaîtront ici après chaque cours.",
+    "emptyBody_parent": "Les notes, photos du tableau et fichiers des professeurs apparaîtront ici après chaque cours.",
     "revisionTitle": "Révisions d’examen",
     "revisionBody": "Annales, fiches de synthèse et ressources",
     "files_one": "1 fichier",
     "files_other": "{{count}} fichiers",
     "textbooksIntro": "Pages des manuels officiels du CRDP — pratique quand votre livre reste à l’école.",
+    "textbooksIntro_parent": "Pages des manuels officiels du CRDP — pratique quand le livre reste à l’école.",
     "kind": {
       "boardPhoto": "Photo du tableau",
       "pdf": "PDF",
@@ -690,16 +730,20 @@
     },
     "byOn": "{{by}} · {{date}}",
     "parentNotified": "Parents informés",
+    "parentNotified_parent": "Vous avez été informés",
     "acknowledge": "Accuser réception",
     "acknowledgeNote": "Accuser réception de la note {{category}}",
-    "acknowledged": "Reçu",
+    "acknowledged": "Pris connaissance",
+    "toAcknowledge": "Lecture à confirmer",
+    "replySent": "Réponse envoyée",
     "reply": "Répondre",
     "replyTo": "Répondre à {{name}}",
     "noMatch": "Aucune note ici",
     "emptyTitle": "Aucune note de conduite ce trimestre",
     "emptyBody": "Les notes de tes enseignants apparaîtront ici.",
+    "emptyBody_parent": "Les notes des enseignants apparaîtront ici.",
     "footer": "Les remarques et avertissements sont partagés avec tes parents.",
-    "footerTalk": "Si tu as des questions, parle à {{name}}.",
+    "footerTalk": "Pour toute question, s’adresser à {{name}}.",
     "footerParent": "Les remarques, avertissements et retenues vous sont transmis."
   },
   "news": {
@@ -707,31 +751,37 @@
     "subtitle": "Annonces de l’école et de la classe",
     "openAttachment": "Ouvrir la pièce jointe {{name}}",
     "emptyTitle": "Aucune annonce pour le moment",
-    "emptyBody": "Les nouvelles de l’école et de tes enseignants apparaîtront ici."
+    "emptyBody": "Les nouvelles de l’école et de tes enseignants apparaîtront ici.",
+    "emptyBody_parent": "Les nouvelles de l’école et des enseignants apparaîtront ici."
   },
   "messaging": {
     "title": "Messages",
     "newMessage": "Nouveau message",
     "newMessageTitle": "Écrire à un professeur",
     "newMessageBody": "Les professeurs de ta classe à qui tu n'as pas encore écrit.",
+    "newMessageBody_parent": "Les professeurs de votre enfant à qui vous n'avez pas encore écrit.",
     "noContacts": "Tu as déjà une conversation avec chacun de tes professeurs.",
-    "youPrefix": "Toi : {{text}}",
-    "you": "Toi",
+    "noContacts_parent": "Vous avez déjà une conversation avec chaque professeur de votre enfant.",
+    "youPrefix": "Moi : {{text}}",
+    "you": "Moi",
     "noMessagesYet": "Aucun message pour l'instant",
     "unreadCount_one": "{{count}} message non lu",
     "unreadCount_other": "{{count}} messages non lus",
     "openHint": "Ouvre la conversation",
     "emptyTitle": "Aucun message",
     "emptyBody": "Commence une conversation avec un de tes professeurs.",
+    "emptyBody_parent": "Commencez une conversation avec un professeur de votre enfant.",
+    "about": "au sujet de {{name}}",
     "startCta": "Écrire à un professeur",
+    "teacherNotFound": "Impossible d'ouvrir cette conversation. Le professeur est peut-être dans la liste.",
     "placeholder": "Message…",
     "inputLabel": "Message",
     "send": "Envoyer",
     "sending": "Envoi en cours",
-    "notSent": "Non envoyé · Touche pour réessayer",
+    "notSent": "Non envoyé · Toucher pour réessayer",
     "retryLabel": "Non envoyé. Réessayer d'envoyer ce message",
-    "rateLimited": "Tu envoies des messages trop vite. Attends une minute puis réessaie.",
-    "newThreadHint": "Écris ton premier message à {{name}}.",
+    "rateLimited": "Trop de messages à la suite. Nouvel envoi possible dans une minute.",
+    "newThreadHint": "Premier message à {{name}}.",
     "olderLoading": "Chargement des anciens messages",
     "status": {
       "sending": "Envoi en cours",
@@ -769,27 +819,29 @@
     "biometrics": "Connexion par empreinte ou visage",
     "biometricsHint": "Demandé à chaque démarrage de l’application",
     "biometricsMissing": "Configure d’abord une empreinte ou un visage sur ce téléphone",
-    "biometricsPrompt": "Confirme ton identité",
+    "biometricsPrompt": "Confirmer l’identité",
     "biometricsFailed": "Non activé : la vérification a échoué.",
     "changePassword": "Changer le mot de passe",
     "about": "À propos",
     "help": "Aide et assistance",
     "privacy": "Politique de confidentialité",
     "version": "Version",
-    "linkFailed": "Impossible d’ouvrir ceci sur ton téléphone.",
+    "linkFailed": "Impossible d’ouvrir ceci sur ce téléphone.",
     "password": {
       "current": "Mot de passe actuel",
       "new": "Nouveau mot de passe",
       "newPlaceholder": "{{min}} caractères minimum",
       "confirm": "Confirmer le nouveau mot de passe",
-      "confirmPlaceholder": "Répète le nouveau mot de passe",
+      "confirmPlaceholder": "Répéter le nouveau mot de passe",
       "submit": "Mettre à jour le mot de passe",
-      "sameAsOld": "Choisis un mot de passe différent de l’actuel",
-      "notice": "Tu devras te reconnecter sur tous tes appareils."
+      "sameAsOld": "Le nouveau mot de passe doit être différent de l’actuel",
+      "notice": "Une nouvelle connexion sera demandée sur tous les appareils."
     }
   },
   "profile": {
     "title": "Profil",
+    "myTitle": "Mon profil",
+    "children": "Enfants",
     "classAndNumber": "{{class}} · Élève {{number}}",
     "average": "{{value}} · Moyenne, {{term}}",
     "averageNoTerm": "{{value}} · Moyenne du trimestre",
@@ -807,8 +859,8 @@
     "edit": {
       "title": "Modifier le profil",
       "fullName": "Nom complet",
-      "managed": "Ton nom et ton e-mail sont gérés par l’école.",
-      "phoneInvalid": "Utilise le format international, p. ex. {{example}}",
+      "managed": "Le nom et l’e-mail sont gérés par l’école.",
+      "phoneInvalid": "Format international attendu, p. ex. {{example}}",
       "save": "Enregistrer",
       "saved": "Profil mis à jour ✓"
     }
@@ -864,10 +916,10 @@
     "itemsDue_other": "{{count}} éléments à payer"
   },
   "lock": {
-    "body": "Déverrouille pour ouvrir ton espace scolaire.",
+    "body": "Déverrouiller pour ouvrir l’espace scolaire.",
     "prompt": "Déverrouiller SKL",
     "unlock": "Déverrouiller",
     "failed": "Ça n’a pas marché. Réessaie.",
-    "unavailable": "L’empreinte ou le visage n’est plus configuré sur ce téléphone. Déconnecte-toi, puis connecte-toi avec ton mot de passe."
+    "unavailable": "L’empreinte ou le visage n’est plus configuré sur ce téléphone. Se déconnecter, puis se reconnecter avec le mot de passe."
   }
 }

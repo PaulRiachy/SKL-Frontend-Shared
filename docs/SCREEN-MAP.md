@@ -13,7 +13,7 @@ One row per screen or sheet of Combined Spec §5.4. Built in C02 by merging thre
 - **Student prototype:** #37 Help is a `soon()` stub. It has a pay sheet (`payFeeS`), but student fees are read-only (C21). Don't build it.
 - **#58 / #60:** teacher `homework` @2010 (the per-class list) is mapped to #58. `hwreview` @2023 (one assignment's submissions; titled "Homework review") is mapped to #60. Confirm this in C33.
 - **#73 / #77 / #78:** in the prototype these are direct actions or sheets, not screens. #78 grading is blocked by O-1 (it shows "not ready").
-- **Cards:** the parent variants of #10 and #33–#37 appear in no card (C24 lists #05–#09, #12–#17, #19, #20, #22, #25, #27, #28, #30). Teacher #28 isn't named in C35. Fix this when you reach C24 and C35.
+- **Cards:** C24 also covered the parent variants of #10 and #33–#37, which its card doesn't list. Teacher #28 isn't named in C35. Fix this when you reach C35.
 - **#52 and #64 make no request.** #52 is built from the gradebook response. #64 shows the signature image through the file link already loaded by #62.
 - **Tags:** §5.4 marks `homework.forStudent`, `conduct.forClass` and `conduct.create` as CHANGED, but §6 doesn't. The module files follow §6.
 

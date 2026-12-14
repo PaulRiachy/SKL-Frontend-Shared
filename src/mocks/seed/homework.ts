@@ -113,6 +113,29 @@ export const HOMEWORK: SeedHomework[] = [
     instructions: 'Measure the density of three solids and write a lab report: method, results table and conclusion.',
     maxScore: 20,
   },
+  // EB6 A (Maya, C24). hw-503 is the deadline in seed/calendar.ts; home counts one to do.
+  {
+    homeworkId: 'hw-503',
+    classId: 'cls-eb6a',
+    subjectCode: 'Sc6',
+    title: 'Plant cell drawing',
+    givenOn: '2026-11-13',
+    due: '2026-11-19',
+    dueAt: dueAt('2026-11-19'),
+    instructions: 'Draw a plant cell on A4 paper and label the wall, membrane, nucleus, vacuole and chloroplasts.',
+    maxScore: 10,
+  },
+  {
+    homeworkId: 'hw-501',
+    classId: 'cls-eb6a',
+    subjectCode: 'M6',
+    title: 'Decimals — exercises p.38',
+    givenOn: '2026-11-10',
+    due: '2026-11-12',
+    dueAt: dueAt('2026-11-12'),
+    instructions: 'Exercises 1–8 p.38 (CRDP textbook): order the decimals, then add and subtract them.',
+    maxScore: 10,
+  },
 ];
 
 /** Seeded hand-in files (db.files rows; the image is a placeholder data URI). */
@@ -120,6 +143,7 @@ export const HOMEWORK_FILES: (SeedSubmissionFile & { ownerId: string; studentId:
   { fileId: 'fil-hw371', name: 'omar_haddad_exercises_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-1041', studentId: 'stu-1041' },
   { fileId: 'fil-hw368', name: 'omar_haddad_resume_petit_prince.pdf', contentType: 'application/pdf', ownerId: 'u-1041', studentId: 'stu-1041' },
   { fileId: 'fil-hw369', name: 'omar_haddad_lab_report_density.pdf', contentType: 'application/pdf', ownerId: 'u-1041', studentId: 'stu-1041' },
+  { fileId: 'fil-hw501', name: 'maya_haddad_decimals_p38.jpg', contentType: 'image/jpeg', ownerId: 'u-3188', studentId: 'stu-3188' },
 ];
 
 const file = (id: string): SeedSubmissionFile => {
@@ -157,6 +181,19 @@ export const HOMEWORK_STATE: Record<string, Record<string, SeedHomeworkState>> =
       score: 14,
       feedback: 'Bon travail, mais attention aux accords.',
       feedbackByUserId: 'u-303',
+    },
+  },
+  'hw-503': { 'stu-3188': { status: 'todo' } },
+  'hw-501': {
+    'stu-3188': {
+      status: 'marked',
+      late: false,
+      submissionId: 'sub-501-3188',
+      submittedAt: '2026-11-11T16:05:00Z',
+      files: [file('fil-hw501')],
+      score: 9,
+      feedback: 'Neat and careful. Well done Maya!',
+      feedbackByUserId: 'u-309',
     },
   },
   'hw-369': {

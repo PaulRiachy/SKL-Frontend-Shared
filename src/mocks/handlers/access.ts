@@ -56,13 +56,14 @@ export function isLocale(value: unknown): value is Locale {
   return (LOCALES as readonly unknown[]).includes(value);
 }
 
-/** The short staff name the spec uses ("Ms. Khoury", "Dr. Rahal"): the honorific and the last name. */
+/** The short staff name the spec uses ("Ms. Khoury", "Dr. Rahal"): the honorific and the family name, which can be
+ *  two words ("Ms. Carole Abi Nader" → "Ms. Abi Nader"). */
 export function staffShortName(userId: string, officeName = 'Administration'): string {
   if (userId === 'office') {
     return officeName;
   }
   const parts = (find.user(userId)?.displayName ?? '').split(' ').filter(Boolean);
-  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1]}` : (parts[0] ?? officeName);
+  return (parts.length > 2 ? [parts[0], ...parts.slice(2)] : parts).join(' ') || officeName;
 }
 
 /** A positive integer query param (default when absent), or null when malformed. */

@@ -5,7 +5,7 @@
 // who signed and when, never the parent's note (the API leaves it out). It opens on today (a weekend shows
 // Friday), or on the `date` route param (Home's agenda card). A covered lesson with materials opens Class
 // materials; a homework row opens Homework (when those screens exist in the drawer).
-// Parents get the same screen with signing in C24.
+// Parents (C24): the child's days, "2 days to sign" on top (a tap opens the first one) and their own note. Signing: C25.
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -14,8 +14,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getFileUrl } from '../../../api/files';
 import { qk } from '../../../api/queryKeys';
 import type { AgendaDay, AgendaWeek } from '../../../api/types/agenda';
-import { useAuth } from '../../../auth/AuthProvider';
 import { AgendaDayCard, AgendaSignature } from '../../../components/domain/AgendaDayCard';
+import { Callout } from '../../../components/feedback/Callout';
 import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
 import { WeekStrip } from '../../../components/inputs/WeekStrip';
@@ -26,6 +26,8 @@ import { StatusBadge, type StatusTone } from '../../../components/primitives/Sta
 import { Text } from '../../../components/primitives/Text';
 import { useLastShown } from '../../../hooks/useLastShown';
 import { useNow } from '../../../hooks/useNow';
+import { useCopyContext } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { openDrawerKey } from '../../../navigation/openDrawerKey';
@@ -52,13 +54,42 @@ function hasEntries(day: AgendaDay): boolean {
   return day.periods.length + day.homeworkGiven.length + day.homeworkDue.length + day.notes.length + day.remarks.length > 0;
 }
 
-function DaySignature({ day }: { day: AgendaDay }) {
+/** Days listed on the banner; the rest is "+3 more". */
+const MAX_DATES = 3;
+
+/** Parents: the past days without a signature, oldest first. */
+function DaysToSign({ dates, onOpen }: { dates: string[]; onOpen: (date: string) => void }) {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  if (dates.length === 0) {
+    return null;
+  }
+  const listed = dates.slice(0, MAX_DATES).map(d => formatDay(d, language, 'medium'));
+  if (dates.length > MAX_DATES) {
+    listed.push(t('agenda.toSignMore', { count: dates.length - MAX_DATES }));
+  }
+  return (
+    <Callout
+      tone="warning"
+      icon="signature"
+      title={t('agenda.toSign', { count: dates.length })}
+      text={listed.join(' · ')}
+      onPress={() => onOpen(dates[0])}
+      trailing={<Icon name="chevron-right" color="textMuted" />}
+      accessibilityHint={t('agenda.toSignHint')}
+      testID="agenda.toSign"
+    />
+  );
+}
+
+function DaySignature({ day, unsignedText }: { day: AgendaDay; unsignedText?: string }) {
   const qc = useQueryClient();
   const fileId = day.signature?.imageFileId;
   const image = useSignatureImage(fileId);
   return (
     <AgendaSignature
       status={day.status}
+      unsignedText={unsignedText}
       signature={day.signature ?? undefined}
       imageUri={image.data?.url}
       imageError={image.error ?? undefined}
@@ -81,7 +112,9 @@ export function AgendaScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { user } = useAuth();
+  const scope = useStudentScope();
+  const { studentId } = scope;
+  const copy = useCopyContext();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const route = useRoute<RouteProp<AgendaParams, 'agenda'>>();
   const knownKeys = useDrawerKeys();
@@ -99,10 +132,10 @@ export function AgendaScreen() {
     }
   }, [asked, navigation]);
   const week = weekOf(selected).start;
-  const agenda = useAgendaWeek(user?.studentId, week);
+  const agenda = useAgendaWeek(studentId, week);
   // A week or month that fails (offline) says so under the arrows: the strip or grid stays, to go back.
   const loaded = agenda.isPlaceholderData ? undefined : agenda.data;
-  const lastShown = useLastShown(loaded, user?.studentId ?? undefined);
+  const lastShown = useLastShown(loaded, studentId);
   const shown = agenda.data ?? lastShown;
   const query: ScreenQuery<AgendaWeek> = {
     data: shown,
@@ -128,7 +161,7 @@ export function AgendaScreen() {
   return (
     <Screen
       testID="agenda"
-      header={{ title: t('agenda.title'), subtitle: t('agenda.subtitle', { date: formatDay(week, language, 'short') }) }}
+      header={{ title: t('agenda.title'), subtitle: withChildName(scope, t('agenda.subtitle', { date: formatDay(week, language, 'short') })) }}
       query={query}
       skeleton={{ variant: 'card', count: 3 }}
     >
@@ -145,8 +178,9 @@ export function AgendaScreen() {
         return (
           <View style={{ gap: theme.space[4] }}>
             <Text variant="bodySmall" color="textMuted" testID="agenda.intro">
-              {t('agenda.intro')}
+              {t('agenda.intro', { ...copy, name: scope.firstName ?? '' })}
             </Text>
+            {scope.childLine ? <DaysToSign dates={data.unsignedDates} onOpen={setSelected} /> : null}
             <WeekStrip
               testID="agenda.week"
               weekOf={week}
@@ -194,7 +228,7 @@ export function AgendaScreen() {
             ) : (
               <>
                 <AgendaDayCard day={day} onOpenLesson={openLesson} onOpenHomework={openHomework} testID="agenda.day" />
-                <DaySignature day={day} />
+                <DaySignature day={day} unsignedText={scope.childLine && isToday ? t('agenda.signTonight') : undefined} />
               </>
             )}
           </View>

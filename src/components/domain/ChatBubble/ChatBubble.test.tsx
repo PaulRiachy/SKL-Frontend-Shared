@@ -19,7 +19,7 @@ it('incoming reads the sender; outgoing reads "You" and the status', async () =>
 it('failed: retry button calls onRetry (French)', async () => {
   const onRetry = jest.fn();
   await renderWithProviders(<ChatBubble text="Salut" time="09:13" isMine status="failed" onRetry={onRetry} testID="c" />, { language: 'fr' });
-  expect(screen.getByText('Non envoyé · Touche pour réessayer')).toBeOnTheScreen();
+  expect(screen.getByText('Non envoyé · Toucher pour réessayer')).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId('c.retry'));
   expect(onRetry).toHaveBeenCalledTimes(1);
 });

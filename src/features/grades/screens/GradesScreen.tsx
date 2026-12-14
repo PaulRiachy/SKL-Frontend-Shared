@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import type { TFunction } from 'i18next';
 import type { GradeSubject, StudentGrades } from '../../../api/types/grades';
-import { useAuth } from '../../../auth/AuthProvider';
 import { BarChart } from '../../../components/data-display/BarChart';
 import { ProgressRow } from '../../../components/data-display/ProgressRow';
 import { ScoreRing } from '../../../components/data-display/ScoreRing';
@@ -19,6 +18,8 @@ import { Button } from '../../../components/primitives/Button';
 import { Card } from '../../../components/primitives/Card';
 import { StatusBadge } from '../../../components/primitives/StatusBadge';
 import { Text } from '../../../components/primitives/Text';
+import { useCopyContext } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useTheme } from '../../../theme';
 import { useStudentGrades } from '../api';
 import { SubjectMarksSheet, type SubjectSheetTarget } from '../components/SubjectMarksSheet';
@@ -26,8 +27,9 @@ import { SubjectMarksSheet, type SubjectSheetTarget } from '../components/Subjec
 export function GradesScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const studentId = user?.studentId;
+  const scope = useStudentScope();
+  const { studentId } = scope;
+  const copy = useCopyContext();
   const grades = useStudentGrades(studentId);
   const [sheet, setSheet] = useState<SubjectSheetTarget | null>(null);
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
@@ -36,10 +38,10 @@ export function GradesScreen() {
     <>
       <Screen
         testID="grades"
-        header={{ title: t('grades.title'), subtitle: t('grades.subtitle') }}
+        header={{ title: t('grades.title', copy), subtitle: withChildName(scope, t('grades.subtitle')) }}
         query={grades}
         isEmpty={(d: StudentGrades) => d.subjects.length === 0}
-        empty={{ icon: 'chart-column', title: t('grades.empty.title'), message: t('grades.empty.message') }}
+        empty={{ icon: 'chart-column', title: t('grades.empty.title'), message: t('grades.empty.message', copy) }}
         skeleton={{ variant: 'card', count: 3 }}
       >
         {(g: StudentGrades) => (
@@ -105,7 +107,7 @@ export function GradesScreen() {
           </View>
         )}
       </Screen>
-      <SubjectMarksSheet target={sheet} studentId={studentId ?? undefined} onClose={() => setSheet(null)} />
+      <SubjectMarksSheet target={sheet} studentId={studentId} onClose={() => setSheet(null)} />
     </>
   );
 }

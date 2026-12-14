@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { StudentHomeworkItem } from '../../../api/types/homework';
 import { useLargeText } from '../../../hooks/useLargeText';
+import { useCopyContext } from '../../../hooks/useRole';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import type { Language } from '../../../i18n/languages';
 import { useTheme } from '../../../theme';
@@ -99,6 +100,7 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const copy = useCopyContext();
   const pressFeedback = usePressFeedback();
   const large = useLargeText();
   const missing = hw.status === 'missing';
@@ -112,7 +114,7 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
   if (missing) {
     const overdue = t('homework.overdueSince', { date: dueDay });
     const reminder = hw.reminderSentAt
-      ? t('homework.reminderSent', { date: formatDay(beirutDay(hw.reminderSentAt), language, 'short') })
+      ? t('homework.reminderSent', { ...copy, date: formatDay(beirutDay(hw.reminderSentAt), language, 'short') })
       : undefined;
     lineText = [overdue, reminder].filter(Boolean).join(' · ');
     line = (

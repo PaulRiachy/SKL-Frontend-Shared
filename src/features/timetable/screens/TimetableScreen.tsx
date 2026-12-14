@@ -4,13 +4,12 @@
 // (C40 TimelineRow) with break dividers (C41). On today, the running lesson is "Now" and earlier ones are
 // dimmed (spec: "Now" computed in Asia/Beirut). Online lessons get Join (opens the joinUrl). On a weekend it
 // shows the next school week. Teachers get their own week (className per period). Parents get the active
-// child once C24 adds the child switch; until then the signed-in user's studentId is used.
+// child's week.
 import React, { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import type { TimetableDay, TimetableLesson, TimetableWeek } from '../../../api/types/timetable';
-import { useAuth } from '../../../auth/AuthProvider';
 import { BreakDivider } from '../../../components/data-display/BreakDivider';
 import { TimelineRow } from '../../../components/domain/TimelineRow';
 import { EmptyState } from '../../../components/feedback/EmptyState';
@@ -19,7 +18,8 @@ import { Screen } from '../../../components/layout/Screen';
 import { useToast } from '../../../components/overlays/Toast';
 import { Text } from '../../../components/primitives/Text';
 import { useNow } from '../../../hooks/useNow';
-import { useRole } from '../../../hooks/useRole';
+import { useCopyContext, useRole } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { useTheme } from '../../../theme';
@@ -32,7 +32,9 @@ export function TimetableScreen() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const role = useRole();
-  const { user } = useAuth();
+  const scope = useStudentScope();
+  const { studentId } = scope;
+  const copy = useCopyContext();
   const toast = useToast();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const knownKeys = useDrawerKeys();
@@ -40,7 +42,6 @@ export function TimetableScreen() {
   const today = beirutDay(now);
   const weekStart = schoolWeekStart(today);
   const asTeacher = role === 'teacher';
-  const studentId = asTeacher ? undefined : user?.studentId;
   const timetable = useTimetableWeek(studentId, weekStart, { asTeacher });
 
   const weekDays = Array.from({ length: 5 }, (_, i) => addSchoolDays(weekStart, i));
@@ -73,10 +74,10 @@ export function TimetableScreen() {
   return (
     <Screen
       testID="timetable"
-      header={{ title: t('timetable.title'), actions: openCalendar }}
+      header={{ title: t('timetable.title'), subtitle: withChildName(scope), actions: openCalendar }}
       query={timetable}
       isEmpty={(w: TimetableWeek) => w.days.every(d => d.periods.length === 0)}
-      empty={{ icon: 'calendar-days', title: t('timetable.weekEmptyTitle'), message: t('timetable.weekEmptyBody') }}
+      empty={{ icon: 'calendar-days', title: t('timetable.weekEmptyTitle'), message: t('timetable.weekEmptyBody', copy) }}
       skeleton={{ variant: 'list', count: 6 }}
     >
       {(week: TimetableWeek) => {

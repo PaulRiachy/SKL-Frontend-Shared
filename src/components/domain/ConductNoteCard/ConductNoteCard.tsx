@@ -2,12 +2,14 @@
 // Prototype `.note` @218 / S `conduct` @1887: a card with a coloured bar on the start side (positive green,
 // concern amber, warning/detention red), a tinted icon box, the category with a type tag, the note text,
 // "Ms. Salameh · Wed 11 Nov" and a neutral "Parent notified" tag. Notes are not tappable (no detail in the
-// prototype). Parents (C24) pass onAcknowledge / onReply: the card then shows the actions or "Acknowledged".
+// prototype). Parents see "To acknowledge" / "Acknowledged" / "Reply sent" (C24); with
+// onAcknowledge / onReply (C25) the card has the actions.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { ConductNote, ConductNoteType } from '../../../api/types/conduct';
 import { useLargeText } from '../../../hooks/useLargeText';
+import { useCopyContext } from '../../../hooks/useRole';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
@@ -36,6 +38,7 @@ export interface ConductNoteCardProps {
 export function ConductNoteCard({ note, onAcknowledge, onReply, testID }: ConductNoteCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const copy = useCopyContext();
   const { language } = useLanguage();
   const large = useLargeText();
   const style = TYPE_STYLE[note.type];
@@ -45,13 +48,16 @@ export function ConductNoteCard({ note, onAcknowledge, onReply, testID }: Conduc
   const byLine = t('conduct.byOn', { by: note.by.name, date: formatDay(note.date, language, 'medium') });
   const canAcknowledge = !!onAcknowledge && note.type !== 'positive' && !note.acknowledged;
   const canReply = !!onReply && note.type !== 'positive' && note.by.role === 'teacher' && !note.replySent;
+  // `acknowledged` is null for students. With the action on the card, the button says it already.
+  const toAcknowledge = note.acknowledged === false && note.type !== 'positive' && !canAcknowledge;
   const summary = [
     note.category,
     typeLabel,
     note.text,
     byLine,
-    note.parentNotified ? t('conduct.parentNotified') : undefined,
-    note.acknowledged ? t('conduct.acknowledged') : undefined,
+    note.parentNotified ? t('conduct.parentNotified', copy) : undefined,
+    note.acknowledged ? t('conduct.acknowledged') : toAcknowledge ? t('conduct.toAcknowledge') : undefined,
+    note.replySent ? t('conduct.replySent') : undefined,
   ]
     .filter(Boolean)
     .join(', ');
@@ -94,11 +100,14 @@ export function ConductNoteCard({ note, onAcknowledge, onReply, testID }: Conduc
               {byLine}
             </Text>
             {note.parentNotified ? (
-              <StatusBadge label={t('conduct.parentNotified')} tone="neutral" size="S" testID={`${id}.notified`} />
+              <StatusBadge label={t('conduct.parentNotified', copy)} tone="neutral" size="S" testID={`${id}.notified`} />
             ) : null}
             {note.acknowledged ? (
               <StatusBadge label={t('conduct.acknowledged')} tone="success" size="S" testID={`${id}.acknowledged`} />
+            ) : toAcknowledge ? (
+              <StatusBadge label={t('conduct.toAcknowledge')} tone="warning" size="S" testID={`${id}.toAcknowledge`} />
             ) : null}
+            {note.replySent ? <StatusBadge label={t('conduct.replySent')} tone="info" size="S" testID={`${id}.replySent`} /> : null}
           </View>
         </View>
       </View>

@@ -8,6 +8,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useCopyContext } from '../../../hooks/useRole';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useTheme } from '../../../theme';
@@ -36,6 +37,7 @@ export interface BarChartProps {
 export function BarChart({ points, delta, title, testID = 'barChart' }: BarChartProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const copy = useCopyContext();
   const { language } = useLanguage();
   const { plotHeight, barMaxWidth, barRadius, minBarPct, scaleMin, scaleMax } = theme.layout.barChart;
   const heading = title ?? t('grades.progress');
@@ -69,7 +71,7 @@ export function BarChart({ points, delta, title, testID = 'barChart' }: BarChart
       </View>
       {points.length < 2 ? (
         <Text variant="bodySmall" color="textMuted" testID={`${testID}.single`}>
-          {t('grades.firstTermOnly')}
+          {t('grades.firstTermOnly', copy)}
         </Text>
       ) : (
         <View>

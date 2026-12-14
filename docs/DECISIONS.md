@@ -499,3 +499,17 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Fees banner | `feesSummary` of the active child, as the endpoint returns it. The prototype adds up all children. |
 
 **Why.** Spec #39 wants a switch to reset child-specific screens. Doing it once in the drawer means no later screen can forget it.
+
+## ADR-032: Shared screens in the parent app (2026-12-14)
+**Decision.** Choices from C24 for every S/P screen:
+| Topic | Choice |
+|---|---|
+| Which student | `useStudentScope()` → `{ studentId, fullName, firstName, className, childLine }`: the signed-in student, or the parent's active child. A shared screen never reads `user.studentId`. The header subtitle names the child (`withChildName()`). |
+| No child yet | `createRoleDrawer({ withoutChild })` lists the keys that work without one (home, notifications, profile, settings, help). Every other key waits in `ChildGate` until `/me/children` has confirmed the active child (the stored id alone is not enough, since screens name the child): loading, error or "no linked children". |
+| Calendar, news, messages | The parent sees the active child's, not all children together. A new chat carries that `studentId`. |
+| Copy | Text that speaks to the student has a parent version: i18next `context: 'parent'` (`useCopyContext()`) → `key_parent`, else `key`. French text used by both roles avoids "tu" and "vous" ("Répéter le nouveau mot de passe") instead of having two versions. |
+| Notification about another child | Marks it read, switches to that child, then opens the target. A child no longer linked: the "can't be opened" toast, never another child's data. |
+| Message teacher | `openDrawerKey('messages', { teacherUserId })` opens the existing thread or a new one. |
+| Parent badges (mock) | `agendaUnsigned`, `missingHomework`, `unackedReportCards`, `unackedConductNotes` and the Home agenda row are counted from the module data. Today's agenda page is not counted (spec `unsignedDates`), so Omar has 1 to sign, where the prototype says 2. |
+
+**Why.** One source for the student means a new shared screen works for both roles without extra code, and a badge can't disagree with the list it opens.

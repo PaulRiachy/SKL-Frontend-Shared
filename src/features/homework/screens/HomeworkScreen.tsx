@@ -6,14 +6,13 @@
 //   due date), Submitted ("Waiting to be marked"), Returned ("Marked by your teachers"). With All an empty
 //   section is hidden; a single chip with nothing in it shows "Nothing here".
 // A card opens the homework sheet (#13). The `homeworkId` route param (Agenda, Home, push) opens it directly.
-// Parents get the same screen read-only (C24 passes the selected child). The prototype's header search
+// Parents get the active child's, read only, with "Message teacher" in the sheet (C24). The prototype's header search
 // button has no behaviour there and is left out until search is specified (ADR-022).
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
 import type { HomeworkStatus, StudentHomeworkItem, StudentHomeworkList } from '../../../api/types/homework';
-import { useAuth } from '../../../auth/AuthProvider';
 import { SectionHeader } from '../../../components/data-display/SectionHeader';
 import { StatTiles } from '../../../components/data-display/StatTiles';
 import { HomeworkCard } from '../../../components/domain/HomeworkCard';
@@ -22,7 +21,10 @@ import { Card } from '../../../components/primitives/Card';
 import { FilterChips } from '../../../components/primitives/FilterChips';
 import { Text } from '../../../components/primitives/Text';
 import { useNow } from '../../../hooks/useNow';
-import { useRole } from '../../../hooks/useRole';
+import { useCopyContext, useRole } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
+import { useDrawerKeys } from '../../../navigation/drawerKeys';
+import { openDrawerKey } from '../../../navigation/openDrawerKey';
 import { useTheme } from '../../../theme';
 import { beirutDay } from '../../../utils/dates';
 import { useStudentHomework } from '../api';
@@ -42,20 +44,17 @@ export function sectionItems(items: StudentHomeworkItem[], status: HomeworkStatu
   return status === 'todo' ? [...out].sort((a, b) => a.dueAt.localeCompare(b.dueAt)) : out;
 }
 
-export interface HomeworkScreenProps {
-  /** Parents (C24): the selected child. Students: themself. */
-  studentId?: string;
-}
-
-export function HomeworkScreen({ studentId: forStudent }: HomeworkScreenProps = {}) {
+export function HomeworkScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { user } = useAuth();
   const role = useRole();
+  const knownKeys = useDrawerKeys();
   const route = useRoute<RouteProp<HomeworkParams, 'homework'>>();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const today = beirutDay(useNow());
-  const studentId = forStudent ?? user?.studentId;
+  const scope = useStudentScope();
+  const { studentId } = scope;
+  const copy = useCopyContext();
   const homework = useStudentHomework(studentId);
   const [filter, setFilter] = useState<HomeworkFilter>('all');
   const [open, setOpen] = useState<string | null>(null);
@@ -82,10 +81,10 @@ export function HomeworkScreen({ studentId: forStudent }: HomeworkScreenProps = 
     <>
       <Screen
         testID="homework"
-        header={{ title: t('homework.title') }}
+        header={{ title: t('homework.title'), subtitle: withChildName(scope) }}
         query={homework}
         isEmpty={(d: StudentHomeworkList) => d.items.length === 0}
-        empty={{ icon: 'notebook-pen', title: t('homework.emptyTitle'), message: t('homework.emptyBody'), testID: 'homework.empty' }}
+        empty={{ icon: 'notebook-pen', title: t('homework.emptyTitle'), message: t('homework.emptyBody', copy), testID: 'homework.empty' }}
         skeleton={{ variant: 'card', count: 4 }}
       >
         {(data: StudentHomeworkList) => {
@@ -124,7 +123,7 @@ export function HomeworkScreen({ studentId: forStudent }: HomeworkScreenProps = 
                     title={t(`homework.section.${status}`)}
                     count={items.length}
                     tone={status === 'missing' ? 'danger' : 'default'}
-                    hint={t(`homework.section.${status}Hint`)}
+                    hint={t(`homework.section.${status}Hint`, copy)}
                     testID={`homework.section.${status}.header`}
                   />
                   {items.length === 0 ? (
@@ -152,9 +151,17 @@ export function HomeworkScreen({ studentId: forStudent }: HomeworkScreenProps = 
       </Screen>
       <HomeworkSheet
         homeworkId={open}
-        studentId={studentId ?? undefined}
+        studentId={studentId}
         today={today}
         readOnly={role !== 'student'}
+        onMessageTeacher={
+          role === 'parent' && knownKeys.has('messages')
+            ? teacherUserId => {
+                close();
+                openDrawerKey(navigation, 'messages', { teacherUserId });
+              }
+            : undefined
+        }
         onClose={close}
         onOpenFile={(files, index) => {
           close();

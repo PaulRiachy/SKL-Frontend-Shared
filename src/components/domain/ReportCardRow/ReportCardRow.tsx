@@ -1,6 +1,6 @@
 // Blueprint C54 ReportCardRow. Report cards list (#16), prototype @1847: a document icon, "3rd term · 2025–2026",
 // then "Rank 6 / 27 · Conduct Very good" (the rank part only when the API sent it), and at the end the average
-// "14.7/20" over the API's mention badge (tone from toneFor20). Parents also see "Acknowledged" (C24/C25).
+// "14.7/20" over the API's mention badge (tone from toneFor20). Parents also see "Acknowledged" or "Signature needed" (C24).
 // Pressable (opens #17). Read as one button.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -24,7 +24,7 @@ export interface ReportCardRowProps {
   conduct: Mention;
   rank?: number;
   classSize?: number;
-  /** Parents only: true shows the "Acknowledged" badge. */
+  /** Parents only: "Acknowledged" or "Signature needed". Undefined: no badge. */
   acknowledged?: boolean;
   onPress?: () => void;
   testID?: string;
@@ -42,7 +42,8 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
   const avg = formatAverage(average, language);
   const mark = language === 'ar' ? isoLTR(`${avg}/20`) : `${avg}/20`;
   const mentionLabel = t(mentionKey(mention));
-  const a11y = [title, meta, t('grades.outOf20Value', { value: avg }), mentionLabel, acknowledged ? t('reportCards.acknowledged') : undefined]
+  const ackLabel = acknowledged === undefined ? undefined : t(acknowledged ? 'reportCards.acknowledged' : 'reportCards.toAcknowledge');
+  const a11y = [title, meta, t('grades.outOf20Value', { value: avg }), mentionLabel, ackLabel]
     .filter(Boolean)
     .join(', ');
 
@@ -84,9 +85,9 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
         <Text variant="bodySmall" color="textMuted">
           {meta}
         </Text>
-        {acknowledged ? (
+        {ackLabel ? (
           <View style={styles.badgeRow}>
-            <StatusBadge label={t('reportCards.acknowledged')} tone="success" size="S" testID={`${testID}.acknowledged`} />
+            <StatusBadge label={ackLabel} tone={acknowledged ? 'success' : 'warning'} size="S" testID={`${testID}.${acknowledged ? 'acknowledged' : 'toAcknowledge'}`} />
           </View>
         ) : null}
         {large ? end : null}

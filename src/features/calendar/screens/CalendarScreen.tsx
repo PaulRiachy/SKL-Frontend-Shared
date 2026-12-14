@@ -3,14 +3,12 @@
 // type; tapping a day filters the list under it on the phone ("18 November" + Show all), tapping it again
 // clears it. Without a selected day the list is "Upcoming" (from today on in this month, all of a future
 // month) or "Events this month" for a past month. Rows (C39) with a homework or an exam open that screen.
-// Role-neutral: students pass their studentId, parents (until C24's child switch) get all children with
-// the child's name on each row, teachers their own calendar.
+// Role-neutral: students and parents (the active child, C24) pass a studentId, teachers get their own calendar.
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import type { CalendarItem, CalendarRange } from '../../../api/types/calendar';
-import { useAuth } from '../../../auth/AuthProvider';
 import { EventRow } from '../../../components/data-display/EventRow';
 import { MonthCalendar } from '../../../components/data-display/MonthCalendar';
 import { SectionHeader } from '../../../components/data-display/SectionHeader';
@@ -22,6 +20,7 @@ import { Text } from '../../../components/primitives/Text';
 import { useLastShown } from '../../../hooks/useLastShown';
 import { useNow } from '../../../hooks/useNow';
 import { useRole } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { useTheme } from '../../../theme';
@@ -45,7 +44,8 @@ export function CalendarScreen() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const role = useRole();
-  const { user } = useAuth();
+  const scope = useStudentScope();
+  const { studentId } = scope;
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const knownKeys = useDrawerKeys();
   const now = useNow();
@@ -53,11 +53,10 @@ export function CalendarScreen() {
 
   const [month, setMonth] = useState<MonthKey>(() => monthOf(today));
   const [selected, setSelected] = useState<string | null>(null);
-  const studentId = role === 'student' ? user?.studentId : undefined;
-  const calendar = useCalendarMonth(studentId, month, { asTeacher: role === 'teacher', allChildren: role === 'parent' });
+  const calendar = useCalendarMonth(studentId, month, { asTeacher: role === 'teacher' });
   // A week or month that fails (offline) says so under the arrows: the strip or grid stays, to go back.
   const loaded = calendar.isPlaceholderData ? undefined : calendar.data;
-  const lastShown = useLastShown(loaded, user?.studentId ?? undefined);
+  const lastShown = useLastShown(loaded, studentId);
   const shown = calendar.data ?? lastShown;
   const query: ScreenQuery<CalendarRange> = {
     data: shown,
@@ -76,7 +75,7 @@ export function CalendarScreen() {
   return (
     <Screen
       testID="calendar"
-      header={{ title: t('calendar.title') }}
+      header={{ title: t('calendar.title'), subtitle: withChildName(scope) }}
       query={query}
       skeleton={{ variant: 'card', count: 2 }}
     >

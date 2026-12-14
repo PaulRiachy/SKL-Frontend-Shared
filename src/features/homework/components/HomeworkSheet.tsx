@@ -5,7 +5,7 @@
 // ≤ 10 MB, photos compressed to ~2 MB by the picker) and "Submit work" ("Submit late" when missing, with
 // the overdue warning). ONE hand-in, no replacing: the sheet says so above the button. The Idempotency-Key
 // is kept for every retry of the same hand-in and renewed after success. 409 ALREADY_SUBMITTED (another
-// device) shows the message and the refreshed sheet. Parents read only (C24 adds "Message teacher").
+// device) shows the message and the refreshed sheet. Parents read only and can message the teacher (C24).
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import { Callout } from '../../../components/feedback/Callout';
 import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
 import { useDelayedFlag } from '../../../hooks/useDelayedFlag';
+import { useCopyContext } from '../../../hooks/useRole';
 import { AttachmentDropzone, type AttachmentSource } from '../../../components/inputs/AttachmentDropzone';
 import { BottomSheet } from '../../../components/overlays/BottomSheet';
 import { useToast } from '../../../components/overlays/Toast';
@@ -48,6 +49,8 @@ export interface HomeworkSheetProps {
   onClose: () => void;
   /** C18: a handed-in file was tapped (opens the Material viewer). Absent = the rows are not buttons. */
   onOpenFile?: (files: HomeworkSubmissionFile[], index: number) => void;
+  /** Parents (C24): opens the chat with the homework's teacher. Absent = no button. */
+  onMessageTeacher?: (teacherUserId: string) => void;
 }
 
 /** One hand-in can carry several pages (photos and/or PDFs). The spec sends `fileIds: [...]` with no stated
@@ -56,10 +59,12 @@ export const MAX_HANDIN_FILES = 5;
 
 const isPending = (d: HomeworkDetail) => d.status === 'todo' || d.status === 'missing';
 
-export function HomeworkSheet({ homeworkId, studentId, today, readOnly = false, onClose, onOpenFile }: HomeworkSheetProps) {
+export function HomeworkSheet({ homeworkId, studentId, today, readOnly = false, onClose, onOpenFile, onMessageTeacher }: HomeworkSheetProps) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const detail = useHomeworkDetail(homeworkId ?? undefined, studentId);
   const data = detail.data && detail.data.id === homeworkId ? detail.data : undefined;
+  const teacherUserId = data?.teacherUserId;
   // Skeleton only after 300 ms (CONVENTIONS), like Screen.
   const showSkeleton = useDelayedFlag(!!homeworkId && !data && !detail.isError);
   return (
@@ -70,7 +75,17 @@ export function HomeworkSheet({ homeworkId, studentId, today, readOnly = false, 
       testID="homeworkSheet"
       footer={
         data && homeworkId && isPending(data) && !readOnly ? undefined : (
-          <Button label={t('common.close')} variant="secondary" onPress={onClose} testID="homeworkSheet.closeButton" />
+          <View style={{ gap: theme.space[2] }}>
+            {onMessageTeacher && teacherUserId ? (
+              <Button
+                label={t('homework.sheet.messageTeacher')}
+                icon="message-circle"
+                onPress={() => onMessageTeacher(teacherUserId)}
+                testID="homeworkSheet.messageTeacher"
+              />
+            ) : null}
+            <Button label={t('common.close')} variant="secondary" onPress={onClose} testID="homeworkSheet.closeButton" />
+          </View>
         )
       }
     >
@@ -102,6 +117,7 @@ function SheetBody({
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const copy = useCopyContext();
   const toast = useToast();
   const idem = useIdempotencyKey();
   const [files, setFiles] = useState<LocalFile[]>([]);
@@ -165,7 +181,7 @@ function SheetBody({
     });
   }
   if (missing && d.reminderSentAt) {
-    rows.push({ key: 'reminder', label: t('homework.sheet.reminder'), value: t('homework.sheet.reminderValue', { date: day(d.reminderSentAt) }) });
+    rows.push({ key: 'reminder', label: t('homework.sheet.reminder'), value: t('homework.sheet.reminderValue', { ...copy, date: day(d.reminderSentAt) }) });
   }
 
   const onPick = async (source: AttachmentSource) => {
@@ -257,7 +273,7 @@ function SheetBody({
       {sub && sub.files.length > 0 ? (
         <View style={{ gap: theme.space[2] }}>
           <Text variant="overline" color="textMuted" accessibilityRole="header">
-            {t('homework.sheet.yourWork')}
+            {t('homework.sheet.yourWork', copy)}
           </Text>
           {sub.files.map((f, i) => (
             <Pressable

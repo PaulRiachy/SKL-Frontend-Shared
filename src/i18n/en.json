@@ -100,6 +100,7 @@
     "INVALID_RESET_TOKEN": "This link is invalid or has expired. Ask for a new one.",
     "RENDER_TIMEOUT": "The PDF is taking too long to prepare. Try again.",
     "NOT_A_TEACHER_OF_CLASS": "You can only message teachers of your class.",
+    "NOT_A_TEACHER_OF_CLASS_parent": "You can only message your child's teachers.",
     "NOT_A_PARTICIPANT": "You're not part of this conversation.",
     "MESSAGE_TOO_LONG": "This message is too long (2000 characters at most)."
   },
@@ -271,6 +272,7 @@
     "noClassesBody": "Pick another day to see its lessons.",
     "weekEmptyTitle": "No timetable yet",
     "weekEmptyBody": "Your timetable will show here once the school publishes it.",
+    "weekEmptyBody_parent": "The timetable will show here once the school publishes it.",
     "openCalendar": "Open the calendar",
     "days": "Day of the week",
     "break": "Break"
@@ -305,6 +307,7 @@
     "title": "Agenda",
     "subtitle": "Week of {{date}}",
     "intro": "Daily diary · signed by your parent each evening",
+    "intro_parent": "Daily diary for {{name}} · sign it each evening",
     "days": "Days of the week",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
@@ -342,11 +345,18 @@
     "signedBy": "Signed by {{name}} · {{day}}, {{time}}",
     "signatureImage": "Signature of {{name}}",
     "askParent": "Ask your parent to sign the agenda in the parent app.",
+    "askParent_parent": "This page is waiting for your signature.",
+    "signTonight": "Please sign this evening, after checking the homework.",
+    "toSign_one": "{{count}} day to sign",
+    "toSign_other": "{{count}} days to sign",
+    "toSignMore": "+{{count}} more",
+    "toSignHint": "Opens the first unsigned day",
     "signatureOpens": "Signature opens on the day.",
     "nothingYet": "Nothing yet",
     "nothingYetBody": "Teachers fill in the agenda during the day.",
     "emptyTitle": "No agenda yet",
     "emptyBody": "Your daily agenda will show here once teachers fill it in.",
+    "emptyBody_parent": "The daily agenda will show here once teachers fill it in.",
     "noteFromParent": "Note from parent"
   },
   "attendance": {
@@ -358,7 +368,21 @@
     "countsLabel": "Attendance counts",
     "recentDays": "Recent days",
     "emptyTitle": "No attendance yet",
-    "emptyBody": "Your attendance will show here after the first school day."
+    "emptyBody": "Your attendance will show here after the first school day.",
+    "emptyBody_parent": "Attendance will show here after the first school day.",
+    "alert": {
+      "title": {
+        "late": "Late arrival · {{date}}",
+        "absent": "Absence · {{date}}"
+      },
+      "minutesLate": "{{count}} min late",
+      "excuse": {
+        "pending": "No reason given yet",
+        "submitted": "Reason sent to the office",
+        "accepted": "Reason accepted",
+        "rejected": "Reason not accepted"
+      }
+    }
   },
   "exams": {
     "title": "Exam timetable",
@@ -419,13 +443,16 @@
       "submitted": "Submitted",
       "marked": "Returned",
       "missingHint": "Overdue — hand it in as soon as possible",
+      "missingHint_parent": "Overdue — not handed in yet",
       "todoHint": "Sorted by due date",
       "submittedHint": "Waiting to be marked",
-      "markedHint": "Marked by your teachers"
+      "markedHint": "Marked by your teachers",
+      "markedHint_parent": "Marked by the teachers"
     },
     "nothingHere": "Nothing here",
     "emptyTitle": "No homework yet",
     "emptyBody": "Homework your teachers set this term will show up here.",
+    "emptyBody_parent": "Homework set this term will show up here.",
     "feedback": "Feedback",
     "feedbackBy": "Feedback · {{author}}",
     "signedBy": "— {{author}}",
@@ -436,6 +463,7 @@
     "inDays_other": "in {{count}} days",
     "overdueSince": "Overdue since {{date}}",
     "reminderSent": "Reminder sent to your parent · {{date}}",
+    "reminderSent_parent": "Reminder sent to you · {{date}}",
     "handedIn": "Handed in {{date}}",
     "late": "late",
     "onTime": "on time",
@@ -447,9 +475,12 @@
       "handedIn": "Handed in",
       "reminder": "Reminder",
       "reminderValue": "Sent to parent · {{date}}",
+      "reminderValue_parent": "Sent to you · {{date}}",
       "instructions": "Instructions",
       "teacherFeedback": "Teacher feedback",
       "yourWork": "Your work",
+      "yourWork_parent": "Handed-in work",
+      "messageTeacher": "Message teacher",
       "waiting": "{{name}} · waiting to be marked",
       "redoTitle": "Returned for redo",
       "overdueWarning": "This work is overdue — it will be marked as late.",
@@ -481,6 +512,7 @@
   },
   "grades": {
     "title": "My grades",
+    "title_parent": "Grades",
     "subtitle": "Current term · marks out of 20",
     "generalAverage": "General average",
     "rankOf": "Rank {{rank}} of {{size}}",
@@ -494,6 +526,7 @@
     "thisTerm": "This term",
     "deltaVsLast": "{{delta}} since last term",
     "firstTermOnly": "Your progress chart appears after your second term.",
+    "firstTermOnly_parent": "The progress chart appears after the second term.",
     "bySubject": "By subject",
     "tapForDetail": "Tap for detail",
     "marksCount_one": "{{count}} mark",
@@ -503,7 +536,8 @@
     "openSubjectHint": "Shows the marks of this subject",
     "empty": {
       "title": "No marks yet",
-      "message": "Your marks appear here once your teachers publish them."
+      "message": "Your marks appear here once your teachers publish them.",
+      "message_parent": "Marks appear here once the teachers publish them."
     },
     "sheet": {
       "gradedCount_one": "{{count}} graded assessment",
@@ -536,12 +570,15 @@
     "notifyHint": "Reminds you on {{date}}",
     "notifyToast": "We'll notify you on {{date}}",
     "footer": "Report cards are approved by the academic coordinator and shared with your parents at the same time.",
+    "footer_parent": "Report cards are approved by the academic coordinator before they are released.",
     "conductValue": "Conduct {{value}}",
     "acknowledged": "Acknowledged",
+    "toAcknowledge": "Signature needed",
     "openHint": "Opens the report card",
     "empty": {
       "title": "No report cards yet",
-      "message": "Your report cards appear here once they're released."
+      "message": "Your report cards appear here once they're released.",
+      "message_parent": "Report cards appear here once they're released."
     },
     "detail": {
       "title": "Report card · {{term}}",
@@ -577,6 +614,7 @@
     "subjectsLabel": "Filter by subject",
     "missedTitle": "Missed a class?",
     "missedSubtitle": "You were absent on {{date}} ({{reason}})",
+    "missedSubtitle_parent": "Absent on {{date}} ({{reason}})",
     "missedReason": {
       "excused": "excused",
       "unexcused": "unexcused"
@@ -588,11 +626,13 @@
     "period": "P{{period}}",
     "emptyTitle": "Nothing here yet",
     "emptyBody": "Your teachers’ notes, board photos and files will appear here after each lesson.",
+    "emptyBody_parent": "Teachers’ notes, board photos and files will appear here after each lesson.",
     "revisionTitle": "Exam revision",
     "revisionBody": "Past papers, summary sheets and study resources",
     "files_one": "1 file",
     "files_other": "{{count}} files",
     "textbooksIntro": "Sample pages of the official CRDP textbooks — handy when your book stays at school.",
+    "textbooksIntro_parent": "Sample pages of the official CRDP textbooks — handy when the book stays at school.",
     "kind": {
       "boardPhoto": "Board photo",
       "pdf": "PDF",
@@ -690,14 +730,18 @@
     },
     "byOn": "{{by}} · {{date}}",
     "parentNotified": "Parent notified",
+    "parentNotified_parent": "You were notified",
     "acknowledge": "Acknowledge",
     "acknowledgeNote": "Acknowledge the {{category}} note",
     "acknowledged": "Acknowledged",
+    "toAcknowledge": "To acknowledge",
+    "replySent": "Reply sent",
     "reply": "Reply",
     "replyTo": "Reply to {{name}}",
     "noMatch": "No notes here",
     "emptyTitle": "No conduct notes this term",
     "emptyBody": "Notes from your teachers will appear here.",
+    "emptyBody_parent": "Notes from the teachers will appear here.",
     "footer": "Concerns and warnings are shared with your parents.",
     "footerTalk": "If you have questions, talk to {{name}}.",
     "footerParent": "Concerns, warnings and detentions are shared with you."
@@ -707,14 +751,17 @@
     "subtitle": "School and class announcements",
     "openAttachment": "Open attachment {{name}}",
     "emptyTitle": "No announcements yet",
-    "emptyBody": "News from the school and your teachers will appear here."
+    "emptyBody": "News from the school and your teachers will appear here.",
+    "emptyBody_parent": "News from the school and the teachers will appear here."
   },
   "messaging": {
     "title": "Messages",
     "newMessage": "New message",
     "newMessageTitle": "Message a teacher",
     "newMessageBody": "Teachers of your class you haven't messaged yet.",
+    "newMessageBody_parent": "{{name}}'s teachers you haven't messaged yet.",
     "noContacts": "You already have a conversation with each of your teachers.",
+    "noContacts_parent": "You already have a conversation with each of {{name}}'s teachers.",
     "youPrefix": "You: {{text}}",
     "you": "You",
     "noMessagesYet": "No messages yet",
@@ -723,7 +770,10 @@
     "openHint": "Opens the conversation",
     "emptyTitle": "No messages yet",
     "emptyBody": "Start a conversation with one of your teachers.",
+    "emptyBody_parent": "Start a conversation with one of {{name}}'s teachers.",
+    "about": "about {{name}}",
     "startCta": "Message a teacher",
+    "teacherNotFound": "We couldn't open that chat. Look for the teacher in the list.",
     "placeholder": "Message…",
     "inputLabel": "Message",
     "send": "Send",
@@ -790,6 +840,8 @@
   },
   "profile": {
     "title": "Profile",
+    "myTitle": "My profile",
+    "children": "Children",
     "classAndNumber": "{{class}} · Student {{number}}",
     "average": "{{value}} · {{term}} average",
     "averageNoTerm": "{{value}} · Term average",

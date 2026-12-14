@@ -4,7 +4,7 @@
 // translucent buttons in both modes.
 // Variants: menu (drawer root) · back (stack screens) · with subtitle · contact (avatar + name + role).
 // States: default · scrolled (header shadow) · RTL (the back arrow mirrors through Icon).
-// testIDs: `<screen>.header`, `<screen>.menu` | `<screen>.back`, `<screen>.title`. Actions bring their own.
+// testIDs: `<screen>.header`, `<screen>.menu` | `<screen>.back`, `<screen>.title`, `<screen>.subtitle`. Actions bring their own.
 import React, { useContext } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -95,7 +95,7 @@ export function ScreenHeader({
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="bodySmall" color="onAccentFill" numberOfLines={2}>
+          <Text testID={`${screen}.subtitle`} variant="bodySmall" color="onAccentFill" numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}

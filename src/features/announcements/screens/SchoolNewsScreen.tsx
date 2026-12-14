@@ -14,6 +14,8 @@ import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
 import { Screen } from '../../../components/layout/Screen';
 import { useNow } from '../../../hooks/useNow';
+import { useCopyContext, useRole } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { useTheme } from '../../../theme';
 import { kindForAttachment, openViewer, type ViewerItem } from '../../materials/viewerRoute';
@@ -30,9 +32,13 @@ export function SchoolNewsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const now = useNow();
+  const role = useRole();
   const knownKeys = useDrawerKeys();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const feed = useAnnouncements();
+  const scope = useStudentScope();
+  const copy = useCopyContext();
+  // Students and teachers: the server knows their classes. Parents: the active child's.
+  const feed = useAnnouncements(role === 'parent' ? { studentId: scope.studentId } : {});
 
   const onOpenAttachment = useCallback(
     (a: Announcement, index: number) => openViewer(navigation, DRAWER_KEY, toViewerItems(a), index),
@@ -50,11 +56,11 @@ export function SchoolNewsScreen() {
   return (
     <Screen
       testID="news"
-      header={{ title: t('news.title'), subtitle: t('news.subtitle') }}
+      header={{ title: t('news.title'), subtitle: withChildName(scope, t('news.subtitle')) }}
       // A failed next page shows only the list footer's error, not Screen's banner as well.
       query={{ ...feed, isError: feed.isError && !feed.isFetchNextPageError }}
       isEmpty={d => announcementItems(d).length === 0}
-      empty={{ icon: 'newspaper', title: t('news.emptyTitle'), message: t('news.emptyBody') }}
+      empty={{ icon: 'newspaper', title: t('news.emptyTitle'), message: t('news.emptyBody', copy) }}
       skeleton={{ variant: 'card', count: 3 }}
       scroll={false}
     >

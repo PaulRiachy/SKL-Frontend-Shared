@@ -15,3 +15,14 @@ export function useRole(): Role {
   }
   return role;
 }
+
+const PARENT_COPY = { context: 'parent' } as const;
+const DEFAULT_COPY = {} as const;
+
+/**
+ * i18next options for copy that speaks to the student ("Your work"): `t('homework.sheet.yourWork', copy)` takes
+ * `yourWork_parent` in the parent app, and the plain key elsewhere or when there is no parent version (C24).
+ */
+export function useCopyContext(): { context?: 'parent' } {
+  return useContext(RoleContext) === 'parent' ? PARENT_COPY : DEFAULT_COPY;
+}

@@ -7,7 +7,7 @@
 //   To open another key with params (a homework, a lesson), use `openDrawerKey`.
 // - Parent app (C23, ADR-031): the active child lives around the navigator. Switching child pops every open
 //   stack to its root and remounts the root screens, so nothing of the previous child stays on screen.
-//   The key `children` (option `childSwitcher`) opens the switcher sheet; it has no route.
+//   The key `children` (option `childSwitcher`) opens the switcher sheet; it has no route. A section about a child waits for one (ChildGate, C24).
 // - No drawerPosition: React Navigation follows the layout direction, so the drawer opens from the
 //   right in Arabic. Android back: closes the drawer, then goes to Home (`firstRoute`), then exits.
 import React, { useEffect, useMemo, useRef } from 'react';
@@ -21,6 +21,7 @@ import { ActiveChildProvider } from '../features/children/ActiveChildProvider';
 import { ChatRealtime } from '../features/messaging/realtime';
 import { useActiveChild } from '../hooks/useActiveChild';
 import { useTheme } from '../theme';
+import { ChildGate } from './ChildGate';
 import { CHILDREN_KEY, DrawerKeysContext } from './drawerKeys';
 import { rootRouteFor } from './openDrawerKey';
 import { RoleDrawerContent } from './RoleDrawerContent';
@@ -43,10 +44,12 @@ export interface RoleDrawerOptions<K extends string> {
   initialRouteName?: K;
   /** Parent app: an active child, its switcher sheet and the `children` key that opens it. */
   childSwitcher?: boolean;
+  /** With `childSwitcher`: keys that also work with no active child (Home, the account). The others wait for one. */
+  withoutChild?: readonly NoInfer<K>[];
 }
 
 /** A key's root screen. On a child switch it closes the details above it and starts afresh (C23). */
-function withChildReset(Root: React.ComponentType): React.ComponentType {
+function withChildReset(Root: React.ComponentType, gateKey?: string): React.ComponentType {
   function ResettableRoot() {
     const { epoch } = useActiveChild();
     const navigation = useNavigation<NavigationProp<ParamListBase> & { popToTop: () => void }>();
@@ -59,7 +62,8 @@ function withChildReset(Root: React.ComponentType): React.ComponentType {
         }
       }
     }, [epoch, navigation]);
-    return <Root key={epoch} />;
+    const root = <Root key={epoch} />;
+    return gateKey ? <ChildGate screenKey={gateKey}>{root}</ChildGate> : root;
   }
   ResettableRoot.displayName = `ChildReset(${Root.displayName ?? Root.name})`;
   return ResettableRoot;
@@ -75,6 +79,7 @@ export function createRoleDrawer<K extends string>({
   screens,
   initialRouteName,
   childSwitcher = false,
+  withoutChild = [],
 }: RoleDrawerOptions<K>): React.ComponentType {
   const Drawer = createDrawerNavigator();
   const Stack = createNativeStackNavigator();
@@ -85,7 +90,7 @@ export function createRoleDrawer<K extends string>({
     const entry = screens[key];
     // A function component is never a stack object, but TS cannot narrow the union's else branch.
     const RootScreen: React.ComponentType = isStack(entry) ? entry.root : (entry as React.ComponentType);
-    const Root = childSwitcher ? withChildReset(RootScreen) : RootScreen;
+    const Root = childSwitcher ? withChildReset(RootScreen, withoutChild.includes(key) ? undefined : key) : RootScreen;
     const details = isStack(entry) ? Object.entries(entry.details ?? {}) : [];
     function KeyStack() {
       const options = useRootScreenOptions();

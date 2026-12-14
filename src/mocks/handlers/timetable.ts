@@ -13,10 +13,10 @@ import { accessStudent, localeOf } from './access';
 
 export type Weekday = 1 | 2 | 3 | 4 | 5;
 
-/** "Ms. Dana Khoury" → "Ms. Khoury" (spec example style). */
+/** "Ms. Dana Khoury" → "Ms. Khoury", "Ms. Carole Abi Nader" → "Ms. Abi Nader" (spec example style). */
 export function shortTeacherName(displayName: string): string {
   const parts = displayName.trim().split(/\s+/);
-  return parts.length > 2 ? `${parts[0]} ${parts[parts.length - 1]}` : displayName;
+  return parts.length > 2 ? [parts[0], ...parts.slice(2)].join(' ') : displayName;
 }
 
 export function addDays(isoDate: string, days: number): string {

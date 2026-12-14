@@ -1,7 +1,7 @@
 // Messaging seed (prototype S `chats` @1974 / `chatroom` @1979, data @1662–1673; spec-screens #08/#09 cnv-88).
 // Teachers only (spec §6f, v1): the prototype's class group and classmate threads are left out.
 // Omar (u-1041) has Ms. Khoury (1 unread, the spec example) and Mr. Daccache (read). Fadi (u-201) has a
-// thread with Ms. Khoury about Omar so the parent app (C24) and the teacher inbox (C29) have data.
+// thread with Ms. Khoury about Omar and one with Ms. Abi Nader about Maya so the parent app (C24) and the teacher inbox (C29) have data.
 // Times are UTC (Beirut = UTC+2): "09:12" in the prototype is 07:12Z on Mon 16 Nov 2026.
 // No native imports (the Postman export loads this in Node).
 
@@ -66,6 +66,18 @@ export const CONVERSATIONS: SeedConversation[] = [
       { id: 'msg-952', fromUserId: 'u-301', text: 'Very well! He scored 18/20 on the radicals quiz.', at: '2026-11-13T09:02:00Z' },
     ],
     readAt: { 'u-201': '2026-11-13T06:45:00Z', 'u-301': '2026-11-13T09:02:00Z' },
+  },
+  {
+    id: 'cnv-97',
+    teacherUserId: 'u-311',
+    memberUserId: 'u-201',
+    studentId: 'stu-3188',
+    subjectCode: 'Fr6',
+    messages: [
+      { id: 'msg-971', fromUserId: 'u-201', text: 'Bonjour Ms. Abi Nader, does Maya need anything for the dictation?', at: '2026-11-12T15:30:00Z' },
+      { id: 'msg-972', fromUserId: 'u-311', text: 'Bonjour! Just her red notebook, please.', at: '2026-11-13T12:20:00Z' },
+    ],
+    readAt: { 'u-201': '2026-11-12T15:30:00Z', 'u-311': '2026-11-13T12:20:00Z' },
   },
 ];
 

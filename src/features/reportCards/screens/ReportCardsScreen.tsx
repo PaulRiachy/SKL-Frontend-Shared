@@ -1,13 +1,12 @@
 // #16 Report cards (spec-screens #16, prototype S `reportcards` @1847). The current term stays locked until its
 // release date (LockedCountdownCard: days left, progress, "Notify me" = a local reminder, spec #49; no preview
 // in v1), then the released cards (ReportCardRow: term · year, rank only when sent, conduct, average, mention)
-// that open #17, and the coordinator note. Parents get the same screen for a child in C24 (+ acknowledged).
+// that open #17, and the coordinator note. Parents get the active child's, with "Signature needed" / "Acknowledged" (C24; signing is C25).
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import type { ReportCardList, ReportCardSummary } from '../../../api/types/reportCards';
-import { useAuth } from '../../../auth/AuthProvider';
 import { SectionHeader } from '../../../components/data-display/SectionHeader';
 import { LockedCountdownCard } from '../../../components/domain/LockedCountdownCard';
 import { ReportCardRow } from '../../../components/domain/ReportCardRow';
@@ -16,6 +15,8 @@ import { useToast } from '../../../components/overlays/Toast';
 import { Card } from '../../../components/primitives/Card';
 import { Text } from '../../../components/primitives/Text';
 import { useNow } from '../../../hooks/useNow';
+import { useCopyContext } from '../../../hooks/useRole';
+import { useStudentScope } from '../../../hooks/useStudentScope';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { hasReleaseReminder, scheduleReleaseReminder } from '../../../services/localReminders';
@@ -34,11 +35,12 @@ export function ReportCardsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { user } = useAuth();
   const toast = useToast();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const today = beirutDay(useNow());
-  const studentId = user?.studentId;
+  const scope = useStudentScope();
+  const { studentId } = scope;
+  const copy = useCopyContext();
   const list = useReportCards(studentId);
   const [, setTick] = useState(0);
   const ltr = (v: string) => (language === 'ar' ? isoLTR(v) : v);
@@ -46,10 +48,10 @@ export function ReportCardsScreen() {
   return (
     <Screen
       testID="reportCards"
-      header={{ title: t('reportCards.title'), subtitle: user ? `${user.fullName} · ${t('reportCards.subtitle')}` : t('reportCards.subtitle') }}
+      header={{ title: t('reportCards.title'), subtitle: [scope.fullName, t('reportCards.subtitle')].filter(Boolean).join(' · ') }}
       query={list}
       isEmpty={(d: ReportCardList) => !d.current?.locked && d.items.length === 0}
-      empty={{ icon: 'file-text', title: t('reportCards.empty.title'), message: t('reportCards.empty.message') }}
+      empty={{ icon: 'file-text', title: t('reportCards.empty.title'), message: t('reportCards.empty.message', copy) }}
       skeleton={{ variant: 'card', count: 3 }}
     >
       {(d: ReportCardList) => {
@@ -103,7 +105,7 @@ export function ReportCardsScreen() {
               </View>
             ))}
             <Text variant="caption" color="textMuted" align="center" testID="reportCards.footer">
-              {t('reportCards.footer')}
+              {t('reportCards.footer', copy)}
             </Text>
           </View>
         );

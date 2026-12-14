@@ -50,7 +50,7 @@ describe('conversations (#24)', () => {
     await signInAs(DEMO_LOGINS.parent);
     await expect(list()).rejects.toMatchObject({ status: 400 });
     expect((await list('stu-1041')).items.map(c => c.conversationId)).toEqual(['cnv-95']);
-    expect((await list('stu-3188')).items).toEqual([]);
+    expect((await list('stu-3188')).items.map(c => c.conversationId)).toEqual(['cnv-97']);
     await signInAs(DEMO_LOGINS.teacher);
     const t = await list();
     expect(t.items.map(c => c.conversationId).sort()).toEqual(['cnv-88', 'cnv-95']);

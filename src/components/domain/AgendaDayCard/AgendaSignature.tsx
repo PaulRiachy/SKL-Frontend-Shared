@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AgendaDayStatus, AgendaSignature as AgendaSignatureData } from '../../../api/types/agenda';
+import { useCopyContext } from '../../../hooks/useRole';
 import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
@@ -37,6 +38,7 @@ export interface AgendaSignatureProps {
 export function AgendaSignature({ status, signature, imageUri, imageError, onRetryImage, unsignedText, action, testID = 'agendaSignature' }: AgendaSignatureProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const copy = useCopyContext();
   const { language } = useLanguage();
   const large = useLargeText();
   // The link can be good and the picture still not load (expired, offline).
@@ -140,7 +142,7 @@ export function AgendaSignature({ status, signature, imageUri, imageError, onRet
       ) : (
         <>
           <Text variant="bodySmall" color="warningOn">
-            {unsignedText ?? t('agenda.askParent')}
+            {unsignedText ?? t('agenda.askParent', copy)}
           </Text>
           {action}
         </>

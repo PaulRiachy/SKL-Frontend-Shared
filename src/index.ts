@@ -118,6 +118,7 @@ export { chatHub, stopChatHub, CHAT_HUB_PATH } from './api/signalr';
 export type { ChatHub } from './api/signalr';
 // C23: the parent's active child, its switcher (#39) and the parent Home.
 export { useActiveChild } from './hooks/useActiveChild';
+export { useStudentScope } from './hooks/useStudentScope';
 export type { ActiveChildValue } from './hooks/useActiveChild';
 export { ChildSwitcherSheet } from './features/children/components/ChildSwitcherSheet';
 export { ParentHomeScreen } from './features/home/screens/ParentHomeScreen';
@@ -162,6 +163,7 @@ export { saveOffline, removeOffline, useOfflineFile } from './services/offlineFi
 export { SettingsScreen } from './features/settings/screens/SettingsScreen';
 export { ChangePasswordSheet } from './features/settings/components/ChangePasswordSheet';
 export { StudentProfileScreen } from './features/profile/screens/StudentProfileScreen';
+export { ParentProfileScreen } from './features/profile/screens/ParentProfileScreen';
 export { EditProfileSheet } from './features/profile/components/EditProfileSheet';
 export { PROFILE_ROUTE } from './features/profile/routes';
 export { useStudentProfile } from './features/profile/api';

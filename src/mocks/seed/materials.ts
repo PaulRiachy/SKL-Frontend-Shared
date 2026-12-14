@@ -159,6 +159,13 @@ const REVISION: Record<string, Item[]> = {
   Hi: [video('mat-713', 'Independence of Lebanon (1943) — recorded class', 2472, 150 * MB, 'studyResource')],
 };
 
+/** EB6 A (Maya, C24): made up, so the tabs are not empty for the second child. */
+const REVISION_EB6: Record<string, Item[]> = {
+  M6: [pdf('mat-751', '1st term exam 2025 — Maths EB6 (with solutions)', 3, 420 * KB, 'pastPaper'), slides('mat-752', 'Summary — Fractions & decimals', 6, 'summary')],
+  Fr6: [pdf('mat-753', 'Conjugaison — présent et imparfait', 2, 210 * KB, 'studyResource')],
+  Sc6: [pdf('mat-754', 'Summary — plant and animal cells', 2, 260 * KB, 'summary')],
+};
+
 /** Textbooks (prototype MAT_BOOKS): sample pages of the CRDP books. */
 const TEXTBOOKS: [string, string, number, number][] = [
   ['M', 'Mathematics EB9 — CRDP textbook', 12, 2.4 * MB],
@@ -168,6 +175,12 @@ const TEXTBOOKS: [string, string, number, number][] = [
   ['En', 'English EB9 — CRDP textbook', 6, 1.3 * MB],
   ['Ar', 'القراءة العربية — الصف التاسع', 8, 1.8 * MB],
   ['Hi', 'History & Geography EB9 — CRDP textbook', 6, 1.5 * MB],
+];
+
+const TEXTBOOKS_EB6: typeof TEXTBOOKS = [
+  ['M6', 'Mathematics EB6 — CRDP textbook', 10, 2 * MB],
+  ['Fr6', 'Français EB6 — manuel CRDP', 8, 1.7 * MB],
+  ['Sc6', 'Sciences EB6 — CRDP textbook', 8, 1.9 * MB],
 ];
 
 const fileIdOf = (materialId: string) => `fil-${materialId.slice(4)}`;
@@ -191,21 +204,17 @@ const OLDER_ITEMS: SeedMaterial[] = OLDER.map(([, , subjectCode, lesson], i) =>
   }),
 );
 
-export const MATERIALS: SeedMaterial[] = [
-  ...Object.entries(LESSON_ITEMS).flatMap(([lessonId, items]) => {
-    const l = LESSONS.find(x => x.lessonId === lessonId)!;
-    return items.map(it =>
-      withFile({ ...it, category: it.category ?? 'lesson', classId: l.classId, section: 'lesson', lessonId, subjectCode: l.subjectCode }),
-    );
-  }),
-  ...OLDER_ITEMS,
-  ...Object.entries(REVISION).flatMap(([subjectCode, items]) =>
-    items.map(it => withFile({ ...it, category: it.category ?? 'summary', classId: EB9, section: 'revision', subjectCode })),
-  ),
-  ...TEXTBOOKS.map(([subjectCode, title, pages, sizeBytes]) =>
+function revisionOf(classId: string, bySubject: Record<string, Item[]>): SeedMaterial[] {
+  return Object.entries(bySubject).flatMap(([subjectCode, items]) =>
+    items.map(it => withFile({ ...it, category: it.category ?? 'summary', classId, section: 'revision', subjectCode })),
+  );
+}
+
+function textbooksOf(classId: string, books: typeof TEXTBOOKS): SeedMaterial[] {
+  return books.map(([subjectCode, title, pages, sizeBytes]) =>
     withFile({
       materialId: `mat-bk-${subjectCode.toLowerCase()}`,
-      classId: EB9,
+      classId,
       section: 'textbook',
       subjectCode,
       title,
@@ -214,7 +223,21 @@ export const MATERIALS: SeedMaterial[] = [
       pages,
       sizeBytes,
     }),
-  ),
+  );
+}
+
+export const MATERIALS: SeedMaterial[] = [
+  ...Object.entries(LESSON_ITEMS).flatMap(([lessonId, items]) => {
+    const l = LESSONS.find(x => x.lessonId === lessonId)!;
+    return items.map(it =>
+      withFile({ ...it, category: it.category ?? 'lesson', classId: l.classId, section: 'lesson', lessonId, subjectCode: l.subjectCode }),
+    );
+  }),
+  ...OLDER_ITEMS,
+  ...revisionOf(EB9, REVISION),
+  ...revisionOf(EB6, REVISION_EB6),
+  ...textbooksOf(EB9, TEXTBOOKS),
+  ...textbooksOf(EB6, TEXTBOOKS_EB6),
 ];
 
 /** Materials still "new" for everyone who can see them (prototype MAT_NEW: a1–a3; Maya: one). */

@@ -3,30 +3,41 @@
 // The header + opens "Message a teacher": the class teachers with no thread yet (canStart, spec #24).
 // Picking one opens the chat with no thread; the first send creates it (#25). Teachers only in v1: the
 // prototype's class group and classmate threads are not built.
-// Parents: the active child's threads (the child switcher lands with C24; until then studentId is unset).
-import React, { useCallback, useState } from 'react';
+// Parents (C24): the active child's threads and teachers, and every chat carries that child. The `teacherUserId`
+// param ("Message teacher" on a homework) goes straight to that teacher's chat.
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
+import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
 import type { ConversationSummary, StartableContact } from '../../../api/types/messaging';
 import { ChatAvatar, ConversationRow } from '../../../components/domain/ConversationRow';
 import { Card } from '../../../components/primitives/Card';
 import { Text } from '../../../components/primitives/Text';
 import { Screen } from '../../../components/layout/Screen';
 import { BottomSheet } from '../../../components/overlays/BottomSheet';
+import { useToast } from '../../../components/overlays/Toast';
 import { useNow } from '../../../hooks/useNow';
+import { useCopyContext, useRole } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useTheme } from '../../../theme';
 import { useConversations } from '../api';
-import { CHAT_ROUTE, type ChatRouteParams } from '../routes';
+import { CHAT_ROUTE, type ChatRouteParams, type MessagesRouteParams } from '../routes';
 
 export function MessagesScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const toast = useToast();
   const now = useNow();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const query = useConversations();
+  const route = useRoute<RouteProp<{ messages: MessagesRouteParams | undefined }, 'messages'>>();
+  const scope = useStudentScope();
+  const copy = { ...useCopyContext(), name: scope.firstName ?? '' };
+  // Only a parent's threads are about a child; a student's server-side list is their own.
+  const childId = useRole() === 'parent' ? scope.studentId : undefined;
+  const query = useConversations(childId);
   const [picking, setPicking] = useState(false);
-  const canStart = query.data?.canStart ?? [];
+  const data = query.data;
+  const canStart = data?.canStart ?? [];
 
   const openThread = useCallback(
     (c: ConversationSummary) => {
@@ -40,14 +51,37 @@ export function MessagesScreen() {
     [navigation],
   );
 
-  const startWith = (s: StartableContact) => {
-    setPicking(false);
-    const params: ChatRouteParams = {
-      conversationId: null,
-      contact: { userId: s.userId, name: s.name, detail: s.subject, subjectCode: s.subjectCode },
-    };
-    navigation.navigate(CHAT_ROUTE, params);
-  };
+  const startWith = useCallback(
+    (s: StartableContact) => {
+      setPicking(false);
+      const params: ChatRouteParams = {
+        conversationId: null,
+        contact: { userId: s.userId, name: s.name, detail: s.subject, subjectCode: s.subjectCode },
+        studentId: childId,
+      };
+      navigation.navigate(CHAT_ROUTE, params);
+    },
+    [navigation, childId],
+  );
+
+  const asked = route.params?.teacherUserId;
+  useEffect(() => {
+    if (!asked || !data) {
+      return;
+    }
+    // Cleared first, so the same teacher can be asked for again and Back doesn't reopen the chat.
+    navigation.setParams({ teacherUserId: undefined });
+    const thread = data.items.find(c => c.with.userId === asked);
+    const contact = data.canStart.find(c => c.userId === asked);
+    if (thread) {
+      openThread(thread);
+    } else if (contact) {
+      startWith(contact);
+    } else {
+      // On an older page of the list, or no longer one of the child's teachers: say so, the list stays.
+      toast.show({ message: t('messaging.teacherNotFound') });
+    }
+  }, [asked, data, navigation, openThread, startWith, toast, t]);
 
   return (
     <>
@@ -55,6 +89,7 @@ export function MessagesScreen() {
       testID="messages"
       header={{
         title: t('messaging.title'),
+        subtitle: withChildName(scope),
         actions: [
           {
             icon: 'plus',
@@ -70,7 +105,7 @@ export function MessagesScreen() {
       empty={{
         icon: 'message-circle',
         title: t('messaging.emptyTitle'),
-        message: t('messaging.emptyBody'),
+        message: t('messaging.emptyBody', copy),
         actionLabel: canStart.length ? t('messaging.startCta') : undefined,
         onAction: canStart.length ? () => setPicking(true) : undefined,
       }}
@@ -100,10 +135,11 @@ interface StartSheetProps {
 function StartSheet({ visible, contacts, onClose, onPick }: StartSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const copy = { ...useCopyContext(), name: useStudentScope().firstName ?? '' };
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('messaging.newMessageTitle')} testID="messages.startSheet">
       <Text variant="bodySmall" color="textMuted" style={{ marginBottom: theme.space[2] }}>
-        {contacts.length ? t('messaging.newMessageBody') : t('messaging.noContacts')}
+        {contacts.length ? t('messaging.newMessageBody', copy) : t('messaging.noContacts', copy)}
       </Text>
       {contacts.map((c, i) => (
         <Pressable

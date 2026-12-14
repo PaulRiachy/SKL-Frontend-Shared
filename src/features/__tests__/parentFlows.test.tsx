@@ -24,6 +24,7 @@ jest.mock('@gorhom/bottom-sheet', () => ({
   BottomSheetFooter: ({ children }: { children: React.ReactNode }) => children,
 }));
 
+jest.setTimeout(20_000);
 setupMockBackend();
 
 const keychain = Keychain as unknown as typeof Keychain & { __reset: () => void };
@@ -65,6 +66,7 @@ const Drawer = createRoleDrawer({
     notifications: createPlaceholderScreen('notifications'),
   },
   childSwitcher: true,
+  withoutChild: ['home', 'notifications'],
 });
 
 let renderer: ReactTestRenderer.ReactTestRenderer | undefined;

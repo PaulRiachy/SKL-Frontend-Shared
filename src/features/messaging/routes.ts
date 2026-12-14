@@ -9,6 +9,11 @@ export interface ChatContact {
   subjectCode: string | null;
 }
 
+/** Params of #08 (the `messages` root): opens the chat with this teacher, an existing thread or a new one (C24). */
+export interface MessagesRouteParams {
+  teacherUserId?: string;
+}
+
 export interface ChatRouteParams {
   /** null = no thread yet: the first send starts it (#25). */
   conversationId: string | null;

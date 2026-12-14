@@ -2,7 +2,8 @@
 // One feed, newest first, paged (pageSize 20, hasMore). A tap marks the row read (idempotent, the row
 // turns read at once) and opens its target through routeForTarget; a target the app can't open yet
 // stays here with a toast. The header check marks all as read (prototype `markNotifs`).
-// Parents: switching to the row's child first ("Now viewing Maya") is not built yet; it lands with C24.
+// Parents: a row about another child switches to that child first ("Now viewing Maya", C24). A child that is no
+// longer linked stays here with the toast: its target would open on the wrong child.
 import React, { useCallback, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +15,7 @@ import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
 import { Screen } from '../../../components/layout/Screen';
 import { useToast } from '../../../components/overlays/Toast';
+import { useActiveChild } from '../../../hooks/useActiveChild';
 import { useNow } from '../../../hooks/useNow';
 import { useRole } from '../../../hooks/useRole';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
@@ -30,6 +32,7 @@ export function NotificationsScreen() {
   const now = useNow();
   const knownKeys = useDrawerKeys();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const { children, setActiveChild } = useActiveChild();
   const feed = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
@@ -41,13 +44,17 @@ export function NotificationsScreen() {
         markRead.mutate(n.id);
       }
       const route = routeForTarget(n.target);
-      if (route && knownKeys.has(route.name)) {
+      const child = role === 'parent' ? n.studentId : null; // null: school-wide, or not a parent
+      if (route && knownKeys.has(route.name) && (!child || children.some(c => c.studentId === child))) {
+        if (child) {
+          setActiveChild(child); // does nothing when it is the active one
+        }
         openDrawerKey(navigation, route.name, route.params);
       } else {
         toast.show({ message: t('notifications.cantOpen') });
       }
     },
-    [markRead, knownKeys, navigation, toast, t],
+    [markRead, role, knownKeys, children, setActiveChild, navigation, toast, t],
   );
 
   // The spinner belongs to the pull: a background refetch doesn't show it.

@@ -1,43 +1,71 @@
 // #25 Attendance (spec-screens #25, prototype S `attendance` @1946). Student: "This term · recent record",
 // an accent HeroCard with the rate ("97%") and "32 of 33 days" + "1 late · 0 absent · 1 excused", the four
 // count chips (C65), then "Recent days": one row per day with its status badge (and the office note).
-// All figures come from the API (the rate is the server's). Parents get the same screen plus their pending
-// alerts and the excuse flow in C25. termId: the active term.
+// All figures come from the API (the rate is the server's). Parents also see the late arrivals and
+// absences still to explain (`pendingAlerts`, C24); giving a reason is C25. termId: the active term.
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { AttendanceSummary } from '../../../api/types/attendance';
-import { useAuth } from '../../../auth/AuthProvider';
+import type { AttendanceAlert, AttendanceSummary } from '../../../api/types/attendance';
 import { HeroCard } from '../../../components/data-display/HeroCard';
 import { ListGroup } from '../../../components/data-display/ListGroup';
 import { SectionHeader } from '../../../components/data-display/SectionHeader';
 import { AttendanceCounts } from '../../../components/domain/AttendanceCounts';
+import { Callout } from '../../../components/feedback/Callout';
 import { Screen } from '../../../components/layout/Screen';
 import { statusTone } from '../../../components/primitives/StatusBadge';
+import { useCopyContext } from '../../../hooks/useRole';
+import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/format';
 import { useAttendance } from '../api';
 
+/** A late arrival or absence the school office wants explained: what, when, and where the excuse stands. */
+function AlertCard({ alert: a }: { alert: AttendanceAlert }) {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  return (
+    <Callout
+      tone={a.excuseStatus === 'accepted' ? 'success' : a.excuseStatus === 'submitted' ? 'info' : 'warning'}
+      title={t(`attendance.alert.title.${a.status === 'late' ? 'late' : 'absent'}`, { date: formatDay(a.date, language, 'medium') })}
+      text={[
+        t('agenda.periodLabel', { n: a.period }),
+        a.subject,
+        a.minutesLate ? t('attendance.alert.minutesLate', { count: a.minutesLate }) : undefined,
+        t(`attendance.alert.excuse.${a.excuseStatus}`),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      testID={`attendance.alert.${a.attendanceRecordId}`}
+    />
+  );
+}
+
 export function AttendanceScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { user } = useAuth();
-  const attendance = useAttendance(user?.studentId);
+  const scope = useStudentScope();
+  const { studentId } = scope;
+  const copy = useCopyContext();
+  const attendance = useAttendance(studentId);
 
   return (
     <Screen
       testID="attendance"
-      header={{ title: t('attendance.title'), subtitle: t('attendance.subtitle') }}
+      header={{ title: t('attendance.title'), subtitle: withChildName(scope, t('attendance.subtitle')) }}
       query={attendance}
       isEmpty={(a: AttendanceSummary) => a.schoolDays === 0 && a.days.length === 0}
-      empty={{ icon: 'user-check', title: t('attendance.emptyTitle'), message: t('attendance.emptyBody') }}
+      empty={{ icon: 'user-check', title: t('attendance.emptyTitle'), message: t('attendance.emptyBody', copy) }}
       skeleton={{ variant: 'card', count: 2 }}
     >
       {(a: AttendanceSummary) => (
         <View style={{ gap: theme.space[4] }}>
+          {(a.pendingAlerts ?? []).map(alert => (
+            <AlertCard key={alert.attendanceRecordId} alert={alert} />
+          ))}
           <HeroCard
             testID="attendance.hero"
             eyebrow={t('attendance.rate')}
