@@ -53,6 +53,14 @@ export function isAppError(e: unknown): e is AppError {
   return typeof e === 'object' && e !== null && (e as { isAppError?: unknown }).isAppError === true;
 }
 
+/**
+ * After a request that changes something: no answer, a server fault or anything unexpected, so it may or may not have
+ * gone through. `offline` counts too: fetch fails the same way when the connection drops after sending.
+ */
+export function isOutcomeUnknown(e: unknown): boolean {
+  return !isAppError(e) || (e.kind !== 'validation' && (e.kind !== 'http' || (e.status ?? 0) >= 500));
+}
+
 /** The session ended (refresh failed or a 401 after the retry). Mapped to `errors.UNAUTHORIZED`. */
 export const SESSION_EXPIRED = 'SESSION_EXPIRED';
 
@@ -138,6 +146,11 @@ export const KNOWN_ERROR_CODES = [
   'NOTHING_TO_SIGN',
   'ALREADY_ACKNOWLEDGED',
   'NOTE_CLOSED',
+  // Paying and permission slips (C26; our codes, ADR-034).
+  'PAYMENT_DECLINED',
+  'ALREADY_PAID',
+  'SLIP_ALREADY_ANSWERED',
+  'SLIP_DEADLINE_PASSED',
 ] as const;
 
 /**
@@ -164,6 +177,10 @@ export function errorMessageKey(e: unknown): string {
   // Login answers 423 for a locked account (spec §6a), even without a code.
   if (status === 423) {
     return 'errors.ACCOUNT_LOCKED';
+  }
+  // Only a payment answers 402 (spec #94: declined or 3-D Secure failed).
+  if (status === 402) {
+    return 'errors.PAYMENT_DECLINED';
   }
   if (status === 413) {
     return 'errors.FILE_TOO_LARGE';

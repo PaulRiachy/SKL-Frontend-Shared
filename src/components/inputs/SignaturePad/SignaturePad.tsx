@@ -1,4 +1,4 @@
-// Blueprint C16 SignaturePad. Sign the agenda (#23), sign a permission slip (C26).
+// Blueprint C16 SignaturePad. Sign the agenda (#23). Permission slips take no drawing (ADR-034).
 // Prototype `.sigpad` @1734: a white sheet (both modes) with a base line and "Draw your signature" until there is
 // ink, dark-blue pen, "Sign with your finger or a stylus" and Clear under it.
 // - The pan takes the touch at the first movement, so drawing neither scrolls nor drags the sheet around it.

@@ -102,7 +102,7 @@ describe('useBadges', () => {
       agendaUnsigned: 1, // Fri 13 Nov; today is not counted (C24)
       missingHomework: 1,
       newMaterials: 3,
-      pendingSlips: 1,
+      pendingSlips: 2, // counted from the slips (C26)
       unackedReportCards: 1,
       unackedConductNotes: 2,
     });

@@ -1,5 +1,4 @@
-// §6p Fees and payments (docs/reference/spec-fees.md #92 #95, spec-screens.md #30 #32).
-// Saving a card (#93) and paying (#94) are typed in C26 (parents).
+// §6p Fees and payments (docs/reference/spec-fees.md #92–#95, spec-screens.md #30–#32).
 import type { IsoDate, IsoInstant, Uuid } from './common';
 
 /** Picks the row icon. The spec only shows "tuition": an unknown category gets the default icon. */
@@ -46,6 +45,33 @@ export interface StudentFees {
   items: FeeItem[];
   /** Parents only. */
   savedCards: SavedCard[] | null;
+}
+
+/** POST /me/cards, parents. The token comes from the gateway's SDK: card number and CVC never reach the API. */
+export interface SaveCardRequest {
+  gatewayToken: string;
+}
+
+export interface SaveCardResponse {
+  savedCardId: Uuid;
+  brand: string;
+  last4: string;
+}
+
+/** POST /students/{studentId}/payments, parents. Sent with an Idempotency-Key. The server works out the total. */
+export interface PayFeesRequest {
+  feeIds: Uuid[];
+  savedCardId: Uuid;
+}
+
+export interface PaymentResult {
+  receiptId: Uuid;
+  /** "ARZ-FO-1112" */
+  referenceCode: string;
+  amount: number;
+  status: 'paid';
+  paidAt: IsoInstant;
+  receiptEmailSentTo: string;
 }
 
 /** GET /payments/{receiptId}/receipt: a short-lived link to the PDF. */

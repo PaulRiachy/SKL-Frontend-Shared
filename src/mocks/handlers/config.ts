@@ -15,6 +15,7 @@ import { unsignedDatesOf } from './agenda';
 import { beirutDate } from './home';
 import { homeworkItemsOf } from './homework';
 import { parentUnreadMessages, studentUnreadMessages, teacherUnreadMessages } from './messaging';
+import { pendingSlipsOf } from './slips';
 
 const ROLES: readonly Role[] = ['student', 'parent', 'teacher'];
 export const CMS_ETAG = `"cms-v${CMS_VERSION}"`;
@@ -191,6 +192,7 @@ function parentBadgesOf(user: SeedUser, student: SeedStudent): ParentBadges {
     messages: parentUnreadMessages(user.id, student.id),
     agendaUnsigned: unsignedDatesOf(student, beirutDate()).length,
     missingHomework: homeworkItemsOf(student.id).filter(h => h.status === 'missing').length,
+    pendingSlips: pendingSlipsOf(student.id).length,
     unackedReportCards: db.reportCards.filter(c => c.studentId === student.id && !c.acknowledgedBy).length,
     unackedConductNotes: db.conductNotes.filter(
       n => n.studentId === student.id && n.termId === db.school.activeTermId && n.type !== 'positive' && !n.acknowledged,

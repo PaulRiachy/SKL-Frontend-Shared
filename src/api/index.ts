@@ -21,6 +21,7 @@ export {
   AppError,
   isAppError,
   isAbortError,
+  isOutcomeUnknown,
   errorMessageKey,
   errorStateCopy,
   KNOWN_ERROR_CODES,

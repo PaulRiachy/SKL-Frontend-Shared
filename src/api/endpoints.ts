@@ -31,7 +31,8 @@ import type {
   UpdateProfileResponse,
 } from './types/config';
 import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
-import type { ReceiptLink, StudentFees } from './types/fees';
+import type { PayFeesRequest, PaymentResult, ReceiptLink, SaveCardRequest, SaveCardResponse, StudentFees } from './types/fees';
+import type { SlipResponseQuery, SlipResponseRequest, SlipResponseResult, StudentSlips } from './types/slips';
 import type { HelpContent } from './types/help';
 import type { StudentProfile } from './types/profiles';
 import type { Library } from './types/library';
@@ -356,20 +357,20 @@ export const endpoints = defineRegistry({
   fees: {
     // #92 SP
     forStudent: def<NoBody, StudentFees>()({ method: 'GET', path: '/students/{studentId}/fees', live: false }),
-    // #93 P NEW · TODO types: C26
-    saveCard: def()({ method: 'POST', path: '/me/cards', live: false }),
-    // #94 P CHANGED · TODO types: C26
-    pay: def()({ method: 'POST', path: '/students/{studentId}/payments', live: false, idempotent: true }),
+    // #93 P NEW · 201 (the gateway's token only, never the card number)
+    saveCard: def<SaveCardRequest, SaveCardResponse>()({ method: 'POST', path: '/me/cards', live: false }),
+    // #94 P CHANGED · 201 · 402 declined · 409 already paid
+    pay: def<PayFeesRequest, PaymentResult>()({ method: 'POST', path: '/students/{studentId}/payments', live: false, idempotent: true }),
     // #95 SP CHANGED (short-lived PDF link)
     receipt: def<NoBody, ReceiptLink>()({ method: 'GET', path: '/payments/{receiptId}/receipt', live: false }),
   },
 
   // §6q
   slips: {
-    // #96 P · TODO types: C26
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/permission-slips', live: false }),
-    // #97 P · TODO types: C26
-    respond: def()({ method: 'POST', path: '/permission-slips/{slipId}/response?studentId=', live: false }),
+    // #96 P
+    forStudent: def<NoBody, StudentSlips>()({ method: 'GET', path: '/students/{studentId}/permission-slips', live: false }),
+    // #97 P · 409 already answered · 422 past the deadline
+    respond: def<SlipResponseRequest, SlipResponseResult, SlipResponseQuery>()({ method: 'POST', path: '/permission-slips/{slipId}/response?studentId=', live: false }),
   },
 
   // §6q

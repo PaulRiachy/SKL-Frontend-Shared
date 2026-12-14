@@ -8,7 +8,9 @@ import { mockClock } from '../clock';
 import { db, find } from '../db';
 import { listOrEmpty } from '../scenarios';
 import { unsignedDatesOf } from './agenda';
+import { feesSummaryOf } from './fees';
 import { homeworkItemsOf } from './homework';
+import { pendingSlipsOf } from './slips';
 import { accessStudent } from './access';
 
 /** The school date in Asia/Beirut (UTC+2 in winter, +3 in summer; the mock clock sits in November). */
@@ -53,6 +55,13 @@ export function registerHomeHandlers(): void {
           // The same days as the agenda's `unsignedDates` (C24).
           return unsigned.length ? [{ ...item, detail: unsigned.map(shortDay).join(', '), count: unsigned.length }] : [];
         }
+        if (item.type === 'permissionSlip') {
+          // The nearest deadline in the detail, all of them in the count (C26).
+          const slips = pendingSlipsOf(s.id);
+          return slips.length
+            ? [{ ...item, detail: `${slips[0].title.en} · by ${shortDay(slips[0].deadline)}`, count: slips.length }]
+            : [];
+        }
         if (item.type !== 'missingHomework') {
           return [item];
         }
@@ -79,7 +88,7 @@ export function registerHomeHandlers(): void {
         }
         body.forChild = listOrEmpty(req, rows);
         body.recentActivity = listOrEmpty(req, stats.recentActivity);
-        body.feesSummary = stats.feesSummary;
+        body.feesSummary = feesSummaryOf(s.id);
       }
       return { body };
     }),

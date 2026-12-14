@@ -106,7 +106,11 @@
     "ALREADY_SIGNED": "Cette page est déjà signée.",
     "NOTHING_TO_SIGN": "Ce jour ne peut pas encore être signé.",
     "ALREADY_ACKNOWLEDGED": "Ce bulletin est déjà signé.",
-    "NOTE_CLOSED": "Il n’est plus possible de répondre à cette note."
+    "NOTE_CLOSED": "Il n’est plus possible de répondre à cette note.",
+    "PAYMENT_DECLINED": "La banque a refusé cette carte. Rien n’a été payé. Essayez une autre carte.",
+    "ALREADY_PAID": "Ces frais sont déjà payés.",
+    "SLIP_ALREADY_ANSWERED": "Une réponse a déjà été donnée à cette autorisation.",
+    "SLIP_DEADLINE_PASSED": "Le délai est dépassé. Veuillez contacter l’école."
   },
   "auth": {
     "school": "École Al-Arz",
@@ -968,7 +972,51 @@
       "cash": "Espèces"
     },
     "itemsDue_one": "{{count}} élément à payer",
-    "itemsDue_other": "{{count}} éléments à payer"
+    "itemsDue_other": "{{count}} éléments à payer",
+    "tab": {
+      "due": "À payer",
+      "paid": "Historique"
+    },
+    "payAll": "Tout payer · {{amount}}",
+    "paySelected": "Payer la sélection · {{amount}}",
+    "selectHint": "Sélectionnez les frais à payer.",
+    "checkout": {
+      "title": "Paiement",
+      "amountDue": "Montant à payer",
+      "method": "Payer avec",
+      "pay": "Payer {{amount}}",
+      "addCard": "Ajouter une carte",
+      "otherTitle": "Un autre moyen de paiement ?",
+      "otherBody": "Les virements, OMT, Whish Money et les espèces passent par le service financier. Ils apparaissent dans l’historique une fois enregistrés.",
+      "unknownTitle": "Le paiement n’a pas pu être confirmé",
+      "unknownBody": "Vérifiez vos frais ou réessayez. Vous ne serez pas débité deux fois.",
+      "needCard": "Ajoutez une carte pour payer."
+    },
+    "card": {
+      "title": "Ajouter une carte",
+      "number": "Numéro de carte",
+      "numberError": "Vérifiez le numéro de carte.",
+      "expiry": "Expiration (MM/AA)",
+      "expiryError": "Saisissez une date comme 08/28.",
+      "expiredError": "Cette carte a expiré.",
+      "cvc": "CVC",
+      "cvcError": "Vérifiez le code de sécurité.",
+      "save": "Enregistrer la carte",
+      "saved": "Carte ajoutée",
+      "testTitle": "Mode test : n’utilisez pas de vraie carte",
+      "testBody": "Acceptée : {{works}}. Refusée : {{declined}}. N’importe quelle date future et 3 chiffres.",
+      "unavailableTitle": "L’ajout de carte n’est pas encore disponible",
+      "unavailableBody": "Pour l’instant, veuillez payer au service financier.",
+      "expires": "Expire fin {{date}}",
+      "expired": "Expirée depuis {{date}}",
+      "a11y": "{{brand}} se terminant par {{last4}}"
+    },
+    "success": {
+      "title": "Paiement réussi",
+      "receipt": "Un reçu a été envoyé à {{email}}.",
+      "reference": "Référence",
+      "toast": "Paiement réussi · {{amount}}"
+    }
   },
   "lock": {
     "body": "Déverrouiller pour ouvrir l’espace scolaire.",
@@ -987,5 +1035,44 @@
     "yourName": "Votre nom",
     "nameRequired": "Saisissez votre nom.",
     "exportFailed": "Impossible de lire votre signature. Veuillez la refaire."
+  },
+  "slips": {
+    "title": "Autorisations",
+    "emptyTitle": "Aucune autorisation",
+    "emptyBody": "Les sorties et accords à signer apparaîtront ici.",
+    "status": {
+      "pending": "À signer",
+      "signed": "Signée",
+      "declined": "Refusée"
+    },
+    "free": "Gratuit",
+    "tripFee": "{{amount}} · frais de sortie",
+    "addedToFees": "{{amount}} · ajoutés aux frais",
+    "signBy": "À signer jusqu’au {{date}}",
+    "closed": "Délai dépassé ({{date}})",
+    "signedBy": "Signée par {{name}} · {{date}}",
+    "declinedBy": "Refusée par {{name}} · {{date}}",
+    "signedOn": "Signée le {{date}}",
+    "declinedOn": "Refusée le {{date}}",
+    "review": "Lire et signer",
+    "reviewA11y": "Lire et signer : {{title}}",
+    "decline": "Refuser",
+    "declineA11y": "Refuser : {{title}}",
+    "declineTitle": "Refuser cette autorisation ?",
+    "declineBody": "« {{title}} ». L’école sera informée et la réponse ne pourra plus être modifiée dans l’application.",
+    "declined": "Réponse envoyée à l’école",
+    "signed": "Autorisation signée",
+    "signedWithFee": "Autorisation signée · {{amount}} ajoutés aux frais",
+    "sign": {
+      "title": "Signer l’autorisation",
+      "child": "Enfant",
+      "when": "Date",
+      "cost": "Coût",
+      "costFee": "{{amount}} · ajoutés aux frais",
+      "name": "Nom du parent ou tuteur",
+      "consentFee": "J’autorise {{name}} à participer et j’accepte de payer les frais de {{amount}}.",
+      "consentFree": "Je donne mon accord comme décrit ci-dessus.",
+      "submit": "Signer"
+    }
   }
 }

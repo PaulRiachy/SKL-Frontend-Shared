@@ -1,6 +1,6 @@
 // Blueprint C64 InvoiceRow. Fees (#30), prototype `.list-item` S:1999 / P:3136: a category icon (green once
 // paid), the title, "2026–2027 · Due 15 Dec", and at the end the amount (tabular) over Paid / Unpaid.
-// Variants: unpaid · paid (pressable: opens the receipt) · with a selection box (parent checkout, C26).
+// Variants: unpaid · paid (pressable: opens the receipt) · with a selection box (parent, #30: pay a selection).
 // Title and detail are server labels. Read as one element.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -12,6 +12,7 @@ import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
 import { formatUSD } from '../../../utils/format';
+import { haptics } from '../../../utils/haptics';
 import { Icon, type IconName } from '../../primitives/Icon';
 import { StatusBadge, statusTone } from '../../primitives/StatusBadge';
 import { Text } from '../../primitives/Text';
@@ -135,7 +136,14 @@ export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider =
       accessibilityState={onToggle ? { checked: selected } : undefined}
       accessibilityLabel={label}
       accessibilityHint={onToggle ? undefined : t('fees.openReceipt')}
-      onPress={() => (onToggle ? onToggle(!selected) : onPress?.())}
+      onPress={() => {
+        if (onToggle) {
+          haptics.light();
+          onToggle(!selected);
+          return;
+        }
+        onPress?.();
+      }}
       style={({ pressed }) => [frame, pressFeedback(pressed)]}
     >
       {body}

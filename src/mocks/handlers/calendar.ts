@@ -6,11 +6,11 @@ import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
 import type { CalendarItem, CalendarRange } from '../../api/types/calendar';
 import { withCaller } from '../auth';
-import { find } from '../db';
+import { db, find } from '../db';
 import { isEmpty } from '../scenarios';
 import { CALENDAR_ITEMS, type SeedCalendarItem } from '../seed/calendar';
 import type { SeedStudent } from '../seed/types';
-import { accessStudent } from './access';
+import { accessStudent, localeOf } from './access';
 
 /** A month and a bit: the app asks for one month at a time. */
 export const MAX_RANGE_DAYS = 62;
@@ -87,6 +87,12 @@ export function registerCalendarHandlers(): void {
       const studentId = req.query.studentId ? String(req.query.studentId) : undefined;
       const inRange = (i: SeedCalendarItem) => i.date >= from && i.date <= to;
       let items: CalendarItem[];
+      // Fee dues come from the unpaid fees, so paying one clears its day (C26).
+      const locale = localeOf(req.headers);
+      const feeDues = (child: SeedStudent): CalendarItem[] =>
+        db.fees
+          .filter(f => f.studentId === child.id && f.status === 'unpaid' && f.dueDate >= from && f.dueDate <= to)
+          .map(f => toItem({ id: f.feeId, date: f.dueDate, type: 'feeDue', title: f.title[locale], scope: { studentId: child.id } }, child));
 
       if (user.roles.includes('teacher') && !studentId) {
         items = CALENDAR_ITEMS.filter(
@@ -105,7 +111,7 @@ export function registerCalendarHandlers(): void {
             toItem(i, child),
           ),
         );
-        items = [...schoolWide, ...perChild];
+        items = [...schoolWide, ...perChild, ...children.flatMap(feeDues)];
       } else {
         const access = accessStudent(user, studentId);
         if (!access.ok) {
@@ -117,6 +123,9 @@ export function registerCalendarHandlers(): void {
         items = CALENDAR_ITEMS.filter(i => inRange(i) && seesForStudent(i, access.student, asParent)).map(i =>
           toItem(i, asParent && !('school' in i.scope) ? access.student : undefined),
         );
+        if (asParent) {
+          items.push(...feeDues(access.student));
+        }
       }
 
       return { body: { items: isEmpty(req) ? [] : items.sort(byDateThenStart) } };

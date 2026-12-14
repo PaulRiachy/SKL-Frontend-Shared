@@ -148,6 +148,12 @@ export const qk = {
     forStudent: (studentId: string, locale: string) =>
       [...keyFor(endpoints.fees.forStudent, { path: { studentId } }), locale] as const,
   },
+  slips: {
+    ...roots.slips,
+    /** Server-translated titles and details: the key carries the locale. */
+    forStudent: (studentId: string, locale: string) =>
+      [...keyFor(endpoints.slips.forStudent, { path: { studentId } }), locale] as const,
+  },
   profiles: {
     ...roots.profiles,
     student: (studentId: string, locale: string) =>

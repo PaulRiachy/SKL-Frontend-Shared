@@ -242,7 +242,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
   - `conduct.acknowledge` and `conduct.reply`
 - **Components:** SignaturePad (C16), "Sign all" for multiple dates.
 
-### C26: Fees, checkout and permission slips `[ ]`
+### C26: Fees, checkout and permission slips `[x]`
 - **Screens:** #30 Fees (Outstanding / History, select to pay), #31 Checkout (card only), #32 Receipt, #42 Permission slips, #43 Sign a slip.
 - **Endpoints:** `students.fees` (savedCards), `me.cards` (gateway token **stubbed**, open item O-3), `students.payments` (idempotent; 402 declined), `payments.receipt`, permission slips list and response (a paid slip creates a fee).
 - **Notes:** only card payments in the app. Explain that other methods are recorded by the Finance Office.

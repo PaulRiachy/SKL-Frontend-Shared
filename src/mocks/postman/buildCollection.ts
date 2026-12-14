@@ -48,6 +48,9 @@ const SAMPLE_BODIES: Record<string, unknown> = {
   },
   'attendance.excuse': { reasonCode: 'trafficTransportDelay', note: 'Road closed on the Ring.' },
   'reportCards.acknowledge': { signerName: 'Fadi Haddad', confirmedRead: true },
+  'fees.saveCard': { gatewayToken: 'tok_mock_mastercard_5511_202903' },
+  'fees.pay': { feeIds: ['fee-0', 'fee-1'], savedCardId: 'card-4242' },
+  'slips.respond': { decision: 'signed', signerName: 'Fadi Haddad', confirmedConsent: true },
   'conduct.reply': { text: 'Thank you, noted. We will talk to Omar about it.' },
 };
 

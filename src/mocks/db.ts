@@ -29,6 +29,7 @@ import { DEMO_VIDEO_URI, demoPdfUri } from './seed/materialPdfs';
 import type { NotifyPrefs } from './seed/types';
 import { CONVERSATIONS } from './seed/messaging';
 import { FEES, SAVED_CARDS } from './seed/fees';
+import { SLIPS } from './seed/slips';
 import { STUDENT_PROFILES } from './seed/profiles';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
@@ -221,9 +222,11 @@ export function buildDb() {
     conductGrades: clone(CONDUCT_GRADES),
     /** Teacher ↔ student/parent threads with their messages (C20). */
     conversations: clone(CONVERSATIONS),
-    /** Fee items and the parents' saved cards (C21; paying and saving a card: C26). */
+    /** Fee items and the parents' saved cards (C21; fees.pay and fees.saveCard change them, C26). */
     fees: clone(FEES),
     savedCards: clone(SAVED_CARDS),
+    /** Permission slips (C26; signing a paid one adds a fee). */
+    slips: clone(SLIPS),
     /** studentId → address, exam, health, pickups (C21; parents edit in C28). */
     studentProfiles: clone(STUDENT_PROFILES),
     /** userId → wall-clock times of recent sends (429 above 30 per minute, spec #27). */

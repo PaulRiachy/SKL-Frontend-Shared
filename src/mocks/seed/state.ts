@@ -36,7 +36,7 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
       { type: 'agendaUnsigned', title: 'Agenda to sign', detail: 'Fri 13 Nov', count: 1, date: null },
       { type: 'missingHomework', title: 'Missing homework', detail: "History, Geography & Civics · Map exercise — Lebanon's regions", count: 1, date: null },
       { type: 'classMaterials', title: 'New class materials', count: 3, detail: null, date: null },
-      { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'EB9 field trip — National Museum of Beirut · by Fri 4 Dec', count: 1, date: null },
+      { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'Photo & media consent 2026–2027 · by Mon 30 Nov', count: 2, date: null },
       { type: 'meeting', title: 'Meeting booked · Ms. Khoury', detail: 'Wed 18 Nov · 15:20', date: '2026-11-18', count: null },
     ],
     recentActivity: [
@@ -83,7 +83,7 @@ export const STUDENT_BADGES: Record<string, StudentBadges> = {
   'u-3188': { agenda: 2, notifications: 1, messages: 0 },
 };
 
-/** Per parent, per child. Only `notifications`, `newMaterials` and `pendingSlips` are read from here: the others are
+/** Per parent, per child. Only `notifications` and `newMaterials` are read from here: the others are
  *  counted from their module's data on each request (handlers/config.ts `parentBadgesOf`, C24). */
 export const PARENT_BADGES: Record<string, Record<string, ParentBadges>> = {
   'u-201': {
@@ -93,7 +93,7 @@ export const PARENT_BADGES: Record<string, Record<string, ParentBadges>> = {
       agendaUnsigned: 1,
       missingHomework: 1,
       newMaterials: 3,
-      pendingSlips: 1,
+      pendingSlips: 2,
       unackedReportCards: 1,
       unackedConductNotes: 2,
     },

@@ -98,6 +98,16 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
     }
   }, []);
 
+  // A sheet with steps (checkout, C26): the new step's title gets the focus, as on opening.
+  const lastTitle = useRef(title);
+  useEffect(() => {
+    const changed = lastTitle.current !== title;
+    lastTitle.current = title;
+    if (changed && visible && presented.current && titleRef.current) {
+      AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
+    }
+  }, [title, visible]);
+
   const onDismiss = useCallback(() => {
     presented.current = false;
     if (closingByProp.current) {

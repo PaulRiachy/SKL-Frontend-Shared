@@ -975,7 +975,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"notifications\": 3,\n  \"messages\": 1,\n  \"agendaUnsigned\": 1,\n  \"missingHomework\": 1,\n  \"newMaterials\": 3,\n  \"pendingSlips\": 1,\n  \"unackedReportCards\": 1,\n  \"unackedConductNotes\": 2\n}"
+              "body": "{\n  \"notifications\": 3,\n  \"messages\": 1,\n  \"agendaUnsigned\": 1,\n  \"missingHomework\": 1,\n  \"newMaterials\": 3,\n  \"pendingSlips\": 2,\n  \"unackedReportCards\": 1,\n  \"unackedConductNotes\": 2\n}"
             }
           ],
           "event": [
@@ -1511,7 +1511,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"student\": {\n    \"id\": \"stu-1041\",\n    \"fullName\": \"Omar Haddad\",\n    \"class\": \"EB9 B\"\n  },\n  \"termAverage\": 15.6,\n  \"homeworkDue\": 2,\n  \"nextExam\": {\n    \"subject\": \"French\",\n    \"date\": \"2026-11-26\",\n    \"start\": \"08:00\"\n  },\n  \"cards\": [\n    {\n      \"type\": \"newMaterials\",\n      \"count\": 3\n    },\n    {\n      \"type\": \"agenda\",\n      \"homeworkToDo\": 2,\n      \"lastUnsigned\": \"2026-11-13\"\n    },\n    {\n      \"type\": \"attendance\",\n      \"rate\": 97,\n      \"late\": 1,\n      \"excused\": 1\n    },\n    {\n      \"type\": \"positiveNote\",\n      \"by\": \"Mr. Nehme\",\n      \"text\": \"Great teamwork and fair play in the basketball tournament.\"\n    }\n  ],\n  \"kpis\": {\n    \"attendancePct\": 97,\n    \"termAverage\": 15.6\n  },\n  \"forChild\": [\n    {\n      \"type\": \"nextExam\",\n      \"title\": \"French exam\",\n      \"detail\": \"Thu 26 Nov · 08:00 · Hall A\",\n      \"date\": \"2026-11-26\",\n      \"count\": null\n    },\n    {\n      \"type\": \"agendaUnsigned\",\n      \"title\": \"Agenda to sign\",\n      \"detail\": \"Fri 13 Nov\",\n      \"count\": 1,\n      \"date\": null\n    },\n    {\n      \"type\": \"missingHomework\",\n      \"title\": \"Missing homework\",\n      \"detail\": \"History, Geography & Civics · Map exercise — Lebanon's regions\",\n      \"count\": 1,\n      \"date\": null\n    },\n    {\n      \"type\": \"classMaterials\",\n      \"title\": \"New class materials\",\n      \"count\": 3,\n      \"detail\": null,\n      \"date\": null\n    },\n    {\n      \"type\": \"permissionSlip\",\n      \"title\": \"Permission slip to sign\",\n      \"detail\": \"EB9 field trip — National Museum of Beirut · by Fri 4 Dec\",\n      \"count\": 1,\n      \"date\": null\n    },\n    {\n      \"type\": \"meeting\",\n      \"title\": \"Meeting booked · Ms. Khoury\",\n      \"detail\": \"Wed 18 Nov · 15:20\",\n      \"date\": \"2026-11-18\",\n      \"count\": null\n    },\n    {\n      \"type\": \"unreadNotifications\",\n      \"title\": \"Unread notifications\",\n      \"detail\": null,\n      \"count\": 3,\n      \"date\": null\n    }\n  ],\n  \"recentActivity\": [\n    {\n      \"type\": \"checkIn\",\n      \"title\": \"Checked in · 07:41\",\n      \"at\": \"2026-11-16T05:41:00Z\"\n    },\n    {\n      \"type\": \"grade\",\n      \"title\": \"Mathematics · Quiz — Radicals · 18/20\",\n      \"at\": \"2026-11-16T07:00:00Z\"\n    },\n    {\n      \"type\": \"conduct\",\n      \"title\": \"Positive note from Mr. Nehme\",\n      \"at\": \"2026-11-13T12:10:00Z\"\n    }\n  ],\n  \"feesSummary\": {\n    \"totalDue\": 1770,\n    \"nextDueDate\": \"2026-11-30\"\n  }\n}"
+              "body": "{\n  \"student\": {\n    \"id\": \"stu-1041\",\n    \"fullName\": \"Omar Haddad\",\n    \"class\": \"EB9 B\"\n  },\n  \"termAverage\": 15.6,\n  \"homeworkDue\": 2,\n  \"nextExam\": {\n    \"subject\": \"French\",\n    \"date\": \"2026-11-26\",\n    \"start\": \"08:00\"\n  },\n  \"cards\": [\n    {\n      \"type\": \"newMaterials\",\n      \"count\": 3\n    },\n    {\n      \"type\": \"agenda\",\n      \"homeworkToDo\": 2,\n      \"lastUnsigned\": \"2026-11-13\"\n    },\n    {\n      \"type\": \"attendance\",\n      \"rate\": 97,\n      \"late\": 1,\n      \"excused\": 1\n    },\n    {\n      \"type\": \"positiveNote\",\n      \"by\": \"Mr. Nehme\",\n      \"text\": \"Great teamwork and fair play in the basketball tournament.\"\n    }\n  ],\n  \"kpis\": {\n    \"attendancePct\": 97,\n    \"termAverage\": 15.6\n  },\n  \"forChild\": [\n    {\n      \"type\": \"nextExam\",\n      \"title\": \"French exam\",\n      \"detail\": \"Thu 26 Nov · 08:00 · Hall A\",\n      \"date\": \"2026-11-26\",\n      \"count\": null\n    },\n    {\n      \"type\": \"agendaUnsigned\",\n      \"title\": \"Agenda to sign\",\n      \"detail\": \"Fri 13 Nov\",\n      \"count\": 1,\n      \"date\": null\n    },\n    {\n      \"type\": \"missingHomework\",\n      \"title\": \"Missing homework\",\n      \"detail\": \"History, Geography & Civics · Map exercise — Lebanon's regions\",\n      \"count\": 1,\n      \"date\": null\n    },\n    {\n      \"type\": \"classMaterials\",\n      \"title\": \"New class materials\",\n      \"count\": 3,\n      \"detail\": null,\n      \"date\": null\n    },\n    {\n      \"type\": \"permissionSlip\",\n      \"title\": \"Permission slip to sign\",\n      \"detail\": \"Photo & media consent 2026–2027 · by Mon 30 Nov\",\n      \"count\": 2,\n      \"date\": null\n    },\n    {\n      \"type\": \"meeting\",\n      \"title\": \"Meeting booked · Ms. Khoury\",\n      \"detail\": \"Wed 18 Nov · 15:20\",\n      \"date\": \"2026-11-18\",\n      \"count\": null\n    },\n    {\n      \"type\": \"unreadNotifications\",\n      \"title\": \"Unread notifications\",\n      \"detail\": null,\n      \"count\": 3,\n      \"date\": null\n    }\n  ],\n  \"recentActivity\": [\n    {\n      \"type\": \"checkIn\",\n      \"title\": \"Checked in · 07:41\",\n      \"at\": \"2026-11-16T05:41:00Z\"\n    },\n    {\n      \"type\": \"grade\",\n      \"title\": \"Mathematics · Quiz — Radicals · 18/20\",\n      \"at\": \"2026-11-16T07:00:00Z\"\n    },\n    {\n      \"type\": \"conduct\",\n      \"title\": \"Positive note from Mr. Nehme\",\n      \"at\": \"2026-11-13T12:10:00Z\"\n    }\n  ],\n  \"feesSummary\": {\n    \"totalDue\": 1770,\n    \"nextDueDate\": \"2026-11-30\"\n  }\n}"
             }
           ],
           "event": [
@@ -2406,7 +2406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxnaq2bx\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxnjqa9d\"\n}"
             }
           ],
           "event": [
@@ -2522,7 +2522,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnaq2c4\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnjqa9l\"\n}"
             }
           ],
           "event": [
@@ -2612,7 +2612,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnaq2c8\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnjqa9o\"\n}"
             }
           ],
           "event": [
@@ -2996,7 +2996,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxnaq2cr\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxnjqaa6\"\n}"
             }
           ],
           "event": [
@@ -3164,7 +3164,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxnaq2cu\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxnjqaaa\"\n}"
             }
           ],
           "event": [
@@ -3520,7 +3520,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxnaq2d1\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxnjqaag\"\n}"
             }
           ],
           "event": [
@@ -4023,7 +4023,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnaq2d8\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnjqaan\"\n}"
             }
           ],
           "event": [
@@ -4105,7 +4105,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnaq2dc\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnjqaar\"\n}"
             }
           ],
           "event": [
@@ -5765,7 +5765,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxnaq2ea\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxnjqabq\"\n}"
             }
           ],
           "event": [
@@ -5847,7 +5847,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxnaq2ed\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxnjqabt\"\n}"
             }
           ],
           "event": [
@@ -6130,7 +6130,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxnaq2eg\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxnjqabw\"\n}"
             }
           ],
           "event": [
@@ -6622,6 +6622,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -6634,16 +6638,79 @@
                 "cards"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gatewayToken\": \"tok_mock_mastercard_5511_202903\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /me/cards"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/me/cards",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "me",
+                    "cards"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gatewayToken\": \"tok_mock_mastercard_5511_202903\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"savedCardId\": \"card-0003\",\n  \"brand\": \"mastercard\",\n  \"last4\": \"5511\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"savedCardId\",\"brand\",\"last4\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6663,6 +6730,10 @@
                 "value": "{{locale}}"
               },
               {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
               }
@@ -6678,16 +6749,84 @@
                 "payments"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"feeIds\": [\n    \"fee-0\",\n    \"fee-1\"\n  ],\n  \"savedCardId\": \"card-4242\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /students/{studentId}/payments"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/payments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "payments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"feeIds\": [\n    \"fee-0\",\n    \"fee-1\"\n  ],\n  \"savedCardId\": \"card-4242\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"receiptId\": \"rcpt-1112\",\n  \"referenceCode\": \"ARZ-FO-1112\",\n  \"amount\": 1770,\n  \"status\": \"paid\",\n  \"paidAt\": \"2026-11-16T07:41:00.000Z\",\n  \"receiptEmailSentTo\": \"haddad.family@gmail.com\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"receiptId\",\"referenceCode\",\"amount\",\"status\",\"paidAt\",\"receiptEmailSentTo\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6756,7 +6895,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxnaq2f3\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxnjqad1\"\n}"
             }
           ],
           "event": [
@@ -6807,14 +6946,56 @@
             },
             "description": "GET /students/{studentId}/permission-slips"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/permission-slips",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "permission-slips"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"pendingCount\": 2,\n  \"items\": [\n    {\n      \"slipId\": \"slip-s2\",\n      \"title\": \"Photo & media consent 2026–2027\",\n      \"eventWindow\": \"Whole school year\",\n      \"details\": \"Allow the school to publish photos and videos of your child from school events on the Al-Arz website and social media pages.\",\n      \"fee\": null,\n      \"deadline\": \"2026-11-30\",\n      \"status\": \"pending\",\n      \"signedAt\": null,\n      \"signedBy\": null,\n      \"feeId\": null\n    },\n    {\n      \"slipId\": \"slip-s1\",\n      \"title\": \"EB9 field trip — National Museum of Beirut\",\n      \"eventWindow\": \"Wed 9 Dec · 08:30–13:30\",\n      \"details\": \"Guided visit of the museum's archaeology collection with Ms. Salameh. Departure by school bus at 08:30, back at school by 13:30. Bring a packed lunch and water.\",\n      \"fee\": 15,\n      \"deadline\": \"2026-12-04\",\n      \"status\": \"pending\",\n      \"signedAt\": null,\n      \"signedBy\": null,\n      \"feeId\": null\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"pendingCount\",\"items\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6832,6 +7013,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -6851,16 +7036,86 @@
                 }
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"signed\",\n  \"signerName\": \"Fadi Haddad\",\n  \"confirmedConsent\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /permission-slips/{slipId}/response?studentId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/permission-slips/{{slipId}}/response?studentId={{studentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "permission-slips",
+                    "{{slipId}}",
+                    "response"
+                  ],
+                  "query": [
+                    {
+                      "key": "studentId",
+                      "value": "{{studentId}}"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"signed\",\n  \"signerName\": \"Fadi Haddad\",\n  \"confirmedConsent\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxnjqad8\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }

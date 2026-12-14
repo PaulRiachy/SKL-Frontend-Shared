@@ -531,3 +531,20 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Confirm with the backend.** The codes above; all or nothing for several days; `Idempotency-Key` on #91; the extra fields in the screen examples (`attendanceRecordId` in #71, `acknowledged` in #91) that §6 doesn't have; whether #72 `remarks[].type` can be `warning` or `detention` (our type has `positive` and `concern`).
 
 **Why.** Parents sign on a phone, often on a weak connection: a retry must never sign, upload or send twice, and when the other parent was faster the app must show what is really signed.
+
+## ADR-034: Paying by card and permission slips (2026-12-14)
+**Decision.** Choices from C26 (#30–#32, #42, #43):
+| Topic | Choice |
+|---|---|
+| Where the code lives | Paying and slips are parent only: `SKL-Frontend-Parent/src/features/{checkout,parent-services}`. Shared keeps the endpoints, mocks, hooks, strings and the Fees screen, which takes the sheet as a prop (`<FeesScreen Checkout={CheckoutSheet} />`). Without it the screen is read only (students). |
+| No drawn signature on a slip | The blueprint lists `SignaturePad` for #43, but the request (#97) has no field for it and the prototype has no pad. Name + consent tick. |
+| Card gateway | `services/cardGateway.ts` is a stub (O-3). The card form is ours and marked as a test; outside mock mode there is no form. Number and CVC stay out of our API, the TanStack cache and autofill. The real SDK will probably bring its own form and 3-D Secure. |
+| Never pay twice | `usePayFees` keeps the `Idempotency-Key` of a request until an answer settles it (paid, 402, already paid), also after leaving the screen (not after an app restart). After an unknown outcome (no answer, 5xx) the sheet says so and only the same request can be repeated; a different request for the same fee first checks whether it is paid. |
+| Amount | The sheet shows the sum of the chosen rows; the receipt shows the server's amount. |
+| Decline a slip | Asks first: an answer can't be changed (409). |
+| Our error codes | `PAYMENT_DECLINED` (402), `ALREADY_PAID` (409), `SLIP_ALREADY_ANSWERED` (409), `SLIP_DEADLINE_PASSED` (422). The app goes by the status, so it also reads right without a code. |
+| Mock data | Slip badge, Home slip row, Home fees banner and the calendar's fee dues are counted from the slips and fees. So Omar has 2 slips to sign, and 15 Dec shows on the calendar. |
+
+**Confirm with the backend.** The codes; that a fee is locked while its payment is in progress (a retry with another card, or after an app restart); how a repeated key answers while the first request is still running; whether `pendingCount` leaves out slips past their deadline (our mock does); `signedAt`/`signedBy` on a declined slip; whether a signature image is wanted; no endpoint removes a saved card.
+
+**Why.** A parent on a weak connection can't tell "failed" from "no answer". The app must not call the second one a failure, and must not charge again.

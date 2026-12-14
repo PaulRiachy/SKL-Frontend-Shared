@@ -61,7 +61,7 @@ One row per screen or sheet of Combined Spec §5.4. Built in C02 by merging thre
 | 40 | Child profile | screen | P | parent → `child` @2845 | shot-p-child | `profiles.student`, `profiles.requestMedicalUpdate` | — (none named) | C28 |
 | 41 | Authorise a person | sheet | P | parent → addPickup @3110 / savePickup @3116 (removePickup @3117) | — | `profiles.addPickup`, `profiles.removePickup` | — (none named) | C28 |
 | 42 | Permission slips | screen | P | parent → `slips` @2810 | shot-p-slips | `slips.forStudent` | C49 | C26 |
-| 43 | Sign a permission slip | sheet | P | parent → signSlip @3080 / confirmSlip @3086 (declineSlip @3087) | — | `slips.respond` | C16, C17 (consent), C14 (slip name), C13 (Sign), C43 | C26 |
+| 43 | Sign a permission slip | sheet | P | parent → signSlip @3080 / confirmSlip @3086 (declineSlip @3087) | — | `slips.respond` | C17 (consent), C14 (slip name), C13 (Sign), C43 (no C16: ADR-034) | C26 |
 | 44 | Parent–teacher meetings | screen | P | parent → `meetings` @2799 | shot-p-meetings | `meetings.forStudent` | — (none named) | C27 |
 | 45 | Book a slot | sheet | P | parent → openSlots @3068 / renderSlots @3069 (choose @3075, bookSlot @3076, cancelBooking @3077) | shot-p-slots | `meetings.book`, `meetings.cancel` | C25, C43 | C27 |
 | 46 | Document requests | screen | P | parent → `documents` @2836 | shot-p-documents | `documentRequests.list` | C44 (document request detail) | C27 |

@@ -30,10 +30,8 @@ export const CALENDAR_ITEMS: SeedCalendarItem[] = [
   { id: 'cal-9', date: '2026-12-23', type: 'holiday', title: 'Christmas & New Year break begins', scope: { school: true } },
   // ---- EB6 A (Maya) ------------------------------------------------------------------------------
   { id: 'cal-20', date: '2026-11-19', type: 'deadline', title: 'Science — Plant cell drawing due', homeworkId: 'hw-503', scope: { classId: 'cls-eb6a' } },
-  // ---- Parents: booked meetings and fee dues (spec #07 example) ----------------------------------
+  // ---- Parents: booked meetings (spec #07 example). Fee dues: seed/fees.ts (handlers/calendar) ---------
   { id: 'cal-30', date: '2026-11-18', type: 'meetingBooked', title: 'Ms. Khoury · 15:20', start: '15:20', bookingId: 'bkg-401', scope: { studentId: 'stu-1041' } },
-  { id: 'cal-31', date: '2026-11-30', type: 'feeDue', title: 'School bus — 1st term', scope: { studentId: 'stu-1041' } },
-  { id: 'cal-32', date: '2026-11-30', type: 'feeDue', title: 'Art & activities fee', scope: { studentId: 'stu-3188' } },
   // ---- Teacher (Ms. Khoury, u-301): invigilation and own bookings ---------------------------------
   { id: 'cal-40', date: '2026-11-27', type: 'invigilation', title: 'Invigilation — EB9 A, Room 204', start: '08:00', end: '10:00', scope: { userId: 'u-301' } },
   { id: 'cal-41', date: '2026-11-18', type: 'meetingBooked', title: 'Haddad family · 15:20', start: '15:20', bookingId: 'bkg-401', scope: { userId: 'u-301' } },

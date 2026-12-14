@@ -106,7 +106,11 @@
     "ALREADY_SIGNED": "This page is already signed.",
     "NOTHING_TO_SIGN": "This day can’t be signed yet.",
     "ALREADY_ACKNOWLEDGED": "This report card is already signed.",
-    "NOTE_CLOSED": "This note can’t be answered any more."
+    "NOTE_CLOSED": "This note can’t be answered any more.",
+    "PAYMENT_DECLINED": "The bank declined this card. Nothing was paid. Try another card.",
+    "ALREADY_PAID": "These fees are already paid.",
+    "SLIP_ALREADY_ANSWERED": "This slip has already been answered.",
+    "SLIP_DEADLINE_PASSED": "The deadline has passed. Please contact the school."
   },
   "auth": {
     "school": "Al-Arz School",
@@ -968,7 +972,51 @@
       "cash": "Cash"
     },
     "itemsDue_one": "{{count}} item to pay",
-    "itemsDue_other": "{{count}} items to pay"
+    "itemsDue_other": "{{count}} items to pay",
+    "tab": {
+      "due": "Outstanding",
+      "paid": "History"
+    },
+    "payAll": "Pay all · {{amount}}",
+    "paySelected": "Pay selected · {{amount}}",
+    "selectHint": "Select the fees you want to pay.",
+    "checkout": {
+      "title": "Checkout",
+      "amountDue": "Amount due",
+      "method": "Pay with",
+      "pay": "Pay {{amount}}",
+      "addCard": "Add a new card",
+      "otherTitle": "Paying another way?",
+      "otherBody": "Bank transfer, OMT, Whish Money and cash are handled by the Finance Office. They appear in History once recorded.",
+      "unknownTitle": "We couldn’t confirm the payment",
+      "unknownBody": "Check your fees or try again. You won’t be charged twice.",
+      "needCard": "Add a card to pay."
+    },
+    "card": {
+      "title": "Add a card",
+      "number": "Card number",
+      "numberError": "Check the card number.",
+      "expiry": "Expiry (MM/YY)",
+      "expiryError": "Enter a date like 08/28.",
+      "expiredError": "This card has expired.",
+      "cvc": "CVC",
+      "cvcError": "Check the security code.",
+      "save": "Save card",
+      "saved": "Card added",
+      "testTitle": "Test mode: don’t use a real card",
+      "testBody": "Works: {{works}}. Declined: {{declined}}. Any future date and any 3 digits.",
+      "unavailableTitle": "Adding a card isn’t available yet",
+      "unavailableBody": "Please pay at the Finance Office for now.",
+      "expires": "Expires {{date}}",
+      "expired": "Expired {{date}}",
+      "a11y": "{{brand}} ending in {{last4}}"
+    },
+    "success": {
+      "title": "Payment successful",
+      "receipt": "A receipt has been emailed to {{email}}.",
+      "reference": "Reference",
+      "toast": "Payment successful · {{amount}}"
+    }
   },
   "lock": {
     "body": "Unlock to open your school space.",
@@ -987,5 +1035,44 @@
     "yourName": "Your name",
     "nameRequired": "Type your name.",
     "exportFailed": "We couldn’t read your signature. Please draw it again."
+  },
+  "slips": {
+    "title": "Permission slips",
+    "emptyTitle": "No permission slips",
+    "emptyBody": "Trips and consents to sign will appear here.",
+    "status": {
+      "pending": "To sign",
+      "signed": "Signed",
+      "declined": "Declined"
+    },
+    "free": "Free",
+    "tripFee": "{{amount}} · trip fee",
+    "addedToFees": "{{amount}} · added to Fees",
+    "signBy": "Sign by {{date}}",
+    "closed": "Deadline passed ({{date}})",
+    "signedBy": "Signed by {{name}} · {{date}}",
+    "declinedBy": "Declined by {{name}} · {{date}}",
+    "signedOn": "Signed {{date}}",
+    "declinedOn": "Declined {{date}}",
+    "review": "Review & sign",
+    "reviewA11y": "Review and sign: {{title}}",
+    "decline": "Decline",
+    "declineA11y": "Decline: {{title}}",
+    "declineTitle": "Decline this slip?",
+    "declineBody": "“{{title}}”. The school will be told, and you can’t change the answer in the app.",
+    "declined": "Response sent to the school",
+    "signed": "Slip signed",
+    "signedWithFee": "Slip signed · {{amount}} added to Fees",
+    "sign": {
+      "title": "Sign permission slip",
+      "child": "Child",
+      "when": "When",
+      "cost": "Cost",
+      "costFee": "{{amount}} · added to Fees",
+      "name": "Parent / guardian name",
+      "consentFee": "I give permission for {{name}} to take part and agree to pay the {{amount}} fee.",
+      "consentFree": "I give permission as described above.",
+      "submit": "Sign"
+    }
   }
 }
