@@ -110,7 +110,9 @@
     "PAYMENT_DECLINED": "La banque a refusé cette carte. Rien n’a été payé. Essayez une autre carte.",
     "ALREADY_PAID": "Ces frais sont déjà payés.",
     "SLIP_ALREADY_ANSWERED": "Une réponse a déjà été donnée à cette autorisation.",
-    "SLIP_DEADLINE_PASSED": "Le délai est dépassé. Veuillez contacter l’école."
+    "SLIP_DEADLINE_PASSED": "Le délai est dépassé. Veuillez contacter l’école.",
+    "BOOKING_CLOSED": "Les réservations sont closes. Veuillez contacter l’école.",
+    "MEETINGS_STARTED": "Les réunions ont commencé : ce rendez-vous ne peut plus être annulé."
   },
   "auth": {
     "school": "École Al-Arz",
@@ -1074,5 +1076,95 @@
       "consentFree": "Je donne mon accord comme décrit ci-dessus.",
       "submit": "Signer"
     }
+  },
+  "meetings": {
+    "title": "Réunions parents–professeurs",
+    "emptyTitle": "Aucune réunion prévue",
+    "emptyBody": "Quand l’école organisera des réunions parents–professeurs, vous pourrez réserver un créneau ici.",
+    "slotLength": "Entretiens de {{minutes}} minutes",
+    "inDays_one": "Dans {{count}} jour",
+    "inDays_other": "Dans {{count}} jours",
+    "booked": "{{booked}} sur {{total}} réservés pour {{name}}",
+    "teachersOf": "Professeurs de {{name}}",
+    "book": "Réserver",
+    "closedTag": "Clos",
+    "closedTitle": "Les réservations sont closes",
+    "closedBody": "Vous pouvez encore annuler un rendez-vous jusqu’au début des réunions.",
+    "clashNote": "Vous ne pouvez pas réserver un créneau où vous avez déjà un autre rendez-vous, pour n’importe lequel de vos enfants.",
+    "bookedA11y": "réservé à {{time}}",
+    "rowHint": "Ouvre les créneaux",
+    "slot": {
+      "available": "Libre",
+      "taken": "Pris",
+      "clash": "Vous avez un autre rendez-vous",
+      "mine": "Le vôtre"
+    },
+    "sheet": {
+      "title": "Réserver un créneau",
+      "about": "{{subject}} · au sujet de {{name}}",
+      "choose": "{{date}} · choisissez un créneau de {{minutes}} minutes",
+      "yourTime": "{{date}} · votre rendez-vous est à {{time}}",
+      "pick": "Choisissez une heure",
+      "book": "Réserver {{time}}",
+      "move": "Déplacer à {{time}}",
+      "cancel": "Annuler le rendez-vous de {{time}}",
+      "cancelTitle": "Annuler ce rendez-vous ?",
+      "cancelBody": "{{teacher}} · {{date}}, {{time}}. Une autre famille pourra alors prendre ce créneau.",
+      "keep": "Le garder",
+      "confirmCancel": "Annuler le rendez-vous",
+      "unknown": "Nous n’avons pas pu confirmer. Vérifiez votre créneau ici avant de réessayer.",
+      "titleBooked": "Votre rendez-vous"
+    },
+    "bookedToast": "Réservé : {{teacher}} · {{date}}, {{time}}",
+    "movedToast": "{{teacher}} : déplacé au {{date}}, {{time}}",
+    "cancelledToast": "Rendez-vous annulé",
+    "alreadyCancelled": "Ce rendez-vous était déjà annulé.",
+    "teachers": "Professeurs",
+    "bookedPlain": "{{booked}} sur {{total}} réservés"
+  },
+  "documents": {
+    "title": "Demandes de documents",
+    "subtitle": "Documents officiels du secrétariat",
+    "new": "Nouvelle demande",
+    "yours": "Vos demandes",
+    "emptyTitle": "Aucune demande",
+    "emptyBody": "Demandez au secrétariat un certificat, un relevé ou une attestation.",
+    "status": {
+      "submitted": "Envoyé",
+      "ready": "Prêt",
+      "collected": "Retiré"
+    },
+    "type": {
+      "schoolCertificate": "Certificat de scolarité",
+      "transcript": "Relevé de notes",
+      "embassyLetter": "Attestation d’inscription pour l’ambassade",
+      "transferCertificate": "Certificat de transfert"
+    },
+    "language": {
+      "ar": "Arabe",
+      "fr": "Français",
+      "en": "Anglais"
+    },
+    "copies_one": "{{count}} exemplaire",
+    "copies_other": "{{count}} exemplaires",
+    "requested": "Demandé le {{date}}",
+    "free": "Gratuit",
+    "perCopy": "{{amount}} par exemplaire",
+    "paidAtPickup": "{{amount}} par exemplaire, à payer au retrait",
+    "ready": "À retirer au secrétariat",
+    "readyHours": "À retirer au secrétariat · {{hours}}",
+    "form": {
+      "title": "Demander un document",
+      "child": "Enfant",
+      "document": "Document",
+      "language": "Langue",
+      "purpose": "Motif",
+      "purposePlaceholder": "ex. demande de visa, dossier ministériel…",
+      "copies": "Nombre d’exemplaires",
+      "copiesError": "Saisissez un nombre de 1 à {{max}}.",
+      "submit": "Envoyer au secrétariat",
+      "unknown": "Nous n’avons pas pu confirmer l’envoi. Fermez cette fenêtre et vérifiez vos demandes avant de renvoyer."
+    },
+    "sent": "Demande envoyée au secrétariat"
   }
 }

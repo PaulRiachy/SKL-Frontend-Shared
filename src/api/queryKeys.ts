@@ -154,6 +154,17 @@ export const qk = {
     forStudent: (studentId: string, locale: string) =>
       [...keyFor(endpoints.slips.forStudent, { path: { studentId } }), locale] as const,
   },
+  meetings: {
+    ...roots.meetings,
+    /** Server-translated event title and place: the key carries the locale. */
+    forStudent: (studentId: string, locale: string) =>
+      [...keyFor(endpoints.meetings.forStudent, { path: { studentId } }), locale] as const,
+  },
+  documentRequests: {
+    ...roots.documentRequests,
+    /** Server-translated pickup hours and note: the key carries the locale. */
+    list: (locale: string) => [...keyFor(endpoints.documentRequests.list), locale] as const,
+  },
   profiles: {
     ...roots.profiles,
     student: (studentId: string, locale: string) =>

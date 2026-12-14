@@ -548,3 +548,25 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Confirm with the backend.** The codes; that a fee is locked while its payment is in progress (a retry with another card, or after an app restart); how a repeated key answers while the first request is still running; whether `pendingCount` leaves out slips past their deadline (our mock does); `signedAt`/`signedBy` on a declined slip; whether a signature image is wanted; no endpoint removes a saved card.
 
 **Why.** A parent on a weak connection can't tell "failed" from "no answer". The app must not call the second one a failure, and must not charge again.
+
+## ADR-035: Parent–teacher meetings and document requests (2026-12-14)
+**Decision.** Choices from C27 (#44–#47):
+| Topic | Choice |
+|---|---|
+| Where the code lives | As in ADR-034: the screens are in `SKL-Frontend-Parent/src/features/parent-services`; Shared keeps the endpoints, mocks, hooks, strings and `SlotGrid` (C25). |
+| One booking per teacher and child | Both parents see it and can move or cancel it. A clash is any other meeting of the parent's children at that time; the server works it out. |
+| Cancelling asks first | The prototype cancels at once, but another family can take the slot straight away. |
+| A slot goes meanwhile (409) | The sheet stays open, says so and shows the fresh slots. |
+| Booking closed | Only booked rows open, to cancel (allowed until the event starts, spec #100). |
+| Our error codes | `BOOKING_CLOSED`, `MEETINGS_STARTED` (409), next to the spec's `SLOT_TAKEN_OR_CLASH`. A 409 without a code reads right for each action. |
+| No double document request | #102 has no `Idempotency-Key`. After an unknown outcome the list is refetched and the sheet asks the parent to check it first. |
+| Document names | The server's `titleEn` / `titleAr`. The spec has no French title, so French uses our i18n text until there is a `titleFr`; a type without `titleAr` uses our Arabic text in the Arabic app. |
+| Official Arabic name | The school certificate shows its Arabic name next to the English or French one, as in the prototype (user's decision: it is a legal document). It follows the server: every type that has a `titleAr` shows it. |
+| Keyboard over a sheet | Fixed for all sheets in `BottomSheet/useSheetKeyboard.ts`: with edge-to-edge the window no longer shrinks, and gorhom only follows its own text input. The content gets the covered height as extra space and the focused field is scrolled above the keyboard. |
+| Fee | Shown per copy, as the server sends it. No total is worked out on the phone. |
+| Mock data | Calendar `meetingBooked` rows and Home's meeting row are worked out from the bookings. |
+| Arabic lines of joined parts | `isoParts(text, true)` starts the line with U+200F. Android takes the direction from the first strong letter outside the isolates and would otherwise lay the parts out left to right. |
+
+**Confirm with the backend.** The fields of `myBookings[]` (we assume `bookingId`, `slotTime`, `teacherId`, `teacherName`); `meetingEvent: null` when nothing is planned; that both parents share a child's booking; our two codes; an optional `subjectCode` on teachers; `titleFr`; which types carry a `titleAr` (we expect the school certificate only); an `Idempotency-Key` on #102; a maximum length for `purpose` (we cap at 200).
+
+**Why.** Slots are contested: the app must show the server's latest state and never claim a booking it can't confirm.

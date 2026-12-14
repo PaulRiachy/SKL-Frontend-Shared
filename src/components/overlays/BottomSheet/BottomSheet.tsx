@@ -27,6 +27,7 @@ import { useTheme } from '../../../theme';
 import { IconButton } from '../../primitives/IconButton';
 import { Text } from '../../primitives/Text';
 import { useSheetPresence } from './sheetPresence';
+import { useSheetKeyboard } from './useSheetKeyboard';
 
 export type BottomSheetVariant = 'auto' | 'full';
 
@@ -86,6 +87,7 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
   }, [visible]);
 
   useSheetPresence(visible);
+  const keyboard = useSheetKeyboard(visible);
 
   useBackHandler(visible, () => {
     onClose();
@@ -187,14 +189,15 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
       style={theme.isDark ? undefined : theme.elevation.sheet}
     >
       <BottomSheetScrollView
+        ref={keyboard.scrollRef}
         testID={testID}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          gap: theme.space[4],
           paddingHorizontal: theme.space.screenPadding,
-          paddingBottom: (footer ? footerHeight : insets.bottom) + theme.space[4],
+          paddingBottom: (footer ? footerHeight : insets.bottom) + theme.space[4] + keyboard.covered,
         }}
       >
+        <View ref={keyboard.contentRef} collapsable={false} onFocus={keyboard.onFieldFocus} style={{ gap: theme.space[4] }}>
         <View style={[styles.titleRow, { gap: theme.space[2] }]}>
           <View ref={titleRef} accessible={!!title} accessibilityRole={title ? 'header' : undefined} style={styles.flex}>
             {title ? (
@@ -206,6 +209,7 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
           <IconButton variant="plain" icon="x" accessibilityLabel={t('common.close')} onPress={onClose} testID={id('close')} />
         </View>
         {children}
+        </View>
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

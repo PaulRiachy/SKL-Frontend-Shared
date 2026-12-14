@@ -30,6 +30,8 @@ import type { NotifyPrefs } from './seed/types';
 import { CONVERSATIONS } from './seed/messaging';
 import { FEES, SAVED_CARDS } from './seed/fees';
 import { SLIPS } from './seed/slips';
+import { MEETING_BOOKINGS, MEETING_EVENT } from './seed/meetings';
+import { DOCUMENT_REQUESTS } from './seed/documentRequests';
 import { STUDENT_PROFILES } from './seed/profiles';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
@@ -227,6 +229,11 @@ export function buildDb() {
     savedCards: clone(SAVED_CARDS),
     /** Permission slips (C26; signing a paid one adds a fee). */
     slips: clone(SLIPS),
+    /** Parent–teacher meetings (C27): also the source of the calendar's `meetingBooked` rows and Home's meeting row. */
+    meetingEvent: clone(MEETING_EVENT),
+    meetingBookings: clone(MEETING_BOOKINGS),
+    /** Registrar requests (C27), newest first. */
+    documentRequests: clone(DOCUMENT_REQUESTS),
     /** studentId → address, exam, health, pickups (C21; parents edit in C28). */
     studentProfiles: clone(STUDENT_PROFILES),
     /** userId → wall-clock times of recent sends (429 above 30 per minute, spec #27). */

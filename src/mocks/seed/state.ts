@@ -63,7 +63,7 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
       { type: 'agendaUnsigned', title: 'Agenda to sign', detail: 'Thu 12 Nov, Fri 13 Nov', count: 2, date: null },
       { type: 'classMaterials', title: 'New class materials', count: 1, detail: null, date: null },
       { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'EB6 visit — Jeita Grotto · by Fri 4 Dec', count: 1, date: null },
-      // Not booked yet: 15:20 that day is Omar's meeting (calendar cal-30).
+      // Title and detail follow the bookings (handlers/meetings `meetingHomeRow`, C27).
       { type: 'meeting', title: 'Book parent–teacher meetings', detail: 'Wed 18 Nov · 15:00–18:00', date: '2026-11-18', count: null },
     ],
     recentActivity: [

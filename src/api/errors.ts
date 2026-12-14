@@ -151,6 +151,9 @@ export const KNOWN_ERROR_CODES = [
   'ALREADY_PAID',
   'SLIP_ALREADY_ANSWERED',
   'SLIP_DEADLINE_PASSED',
+  // Parent–teacher meetings (C27; our codes, ADR-035).
+  'BOOKING_CLOSED',
+  'MEETINGS_STARTED',
 ] as const;
 
 /**

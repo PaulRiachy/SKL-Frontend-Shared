@@ -33,6 +33,8 @@ import type {
 import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
 import type { PayFeesRequest, PaymentResult, ReceiptLink, SaveCardRequest, SaveCardResponse, StudentFees } from './types/fees';
 import type { SlipResponseQuery, SlipResponseRequest, SlipResponseResult, StudentSlips } from './types/slips';
+import type { BookMeetingRequest, BookMeetingResponse, StudentMeetings } from './types/meetings';
+import type { CreateDocumentRequest, CreateDocumentResponse, DocumentRequests } from './types/documentRequests';
 import type { HelpContent } from './types/help';
 import type { StudentProfile } from './types/profiles';
 import type { Library } from './types/library';
@@ -375,20 +377,20 @@ export const endpoints = defineRegistry({
 
   // §6q
   meetings: {
-    // #98 P · TODO types: C27
-    forStudent: def()({ method: 'GET', path: '/students/{studentId}/meetings', live: false }),
-    // #99 P · TODO types: C27
-    book: def()({ method: 'POST', path: '/meetings/bookings', live: false }),
-    // #100 P · TODO types: C27
-    cancel: def()({ method: 'DELETE', path: '/meetings/bookings/{bookingId}', live: false }),
+    // #98 P
+    forStudent: def<NoBody, StudentMeetings>()({ method: 'GET', path: '/students/{studentId}/meetings', live: false }),
+    // #99 P · 201 · moves the booking with the same teacher and child · 409 taken, clash or booking closed
+    book: def<BookMeetingRequest, BookMeetingResponse>()({ method: 'POST', path: '/meetings/bookings', live: false }),
+    // #100 P · 204 · 409 once the event has started
+    cancel: def<NoBody, void>()({ method: 'DELETE', path: '/meetings/bookings/{bookingId}', live: false }),
   },
 
   // §6q
   documentRequests: {
-    // #101 P · TODO types: C27
-    list: def()({ method: 'GET', path: '/document-requests', live: false }),
-    // #102 P · TODO types: C27
-    create: def()({ method: 'POST', path: '/document-requests', live: false }),
+    // #101 P · all the parent's children
+    list: def<NoBody, DocumentRequests>()({ method: 'GET', path: '/document-requests', live: false }),
+    // #102 P · 201 · 400 type, language or copies (1–10)
+    create: def<CreateDocumentRequest, CreateDocumentResponse>()({ method: 'POST', path: '/document-requests', live: false }),
   },
 
   // §6r

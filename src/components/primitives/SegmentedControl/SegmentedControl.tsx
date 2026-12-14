@@ -18,20 +18,31 @@ export interface SegmentedControlProps<K extends string = string> {
   segments: Segment<K>[];
   value: K;
   onChange: (key: K) => void;
+  /** Default 'tab'. 'radio' for a choice in a form (C27): read as one, and always stacked at the biggest text. */
+  kind?: 'tab' | 'radio';
+  disabled?: boolean;
   testID?: string;
 }
 
-export function SegmentedControl<K extends string = string>({ segments, value, onChange, testID = 'segmented' }: SegmentedControlProps<K>) {
+export function SegmentedControl<K extends string = string>({
+  segments,
+  value,
+  onChange,
+  kind = 'tab',
+  disabled = false,
+  testID = 'segmented',
+}: SegmentedControlProps<K>) {
   const theme = useTheme();
   const inset = theme.space[1];
   const pressFeedback = usePressFeedback();
   // Three labels side by side break mid-word at the biggest text sizes: one per line then.
   const huge = useLargeText(HUGE_TEXT_SCALE);
-  const stacked = huge && segments.length > 2;
+  const radio = kind === 'radio';
+  const stacked = huge && (radio || segments.length > 2);
   return (
     <View
       testID={testID}
-      accessibilityRole="tablist"
+      accessibilityRole={radio ? 'radiogroup' : 'tablist'}
       style={[
         stacked ? null : styles.track,
         { padding: inset, gap: inset, borderRadius: theme.radius.input, backgroundColor: theme.colors.neutralSoft },
@@ -43,9 +54,10 @@ export function SegmentedControl<K extends string = string>({ segments, value, o
           <Pressable
             key={segment.key}
             testID={`${testID}.${segment.key}`}
-            accessibilityRole="tab"
+            accessibilityRole={kind}
             accessibilityLabel={segment.label}
-            accessibilityState={{ selected }}
+            accessibilityState={radio ? { checked: selected, disabled } : { selected, disabled }}
+            disabled={disabled}
             hitSlop={{ top: inset, bottom: inset }}
             onPress={() => {
               if (!selected) {

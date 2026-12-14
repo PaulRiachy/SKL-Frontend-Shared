@@ -11,6 +11,7 @@ import { isEmpty } from '../scenarios';
 import { CALENDAR_ITEMS, type SeedCalendarItem } from '../seed/calendar';
 import type { SeedStudent } from '../seed/types';
 import { accessStudent, localeOf } from './access';
+import { meetingCalendarRows } from './meetings';
 
 /** A month and a bit: the app asks for one month at a time. */
 export const MAX_RANGE_DAYS = 62;
@@ -27,12 +28,7 @@ function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
 }
 
-const PARENT_ONLY = new Set(['meetingBooked', 'feeDue']);
-
-function seesForStudent(item: SeedCalendarItem, student: SeedStudent, asParent: boolean): boolean {
-  if (PARENT_ONLY.has(item.type) && !asParent) {
-    return false;
-  }
+function seesForStudent(item: SeedCalendarItem, student: SeedStudent): boolean {
   const s = item.scope;
   return (
     ('school' in s && s.school) ||
@@ -94,10 +90,14 @@ export function registerCalendarHandlers(): void {
           .filter(f => f.studentId === child.id && f.status === 'unpaid' && f.dueDate >= from && f.dueDate <= to)
           .map(f => toItem({ id: f.feeId, date: f.dueDate, type: 'feeDue', title: f.title[locale], scope: { studentId: child.id } }, child));
 
+      // Booked meetings come from the bookings, so booking, moving and cancelling show here (C27).
+      const meetings = (by: Parameters<typeof meetingCalendarRows>[0]) =>
+        meetingCalendarRows(by).filter(i => i.date >= from && i.date <= to);
+
       if (user.roles.includes('teacher') && !studentId) {
-        items = CALENDAR_ITEMS.filter(
+        items = [...meetings({ teacherId: user.id }), ...CALENDAR_ITEMS.filter(
           i => inRange(i) && (('school' in i.scope && i.scope.school) || ('userId' in i.scope && i.scope.userId === user.id)),
-        ).map(i => toItem(i));
+        ).map(i => toItem(i))];
       } else if (user.roles.includes('parent') && !studentId) {
         // All linked children. Rows that belong to a child are tagged with it; school-wide rows come once,
         // untagged (the screen would otherwise show "Independence Day" once per child).
@@ -107,11 +107,11 @@ export function registerCalendarHandlers(): void {
           .filter((s): s is SeedStudent => !!s);
         const schoolWide = CALENDAR_ITEMS.filter(i => inRange(i) && 'school' in i.scope).map(i => toItem(i));
         const perChild = children.flatMap(child =>
-          CALENDAR_ITEMS.filter(i => inRange(i) && !('school' in i.scope) && seesForStudent(i, child, true)).map(i =>
+          CALENDAR_ITEMS.filter(i => inRange(i) && !('school' in i.scope) && seesForStudent(i, child)).map(i =>
             toItem(i, child),
           ),
         );
-        items = [...schoolWide, ...perChild, ...children.flatMap(feeDues)];
+        items = [...schoolWide, ...perChild, ...children.flatMap(feeDues), ...children.flatMap(student => meetings({ student }))];
       } else {
         const access = accessStudent(user, studentId);
         if (!access.ok) {
@@ -120,11 +120,11 @@ export function registerCalendarHandlers(): void {
         // Parents always get the child on rows that belong to a child (spec #07 example: meetingBooked
         // carries studentFirstName with studentId=stu-1041); students don't need it.
         const asParent = user.roles.includes('parent');
-        items = CALENDAR_ITEMS.filter(i => inRange(i) && seesForStudent(i, access.student, asParent)).map(i =>
+        items = CALENDAR_ITEMS.filter(i => inRange(i) && seesForStudent(i, access.student)).map(i =>
           toItem(i, asParent && !('school' in i.scope) ? access.student : undefined),
         );
         if (asParent) {
-          items.push(...feeDues(access.student));
+          items.push(...feeDues(access.student), ...meetings({ student: access.student }));
         }
       }
 

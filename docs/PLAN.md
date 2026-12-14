@@ -247,7 +247,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** `students.fees` (savedCards), `me.cards` (gateway token **stubbed**, open item O-3), `students.payments` (idempotent; 402 declined), `payments.receipt`, permission slips list and response (a paid slip creates a fee).
 - **Notes:** only card payments in the app. Explain that other methods are recorded by the Finance Office.
 
-### C27: Meetings and document requests `[ ]`
+### C27: Meetings and document requests `[x]`
 - **Screens:** #44 Parent–teacher meetings, #45 Book a slot, #46 Document requests, #47 New request.
 - **Endpoints:** `students.meetings`, `meetings.book` (moving an existing booking reschedules it; 409 SLOT_TAKEN_OR_CLASH), `meetings.cancel`, `documentRequests` list and create.
 - **Components:** SlotGrid (C25: available, taken, clash, mine; 10-minute slots).

@@ -2406,7 +2406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxnjqa9d\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxnpvtqa\"\n}"
             }
           ],
           "event": [
@@ -2522,7 +2522,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnjqa9l\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnpvtqh\"\n}"
             }
           ],
           "event": [
@@ -2612,7 +2612,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnjqa9o\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnpvtqo\"\n}"
             }
           ],
           "event": [
@@ -2996,7 +2996,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxnjqaa6\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxnpvtrg\"\n}"
             }
           ],
           "event": [
@@ -3164,7 +3164,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxnjqaaa\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxnpvtrn\"\n}"
             }
           ],
           "event": [
@@ -3520,7 +3520,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxnjqaag\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxnpvts9\"\n}"
             }
           ],
           "event": [
@@ -4023,7 +4023,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnjqaan\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnpvtsn\"\n}"
             }
           ],
           "event": [
@@ -4105,7 +4105,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnjqaar\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnpvtst\"\n}"
             }
           ],
           "event": [
@@ -5765,7 +5765,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxnjqabq\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxnpvtud\"\n}"
             }
           ],
           "event": [
@@ -5847,7 +5847,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxnjqabt\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxnpvtuj\"\n}"
             }
           ],
           "event": [
@@ -6130,7 +6130,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxnjqabw\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxnpvtup\"\n}"
             }
           ],
           "event": [
@@ -6895,7 +6895,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxnjqad1\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxnpvtw8\"\n}"
             }
           ],
           "event": [
@@ -7102,7 +7102,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxnjqad8\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxnpvtww\"\n}"
             }
           ],
           "event": [
@@ -7153,14 +7153,56 @@
             },
             "description": "GET /students/{studentId}/meetings"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/meetings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "meetings"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"meetingEvent\": {\n    \"id\": \"mtg-t1\",\n    \"title\": \"Term 1 Parent–Teacher Meetings\",\n    \"date\": \"2026-11-18\",\n    \"start\": \"15:00\",\n    \"end\": \"18:00\",\n    \"slotMinutes\": 10,\n    \"location\": \"Main building\",\n    \"isBookingOpen\": true\n  },\n  \"bookedCount\": 1,\n  \"totalTeachers\": 8,\n  \"myBookings\": [\n    {\n      \"bookingId\": \"bkg-401\",\n      \"slotTime\": \"15:20\",\n      \"teacherId\": \"u-301\",\n      \"teacherName\": \"Ms. Khoury\"\n    }\n  ],\n  \"teachers\": [\n    {\n      \"teacherId\": \"u-301\",\n      \"name\": \"Ms. Khoury\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"currentBooking\": {\n        \"bookingId\": \"bkg-401\",\n        \"slotTime\": \"15:20\"\n      },\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"mine\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-302\",\n      \"name\": \"Mr. Itani\",\n      \"subject\": \"Arabic\",\n      \"subjectCode\": \"Ar\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-303\",\n      \"name\": \"Mr. Daccache\",\n      \"subject\": \"French\",\n      \"subjectCode\": \"Fr\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-304\",\n      \"name\": \"Ms. Zein\",\n      \"subject\": \"English\",\n      \"subjectCode\": \"En\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"taken\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-305\",\n      \"name\": \"Mr. Aoun\",\n      \"subject\": \"Physics & Chemistry\",\n      \"subjectCode\": \"Ph\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-306\",\n      \"name\": \"Dr. Rahal\",\n      \"subject\": \"Life & Earth Sciences\",\n      \"subjectCode\": \"Bi\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-307\",\n      \"name\": \"Ms. Salameh\",\n      \"subject\": \"History, Geography & Civics\",\n      \"subjectCode\": \"Hi\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-308\",\n      \"name\": \"Mr. Nehme\",\n      \"subject\": \"Physical Education\",\n      \"subjectCode\": \"PE\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"taken\"\n        }\n      ]\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"meetingEvent\",\"bookedCount\",\"totalTeachers\",\"myBookings\",\"teachers\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7192,14 +7234,55 @@
             },
             "description": "POST /meetings/bookings"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/meetings/bookings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "meetings",
+                    "bookings"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxnpvtxa\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7232,14 +7315,56 @@
             },
             "description": "DELETE /meetings/bookings/{bookingId}"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/meetings/bookings/{{bookingId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "meetings",
+                    "bookings",
+                    "{{bookingId}}"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxnpvtxf\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7275,14 +7400,54 @@
             },
             "description": "GET /document-requests"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/document-requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "document-requests"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"pickupHours\": \"Mon–Fri 07:30–14:00\",\n  \"processingNote\": \"Most documents are ready within 3 working days. Bring your ID when collecting.\",\n  \"documentTypes\": [\n    {\n      \"type\": \"schoolCertificate\",\n      \"titleEn\": \"School certificate\",\n      \"titleAr\": \"إفادة مدرسية\",\n      \"feePerCopy\": 0\n    },\n    {\n      \"type\": \"transcript\",\n      \"titleEn\": \"Transcript of marks\",\n      \"titleAr\": null,\n      \"feePerCopy\": 5\n    },\n    {\n      \"type\": \"embassyLetter\",\n      \"titleEn\": \"Enrolment letter for embassy\",\n      \"titleAr\": null,\n      \"feePerCopy\": 0\n    },\n    {\n      \"type\": \"transferCertificate\",\n      \"titleEn\": \"Transfer certificate\",\n      \"titleAr\": null,\n      \"feePerCopy\": 5\n    }\n  ],\n  \"requests\": [\n    {\n      \"requestId\": \"doc-002\",\n      \"studentId\": \"stu-3188\",\n      \"type\": \"schoolCertificate\",\n      \"language\": \"ar\",\n      \"copies\": 1,\n      \"purpose\": \"Ministry of Social Affairs file\",\n      \"feePerCopy\": 0,\n      \"status\": \"submitted\",\n      \"requestedDate\": \"2026-11-12\",\n      \"studentName\": \"Maya Haddad\",\n      \"className\": \"EB6 A\"\n    },\n    {\n      \"requestId\": \"doc-001\",\n      \"studentId\": \"stu-1041\",\n      \"type\": \"embassyLetter\",\n      \"language\": \"fr\",\n      \"copies\": 2,\n      \"purpose\": \"Visa application — French embassy\",\n      \"feePerCopy\": 0,\n      \"status\": \"ready\",\n      \"requestedDate\": \"2026-11-03\",\n      \"studentName\": \"Omar Haddad\",\n      \"className\": \"EB9 B\"\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"pickupHours\",\"processingNote\",\"documentTypes\",\"requests\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7313,14 +7478,54 @@
             },
             "description": "POST /document-requests"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/document-requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "document-requests"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxnpvtxq\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }

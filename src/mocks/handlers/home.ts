@@ -10,6 +10,7 @@ import { listOrEmpty } from '../scenarios';
 import { unsignedDatesOf } from './agenda';
 import { feesSummaryOf } from './fees';
 import { homeworkItemsOf } from './homework';
+import { meetingHomeRow } from './meetings';
 import { pendingSlipsOf } from './slips';
 import { accessStudent } from './access';
 
@@ -61,6 +62,11 @@ export function registerHomeHandlers(): void {
           return slips.length
             ? [{ ...item, detail: `${slips[0].title.en} · by ${shortDay(slips[0].deadline)}`, count: slips.length }]
             : [];
+        }
+        if (item.type === 'meeting') {
+          // The child's first booking, or the reminder to book (C27).
+          const row = meetingHomeRow(s.id, shortDay);
+          return row ? [{ ...item, ...row }] : [];
         }
         if (item.type !== 'missingHomework') {
           return [item];

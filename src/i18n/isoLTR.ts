@@ -13,10 +13,12 @@ export function isoLTR(fragment: string | number): string {
 /**
  * A server label already joined with " · " ("Arabic · نص «الأرز»"): each part keeps its own direction (U+2068
  * FIRST STRONG ISOLATE), so quotes and dashes at the edge of an Arabic title stay with it in an English line.
+ * `rtl` (the Arabic app) starts the line with U+200F: Android takes a text's direction from its first strong letter
+ * outside the isolates, finds none, and would lay the parts out left to right (C27).
  */
-export function isoParts(text: string): string {
+export function isoParts(text: string, rtl = false): string {
   const parts = text.split(' · ');
-  return parts.length > 1 ? parts.map(p => `\u2068${p}${PDI}`).join(' · ') : text;
+  return parts.length > 1 ? (rtl ? '\u200f' : '') + parts.map(p => `\u2068${p}${PDI}`).join(' · ') : text;
 }
 
 /** Removes isolate marks again (for tests, copy-to-clipboard and accessibility labels). */

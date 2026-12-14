@@ -61,7 +61,7 @@ export function ForChildList({ items, today, canOpen, onOpen, testID = 'home.for
 
   const subtitle = (item: ForChildItem): string | undefined => {
     const text = [item.detail, countdown(item)].filter(Boolean).join(' · ');
-    return (language === 'ar' ? isoParts(isoRanges(text)) : text) || undefined;
+    return (language === 'ar' ? isoParts(isoRanges(text), true) : text) || undefined;
   };
 
   return (

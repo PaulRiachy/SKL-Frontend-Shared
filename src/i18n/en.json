@@ -110,7 +110,9 @@
     "PAYMENT_DECLINED": "The bank declined this card. Nothing was paid. Try another card.",
     "ALREADY_PAID": "These fees are already paid.",
     "SLIP_ALREADY_ANSWERED": "This slip has already been answered.",
-    "SLIP_DEADLINE_PASSED": "The deadline has passed. Please contact the school."
+    "SLIP_DEADLINE_PASSED": "The deadline has passed. Please contact the school.",
+    "BOOKING_CLOSED": "Booking is closed. Please contact the school.",
+    "MEETINGS_STARTED": "The meetings have started, so this booking can’t be cancelled."
   },
   "auth": {
     "school": "Al-Arz School",
@@ -1074,5 +1076,95 @@
       "consentFree": "I give permission as described above.",
       "submit": "Sign"
     }
+  },
+  "meetings": {
+    "title": "Parent–teacher meetings",
+    "emptyTitle": "No meetings planned",
+    "emptyBody": "When the school plans parent–teacher meetings, you can book a time here.",
+    "slotLength": "{{minutes}}-minute meetings",
+    "inDays_one": "In {{count}} day",
+    "inDays_other": "In {{count}} days",
+    "booked": "{{booked}} of {{total}} booked for {{name}}",
+    "teachersOf": "{{name}}’s teachers",
+    "book": "Book",
+    "closedTag": "Closed",
+    "closedTitle": "Booking is closed",
+    "closedBody": "You can still cancel a booking until the meetings start.",
+    "clashNote": "You can’t book a time when you already have another meeting, for any of your children.",
+    "bookedA11y": "booked at {{time}}",
+    "rowHint": "Opens the times",
+    "slot": {
+      "available": "Available",
+      "taken": "Taken",
+      "clash": "You have another meeting",
+      "mine": "Yours"
+    },
+    "sheet": {
+      "title": "Book a slot",
+      "about": "{{subject}} · about {{name}}",
+      "choose": "{{date}} · choose a {{minutes}}-minute slot",
+      "yourTime": "{{date}} · your meeting is at {{time}}",
+      "pick": "Choose a time",
+      "book": "Book {{time}}",
+      "move": "Move to {{time}}",
+      "cancel": "Cancel {{time}} booking",
+      "cancelTitle": "Cancel this meeting?",
+      "cancelBody": "{{teacher}} · {{date}}, {{time}}. Another family can then take this time.",
+      "keep": "Keep it",
+      "confirmCancel": "Cancel meeting",
+      "unknown": "We couldn’t confirm this. Check your time here before you try again.",
+      "titleBooked": "Your meeting"
+    },
+    "bookedToast": "Booked {{teacher}} · {{date}}, {{time}}",
+    "movedToast": "Moved {{teacher}} to {{date}}, {{time}}",
+    "cancelledToast": "Meeting cancelled",
+    "alreadyCancelled": "This meeting was already cancelled.",
+    "teachers": "Teachers",
+    "bookedPlain": "{{booked}} of {{total}} booked"
+  },
+  "documents": {
+    "title": "Document requests",
+    "subtitle": "Official documents from the Registrar’s office",
+    "new": "New request",
+    "yours": "Your requests",
+    "emptyTitle": "No requests yet",
+    "emptyBody": "Ask the Registrar for a certificate, a transcript or a letter.",
+    "status": {
+      "submitted": "Submitted",
+      "ready": "Ready",
+      "collected": "Collected"
+    },
+    "type": {
+      "schoolCertificate": "School certificate",
+      "transcript": "Transcript of marks",
+      "embassyLetter": "Enrolment letter for embassy",
+      "transferCertificate": "Transfer certificate"
+    },
+    "language": {
+      "ar": "Arabic",
+      "fr": "French",
+      "en": "English"
+    },
+    "copies_one": "{{count}} copy",
+    "copies_other": "{{count}} copies",
+    "requested": "Requested {{date}}",
+    "free": "Free",
+    "perCopy": "{{amount}} per copy",
+    "paidAtPickup": "{{amount}} per copy, paid at pickup",
+    "ready": "Ready for pickup at the Registrar",
+    "readyHours": "Ready for pickup at the Registrar · {{hours}}",
+    "form": {
+      "title": "Request a document",
+      "child": "Child",
+      "document": "Document",
+      "language": "Language",
+      "purpose": "Purpose",
+      "purposePlaceholder": "e.g. Visa application, Ministry file…",
+      "copies": "Number of copies",
+      "copiesError": "Enter a number from 1 to {{max}}.",
+      "submit": "Send to the Registrar",
+      "unknown": "We couldn’t confirm that your request was sent. Close this and check your requests before sending it again."
+    },
+    "sent": "Request sent to the Registrar"
   }
 }

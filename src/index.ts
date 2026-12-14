@@ -28,6 +28,7 @@ export * from './components/inputs/DayChips';
 export * from './components/inputs/WeekStrip';
 export * from './components/inputs/ChatComposer';
 export * from './components/inputs/SignaturePad';
+export * from './components/inputs/SlotGrid';
 export * from './components/domain/DateBadge';
 export * from './components/domain/ExamRow';
 export * from './components/domain/AttendanceCounts';
