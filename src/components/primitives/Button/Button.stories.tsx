@@ -34,6 +34,8 @@ export const States: Story = {
       <Button label="Saving changes" loading onPress={() => {}} />
       <Button label="Sign the agenda" disabled onPress={() => {}} />
       <Button label="Small" fullWidth={false} onPress={() => {}} />
+      <Button label="Acknowledge" size="S" icon="check" onPress={() => {}} />
+      <Button label="Reply" size="S" variant="outline" icon="message-square-text" onPress={() => {}} />
       <Button label="Enregistrer les modifications du profil" icon="check" onPress={() => {}} />
     </Stack>
   ),

@@ -3,10 +3,11 @@
 // - detail (#50) and pdf (#51): released snapshots only; before release 403 REPORT_CARD_LOCKED (no preview).
 // - Students lose rank/classSize when `rankVisibleToStudents` is off and get the `norank` PDF.
 // - `acknowledged*` are parents only. SLOW_PDF_CARDS answer 503 on their first PDF request (retry path).
-// Acknowledge (#52) is C25; the teacher side (#53–#55, teacher detail/pdf) is C32.
+// - acknowledge (#52, parents): 409 ALREADY_ACKNOWLEDGED (our code, ADR-033), 422 REPORT_CARD_LOCKED before release.
+// The teacher side (#53–#55, teacher detail/pdf) is C32.
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
-import type { ReportCard, ReportCardList, ReportCardPdf, ReportCardSummary } from '../../api/types/reportCards';
+import type { AcknowledgeReportCardResponse, ReportCard, ReportCardList, ReportCardPdf, ReportCardSummary } from '../../api/types/reportCards';
 import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, find } from '../db';
@@ -161,6 +162,35 @@ export function registerReportCardsHandlers(): void {
         },
       };
     }),
+  );
+
+  registerMockHandler(
+    endpoints.reportCards.acknowledge,
+    req =>
+      withCaller<AcknowledgeReportCardResponse>(req, user => {
+        if (!isParent(user)) {
+          return problem(403, 'FORBIDDEN', 'Parents only');
+        }
+        const found = openCard(user, String(req.path.reportCardId ?? ''));
+        if (!found.ok) {
+          // Reading a locked card is a 403; signing it is a 422 (spec #52).
+          const locked = (found.error.body as { code?: string } | undefined)?.code === 'REPORT_CARD_LOCKED';
+          return locked ? problem(422, 'REPORT_CARD_LOCKED', 'This report card is not released yet') : found.error;
+        }
+        const signer = typeof req.body?.signerName === 'string' ? req.body.signerName.trim() : '';
+        if (!signer || req.body?.confirmedRead !== true) {
+          return problem(400, 'VALIDATION', 'signerName and confirmedRead are required');
+        }
+        const { card } = found;
+        if (card.acknowledgedBy) {
+          return problem(409, 'ALREADY_ACKNOWLEDGED', 'This report card is already acknowledged');
+        }
+        const acknowledgedAt = mockClock.now().toISOString();
+        card.acknowledgedBy = signer;
+        card.acknowledgedAt = acknowledgedAt;
+        return { body: { acknowledged: true, acknowledgedBy: signer, acknowledgedAt } };
+      }),
+    { onErrorScenario: () => problem(409, 'ALREADY_ACKNOWLEDGED', 'This report card is already acknowledged') },
   );
 }
 

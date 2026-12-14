@@ -36,14 +36,14 @@ import type { HelpContent } from './types/help';
 import type { StudentProfile } from './types/profiles';
 import type { Library } from './types/library';
 import type { AnnouncementsPage, AnnouncementsQuery } from './types/announcements';
-import type { ConductNotes, ConductQuery } from './types/conduct';
+import type { ConductNotes, ConductQuery, ConductReplyRequest, ConductReplyResponse } from './types/conduct';
 import type { MaterialsQuery, MaterialsResponse } from './types/materials';
 import type { StudentHomeResponse, TeacherHome } from './types/home';
 import type { NotificationsPage, NotificationsQuery } from './types/notifications';
 import type { TimetableQuery, TimetableWeek } from './types/timetable';
 import type { CalendarQuery, CalendarRange } from './types/calendar';
-import type { AgendaQuery, AgendaWeek } from './types/agenda';
-import type { AttendanceQuery, AttendanceSummary } from './types/attendance';
+import type { AgendaQuery, AgendaWeek, SignAgendaRequest, SignAgendaResponse } from './types/agenda';
+import type { AttendanceQuery, AttendanceSummary, ExcuseRequest, ExcuseResponse } from './types/attendance';
 import type { ExamTimetable, ExamTimetableQuery } from './types/exams';
 import type {
   HandInRequest,
@@ -54,7 +54,13 @@ import type {
   StudentHomeworkQuery,
 } from './types/homework';
 import type { GradesQuery, StudentGrades, SubjectGrades } from './types/grades';
-import type { ReportCard, ReportCardList, ReportCardPdf } from './types/reportCards';
+import type {
+  AcknowledgeReportCardRequest,
+  AcknowledgeReportCardResponse,
+  ReportCard,
+  ReportCardList,
+  ReportCardPdf,
+} from './types/reportCards';
 import type {
   ConversationsPage,
   ConversationsQuery,
@@ -219,8 +225,12 @@ export const endpoints = defineRegistry({
     detail: def<NoBody, ReportCard>()({ method: 'GET', path: '/report-cards/{reportCardId}', live: false }),
     // #51 SPT CHANGED
     pdf: def<NoBody, ReportCardPdf>()({ method: 'GET', path: '/report-cards/{reportCardId}/pdf', live: false }),
-    // #52 P · TODO types: C25
-    acknowledge: def()({ method: 'POST', path: '/report-cards/{reportCardId}/acknowledge', live: false }),
+    // #52 P · 409 already acknowledged, 422 not released
+    acknowledge: def<AcknowledgeReportCardRequest, AcknowledgeReportCardResponse>()({
+      method: 'POST',
+      path: '/report-cards/{reportCardId}/acknowledge',
+      live: false,
+    }),
     // #53 T · TODO types: C32
     forClass: def()({ method: 'GET', path: '/classes/{classId}/report-cards?termId=', live: false }),
     // #54 TH CHANGED · TODO types: C32
@@ -269,16 +279,21 @@ export const endpoints = defineRegistry({
     rollCall: def()({ method: 'GET', path: '/classes/{classId}/attendance?date=&period=', live: false }),
     // #70 T NEW · TODO types: C30
     saveRollCall: def()({ method: 'PUT', path: '/classes/{classId}/attendance?date=&period=', live: false }),
-    // #71 P CHANGED · TODO types: C25
-    excuse: def()({ method: 'POST', path: '/attendance-records/{id}/excuse', live: false }),
+    // #71 P CHANGED · 409 EXCUSE_ALREADY_REVIEWED
+    excuse: def<ExcuseRequest, ExcuseResponse>()({ method: 'POST', path: '/attendance-records/{id}/excuse', live: false }),
   },
 
   // §6m
   agenda: {
     // #72 SP · prefetch the previous week; students never get signature.note
     forStudent: def<NoBody, AgendaWeek, AgendaQuery>()({ method: 'GET', path: '/students/{studentId}/agenda?weekOf=', live: false }),
-    // #73 P CHANGED · TODO types: C25
-    sign: def()({ method: 'POST', path: '/students/{studentId}/agenda/signatures', live: false, idempotent: true }),
+    // #73 P CHANGED · 409 already signed, 422 future date or no entries
+    sign: def<SignAgendaRequest, SignAgendaResponse>()({
+      method: 'POST',
+      path: '/students/{studentId}/agenda/signatures',
+      live: false,
+      idempotent: true,
+    }),
     // #74 T CHANGED · TODO types: C34
     forClass: def()({ method: 'GET', path: '/classes/{classId}/agenda?weekOf=', live: false }),
     // #75 T NEW · TODO types: C34
@@ -333,8 +348,8 @@ export const endpoints = defineRegistry({
     create: def()({ method: 'POST', path: '/conduct-notes', live: false }),
     // #90 P · 204
     acknowledge: def<NoBody, void>()({ method: 'POST', path: '/conduct-notes/{id}/acknowledge', live: false }),
-    // #91 P · TODO types: C25
-    reply: def()({ method: 'POST', path: '/conduct-notes/{id}/reply', live: false }),
+    // #91 P · 201; teacher authors only · 409 positive or archived note · Idempotency-Key (spec §1.2: message sends)
+    reply: def<ConductReplyRequest, ConductReplyResponse>()({ method: 'POST', path: '/conduct-notes/{id}/reply', live: false, idempotent: true }),
   },
 
   // §6p

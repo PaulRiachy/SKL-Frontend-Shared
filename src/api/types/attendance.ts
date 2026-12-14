@@ -41,3 +41,20 @@ export interface AttendanceSummary {
   /** Newest first. */
   days: AttendanceDay[];
 }
+
+export type ExcuseReason = 'trafficTransportDelay' | 'medicalAppointment' | 'familyReason';
+
+/** Spec #71: note up to 500 characters. */
+export const EXCUSE_NOTE_MAX = 500;
+
+/** #71, parents: at least one of the three. Can be sent again until the office has reviewed it. */
+export interface ExcuseRequest {
+  reasonCode?: ExcuseReason;
+  note?: string;
+  /** POST /files, purpose `excuse` (a doctor's note). */
+  fileId?: Uuid;
+}
+
+export interface ExcuseResponse {
+  excuseStatus: ExcuseStatus;
+}

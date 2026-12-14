@@ -74,3 +74,18 @@ export interface AgendaWeek {
   unsignedDates: IsoDate[];
   days: AgendaDay[];
 }
+
+/** #73, parents. The PNG is uploaded first (POST /files, purpose `signature`). Sent with an Idempotency-Key. */
+export interface SignAgendaRequest {
+  dates: IsoDate[];
+  signatureFileId: Uuid;
+  signerName: string;
+  noteToTeacher?: string;
+  confirmedRead: true;
+}
+
+export interface SignAgendaResponse {
+  signedDates: IsoDate[];
+  signedAt: IsoInstant;
+  remainingUnsignedCount: number;
+}

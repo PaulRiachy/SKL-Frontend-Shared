@@ -15,10 +15,12 @@ export interface FeedbackBlockProps {
   variant?: 'card' | 'sheet';
   /** Truncate the text (list cards). */
   numberOfLines?: number;
+  /** Default "Feedback · author: text". For a quote that isn't homework feedback (#21). */
+  accessibilityLabel?: string;
   testID?: string;
 }
 
-export function FeedbackBlock({ author, text, variant = 'card', numberOfLines, testID = 'feedbackBlock' }: FeedbackBlockProps) {
+export function FeedbackBlock({ author, text, variant = 'card', numberOfLines, accessibilityLabel, testID = 'feedbackBlock' }: FeedbackBlockProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const label = author ? t('homework.feedbackBy', { author }) : t('homework.feedback');
@@ -26,7 +28,7 @@ export function FeedbackBlock({ author, text, variant = 'card', numberOfLines, t
     <View
       testID={testID}
       accessible
-      accessibilityLabel={`${label}: ${text}`}
+      accessibilityLabel={accessibilityLabel ?? `${label}: ${text}`}
       style={[
         styles.box,
         {

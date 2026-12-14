@@ -37,7 +37,7 @@ export const endpoints = defineRegistry({
 |---|---|
 | `live` | the backend has implemented it (used in `hybrid` mode) |
 | `auth` | defaults to `true` (adds the Bearer token, refreshes on 401) |
-| `idempotent` | adds an `Idempotency-Key: <uuid v4>` header, reused on retry. Set on handIn, pay, agenda.sign, messaging.send |
+| `idempotent` | adds an `Idempotency-Key: <uuid v4>` header, reused on retry. Set on handIn, pay, agenda.sign, messaging.send, conduct.reply |
 | `multipart` | for `POST /files` (body is FormData) |
 | `etag` | for `/cms/config`, sends `If-None-Match` and handles 304 |
 

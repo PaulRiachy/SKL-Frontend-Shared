@@ -218,6 +218,47 @@ function counterpart(user: SeedUser, withUserId: string, studentId: string | und
   return t ? { ok: true, teacherUserId: t.teacherId, memberUserId: user.id, student, subjectCode: t.subjectCode } : notTeacher;
 }
 
+/** Finds or opens the thread, stores the message and lets the teacher answer. */
+function deliver(user: SeedUser, who: Extract<Counterpart, { ok: true }>, text: string): { conversationId: string; messageId: string } {
+  let c = db.conversations.find(
+    x => x.teacherUserId === who.teacherUserId && x.memberUserId === who.memberUserId && x.studentId === who.student.id,
+  );
+  if (!c) {
+    c = {
+      id: nextId('cnv'),
+      teacherUserId: who.teacherUserId,
+      memberUserId: who.memberUserId,
+      studentId: who.student.id,
+      subjectCode: who.subjectCode,
+      messages: [],
+      readAt: {},
+    };
+    db.conversations.push(c);
+  }
+  (db.messageSendLog[user.id] ??= []).push(Date.now());
+  const m = post(c, user.id, text);
+  scheduleReply(c, user.id);
+  return { conversationId: c.id, messageId: m.id };
+}
+
+/** A parent's message to a teacher about a child, sent from another screen (conduct reply #91): the same rules and
+ *  limit as Messages. */
+export function messageTeacher(
+  parent: SeedUser,
+  teacherUserId: string,
+  studentId: string,
+  text: string,
+): { ok: true; conversationId: string; messageId: string } | { ok: false; error: MockResult<never> } {
+  const who = counterpart(parent, teacherUserId, studentId);
+  if (!who.ok) {
+    return who;
+  }
+  if (rateLimited(parent.id)) {
+    return { ok: false, error: problem(429, 'RATE_LIMITED', 'Too many messages, wait a minute') };
+  }
+  return { ok: true, ...deliver(parent, who, text) };
+}
+
 // ---- handlers -------------------------------------------------------------------------------------
 
 export function registerMessagingHandlers(): void {
@@ -277,25 +318,7 @@ export function registerMessagingHandlers(): void {
         if (rateLimited(user.id)) {
           return problem(429, 'RATE_LIMITED', 'Too many messages, wait a minute');
         }
-        let c = db.conversations.find(
-          x => x.teacherUserId === who.teacherUserId && x.memberUserId === who.memberUserId && x.studentId === who.student.id,
-        );
-        if (!c) {
-          c = {
-            id: nextId('cnv'),
-            teacherUserId: who.teacherUserId,
-            memberUserId: who.memberUserId,
-            studentId: who.student.id,
-            subjectCode: who.subjectCode,
-            messages: [],
-            readAt: {},
-          };
-          db.conversations.push(c);
-        }
-        (db.messageSendLog[user.id] ??= []).push(Date.now());
-        post(c, user.id, text);
-        scheduleReply(c, user.id);
-        return { status: 201, body: { conversationId: c.id } };
+        return { status: 201, body: { conversationId: deliver(user, who, text).conversationId } };
       }),
     { onErrorScenario: () => problem(403, 'NOT_A_TEACHER_OF_CLASS', 'You can only message teachers of the class') },
   );

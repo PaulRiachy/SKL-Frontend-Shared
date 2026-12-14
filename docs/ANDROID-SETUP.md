@@ -487,6 +487,7 @@ cd android
 # → android/app/build/outputs/apk/release/app-release.apk  (install: adb install -r <apk>)
 ```
 - Student: `npm.cmd run apk:mock` does this with `.env.mock` (C22). The first release build took 26 min, later ones 3–6 min; about 46 MB.
+- A shared-only change rebuilds the JS bundle too: `android/app/build.gradle` lists the shared `src` as an input of the bundle task (C25; before that Gradle packaged the old bundle).
 - It replaces the debug build on the phone. To go back: `npm.cmd run android:mock -- --device <serial>`.
 - It is signed with the debug key; that's fine for demos.
 - The ENVFILE in effect at build time is baked in. Build with `$env:ENVFILE='.env.mock'` for a self-contained demo that needs no backend.

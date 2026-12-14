@@ -1,6 +1,6 @@
 // §6j Report cards, student/parent side (docs/reference/spec-report-cards.md #49–#51, spec-screens.md
 // #16–#17). A released card is a frozen snapshot; before release S/P get 403 REPORT_CARD_LOCKED (no
-// preview in v1). Acknowledge (#52, parents) is typed in C25; the teacher side (#53–#55) in C32.
+// preview in v1). Acknowledge (#52) is for parents; the teacher side (#53–#55) comes in C32.
 // ADR-023: `conduct`/`effort` use the mention enum; `attendance` is a server-formatted line (shown as-is);
 // `subjects[].code` is our addition for the subject chip.
 import type { Mention } from '../../utils/format';
@@ -78,4 +78,16 @@ export interface ReportCard {
 export interface ReportCardPdf extends SignedUrl {
   name: string;
   sizeBytes: number;
+}
+
+/** #52, parents. */
+export interface AcknowledgeReportCardRequest {
+  signerName: string;
+  confirmedRead: true;
+}
+
+export interface AcknowledgeReportCardResponse {
+  acknowledged: boolean;
+  acknowledgedBy: string;
+  acknowledgedAt: IsoInstant;
 }

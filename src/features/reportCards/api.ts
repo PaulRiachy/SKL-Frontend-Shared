@@ -2,12 +2,13 @@
 // - The PDF link is short-lived, so it is fetched when the user taps "Download PDF" (a mutation, not cached).
 // - 503 = rendering timed out (spec #51 "retry"): one automatic retry after PDF_RETRY_DELAY_MS, then the
 //   error reaches the screen (toast with Retry). ADR-023.
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
 import { isAppError } from '../../api/errors';
 import { qk } from '../../api/queryKeys';
-import type { ReportCardPdf } from '../../api/types/reportCards';
+import { refreshAfterAction } from '../../api/refresh';
+import type { AcknowledgeReportCardResponse, ReportCardPdf } from '../../api/types/reportCards';
 
 export const PDF_RETRY_DELAY_MS = 1500;
 
@@ -37,5 +38,30 @@ export function useReportCardPdf() {
     mutationFn: reportCardId => api.call(endpoints.reportCards.pdf, { path: { reportCardId } }),
     retry: (failures, e) => failures < 1 && isRenderTimeout(e),
     retryDelay: PDF_RETRY_DELAY_MS,
+  });
+}
+
+export interface AcknowledgeCallbacks {
+  onSuccess?: (res: AcknowledgeReportCardResponse) => void;
+  onError?: (e: unknown) => void;
+}
+
+/** #52, parents: `mutate(signerName)` once the parent has ticked "I have read this report card". */
+export function useAcknowledgeReportCard(reportCardId: string, callbacks: AcknowledgeCallbacks = {}) {
+  const client = useQueryClient();
+  return useMutation<AcknowledgeReportCardResponse, unknown, string>({
+    mutationFn: signerName =>
+      api.call(endpoints.reportCards.acknowledge, {
+        path: { reportCardId },
+        body: { signerName: signerName.trim(), confirmedRead: true },
+      }),
+    onSuccess: res => {
+      callbacks.onSuccess?.(res);
+      return refreshAfterAction(client, qk.reportCards.all);
+    },
+    onError: e => {
+      callbacks.onError?.(e);
+      return isAppError(e) && e.status === 409 ? refreshAfterAction(client, qk.reportCards.all) : undefined;
+    },
   });
 }

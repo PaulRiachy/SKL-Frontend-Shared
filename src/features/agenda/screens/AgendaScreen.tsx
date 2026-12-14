@@ -5,14 +5,12 @@
 // who signed and when, never the parent's note (the API leaves it out). It opens on today (a weekend shows
 // Friday), or on the `date` route param (Home's agenda card). A covered lesson with materials opens Class
 // materials; a homework row opens Homework (when those screens exist in the drawer).
-// Parents (C24): the child's days, "2 days to sign" on top (a tap opens the first one) and their own note. Signing: C25.
+// Parents (C24): the child's days, "2 days to sign" on top (a tap opens the first one) and their own note.
+// C25: Sign on an unsigned day, "Sign all" when several past days wait (#23), View signature on a signed one (#24).
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
-import { useQueryClient } from '@tanstack/react-query';
-import { getFileUrl } from '../../../api/files';
-import { qk } from '../../../api/queryKeys';
 import type { AgendaDay, AgendaWeek } from '../../../api/types/agenda';
 import { AgendaDayCard, AgendaSignature } from '../../../components/domain/AgendaDayCard';
 import { Callout } from '../../../components/feedback/Callout';
@@ -20,6 +18,7 @@ import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
 import { WeekStrip } from '../../../components/inputs/WeekStrip';
 import { Screen, type ScreenQuery } from '../../../components/layout/Screen';
+import { Button } from '../../../components/primitives/Button';
 import { Card } from '../../../components/primitives/Card';
 import { Icon } from '../../../components/primitives/Icon';
 import { StatusBadge, type StatusTone } from '../../../components/primitives/StatusBadge';
@@ -34,7 +33,9 @@ import { openDrawerKey } from '../../../navigation/openDrawerKey';
 import { useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
 import { addSchoolDays, beirutDay, formatDay, isSchoolDate, weekdayIndex, weekOf } from '../../../utils/dates';
-import { useAgendaWeek, useSignatureImage } from '../api';
+import { useAgendaWeek, useSignaturePicture } from '../api';
+import { SignAgendaSheet, type SignTarget } from '../components/SignAgendaSheet';
+import { ViewSignatureSheet } from '../components/ViewSignatureSheet';
 
 type AgendaParams = { agenda: { date?: string } | undefined };
 
@@ -58,7 +59,8 @@ function hasEntries(day: AgendaDay): boolean {
 const MAX_DATES = 3;
 
 /** Parents: the past days without a signature, oldest first. */
-function DaysToSign({ dates, onOpen }: { dates: string[]; onOpen: (date: string) => void }) {
+function DaysToSign({ dates, onOpen, onSignAll }: { dates: string[]; onOpen: (date: string) => void; onSignAll: () => void }) {
+  const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
   if (dates.length === 0) {
@@ -69,40 +71,48 @@ function DaysToSign({ dates, onOpen }: { dates: string[]; onOpen: (date: string)
     listed.push(t('agenda.toSignMore', { count: dates.length - MAX_DATES }));
   }
   return (
-    <Callout
-      tone="warning"
-      icon="signature"
-      title={t('agenda.toSign', { count: dates.length })}
-      text={listed.join(' · ')}
-      onPress={() => onOpen(dates[0])}
-      trailing={<Icon name="chevron-right" color="textMuted" />}
-      accessibilityHint={t('agenda.toSignHint')}
-      testID="agenda.toSign"
-    />
+    <View style={{ gap: theme.space[2] }}>
+      <Callout
+        tone="warning"
+        icon="signature"
+        title={t('agenda.toSign', { count: dates.length })}
+        text={listed.join(' · ')}
+        onPress={() => onOpen(dates[0])}
+        trailing={<Icon name="chevron-right" color="textMuted" />}
+        accessibilityHint={t('agenda.toSignHint')}
+        testID="agenda.toSign"
+      />
+      {dates.length > 1 ? (
+        <Button variant="secondary" icon="signature" label={t('agenda.sign.all', { count: dates.length })} onPress={onSignAll} testID="agenda.signAll" />
+      ) : null}
+    </View>
   );
 }
 
-function DaySignature({ day, unsignedText }: { day: AgendaDay; unsignedText?: string }) {
-  const qc = useQueryClient();
-  const fileId = day.signature?.imageFileId;
-  const image = useSignatureImage(fileId);
+function DaySignature({
+  day,
+  unsignedText,
+  onSign,
+  onView,
+}: {
+  day: AgendaDay;
+  unsignedText?: string;
+  /** Parents. */
+  onSign?: () => void;
+  onView?: () => void;
+}) {
+  const { t } = useTranslation();
+  const picture = useSignaturePicture(day.signature?.imageFileId);
   return (
     <AgendaSignature
       status={day.status}
       unsignedText={unsignedText}
       signature={day.signature ?? undefined}
-      imageUri={image.data?.url}
-      imageError={image.error ?? undefined}
-      onRetryImage={() => {
-        if (!fileId || !image.data) {
-          image.refetch();
-          return;
-        }
-        // There was a link and the picture still failed: refetch would give the same one from the cache.
-        getFileUrl(fileId, { force: true })
-          .then(fresh => qc.setQueryData(qk.files.url(fileId), fresh))
-          .catch(() => undefined);
-      }}
+      imageUri={picture.uri}
+      imageError={picture.error}
+      onRetryImage={picture.retry}
+      onView={onView}
+      action={onSign ? <Button icon="signature" label={t('agenda.sign.action')} onPress={onSign} testID="agenda.sign" /> : undefined}
       testID="agenda.signature"
     />
   );
@@ -120,6 +130,8 @@ export function AgendaScreen() {
   const knownKeys = useDrawerKeys();
   const today = beirutDay(useNow());
   const large = useLargeText();
+  const [toSign, setToSign] = useState<SignTarget | null>(null);
+  const [viewed, setViewed] = useState<AgendaDay | null>(null);
 
   const asked = route.params?.date;
   const [selected, setSelected] = useState<string>(() => agendaDayFor(asked && isSchoolDate(asked) ? asked : today));
@@ -159,82 +171,104 @@ export function AgendaScreen() {
     knownKeys.has('homework') ? (homeworkId: string) => openDrawerKey(navigation, 'homework', { homeworkId }) : undefined;
 
   return (
-    <Screen
-      testID="agenda"
-      header={{ title: t('agenda.title'), subtitle: withChildName(scope, t('agenda.subtitle', { date: formatDay(week, language, 'short') })) }}
-      query={query}
-      skeleton={{ variant: 'card', count: 3 }}
-    >
-      {(data: AgendaWeek) => {
-        // The last week stays while the next loads (or fails); its days must not show as this week's.
-        const pending = !loaded;
-        const day = pending ? undefined : data.days.find(d => d.date === selected);
-        const statusByDate = pending ? {} : Object.fromEntries(data.days.map(d => [d.date, d.status]));
-        const isToday = selected === today;
-        const dayTitle = isToday
-          ? t('agenda.dayTitleToday', { day: formatDay(selected, language, 'medium') })
-          : formatDay(selected, language, 'medium');
+    <>
+      <Screen
+        testID="agenda"
+        header={{ title: t('agenda.title'), subtitle: withChildName(scope, t('agenda.subtitle', { date: formatDay(week, language, 'short') })) }}
+        query={query}
+        skeleton={{ variant: 'card', count: 3 }}
+      >
+        {(data: AgendaWeek) => {
+          // The last week stays while the next loads (or fails); its days must not show as this week's.
+          const pending = !loaded;
+          const day = pending ? undefined : data.days.find(d => d.date === selected);
+          const statusByDate = pending ? {} : Object.fromEntries(data.days.map(d => [d.date, d.status]));
+          const isToday = selected === today;
+          const dayTitle = isToday
+            ? t('agenda.dayTitleToday', { day: formatDay(selected, language, 'medium') })
+            : formatDay(selected, language, 'medium');
 
-        return (
-          <View style={{ gap: theme.space[4] }}>
-            <Text variant="bodySmall" color="textMuted" testID="agenda.intro">
-              {t('agenda.intro', { ...copy, name: scope.firstName ?? '' })}
-            </Text>
-            {scope.childLine ? <DaysToSign dates={data.unsignedDates} onOpen={setSelected} /> : null}
-            <WeekStrip
-              testID="agenda.week"
-              weekOf={week}
-              value={selected}
-              today={today}
-              statusByDate={statusByDate}
-              onChange={setSelected}
-              onPrevWeek={() => moveWeek(-1)}
-              onNextWeek={() => moveWeek(1)}
-            />
-            <View style={[large ? null : styles.row, { gap: theme.space[2] }]}>
-              <Text variant="title2" weight={800} style={large ? null : styles.grow} accessibilityRole="header" accessibilityLiveRegion="polite" testID="agenda.dayTitle">
-                {dayTitle}
+          return (
+            <View style={{ gap: theme.space[4] }}>
+              <Text variant="bodySmall" color="textMuted" testID="agenda.intro">
+                {t('agenda.intro', { ...copy, name: scope.firstName ?? '' })}
               </Text>
-              {day ? (
-                <StatusBadge label={t(`agenda.status.${day.status}`)} tone={statusTone[day.status]} testID="agenda.dayStatus" />
-              ) : null}
-            </View>
-            {pending ? (
-              agenda.isError ? (
-                <ErrorState
-                  compact
-                  error={agenda.error}
-                  onRetry={() => {
-                    agenda.refetch();
-                  }}
-                  retrying={agenda.isFetching}
-                  testID="agenda.weekError"
+              {scope.childLine ? (
+                <DaysToSign
+                  dates={data.unsignedDates}
+                  onOpen={setSelected}
+                  onSignAll={() => setToSign({ dates: data.unsignedDates })}
                 />
+              ) : null}
+              <WeekStrip
+                testID="agenda.week"
+                weekOf={week}
+                value={selected}
+                today={today}
+                statusByDate={statusByDate}
+                onChange={setSelected}
+                onPrevWeek={() => moveWeek(-1)}
+                onNextWeek={() => moveWeek(1)}
+              />
+              <View style={[large ? null : styles.row, { gap: theme.space[2] }]}>
+                <Text variant="title2" weight={800} style={large ? null : styles.grow} accessibilityRole="header" accessibilityLiveRegion="polite" testID="agenda.dayTitle">
+                  {dayTitle}
+                </Text>
+                {day ? (
+                  <StatusBadge label={t(`agenda.status.${day.status}`)} tone={statusTone[day.status]} testID="agenda.dayStatus" />
+                ) : null}
+              </View>
+              {pending ? (
+                agenda.isError ? (
+                  <ErrorState
+                    compact
+                    error={agenda.error}
+                    onRetry={() => {
+                      agenda.refetch();
+                    }}
+                    retrying={agenda.isFetching}
+                    testID="agenda.weekError"
+                  />
+                ) : (
+                  <Skeleton variant="card" count={2} testID="agenda.daySkeleton" />
+                )
+              ) : !day || !hasEntries(day) ? (
+                <Card testID="agenda.nothingYet">
+                  <View style={[styles.center, { gap: theme.space[2], paddingVertical: theme.space[4] }]}>
+                    <Icon name="notebook-tabs" size={theme.layout.iconSize} color="textMuted" />
+                    <Text variant="body" weight={700} align="center">
+                      {t('agenda.nothingYet')}
+                    </Text>
+                    <Text variant="bodySmall" color="textMuted" align="center">
+                      {t('agenda.nothingYetBody')}
+                    </Text>
+                  </View>
+                </Card>
               ) : (
-                <Skeleton variant="card" count={2} testID="agenda.daySkeleton" />
-              )
-            ) : !day || !hasEntries(day) ? (
-              <Card testID="agenda.nothingYet">
-                <View style={[styles.center, { gap: theme.space[2], paddingVertical: theme.space[4] }]}>
-                  <Icon name="notebook-tabs" size={theme.layout.iconSize} color="textMuted" />
-                  <Text variant="body" weight={700} align="center">
-                    {t('agenda.nothingYet')}
-                  </Text>
-                  <Text variant="bodySmall" color="textMuted" align="center">
-                    {t('agenda.nothingYetBody')}
-                  </Text>
-                </View>
-              </Card>
-            ) : (
-              <>
-                <AgendaDayCard day={day} onOpenLesson={openLesson} onOpenHomework={openHomework} testID="agenda.day" />
-                <DaySignature day={day} unsignedText={scope.childLine && isToday ? t('agenda.signTonight') : undefined} />
-              </>
-            )}
-          </View>
-        );
-      }}
-    </Screen>
+                <>
+                  <AgendaDayCard day={day} onOpenLesson={openLesson} onOpenHomework={openHomework} testID="agenda.day" />
+                  <DaySignature
+                    day={day}
+                    unsignedText={scope.childLine && isToday ? t('agenda.signTonight') : undefined}
+                    onSign={
+                      // A page with no lessons can't be signed (422, spec #73).
+                      scope.childLine && day.periods.length > 0 ? () => setToSign({ dates: [day.date], periods: day.periods.length }) : undefined
+                    }
+                    onView={scope.childLine ? () => setViewed(day) : undefined}
+                  />
+                </>
+              )}
+            </View>
+          );
+        }}
+      </Screen>
+      {studentId && scope.childLine ? (
+        <>
+          <SignAgendaSheet target={toSign} studentId={studentId} childLine={scope.childLine} onClose={() => setToSign(null)} />
+          <ViewSignatureSheet day={viewed} childName={scope.fullName ?? ''} onClose={() => setViewed(null)} />
+        </>
+      ) : null}
+    </>
   );
 }
 

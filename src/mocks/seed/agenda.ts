@@ -56,8 +56,17 @@ export const AGENDA_TOPICS: Record<string, Record<string, (string | null)[]>> = 
     // Today (09:41): P1–P2 are logged, P3–P7 are "Later today".
     '2026-11-16': ['القواعد: التمييز', 'Ch.4 Thales’ theorem — converse', null, null, null, null, null],
   },
-  // EB6 A (Maya): made up, the last school day and this morning (C24).
+  // EB6 A (Maya): made up, the last two school days (to sign, C25) and this morning (C24).
   'cls-eb6a': {
+    '2026-11-12': [
+      'Parts of a flower — labelling',
+      'Reading — “The old cedar”, part 1',
+      'Dictée préparée',
+      'Decimals — place value',
+      'تعبير: وصف فصل الشتاء',
+      'L’imparfait — leçon',
+      'Cedar collage — colours',
+    ],
     '2026-11-13': [
       'Plant cells — wall, membrane, nucleus',
       'Reading — “The old cedar”',
@@ -124,8 +133,10 @@ export interface SeedAgendaSignature {
   signerUserId: string;
   signer: string;
   signedAt: string;
-  /** Which seeded image (seed/signatures.ts). */
-  variant: 1 | 2 | 3 | 4;
+  /** Which seeded image (seed/signatures.ts)… */
+  variant?: 1 | 2 | 3 | 4;
+  /** …or the PNG the parent uploaded (agenda.sign, C25). */
+  fileId?: string;
   note?: string;
 }
 
@@ -153,10 +164,10 @@ export const AGENDA_SIGNATURES: Record<string, Record<string, SeedAgendaSignatur
 };
 
 /** Days up to this date with no seeded signature are signed by the primary guardian (generated history).
- *  Omar: the seeded weeks start on 9 Nov. Maya: everything before today is signed (badge 0). */
+ *  Omar: the seeded weeks start on 9 Nov. Maya: Thu 12 and Fri 13 Nov are left to sign, for "Sign all" (C25). */
 export const AUTO_SIGNED_THROUGH: Record<string, string> = {
   'stu-1041': '2026-11-06',
-  'stu-3188': '2026-11-13',
+  'stu-3188': '2026-11-11',
 };
 
 /** Seeded signature image ids, one per variant (seed/signatures.ts). */

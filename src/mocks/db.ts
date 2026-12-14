@@ -17,6 +17,7 @@ import {
 } from './seed/state';
 import { NOTIFICATIONS } from './seed/notifications';
 import { AGENDA_SIGNATURES, signatureFileId } from './seed/agenda';
+import { ATTENDANCE } from './seed/attendance';
 import { SIGNATURE_PNGS } from './seed/signatures';
 import { HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
 import { LESSONS, MATERIALS, seededMaterialViews } from './seed/materials';
@@ -191,7 +192,9 @@ export function buildDb() {
     homeworkState: clone(HOMEWORK_STATE),
     /** `userId|METHOD|path|Idempotency-Key` → first response (hand-ins replay it, spec §1.2). */
     idempotency: {} as Record<string, { status: number; body: unknown }>,
-    /** Agenda signatures: studentId → date → signature (mutated by agenda.sign, C24). */
+    /** Term attendance per student (C15; an excuse changes the parents' pending alerts, C25). */
+    attendance: clone(ATTENDANCE),
+    /** Agenda signatures: studentId → date → signature (mutated by agenda.sign, C25). */
     agendaSignatures: clone(AGENDA_SIGNATURES),
     /** studentId → termId → subjects with their assessments (C17; teachers publish/score in C31). */
     grades: clone(GRADES),

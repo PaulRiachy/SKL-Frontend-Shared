@@ -39,6 +39,16 @@ const SAMPLE_BODIES: Record<string, unknown> = {
   'auth.registerDevice': { pushToken: 'fcm-token', platform: 'android', locale: 'en' },
   'config.updateProfile': { phone: '+961 3 445 908' },
   'config.updatePreferences': { notify: { grades: false } },
+  'agenda.sign': {
+    dates: ['2026-11-13'],
+    signatureFileId: 'fileId-from-POST-files',
+    signerName: 'Fadi Haddad',
+    noteToTeacher: 'Seen, thank you.',
+    confirmedRead: true,
+  },
+  'attendance.excuse': { reasonCode: 'trafficTransportDelay', note: 'Road closed on the Ring.' },
+  'reportCards.acknowledge': { signerName: 'Fadi Haddad', confirmedRead: true },
+  'conduct.reply': { text: 'Thank you, noted. We will talk to Omar about it.' },
 };
 
 /** Which demo user the example is recorded as (default: the parent, whose shapes are the richest). */
@@ -189,6 +199,18 @@ async function recordExample(entry: AnyEndpoint): Promise<MockResult | undefined
   if (entry.id === 'files.get') {
     db.files.push({ fileId: 'file-0001', ownerId: user.id, purpose: 'submission', uri: 'https://files.example/hw.pdf', name: 'hw.pdf', contentType: 'application/pdf', sizeBytes: 245_000 });
     vars.fileId = 'file-0001';
+  }
+  if (entry.id === 'agenda.sign') {
+    db.files.push({ fileId: 'fileId-from-POST-files', ownerId: user.id, purpose: 'signature', uri: 'https://files.example/signature.png', name: 'signature.png', contentType: 'image/png', sizeBytes: 12_000 });
+  }
+  if (entry.id === 'attendance.excuse') {
+    vars.id = 'att-8841';
+  }
+  if (entry.id === 'conduct.acknowledge' || entry.id === 'conduct.reply') {
+    vars.id = 'cn-802';
+  }
+  if (entry.id === 'reportCards.acknowledge') {
+    vars.reportCardId = db.reportCards.find(c => !c.acknowledgedBy)?.id ?? '';
   }
   if (entry.id === 'notifications.markRead') {
     vars.id = db.notifications.find(n => n.userId === user.id)?.id ?? 'ntf-1';

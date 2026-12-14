@@ -43,8 +43,11 @@ export function registerHomeHandlers(): void {
       const homework = homeworkItemsOf(s.id);
       const todo = homework.filter(h => h.status === 'todo').length;
       const missing = homework.filter(h => h.status === 'missing');
-      const cards = stats.cards.map(c => (c.type === 'agenda' ? { ...c, homeworkToDo: todo } : c));
       const unsigned = unsignedDatesOf(s, beirutDate());
+      // `lastUnsigned` = the newest of the agenda's `unsignedDates`, so signing clears the card (C25).
+      const cards = stats.cards.map(c =>
+        c.type === 'agenda' ? { ...c, homeworkToDo: todo, lastUnsigned: unsigned[unsigned.length - 1] ?? null } : c,
+      );
       const forChild = stats.forChild.flatMap(item => {
         if (item.type === 'agendaUnsigned') {
           // The same days as the agenda's `unsignedDates` (C24).

@@ -102,7 +102,11 @@
     "NOT_A_TEACHER_OF_CLASS": "You can only message teachers of your class.",
     "NOT_A_TEACHER_OF_CLASS_parent": "You can only message your child's teachers.",
     "NOT_A_PARTICIPANT": "You're not part of this conversation.",
-    "MESSAGE_TOO_LONG": "This message is too long (2000 characters at most)."
+    "MESSAGE_TOO_LONG": "This message is too long (2000 characters at most).",
+    "ALREADY_SIGNED": "This page is already signed.",
+    "NOTHING_TO_SIGN": "This day can’t be signed yet.",
+    "ALREADY_ACKNOWLEDGED": "This report card is already signed.",
+    "NOTE_CLOSED": "This note can’t be answered any more."
   },
   "auth": {
     "school": "Al-Arz School",
@@ -357,7 +361,24 @@
     "emptyTitle": "No agenda yet",
     "emptyBody": "Your daily agenda will show here once teachers fill it in.",
     "emptyBody_parent": "The daily agenda will show here once teachers fill it in.",
-    "noteFromParent": "Note from parent"
+    "noteFromParent": "Note from parent",
+    "sign": {
+      "action": "Sign",
+      "all": "Sign all ({{count}})",
+      "title": "Sign the agenda",
+      "pages": "Pages to sign",
+      "periods_one": "{{count}} period",
+      "periods_other": "{{count}} periods",
+      "note": "Note to the teacher",
+      "notePlaceholder": "Optional message…",
+      "readOne": "I have read this agenda page",
+      "readAll": "I have read these agenda pages",
+      "doneOne": "Agenda signed ✓",
+      "doneMany_one": "{{count}} day signed ✓",
+      "doneMany_other": "{{count}} days signed ✓",
+      "view": "View signature",
+      "someSigned": "Some of these days were already signed, so nothing was saved. The list is up to date now: sign the days that are left."
+    }
   },
   "attendance": {
     "title": "Attendance",
@@ -382,6 +403,24 @@
         "accepted": "Reason accepted",
         "rejected": "Reason not accepted"
       }
+    },
+    "reason": {
+      "give": "Give a reason",
+      "change": "Change the reason",
+      "titleLate": "Reason for late arrival",
+      "titleAbsent": "Reason for absence",
+      "subtitle": "{{date}} · sent to the school office",
+      "label": "Reason",
+      "trafficTransportDelay": "Traffic or transport delay",
+      "medicalAppointment": "Medical appointment",
+      "familyReason": "Family reason",
+      "note": "Add a note",
+      "placeholder": "Optional message…",
+      "file": "Doctor’s note or other document",
+      "replaces": "This replaces the reason you sent before.",
+      "send": "Send to school",
+      "sent": "Reason sent to the school ✓",
+      "needOne": "Choose a reason, write a note or add a file."
     }
   },
   "exams": {
@@ -600,6 +639,14 @@
       "pdfOpened": "Report card opened (PDF)",
       "subjectRow": "{{subject}}, {{teacher}}, mark {{mark}} out of 20, class average {{classAverage}}. {{comment}}",
       "version": "Version {{version}}"
+    },
+    "sign": {
+      "title": "Acknowledge report card",
+      "name": "Parent or guardian name",
+      "read": "I have read this report card and discussed it with my child.",
+      "tick": "Please tick the box to sign.",
+      "submit": "Sign",
+      "done": "Report card acknowledged ✓"
     }
   },
   "materials": {
@@ -744,7 +791,15 @@
     "emptyBody_parent": "Notes from the teachers will appear here.",
     "footer": "Concerns and warnings are shared with your parents.",
     "footerTalk": "If you have questions, talk to {{name}}.",
-    "footerParent": "Concerns, warnings and detentions are shared with you."
+    "footerParent": "Concerns, warnings and detentions are shared with you.",
+    "answer": {
+      "label": "Your reply",
+      "draft": "Thank you, noted. We will talk to {{name}} about it.",
+      "send": "Send reply",
+      "sent": "Reply sent to {{name}} ✓",
+      "noted": "Note acknowledged ✓",
+      "required": "Write your reply first."
+    }
   },
   "news": {
     "title": "School news",
@@ -921,5 +976,16 @@
     "unlock": "Unlock",
     "failed": "That didn’t work. Try again.",
     "unavailable": "Fingerprint or face isn’t set up on this phone any more. Log out, then sign in with your password."
+  },
+  "signature": {
+    "draw": "Draw your signature",
+    "how": "Sign with your finger or a stylus",
+    "clear": "Clear",
+    "clearA11y": "Clear the signature",
+    "empty": "Signature box, empty",
+    "drawn": "Signature box, signed",
+    "yourName": "Your name",
+    "nameRequired": "Type your name.",
+    "exportFailed": "We couldn’t read your signature. Please draw it again."
   }
 }

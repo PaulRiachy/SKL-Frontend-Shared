@@ -513,3 +513,21 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Parent badges (mock) | `agendaUnsigned`, `missingHomework`, `unackedReportCards`, `unackedConductNotes` and the Home agenda row are counted from the module data. Today's agenda page is not counted (spec `unsignedDates`), so Omar has 1 to sign, where the prototype says 2. |
 
 **Why.** One source for the student means a new shared screen works for both roles without extra code, and a badge can't disagree with the list it opens.
+
+## ADR-033: Parent signing and replies (2026-12-14)
+**Decision.** Choices from C25 (#18, #20, #21, #23, #24, #26):
+| Topic | Choice |
+|---|---|
+| Signature picture | `SignaturePad` (gesture-handler + react-native-svg, no new native library). The PNG is made when the form is sent (`ref.toFile()`, `services/signatureImage`), not after each stroke. The same drawing gives the same file, so a retry doesn't upload it again. White background in both modes. |
+| Sign all | Covers the API's `unsignedDates` (past days) and shows from 2 days. Today is signed alone, from its page. Signing several days is all or nothing. |
+| Excuse | Pick a reason chip, then "Send to school" (the prototype sends on the tap). At least one of reason, note or file. It can be sent again until the office has reviewed it. |
+| Reply to a note | One neutral, editable draft. The prototype's second draft depends on the category label, which is the server's text. The reply goes into the chat with the teacher and acknowledges the note. It carries an `Idempotency-Key` (spec §1.2 "message sends"; row #91 doesn't list it). |
+| Buttons on a conduct card | Small, half the row each (`Button size="S"`, 36 high with a 44 touch area), at the user's request. "Reply" shows only on a teacher's note (#91 refuses the office). |
+| Our error codes | `ALREADY_SIGNED`, `ALREADY_ACKNOWLEDGED`, `NOTE_CLOSED` (409), `NOTHING_TO_SIGN` (422). The sheets go by the 409 status, so they also read right without a code: they close, say why and refresh. |
+| After an action | `refreshAfterAction()` refetches the module, Home and the badges. |
+| Plurals (found here, whole app) | Hermes has no `Intl.PluralRules`, so on devices i18next used "one / other" for every language and Arabic never got its dual, few and many forms. `i18n/pluralRules.ts` fills it in for EN/AR/FR; a Jest test compares it with Node's. |
+| Seed | Maya has Thu 12 and Fri 13 Nov to sign (prototype: Fri only), so Sign all can be shown. |
+
+**Confirm with the backend.** The codes above; all or nothing for several days; `Idempotency-Key` on #91; the extra fields in the screen examples (`attendanceRecordId` in #71, `acknowledged` in #91) that §6 doesn't have; whether #72 `remarks[].type` can be `warning` or `detention` (our type has `positive` and `concern`).
+
+**Why.** Parents sign on a phone, often on a weak connection: a retry must never sign, upload or send twice, and when the other parent was faster the app must show what is really signed.

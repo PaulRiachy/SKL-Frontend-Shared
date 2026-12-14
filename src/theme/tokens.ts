@@ -38,6 +38,8 @@ export interface Palette {
   eventMeeting: string;
   /** C15: white "paper" behind dark ink (agenda signature image) in both modes. */
   paper: string;
+  /** C25: signature ink on `paper` (C16 SignaturePad, prototype #1e3a8a), the same in both modes. */
+  signatureInk: string;
 }
 
 export const palette: Record<Appearance, Palette> = {
@@ -67,6 +69,7 @@ export const palette: Record<Appearance, Palette> = {
     inverseInfo: '#5AA2E6',
     eventMeeting: '#4F46E5',
     paper: '#FFFFFF',
+    signatureInk: '#1E3A8A',
   },
   dark: {
     bg: '#0F1417',
@@ -94,6 +97,7 @@ export const palette: Record<Appearance, Palette> = {
     inverseInfo: '#1C6CB4',
     eventMeeting: '#8F8AF2',
     paper: '#FFFFFF',
+    signatureInk: '#1E3A8A',
   },
 };
 
@@ -188,6 +192,8 @@ export const layout = {
   pressedScale: 0.98,
   /** Blueprint C13: button height 56. */
   buttonHeight: 56,
+  /** Small buttons inside a card (conduct notes, C25): 36 tall, the touch area still reaches `minTouch`. */
+  buttonSmall: { height: 36, icon: 16 },
   /** Prototype `.input`: about 50 tall; rounded up to the 4-pt grid. */
   inputHeight: 52,
   textAreaMinHeight: 96,
@@ -251,6 +257,8 @@ export const layout = {
   dateBadge: 52,
   /** Agenda signature image box (prototype `.ag-sig` image 92 tall, rounded to 92 = 4-pt grid). */
   signatureHeight: 92,
+  /** C16 SignaturePad (prototype `.sigpad` 170 tall, pen 2.6) and the base line's distance from the bottom. */
+  signaturePad: { height: 172, pen: 2.6, baseline: 44, baselineOpacity: 0.3 },
   /** Bullet dot of notes and exam rules (prototype `.rules li::before` 6 px). */
   bullet: 6,
   /** C35 ScoreRing (prototype `.donut`, 96 × 96, ring 10): `small` is the report-card summary. */

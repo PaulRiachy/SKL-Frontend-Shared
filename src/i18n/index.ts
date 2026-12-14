@@ -8,6 +8,7 @@ import ar from './ar.json';
 import en from './en.json';
 import fr from './fr.json';
 import { DEFAULT_LANGUAGE, isLanguage, languageFromLocale, type Language } from './languages';
+import { installPluralRules } from './pluralRules';
 
 export * from './languages';
 export { isoLTR, stripBidi, LRI, PDI } from './isoLTR';
@@ -54,6 +55,7 @@ export function initI18n(lang: Language = resolveLanguage()): I18n {
     }
     return i18n;
   }
+  installPluralRules();
   i18n.use(initReactI18next).init({
     resources,
     lng: lang,

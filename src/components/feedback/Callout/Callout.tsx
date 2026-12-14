@@ -18,6 +18,8 @@ export interface CalloutProps {
   text?: string;
   /** End-side content: a badge, a chevron, a small button. */
   trailing?: React.ReactNode;
+  /** Under the text, inside the box: usually a Button. Not together with `onPress`. */
+  action?: React.ReactNode;
   onPress?: () => void;
   accessibilityHint?: string;
   /** Appears in answer to an action: screen readers say it without moving the focus. */
@@ -32,7 +34,7 @@ const toneStyle: Record<CalloutTone, { bg: ColorToken; fg: ColorToken; border: C
   success: { bg: 'successSoft', fg: 'successOn', border: 'success', icon: 'circle-check' },
 };
 
-export function Callout({ tone = 'info', icon, title, text, trailing, onPress, accessibilityHint, announce = false, testID }: CalloutProps) {
+export function Callout({ tone = 'info', icon, title, text, trailing, action, onPress, accessibilityHint, announce = false, testID }: CalloutProps) {
   const theme = useTheme();
   const pressFeedback = usePressFeedback();
   const t = toneStyle[tone];
@@ -65,6 +67,7 @@ export function Callout({ tone = 'info', icon, title, text, trailing, onPress, a
             {text}
           </Text>
         ) : null}
+        {action ? <View style={{ marginTop: theme.space[2] }}>{action}</View> : null}
       </View>
       {trailing}
     </>
@@ -72,8 +75,8 @@ export function Callout({ tone = 'info', icon, title, text, trailing, onPress, a
   const label = text ? `${title}. ${text}` : title;
   if (!onPress) {
     return (
-      // With an interactive `trailing`, don't merge: screen readers must still reach it.
-      <View testID={testID} accessible={!trailing} accessibilityLabel={trailing ? undefined : label} style={frame}>
+      // With an interactive `trailing` or `action`, don't merge: screen readers must still reach it.
+      <View testID={testID} accessible={!trailing && !action} accessibilityLabel={trailing || action ? undefined : label} style={frame}>
         {content}
       </View>
     );

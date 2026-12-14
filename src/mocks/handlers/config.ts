@@ -73,8 +73,16 @@ export function registerConfigHandlers(): void {
         return problem(403, 'NOT_LINKED', 'Not your student record');
       }
       const seeded = db.studentBadges[user.id] ?? { agenda: 0, notifications: 0, messages: 0 };
-      // Messages (every role): the unread count over the caller's threads (C20), so reading a thread clears it.
-      return { body: { ...seeded, messages: studentUnreadMessages(user.id) } };
+      const student = user.studentId ? find.student(user.studentId) : undefined;
+      return {
+        body: {
+          ...seeded,
+          // The days a parent still has to sign, as in the agenda (C25).
+          agenda: student ? unsignedDatesOf(student, beirutDate()).length : seeded.agenda,
+          // Messages (every role): the unread count over the caller's threads (C20), so reading a thread clears it.
+          messages: studentUnreadMessages(user.id),
+        },
+      };
     }),
   );
 

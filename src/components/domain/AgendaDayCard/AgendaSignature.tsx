@@ -2,11 +2,11 @@
 // - signed: "Parent signature" + Signed badge, the signature image (white box, 92 tall: the ink is dark on
 //   white in both modes, like paper), "Signed by Fadi Haddad · Tue 10 Nov, 19:50", and for parents the note.
 // - unsigned: warning tint, "Ask your parent to sign the agenda in the parent app." (students; parents get
-//   their Sign button in C24 through `action`).
+//   their Sign button through `action`, C25).
 // - upcoming: dashed border, "Signature opens on the day."
 // The image URI comes from GET /files/{imageFileId} (the screen resolves it); until then a skeleton box.
-import React, { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AgendaDayStatus, AgendaSignature as AgendaSignatureData } from '../../../api/types/agenda';
 import { useCopyContext } from '../../../hooks/useRole';
@@ -14,11 +14,11 @@ import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay, formatTime } from '../../../utils/dates';
-import { ErrorState } from '../../feedback/ErrorState';
-import { SkeletonBone } from '../../feedback/Skeleton';
 import { Icon } from '../../primitives/Icon';
 import { StatusBadge } from '../../primitives/StatusBadge';
+import { Button } from '../../primitives/Button';
 import { Text } from '../../primitives/Text';
+import { SignatureImage } from './SignatureImage';
 
 export interface AgendaSignatureProps {
   status: AgendaDayStatus;
@@ -30,20 +30,19 @@ export interface AgendaSignatureProps {
   onRetryImage?: () => void;
   /** Unsigned day: the hint under the title (default: ask your parent). */
   unsignedText?: string;
-  /** Unsigned day: e.g. the parent's Sign button (C24). */
+  /** Unsigned day: the parent's Sign button (#23). */
   action?: React.ReactNode;
+  /** Signed day, parents: opens the signature (#24). Absent = no button. */
+  onView?: () => void;
   testID?: string;
 }
 
-export function AgendaSignature({ status, signature, imageUri, imageError, onRetryImage, unsignedText, action, testID = 'agendaSignature' }: AgendaSignatureProps) {
+export function AgendaSignature({ status, signature, imageUri, imageError, onRetryImage, unsignedText, action, onView, testID = 'agendaSignature' }: AgendaSignatureProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const copy = useCopyContext();
   const { language } = useLanguage();
   const large = useLargeText();
-  // The link can be good and the picture still not load (expired, offline).
-  const [brokenUri, setBrokenUri] = useState<string | undefined>();
-  const broken = !!imageUri && brokenUri === imageUri;
   const signed = status === 'signed' && !!signature;
   const upcoming = status === 'upcoming';
 
@@ -81,44 +80,7 @@ export function AgendaSignature({ status, signature, imageUri, imageError, onRet
 
       {signed && signature ? (
         <>
-          {broken || (imageError && !imageUri) ? (
-            <ErrorState
-              compact
-              error={imageError}
-              onRetry={() => {
-                setBrokenUri(undefined);
-                onRetryImage?.();
-              }}
-              testID={`${testID}.imageError`}
-            />
-          ) : (
-          <View
-            style={[
-              styles.imageBox,
-              {
-                height: theme.layout.signatureHeight,
-                borderRadius: theme.radius.input,
-                borderWidth: theme.layout.hairline,
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.paper,
-              },
-            ]}
-          >
-            {imageUri ? (
-              <Image
-                testID={`${testID}.image`}
-                source={{ uri: imageUri }}
-                resizeMode="contain"
-                onError={() => setBrokenUri(imageUri)}
-                style={styles.image}
-                accessibilityRole="image"
-                accessibilityLabel={t('agenda.signatureImage', { name: signature.signer })}
-              />
-            ) : (
-              <SkeletonBone height={theme.layout.signatureHeight} />
-            )}
-          </View>
-          )}
+          <SignatureImage signer={signature.signer} uri={imageUri} error={imageError} onRetry={onRetryImage} testID={testID} />
           <Text variant="caption" color="textMuted" testID={`${testID}.signedBy`}>
             {t('agenda.signedBy', {
               name: signature.signer,
@@ -134,6 +96,7 @@ export function AgendaSignature({ status, signature, imageUri, imageError, onRet
               <Text variant="bodySmall">{signature.note}</Text>
             </View>
           ) : null}
+          {onView ? <Button variant="secondary" icon="eye" label={t('agenda.sign.view')} onPress={onView} testID={`${testID}.view`} /> : null}
         </>
       ) : upcoming ? (
         <Text variant="bodySmall" color="textMuted">
@@ -154,7 +117,4 @@ export function AgendaSignature({ status, signature, imageUri, imageError, onRet
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
-  // `paper` (white in both modes): the signature ink is dark (prototype `.ag-sig` image box is white).
-  imageBox: { overflow: 'hidden', justifyContent: 'center' },
-  image: { width: '100%', height: '100%' },
 });

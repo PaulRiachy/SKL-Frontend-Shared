@@ -2,8 +2,8 @@
 // Prototype `.note` @218 / S `conduct` @1887: a card with a coloured bar on the start side (positive green,
 // concern amber, warning/detention red), a tinted icon box, the category with a type tag, the note text,
 // "Ms. Salameh · Wed 11 Nov" and a neutral "Parent notified" tag. Notes are not tappable (no detail in the
-// prototype). Parents see "To acknowledge" / "Acknowledged" / "Reply sent" (C24); with
-// onAcknowledge / onReply (C25) the card has the actions.
+// prototype). Parents see "To acknowledge" / "Acknowledged" / "Reply sent" and, with onAcknowledge / onReply,
+// the actions (C25).
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -32,10 +32,12 @@ export interface ConductNoteCardProps {
   onAcknowledge?: (note: ConductNote) => void;
   /** Parents only: reply to the teacher who wrote it (spec #91; teachers only, not the office). */
   onReply?: (note: ConductNote) => void;
+  /** The acknowledgement is being sent. */
+  acknowledging?: boolean;
   testID?: string;
 }
 
-export function ConductNoteCard({ note, onAcknowledge, onReply, testID }: ConductNoteCardProps) {
+export function ConductNoteCard({ note, onAcknowledge, onReply, acknowledging = false, testID }: ConductNoteCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const copy = useCopyContext();
@@ -112,27 +114,38 @@ export function ConductNoteCard({ note, onAcknowledge, onReply, testID }: Conduc
         </View>
       </View>
       {canAcknowledge || canReply ? (
-        <View style={[styles.wrap, { gap: theme.space[2] }]}>
-          {canAcknowledge ? (
-            <Button
-              variant="primary"
-              fullWidth={false}
-              label={t('conduct.acknowledge')}
-              onPress={() => onAcknowledge?.(note)}
-              accessibilityLabel={t('conduct.acknowledgeNote', { category: note.category })}
-              testID={`${id}.acknowledge`}
-            />
-          ) : null}
+        // Reply at the start, Acknowledge at the end, half the row each, also when one is missing. Stacked at large text.
+        <View style={[large ? null : styles.actions, { gap: theme.space[2] }]}>
           {canReply ? (
-            <Button
-              variant="secondary"
-              fullWidth={false}
-              label={t('conduct.reply')}
-              onPress={() => onReply?.(note)}
-              accessibilityLabel={t('conduct.replyTo', { name: note.by.name })}
-              testID={`${id}.reply`}
-            />
-          ) : null}
+            <View style={large ? null : styles.fill}>
+              <Button
+                variant="outline"
+                size="S"
+                icon="message-square-text"
+                label={t('conduct.reply')}
+                onPress={() => onReply?.(note)}
+                accessibilityLabel={t('conduct.replyTo', { name: note.by.name })}
+                testID={`${id}.reply`}
+              />
+            </View>
+          ) : large ? null : (
+            <View style={styles.fill} />
+          )}
+          {canAcknowledge ? (
+            <View style={large ? null : styles.fill}>
+              <Button
+                size="S"
+                icon="check"
+                label={t('conduct.acknowledge')}
+                loading={acknowledging}
+                onPress={() => onAcknowledge?.(note)}
+                accessibilityLabel={t('conduct.acknowledgeNote', { category: note.category })}
+                testID={`${id}.acknowledge`}
+              />
+            </View>
+          ) : large ? null : (
+            <View style={styles.fill} />
+          )}
         </View>
       ) : null}
     </View>
@@ -144,6 +157,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   head: { flexDirection: 'row', alignItems: 'center' },
   stacked: { alignItems: 'flex-start' },
+  actions: { flexDirection: 'row' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   fill: { flex: 1, minWidth: 0 },
   center: { alignItems: 'center', justifyContent: 'center' },

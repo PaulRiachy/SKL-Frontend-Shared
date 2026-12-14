@@ -5,8 +5,8 @@
 // mention, rank only when sent) with attendance (server line), conduct and effort; the homeroom comment and
 // the two signatures (coordinator "Pending" until approved); "Download PDF" at the end. The PDF link is fetched
 // on tap (spec #51, short-lived), 503 is retried once by the hook, then a toast offers Retry. 403
-// REPORT_CARD_LOCKED shows the error state (no preview in v1). Parents' Acknowledge (#18) comes in C25.
-import React from 'react';
+// REPORT_CARD_LOCKED shows the error state (no preview in v1). Parents acknowledge it above the PDF button (#18).
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRoute, type RouteProp } from '@react-navigation/native';
@@ -33,6 +33,7 @@ import { hasArabic, useTheme } from '../../../theme';
 import { formatAverage, mentionKey } from '../../../utils/format';
 import { haptics } from '../../../utils/haptics';
 import { isRenderTimeout, useReportCard, useReportCardPdf } from '../api';
+import { AcknowledgeReportSheet } from '../components/AcknowledgeReportSheet';
 import type { ReportCardRouteParams } from './ReportCardsScreen';
 
 export function ReportCardScreen() {
@@ -63,6 +64,9 @@ function Body({ rc }: { rc: ReportCard }) {
   const { language } = useLanguage();
   const toast = useToast();
   const pdf = useReportCardPdf();
+  const [signing, setSigning] = useState(false);
+  // `acknowledged` is null for students.
+  const toAcknowledge = rc.acknowledged === false;
   const large = useLargeText();
   const numWidth = useTextWidth(theme.layout.numColumn);
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
@@ -225,7 +229,7 @@ function Body({ rc }: { rc: ReportCard }) {
       {/* Summary */}
       <Card testID="reportCard.summary">
         <ScoreRing testID="reportCard.ring" size="S" value={rc.generalAverage} mention={rc.mention} rank={rc.rank ?? undefined} classSize={rc.classSize ?? undefined} />
-        {/* Parents only (null for students). Signing is C25. */}
+        {/* Parents only (null for students). */}
         {rc.acknowledged === null ? null : (
           <View style={[styles.row, { marginTop: theme.space[3] }]}>
             <StatusBadge
@@ -279,8 +283,12 @@ function Body({ rc }: { rc: ReportCard }) {
         </View>
       </Card>
 
+      {toAcknowledge ? (
+        <Button label={t('reportCards.sign.title')} icon="signature" onPress={() => setSigning(true)} testID="reportCard.acknowledge" />
+      ) : null}
       <Button
         label={t('reportCards.detail.downloadPdf')}
+        variant={toAcknowledge ? 'secondary' : 'primary'}
         icon="download"
         loading={pdf.isPending}
         onPress={download}
@@ -292,6 +300,7 @@ function Body({ rc }: { rc: ReportCard }) {
           {t('reportCards.detail.version', { version: rc.version })}
         </Text>
       ) : null}
+      {rc.acknowledged === null ? null : <AcknowledgeReportSheet visible={signing} card={rc} onClose={() => setSigning(false)} />}
     </View>
   );
 }

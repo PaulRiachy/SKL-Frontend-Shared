@@ -42,7 +42,8 @@ describe('endpoint registry', () => {
 
   it('sets the flags where the spec says', () => {
     const ids = (pred: (e: AnyEndpoint) => boolean) => all.filter(pred).map(e => e.id).sort();
-    expect(ids(e => e.idempotent)).toEqual(['agenda.sign', 'fees.pay', 'homework.handIn', 'messaging.send']);
+    // conduct.reply: row #91 doesn't list the header, spec §1.2 asks for it on message sends (ADR-033).
+    expect(ids(e => e.idempotent)).toEqual(['agenda.sign', 'conduct.reply', 'fees.pay', 'homework.handIn', 'messaging.send']);
     expect(ids(e => e.multipart)).toEqual(['files.upload']);
     expect(ids(e => e.etag)).toEqual(['config.cms']);
     expect(ids(e => !e.auth)).toEqual([

@@ -1,7 +1,7 @@
 // #16 Report cards (spec-screens #16, prototype S `reportcards` @1847). The current term stays locked until its
 // release date (LockedCountdownCard: days left, progress, "Notify me" = a local reminder, spec #49; no preview
 // in v1), then the released cards (ReportCardRow: term · year, rank only when sent, conduct, average, mention)
-// that open #17, and the coordinator note. Parents get the active child's, with "Signature needed" / "Acknowledged" (C24; signing is C25).
+// that open #17, and the coordinator note. Parents get the active child's, with "Signature needed" / "Acknowledged" (signing is on #17).
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';

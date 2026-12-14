@@ -1,10 +1,14 @@
 // §6o conduct hooks (spec-conduct.md #87, spec-screens #20). The summary covers the whole term; the
-// chips filter on the phone. Parent acknowledge/reply (#90/#91) land with C24/C25.
-import { useQuery } from '@tanstack/react-query';
+// chips filter on the phone. Parents acknowledge (#90) and reply (#91).
+import { useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
+import { isAppError } from '../../api/errors';
+import { newIdempotencyKey } from '../../api/idempotency';
 import { qk } from '../../api/queryKeys';
-import type { ConductNote, ConductNoteType } from '../../api/types/conduct';
+import { refreshAfterAction } from '../../api/refresh';
+import type { ConductNote, ConductNoteType, ConductReplyResponse } from '../../api/types/conduct';
 
 /** #20: a student's conduct grade, term summary and notes (default: the active term). */
 export function useConductNotes(studentId: string | null | undefined, termId?: string) {
@@ -25,4 +29,46 @@ export function conductFilterOf(type: ConductNoteType): Exclude<ConductFilter, '
 
 export function filterConductNotes(items: ConductNote[], filter: ConductFilter): ConductNote[] {
   return filter === 'all' ? items : items.filter(n => conductFilterOf(n.type) === filter);
+}
+
+/** #90, parents: `mutate(noteId)`. Safe to repeat. */
+export function useAcknowledgeNote() {
+  const client = useQueryClient();
+  return useMutation<void, unknown, string>({
+    mutationFn: id => api.call(endpoints.conduct.acknowledge, { path: { id } }),
+    onSuccess: () => refreshAfterAction(client, qk.conduct.all),
+  });
+}
+
+export interface ReplyCallbacks {
+  onSuccess?: (res: ConductReplyResponse) => void;
+  onError?: (e: unknown) => void;
+}
+
+/**
+ * #91, parents: `mutate(text)`. The reply goes into the chat with the note's author and acknowledges the note.
+ * The same text keeps its Idempotency-Key until it is sent, so a retry after a timeout never posts it twice.
+ */
+export function useReplyToNote(noteId: string, callbacks: ReplyCallbacks = {}) {
+  const client = useQueryClient();
+  const attempt = useRef<{ text: string; key: string } | null>(null);
+  return useMutation<ConductReplyResponse, unknown, string>({
+    mutationFn: input => {
+      const text = input.trim();
+      if (attempt.current?.text !== text) {
+        attempt.current = { text, key: newIdempotencyKey() };
+      }
+      return api.call(endpoints.conduct.reply, { path: { id: noteId }, body: { text }, idempotencyKey: attempt.current.key });
+    },
+    onSuccess: res => {
+      attempt.current = null;
+      callbacks.onSuccess?.(res);
+      return refreshAfterAction(client, qk.conduct.all, qk.messaging.all);
+    },
+    onError: e => {
+      callbacks.onError?.(e);
+      // The note changed on the server: show its real state.
+      return isAppError(e) && e.status === 409 ? refreshAfterAction(client, qk.conduct.all) : undefined;
+    },
+  });
 }

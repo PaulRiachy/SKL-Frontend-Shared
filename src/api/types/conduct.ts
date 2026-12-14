@@ -1,5 +1,5 @@
 // §6o Conduct notes (docs/reference/spec-conduct.md #87, spec-screens.md #20).
-// Teacher list/create (#88/#89) are typed in C36, the parent reply (#91) in C25.
+// Parents acknowledge (#90) and reply (#91). Teacher list/create (#88/#89) are typed in C36.
 import type { IsoDate, Uuid } from './common';
 
 /** Detentions count as warnings in the summary (spec #20 rule). */
@@ -50,4 +50,17 @@ export interface ConductNotes {
 export interface ConductQuery {
   /** Default: the active term. */
   termId?: Uuid;
+}
+
+/** Spec #91: 1–1000 characters. */
+export const CONDUCT_REPLY_MAX = 1000;
+
+/** #91, parents: posted into the conversation with the note's author; also acknowledges the note. */
+export interface ConductReplyRequest {
+  text: string;
+}
+
+export interface ConductReplyResponse {
+  conversationId: Uuid;
+  messageId: Uuid;
 }

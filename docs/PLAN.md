@@ -233,7 +233,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
   - #08/#09 Messages are filtered to the active child, and `canStart` lists that child's teachers.
 - **Done when:** every shared screen renders the parent data for both children.
 
-### C25: Parent signing and replies `[ ]`
+### C25: Parent signing and replies `[x]`
 - **Screens:** #23 Sign the agenda, #24 View signature, #26 Excuse late or absence, #18 Acknowledge report card, #21 Reply to a conduct note.
 - **Endpoints:**
   - agenda signatures: SignaturePad → PNG `files.upload` (purpose signature) → signatures (idempotent)

@@ -133,6 +133,11 @@ export const KNOWN_ERROR_CODES = [
   'NOT_A_TEACHER_OF_CLASS',
   'NOT_A_PARTICIPANT',
   'MESSAGE_TOO_LONG',
+  // Parent signing (C25; our codes, ADR-033).
+  'ALREADY_SIGNED',
+  'NOTHING_TO_SIGN',
+  'ALREADY_ACKNOWLEDGED',
+  'NOTE_CLOSED',
 ] as const;
 
 /**

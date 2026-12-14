@@ -102,7 +102,11 @@
     "NOT_A_TEACHER_OF_CLASS": "يمكنك مراسلة أساتذة صفّك فقط.",
     "NOT_A_TEACHER_OF_CLASS_parent": "يمكنكم مراسلة أساتذة ولدكم فقط.",
     "NOT_A_PARTICIPANT": "لست مشاركًا في هذه المحادثة.",
-    "MESSAGE_TOO_LONG": "هذه الرسالة طويلة جدًا (2000 حرف كحدّ أقصى)."
+    "MESSAGE_TOO_LONG": "هذه الرسالة طويلة جدًا (2000 حرف كحدّ أقصى).",
+    "ALREADY_SIGNED": "تم توقيع هذه الصفحة مسبقًا.",
+    "NOTHING_TO_SIGN": "لا يمكن توقيع هذا اليوم بعد.",
+    "ALREADY_ACKNOWLEDGED": "تم توقيع هذه الشهادة مسبقًا.",
+    "NOTE_CLOSED": "لم يعد بالإمكان الردّ على هذه الملاحظة."
   },
   "auth": {
     "school": "مدرسة الأرز",
@@ -157,6 +161,7 @@
     "menuError": "تعذّر تحميل القائمة.",
     "badge": "{{count}} جديد",
     "profile": "فتح الملف الشخصي",
+    "parentLine_zero": "وليّ أمر · {{count}} ولد",
     "parentLine_one": "وليّ أمر · ولد واحد",
     "parentLine_two": "وليّ أمر · ولدان",
     "parentLine_few": "وليّ أمر · {{count}} أولاد",
@@ -193,6 +198,7 @@
       "number": "رقم {{number}}",
       "noAttendance": "لم يُسجَّل بعد",
       "switchTitle": "تبديل الولد",
+      "linked_zero": "حسابك مرتبط بـ {{count}} ولد",
       "linked_one": "حسابك مرتبط بولد واحد",
       "linked_two": "حسابك مرتبط بولدين",
       "linked_few": "حسابك مرتبط بـ {{count}} أولاد",
@@ -223,6 +229,7 @@
       "positiveNote": "ملاحظة إيجابية من {{by}}",
       "nextExam": "الامتحان القادم",
       "examTimetable": "جدول الامتحانات",
+      "daysToGo_zero": "يوم متبقٍ",
       "daysToGo_one": "يوم متبقٍ",
       "daysToGo_two": "يومان متبقيان",
       "daysToGo_few": "أيام متبقية",
@@ -370,7 +377,32 @@
     "emptyTitle": "لا مفكرة بعد",
     "emptyBody": "ستظهر مفكرتك هنا عندما يملؤها المعلمون.",
     "emptyBody_parent": "ستظهر المفكرة اليومية هنا عندما يملؤها المعلّمون.",
-    "noteFromParent": "ملاحظة من الأهل"
+    "noteFromParent": "ملاحظة من الأهل",
+    "sign": {
+      "action": "توقيع",
+      "all": "توقيع الكل ({{count}})",
+      "title": "توقيع المفكرة",
+      "pages": "الصفحات المطلوب توقيعها",
+      "periods_zero": "لا حصص",
+      "periods_one": "حصة واحدة",
+      "periods_two": "حصتان",
+      "periods_few": "{{count}} حصص",
+      "periods_many": "{{count}} حصة",
+      "periods_other": "{{count}} حصة",
+      "note": "ملاحظة للمعلّم",
+      "notePlaceholder": "رسالة اختيارية…",
+      "readOne": "قرأتُ صفحة المفكرة هذه",
+      "readAll": "قرأتُ صفحات المفكرة هذه",
+      "doneOne": "تم توقيع المفكرة ✓",
+      "doneMany_zero": "لم يُوقَّع أي يوم",
+      "doneMany_one": "تم توقيع يوم واحد ✓",
+      "doneMany_two": "تم توقيع يومين ✓",
+      "doneMany_few": "تم توقيع {{count}} أيام ✓",
+      "doneMany_many": "تم توقيع {{count}} يومًا ✓",
+      "doneMany_other": "تم توقيع {{count}} يوم ✓",
+      "view": "عرض التوقيع",
+      "someSigned": "بعض هذه الأيام موقّع مسبقًا، لذلك لم يُحفظ شيء. القائمة محدّثة الآن: وقّعوا الأيام المتبقية."
+    }
   },
   "attendance": {
     "title": "الحضور",
@@ -395,12 +427,31 @@
         "accepted": "قُبل السبب",
         "rejected": "لم يُقبل السبب"
       }
+    },
+    "reason": {
+      "give": "ذكر السبب",
+      "change": "تغيير السبب",
+      "titleLate": "سبب التأخّر",
+      "titleAbsent": "سبب الغياب",
+      "subtitle": "{{date}} · يُرسل إلى إدارة المدرسة",
+      "label": "السبب",
+      "trafficTransportDelay": "زحمة سير أو تأخّر النقل",
+      "medicalAppointment": "موعد طبي",
+      "familyReason": "سبب عائلي",
+      "note": "إضافة ملاحظة",
+      "placeholder": "رسالة اختيارية…",
+      "file": "تقرير طبي أو مستند آخر",
+      "replaces": "يحلّ هذا السبب محلّ السبب المُرسل سابقًا.",
+      "send": "إرسال إلى المدرسة",
+      "sent": "أُرسل السبب إلى المدرسة ✓",
+      "needOne": "اختاروا سببًا أو اكتبوا ملاحظة أو أضيفوا ملفًا."
     }
   },
   "exams": {
     "title": "جدول الامتحانات",
     "subtitle": "{{session}} · {{range}}",
     "nextExam": "الامتحان التالي",
+    "daysAway_zero": "يوم متبقٍ",
     "daysAway_one": "يوم متبقٍ",
     "daysAway_two": "يومان متبقيان",
     "daysAway_few": "أيام متبقية",
@@ -412,6 +463,7 @@
       "upcoming": "يوماً بيوم",
       "done": "المُنجزة"
     },
+    "inDays_zero": "{{count}} يوم",
     "inDays_one": "يوم واحد",
     "inDays_two": "يومان",
     "inDays_few": "{{count}} أيام",
@@ -540,6 +592,7 @@
     "subtitle": "الفصل الحالي · العلامات من 20",
     "generalAverage": "المعدل العام",
     "rankOf": "المرتبة {{rank}} من {{size}}",
+    "subjectsCount_zero": "{{count}} مادة",
     "subjectsCount_one": "مادة واحدة",
     "subjectsCount_two": "مادتان",
     "subjectsCount_few": "{{count}} مواد",
@@ -556,6 +609,7 @@
     "firstTermOnly_parent": "يظهر رسم التقدّم بعد الفصل الثاني.",
     "bySubject": "حسب المادة",
     "tapForDetail": "اضغط للتفاصيل",
+    "marksCount_zero": "{{count}} علامة",
     "marksCount_one": "علامة واحدة",
     "marksCount_two": "علامتان",
     "marksCount_few": "{{count}} علامات",
@@ -570,6 +624,7 @@
       "message_parent": "ستظهر العلامات هنا عندما ينشرها الأساتذة."
     },
     "sheet": {
+      "gradedCount_zero": "{{count}} تقييم",
       "gradedCount_one": "تقييم واحد",
       "gradedCount_two": "تقييمان",
       "gradedCount_few": "{{count}} تقييمات",
@@ -594,11 +649,13 @@
     "currentTitle": "الشهادة · {{term}}",
     "releasedOn": "تصدر في {{date}}",
     "releasedState": "متاحة منذ {{date}}",
+    "daysUnit_zero": "يوم",
     "daysUnit_one": "يوم",
     "daysUnit_two": "يومان",
     "daysUnit_few": "أيام",
     "daysUnit_many": "يومًا",
     "daysUnit_other": "يوم",
+    "daysLeft_zero": "بقي {{count}} يوم",
     "daysLeft_one": "بقي يوم واحد",
     "daysLeft_two": "بقي يومان",
     "daysLeft_few": "بقيت {{count}} أيام",
@@ -639,6 +696,14 @@
       "pdfOpened": "تم فتح الشهادة (PDF)",
       "subjectRow": "{{subject}}، {{teacher}}، العلامة {{mark}} من 20، معدل الصف {{classAverage}}. {{comment}}",
       "version": "النسخة {{version}}"
+    },
+    "sign": {
+      "title": "توقيع الشهادة",
+      "name": "اسم الأب أو الأم أو وليّ الأمر",
+      "read": "قرأتُ هذه الشهادة وناقشتها مع ولدي.",
+      "tick": "يُرجى تحديد الخانة للتوقيع.",
+      "submit": "توقيع",
+      "done": "تم توقيع الشهادة ✓"
     }
   },
   "materials": {
@@ -697,16 +762,19 @@
     "openLink": "فتح الرابط",
     "openingLink": "جارٍ الفتح في المتصفح…",
     "loadingMore": "جارٍ تحميل الحصص السابقة…",
+    "files_zero": "{{count}} ملف",
     "files_one": "ملف واحد",
     "files_two": "ملفان",
     "files_few": "{{count}} ملفات",
     "files_many": "{{count}} ملفًا",
     "files_other": "{{count}} ملف",
+    "pages_zero": "{{count}} صفحة",
     "pages_one": "صفحة واحدة",
     "pages_two": "صفحتان",
     "pages_few": "{{count}} صفحات",
     "pages_many": "{{count}} صفحة",
     "pages_other": "{{count}} صفحة",
+    "slideCount_zero": "{{count}} شريحة",
     "slideCount_one": "شريحة واحدة",
     "slideCount_two": "شريحتان",
     "slideCount_few": "{{count}} شرائح",
@@ -792,7 +860,15 @@
     "emptyBody_parent": "ستظهر هنا ملاحظات الأساتذة.",
     "footer": "تتم مشاركة الملاحظات والإنذارات مع أهلك.",
     "footerTalk": "إذا كانت لديك أسئلة، تحدّث مع {{name}}.",
-    "footerParent": "تتم مشاركة الملاحظات والإنذارات والحجز معكم."
+    "footerParent": "تتم مشاركة الملاحظات والإنذارات والحجز معكم.",
+    "answer": {
+      "label": "الردّ",
+      "draft": "شكرًا، أخذنا علمًا بذلك. سنتحدّث مع {{name}} بهذا الشأن.",
+      "send": "إرسال الردّ",
+      "sent": "أُرسل الردّ إلى {{name}} ✓",
+      "noted": "تم تأكيد الاطلاع ✓",
+      "required": "اكتبوا الردّ أولًا."
+    }
   },
   "news": {
     "title": "أخبار المدرسة",
@@ -977,5 +1053,16 @@
     "unlock": "إلغاء القفل",
     "failed": "لم ينجح ذلك. يرجى المحاولة مجددًا.",
     "unavailable": "لم تعد البصمة أو الوجه معدّين على هذا الهاتف. يجب تسجيل الخروج ثم الدخول بكلمة المرور."
+  },
+  "signature": {
+    "draw": "ارسموا توقيعكم",
+    "how": "وقّعوا بالإصبع أو بالقلم",
+    "clear": "مسح",
+    "clearA11y": "مسح التوقيع",
+    "empty": "خانة التوقيع، فارغة",
+    "drawn": "خانة التوقيع، موقّعة",
+    "yourName": "الاسم",
+    "nameRequired": "اكتبوا الاسم.",
+    "exportFailed": "تعذّرت قراءة التوقيع. يُرجى رسمه من جديد."
   }
 }

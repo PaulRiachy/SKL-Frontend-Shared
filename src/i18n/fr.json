@@ -102,7 +102,11 @@
     "NOT_A_TEACHER_OF_CLASS": "Tu peux seulement écrire aux professeurs de ta classe.",
     "NOT_A_TEACHER_OF_CLASS_parent": "Vous pouvez seulement écrire aux professeurs de votre enfant.",
     "NOT_A_PARTICIPANT": "Cette conversation n’est pas accessible avec ce compte.",
-    "MESSAGE_TOO_LONG": "Ce message est trop long (2000 caractères au maximum)."
+    "MESSAGE_TOO_LONG": "Ce message est trop long (2000 caractères au maximum).",
+    "ALREADY_SIGNED": "Cette page est déjà signée.",
+    "NOTHING_TO_SIGN": "Ce jour ne peut pas encore être signé.",
+    "ALREADY_ACKNOWLEDGED": "Ce bulletin est déjà signé.",
+    "NOTE_CLOSED": "Il n’est plus possible de répondre à cette note."
   },
   "auth": {
     "school": "École Al-Arz",
@@ -357,7 +361,24 @@
     "emptyTitle": "Pas encore d’agenda",
     "emptyBody": "Ton agenda s’affichera ici dès que les enseignants le rempliront.",
     "emptyBody_parent": "L’agenda s’affichera ici dès que les enseignants le rempliront.",
-    "noteFromParent": "Mot du parent"
+    "noteFromParent": "Mot du parent",
+    "sign": {
+      "action": "Signer",
+      "all": "Tout signer ({{count}})",
+      "title": "Signer l’agenda",
+      "pages": "Pages à signer",
+      "periods_one": "{{count}} période",
+      "periods_other": "{{count}} périodes",
+      "note": "Mot à l’enseignant",
+      "notePlaceholder": "Message facultatif…",
+      "readOne": "J’ai lu cette page de l’agenda",
+      "readAll": "J’ai lu ces pages de l’agenda",
+      "doneOne": "Agenda signé ✓",
+      "doneMany_one": "{{count}} jour signé ✓",
+      "doneMany_other": "{{count}} jours signés ✓",
+      "view": "Voir la signature",
+      "someSigned": "Certains de ces jours étaient déjà signés : rien n’a été enregistré. La liste est à jour, signez les jours restants."
+    }
   },
   "attendance": {
     "title": "Présences",
@@ -382,6 +403,24 @@
         "accepted": "Motif accepté",
         "rejected": "Motif refusé"
       }
+    },
+    "reason": {
+      "give": "Donner un motif",
+      "change": "Modifier le motif",
+      "titleLate": "Motif du retard",
+      "titleAbsent": "Motif de l’absence",
+      "subtitle": "{{date}} · envoyé au secrétariat",
+      "label": "Motif",
+      "trafficTransportDelay": "Circulation ou transport",
+      "medicalAppointment": "Rendez-vous médical",
+      "familyReason": "Raison familiale",
+      "note": "Ajouter un mot",
+      "placeholder": "Message facultatif…",
+      "file": "Certificat médical ou autre document",
+      "replaces": "Ce motif remplace celui déjà envoyé.",
+      "send": "Envoyer à l’école",
+      "sent": "Motif envoyé à l’école ✓",
+      "needOne": "Choisissez un motif, écrivez un mot ou ajoutez un fichier."
     }
   },
   "exams": {
@@ -600,6 +639,14 @@
       "pdfOpened": "Bulletin ouvert (PDF)",
       "subjectRow": "{{subject}}, {{teacher}}, note {{mark}} sur 20, moyenne de la classe {{classAverage}}. {{comment}}",
       "version": "Version {{version}}"
+    },
+    "sign": {
+      "title": "Signer le bulletin",
+      "name": "Nom du parent ou tuteur",
+      "read": "J’ai lu ce bulletin et j’en ai parlé avec mon enfant.",
+      "tick": "Cochez la case pour signer.",
+      "submit": "Signer",
+      "done": "Bulletin signé ✓"
     }
   },
   "materials": {
@@ -744,7 +791,15 @@
     "emptyBody_parent": "Les notes des enseignants apparaîtront ici.",
     "footer": "Les remarques et avertissements sont partagés avec tes parents.",
     "footerTalk": "Pour toute question, s’adresser à {{name}}.",
-    "footerParent": "Les remarques, avertissements et retenues vous sont transmis."
+    "footerParent": "Les remarques, avertissements et retenues vous sont transmis.",
+    "answer": {
+      "label": "Votre réponse",
+      "draft": "Merci, c’est noté. Nous en parlerons avec {{name}}.",
+      "send": "Envoyer la réponse",
+      "sent": "Réponse envoyée à {{name}} ✓",
+      "noted": "Lecture confirmée ✓",
+      "required": "Écrivez d’abord votre réponse."
+    }
   },
   "news": {
     "title": "Actualités de l’école",
@@ -921,5 +976,16 @@
     "unlock": "Déverrouiller",
     "failed": "Ça n’a pas marché. Réessaie.",
     "unavailable": "L’empreinte ou le visage n’est plus configuré sur ce téléphone. Se déconnecter, puis se reconnecter avec le mot de passe."
+  },
+  "signature": {
+    "draw": "Dessinez votre signature",
+    "how": "Signez avec le doigt ou un stylet",
+    "clear": "Effacer",
+    "clearA11y": "Effacer la signature",
+    "empty": "Zone de signature, vide",
+    "drawn": "Zone de signature, signée",
+    "yourName": "Votre nom",
+    "nameRequired": "Saisissez votre nom.",
+    "exportFailed": "Impossible de lire votre signature. Veuillez la refaire."
   }
 }

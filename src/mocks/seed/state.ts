@@ -52,7 +52,7 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
     nextExam: { subject: 'Mathematics', date: '2026-11-30', start: '08:00' },
     cards: [
       { type: 'newMaterials', count: 1 },
-      { type: 'agenda', homeworkToDo: 1, lastUnsigned: null },
+      { type: 'agenda', homeworkToDo: 1, lastUnsigned: '2026-11-13' },
       { type: 'attendance', rate: 97, late: 0, excused: 1 },
       { type: 'positiveNote', by: 'Ms. Abi Nader', text: 'Lovely reading aloud in French today.' },
     ],
@@ -60,6 +60,7 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
     attendanceToday: 'present',
     forChild: [
       { type: 'nextExam', title: 'Mathematics exam', detail: 'Mon 30 Nov · 08:00 · Room 12', date: '2026-11-30', count: null },
+      { type: 'agendaUnsigned', title: 'Agenda to sign', detail: 'Thu 12 Nov, Fri 13 Nov', count: 2, date: null },
       { type: 'classMaterials', title: 'New class materials', count: 1, detail: null, date: null },
       { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'EB6 visit — Jeita Grotto · by Fri 4 Dec', count: 1, date: null },
       // Not booked yet: 15:20 that day is Omar's meeting (calendar cal-30).
@@ -67,8 +68,8 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
     ],
     recentActivity: [
       { type: 'checkIn', title: 'Checked in · 07:38', at: '2026-11-16T05:38:00Z' },
-      { type: 'agendaSigned', title: 'Agenda signed · Fri 13 Nov', at: '2026-11-13T17:20:00Z' },
       { type: 'conduct', title: 'Detention on Friday 20 November', at: '2026-11-13T12:30:00Z' },
+      { type: 'agendaSigned', title: 'Agenda signed · Wed 11 Nov', at: '2026-11-11T18:00:00Z' },
       { type: 'grade', title: 'Mathematics · Test — Decimals · 34/40', at: '2026-11-10T10:15:00Z' },
     ],
     feesSummary: { totalDue: 1160, nextDueDate: '2026-11-30' },
@@ -76,9 +77,10 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
 };
 
 export const STUDENT_BADGES: Record<string, StudentBadges> = {
+  // agenda: counted from the unsigned days since C25.
   // messages: derived from the conversations' unread counts since C20 (1 = Ms. Khoury's last message).
   'u-1041': { agenda: 1, notifications: 2, messages: 1 },
-  'u-3188': { agenda: 0, notifications: 1, messages: 0 },
+  'u-3188': { agenda: 2, notifications: 1, messages: 0 },
 };
 
 /** Per parent, per child. Only `notifications`, `newMaterials` and `pendingSlips` are read from here: the others are
@@ -98,7 +100,7 @@ export const PARENT_BADGES: Record<string, Record<string, ParentBadges>> = {
     'stu-3188': {
       notifications: 1,
       messages: 1,
-      agendaUnsigned: 0,
+      agendaUnsigned: 2,
       missingHomework: 0,
       newMaterials: 1,
       pendingSlips: 1,

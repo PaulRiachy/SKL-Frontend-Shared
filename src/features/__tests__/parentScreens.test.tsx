@@ -199,6 +199,8 @@ describe('what only a parent sees', () => {
   });
 
   it('agenda: nothing to sign, no banner', async () => {
+    const signed = { signerUserId: 'u-201', signer: 'Fadi Haddad', signedAt: '2026-11-13T18:00:00Z', variant: 1 as const };
+    db.agendaSignatures[MAYA] = { '2026-11-12': signed, '2026-11-13': signed };
     await signIn(MAYA);
     await open('agenda');
     await waitFor(() => expect(has('agenda.day')).toBe(true));
@@ -209,7 +211,7 @@ describe('what only a parent sees', () => {
     await signIn();
     await open('attendance');
     await waitFor(() => expect(has('attendance.alert.att-8841')).toBe(true));
-    expect(textsOf('attendance.alert.att-8841')).toBe('Late arrival · Thu 12 Nov | Period 1 · Arabic · 12 min late · No reason given yet');
+    expect(textsOf('attendance.alert.att-8841')).toBe('Late arrival · Thu 12 Nov | Period 1 · Arabic · 12 min late · No reason given yet | Give a reason');
   });
 
   it('report cards and conduct: what is signed and what is not', async () => {
@@ -218,7 +220,7 @@ describe('what only a parent sees', () => {
     await waitFor(() => expect(textsOf('reportCards.list')).toContain('Signature needed'));
     expect(textsOf('reportCards.content')).toContain('Acknowledged');
     await open('conduct');
-    await waitFor(() => expect(textsOf('conduct.list')).toContain('To acknowledge'));
+    await waitFor(() => expect(textsOf('conduct.list')).toContain('Reply | Acknowledge'));
   });
 
   it('fees: no "managed by a parent" notice', async () => {
