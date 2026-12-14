@@ -215,7 +215,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 
 ## Phase 4: Parent app
 
-### C23: Parent foundation `[ ]`
+### C23: Parent foundation `[x]`
 - **Do:**
   - Scaffold SKL-Frontend-Parent with the C03 recipe, plus Detox and Storybook from C09. The app id is `lb.edu.alarz.skl.parent`.
   - Build the grouped drawer (Academics, Communication, School life, Account).

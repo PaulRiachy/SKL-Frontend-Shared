@@ -36,7 +36,8 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
       { type: 'agendaUnsigned', title: 'Agenda to sign', detail: 'Fri 13 Nov and Mon 16 Nov', count: 2, date: null },
       { type: 'missingHomework', title: 'Missing homework', detail: "History, Geography & Civics · Map exercise — Lebanon's regions", count: 1, date: null },
       { type: 'classMaterials', title: 'New class materials', count: 3, detail: null, date: null },
-      { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'Science museum trip · by Fri 4 Dec', count: 1, date: null },
+      { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'EB9 field trip — National Museum of Beirut · by Fri 4 Dec', count: 1, date: null },
+      { type: 'meeting', title: 'Meeting booked · Ms. Khoury', detail: 'Wed 18 Nov · 15:20', date: '2026-11-18', count: null },
     ],
     recentActivity: [
       { type: 'checkIn', title: 'Checked in · 07:41', at: '2026-11-16T05:41:00Z' },
@@ -59,9 +60,17 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
     attendanceToday: 'present',
     forChild: [
       { type: 'nextExam', title: 'Mathematics exam', detail: 'Mon 30 Nov · 08:00 · Room 12', date: '2026-11-30', count: null },
-      { type: 'meeting', title: 'Meeting with Ms. Abi Nader', detail: 'Wed 18 Nov · 15:20', date: '2026-11-18', count: null },
+      { type: 'classMaterials', title: 'New class materials', count: 1, detail: null, date: null },
+      { type: 'permissionSlip', title: 'Permission slip to sign', detail: 'EB6 visit — Jeita Grotto · by Fri 4 Dec', count: 1, date: null },
+      // Not booked yet: 15:20 that day is Omar's meeting (calendar cal-30).
+      { type: 'meeting', title: 'Book parent–teacher meetings', detail: 'Wed 18 Nov · 15:00–18:00', date: '2026-11-18', count: null },
     ],
-    recentActivity: [{ type: 'checkIn', title: 'Checked in · 07:38', at: '2026-11-16T05:38:00Z' }],
+    recentActivity: [
+      { type: 'checkIn', title: 'Checked in · 07:38', at: '2026-11-16T05:38:00Z' },
+      { type: 'agendaSigned', title: 'Agenda signed · Fri 13 Nov', at: '2026-11-13T17:20:00Z' },
+      { type: 'conduct', title: 'Detention on Friday 20 November', at: '2026-11-13T12:30:00Z' },
+      { type: 'grade', title: 'Mathematics · Test — Decimals · 34/40', at: '2026-11-10T10:15:00Z' },
+    ],
     feesSummary: { totalDue: 1160, nextDueDate: '2026-11-30' },
   },
 };
@@ -93,7 +102,7 @@ export const PARENT_BADGES: Record<string, Record<string, ParentBadges>> = {
       newMaterials: 1,
       pendingSlips: 1,
       unackedReportCards: 0,
-      unackedConductNotes: 0,
+      unackedConductNotes: 1, // the detention (seed/conduct.ts cn-812)
     },
   },
 };

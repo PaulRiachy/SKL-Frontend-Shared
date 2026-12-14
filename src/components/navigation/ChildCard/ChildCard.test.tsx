@@ -31,6 +31,11 @@ it('shows Selected when selected', async () => {
   expect(screen.getByTestId('childCard.c1.selected')).toBeOnTheScreen();
 });
 
+it('a whole average keeps its decimal, like the Home tile', async () => {
+  await renderWithProviders(<ChildCard child={{ ...omar, termAverage: 16 }} onPress={() => {}} />);
+  expect(screen.getByText('16.0/20 avg')).toBeOnTheScreen();
+});
+
 it('handles no attendance yet and no average', async () => {
   await renderWithProviders(
     <ChildCard child={{ ...omar, attendanceToday: null, termAverage: null }} onPress={() => {}} />,

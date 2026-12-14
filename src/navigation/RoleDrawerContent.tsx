@@ -13,8 +13,10 @@ import { initialsOf } from '../components/navigation/InitialsAvatar';
 import { useToast } from '../components/overlays/Toast';
 import { useBadges, useCmsConfig, useProfile } from '../features/config/api';
 import { useStudentHome } from '../features/home/api';
+import { useActiveChild } from '../hooks/useActiveChild';
 import { useRole } from '../hooks/useRole';
 import { useLanguage } from '../i18n/I18nProvider';
+import { CHILDREN_KEY } from './drawerKeys';
 import { buildDrawerModel } from './drawerModel';
 
 export interface RoleDrawerContentProps extends DrawerContentComponentProps {
@@ -35,22 +37,32 @@ export function RoleDrawerContent({ knownKeys, state, navigation }: RoleDrawerCo
     }
   }, [drawerOpen, hideToast]);
   const cms = useCmsConfig(role, language);
-  // Parents: per child, from the active child (C23). Until then no parent badges.
-  const badges = useBadges(undefined, { enabled: role !== 'parent' });
+  // Parents: the active child's counters (C23); none until there is one.
+  const { studentId: childId, children, openSwitcher } = useActiveChild();
+  const badges = useBadges(childId, { enabled: role !== 'parent' || !!childId });
   const groups = buildDrawerModel(cms.data?.sidebar, knownKeys, badges.data);
   const activeKey = state.routes[state.index]?.name;
   const name = user?.fullName ?? '';
   // Line 2 (C13): students "class · school" (class from their home, school from /me/profile; both
-  // cached by Home). Others keep the portal name until their cards (parent: active child, C23).
+  // cached by Home); parents "Parent · 2 children · school" (blueprint C09). Teachers: the portal name until C29.
   const profile = useProfile();
   const home = useStudentHome(role === 'student' ? user?.studentId : undefined);
   const studentLine = [home.data?.student.class, profile.data?.schoolName].filter(Boolean).join(' · ');
-  const line2 = role === 'student' && studentLine ? studentLine : t(`auth.portal.${role}`);
+  const parentLine =
+    role === 'parent' && children.length > 0
+      ? [t('drawer.parentLine', { count: children.length }), profile.data?.schoolName].filter(Boolean).join(' · ')
+      : '';
+  const line2 = (role === 'student' && studentLine) || parentLine || t(`auth.portal.${role}`);
   // Offline on a cold start with no cached config, TanStack pauses the query: show the error + retry
   // instead of an endless skeleton (CONVENTIONS offline state). Retry refetches once the network is back.
   const paused = cms.isPending && cms.fetchStatus === 'paused';
 
   const onSelect = (key: string) => {
+    if (key === CHILDREN_KEY) {
+      navigation.dispatch({ ...DrawerActions.closeDrawer(), target: state.key });
+      openSwitcher();
+      return;
+    }
     const route = state.routes.find(r => r.name === key);
     if (!route) {
       return;

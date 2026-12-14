@@ -155,7 +155,9 @@
     "logoutBody": "You'll need your email and password to sign in again.",
     "menuError": "Couldn't load the menu.",
     "badge": "{{count}} new",
-    "profile": "Open profile"
+    "profile": "Open profile",
+    "parentLine_one": "Parent · {{count}} child",
+    "parentLine_other": "Parent · {{count}} children"
   },
   "placeholder": {
     "body": "This screen is coming soon."
@@ -185,7 +187,11 @@
       "average": "{{value}} avg",
       "selected": "Selected",
       "number": "#{{number}}",
-      "noAttendance": "Not marked yet"
+      "noAttendance": "Not marked yet",
+      "switchTitle": "Switch child",
+      "linked_one": "You're linked to {{count}} child",
+      "linked_other": "You're linked to {{count}} children",
+      "nowViewing": "Now viewing {{name}}"
     },
     "greeting": "Hi, {{name}} 👋",
     "profile": "Profile",
@@ -217,6 +223,20 @@
     "noTerm": {
       "title": "No active term",
       "body": "Your home page fills in when the term starts."
+    },
+    "parent": {
+      "greeting": "Hello, {{name}}",
+      "switch": "Switch",
+      "attendance": "Attendance",
+      "forChild": "For {{name}}",
+      "forChildNone": "Nothing needs your attention right now.",
+      "recent": "Recent activity",
+      "recentNone": "No recent activity yet.",
+      "feesDue": "{{amount}} in fees due",
+      "feesNext": "Next due {{date}} · tap to pay",
+      "feesOpen": "Opens fees & payments",
+      "noChildrenTitle": "No children linked yet",
+      "noChildrenBody": "Ask the school office to link your children to this account."
     }
   },
   "timeline": {

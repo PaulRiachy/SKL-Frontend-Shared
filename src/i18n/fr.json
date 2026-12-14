@@ -155,7 +155,9 @@
     "logoutBody": "Il faudra votre e-mail et votre mot de passe pour vous reconnecter.",
     "menuError": "Impossible de charger le menu.",
     "badge": "{{count}} nouveau(x)",
-    "profile": "Ouvrir le profil"
+    "profile": "Ouvrir le profil",
+    "parentLine_one": "Parent · {{count}} enfant",
+    "parentLine_other": "Parent · {{count}} enfants"
   },
   "placeholder": {
     "body": "Cet écran arrive bientôt."
@@ -185,7 +187,11 @@
       "average": "Moy. {{value}}",
       "selected": "Sélectionné",
       "number": "n° {{number}}",
-      "noAttendance": "Pas encore pointé"
+      "noAttendance": "Pas encore pointé",
+      "switchTitle": "Changer d'enfant",
+      "linked_one": "Vous êtes associé à {{count}} enfant",
+      "linked_other": "Vous êtes associé à {{count}} enfants",
+      "nowViewing": "Vous consultez le profil de {{name}}"
     },
     "greeting": "Bonjour, {{name}} 👋",
     "profile": "Profil",
@@ -217,6 +223,20 @@
     "noTerm": {
       "title": "Aucun trimestre actif",
       "body": "Votre accueil se remplira au début du trimestre."
+    },
+    "parent": {
+      "greeting": "Bonjour, {{name}}",
+      "switch": "Changer",
+      "attendance": "Assiduité",
+      "forChild": "Pour {{name}}",
+      "forChildNone": "Rien ne demande votre attention pour le moment.",
+      "recent": "Activité récente",
+      "recentNone": "Pas encore d'activité récente.",
+      "feesDue": "{{amount}} de frais à régler",
+      "feesNext": "Prochaine échéance : {{date}} · touchez pour payer",
+      "feesOpen": "Ouvre les frais et paiements",
+      "noChildrenTitle": "Aucun enfant associé",
+      "noChildrenBody": "Demandez au secrétariat d'associer vos enfants à ce compte."
     }
   },
   "timeline": {

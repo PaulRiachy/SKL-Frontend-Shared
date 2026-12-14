@@ -116,6 +116,11 @@ export * from './features/messaging/routes';
 export { useChatRealtime, ChatRealtime } from './features/messaging/realtime';
 export { chatHub, stopChatHub, CHAT_HUB_PATH } from './api/signalr';
 export type { ChatHub } from './api/signalr';
+// C23: the parent's active child, its switcher (#39) and the parent Home.
+export { useActiveChild } from './hooks/useActiveChild';
+export type { ActiveChildValue } from './hooks/useActiveChild';
+export { ChildSwitcherSheet } from './features/children/components/ChildSwitcherSheet';
+export { ParentHomeScreen } from './features/home/screens/ParentHomeScreen';
 export { StudentHomeScreen } from './features/home/screens/StudentHomeScreen';
 export { TimetableScreen } from './features/timetable/screens/TimetableScreen';
 export { CalendarScreen } from './features/calendar/screens/CalendarScreen';

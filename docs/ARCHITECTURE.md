@@ -116,6 +116,7 @@ AppRoot
 - Root screens use the menu header. Stack screens use the back header. Secondary flows are **BottomSheets** (@gorhom/bottom-sheet).
 - Android back closes sheets first, then the drawer, then goes back.
 - To open another drawer key with params, call `openDrawerKey(navigation, key, params)`. A plain `navigate('homework', { homeworkId })` stops at the key's stack and the screen never gets the params (ADR-030).
+- Parent app: `createRoleDrawer({ childSwitcher: true })` provides `useActiveChild()` and the #39 switcher sheet. Every parent request passes its `studentId`; a switch pops open stacks and remounts root screens (ADR-031).
 - `linking.ts` maps `notification.target.screen` + params to a route. A parent's push switches the active child first.
 
 ## 8. Theming (blueprint §2)

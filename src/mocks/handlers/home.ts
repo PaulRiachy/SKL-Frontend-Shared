@@ -55,7 +55,13 @@ export function registerHomeHandlers(): void {
       };
       if (user.roles.includes('parent')) {
         body.kpis = { attendancePct: stats.attendancePct, termAverage: stats.termAverage };
-        body.forChild = listOrEmpty(req, forChild);
+        // Unread notifications about this child: the /badges counter, so reading them clears the row.
+        const unread = db.parentBadges[user.id]?.[s.id]?.notifications ?? 0;
+        const rows = forChild.filter(item => item.type !== 'classMaterials' || item.count !== 0);
+        if (unread > 0) {
+          rows.push({ type: 'unreadNotifications', title: 'Unread notifications', detail: null, count: unread, date: null });
+        }
+        body.forChild = listOrEmpty(req, rows);
         body.recentActivity = listOrEmpty(req, stats.recentActivity);
         body.feesSummary = stats.feesSummary;
       }

@@ -486,3 +486,16 @@ The rest of the list is installed and pinned (and added here) by the card that f
 | Paging that fails | `useLastShown()` keeps the last week, month or tab on screen with the error next to it. |
 
 **Why.** The links bug passed every earlier test, since they only checked that the section opened. The rest keeps 200% text, TalkBack and offline behaviour the same in all three apps.
+
+## ADR-031: The parent's active child (2026-12-14)
+**Decision.** Choices from the parent foundation (C23) that C24–C28 build on:
+| Topic | Choice |
+|---|---|
+| Source | `useActiveChild()` → `{ studentId, child, children, query, epoch, setActiveChild, openSwitcher }`. `ActiveChildProvider` fills it from `GET /me/children`; only a drawer created with `childSwitcher: true` mounts it, so Student and Teacher are unaffected. |
+| Stored | The id is kept in `skl.user` (key `activeChild`), wiped on logout. It is used at once on a cold start, before the list answers. Nothing stored, or a child no longer linked: the `isPrimary` child, else the first. |
+| Switching | `setActiveChild()` shows "Now viewing Maya", pops every open stack to its root and remounts the root screens (`epoch`), so filters and open sheets of the previous child are gone. Screens don't reset themselves. |
+| `children` key | An action, not a route: the drawer row and the Home tile open the #39 sheet over the current section. Never `navigate('children')`. Opening it puts the toast away, which would cover the last child's card. |
+| Parent Home | `ParentHomeScreen` is its own screen in shared, next to `StudentHomeScreen`: same endpoint, different layout. Greeting = `profile.displayName` ("Hello, Mr. Fadi Haddad"); the API has no short form for the prototype's "Mr. Haddad". |
+| Fees banner | `feesSummary` of the active child, as the endpoint returns it. The prototype adds up all children. |
+
+**Why.** Spec #39 wants a switch to reset child-specific screens. Doing it once in the drawer means no later screen can forget it.

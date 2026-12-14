@@ -155,7 +155,12 @@
     "logoutBody": "ستحتاج إلى بريدك الإلكتروني وكلمة المرور لتسجيل الدخول مجددًا.",
     "menuError": "تعذّر تحميل القائمة.",
     "badge": "{{count}} جديد",
-    "profile": "فتح الملف الشخصي"
+    "profile": "فتح الملف الشخصي",
+    "parentLine_one": "وليّ أمر · ولد واحد",
+    "parentLine_two": "وليّ أمر · ولدان",
+    "parentLine_few": "وليّ أمر · {{count}} أولاد",
+    "parentLine_many": "وليّ أمر · {{count}} ولدًا",
+    "parentLine_other": "وليّ أمر · {{count}} ولد"
   },
   "placeholder": {
     "body": "هذه الشاشة قريبًا."
@@ -185,7 +190,14 @@
       "average": "المعدل {{value}}",
       "selected": "محدد",
       "number": "رقم {{number}}",
-      "noAttendance": "لم يُسجَّل بعد"
+      "noAttendance": "لم يُسجَّل بعد",
+      "switchTitle": "تبديل الولد",
+      "linked_one": "حسابك مرتبط بولد واحد",
+      "linked_two": "حسابك مرتبط بولدين",
+      "linked_few": "حسابك مرتبط بـ {{count}} أولاد",
+      "linked_many": "حسابك مرتبط بـ {{count}} ولدًا",
+      "linked_other": "حسابك مرتبط بـ {{count}} ولد",
+      "nowViewing": "تتابع الآن {{name}}"
     },
     "greeting": "مرحبًا، {{name}} 👋",
     "profile": "الملف الشخصي",
@@ -220,6 +232,20 @@
     "noTerm": {
       "title": "لا فصل دراسي فعّال",
       "body": "تمتلئ صفحتك الرئيسية عند بدء الفصل."
+    },
+    "parent": {
+      "greeting": "مرحبًا، {{name}}",
+      "switch": "تبديل",
+      "attendance": "الحضور",
+      "forChild": "من أجل {{name}}",
+      "forChildNone": "لا شيء يحتاج إلى انتباهك الآن.",
+      "recent": "آخر النشاطات",
+      "recentNone": "لا نشاطات حديثة بعد.",
+      "feesDue": "{{amount}} رسوم مستحقة",
+      "feesNext": "الاستحقاق التالي {{date}} · اضغط للدفع",
+      "feesOpen": "يفتح الرسوم والمدفوعات",
+      "noChildrenTitle": "لا أولاد مرتبطون بعد",
+      "noChildrenBody": "اطلب من إدارة المدرسة ربط أولادك بهذا الحساب."
     }
   },
   "timeline": {
@@ -358,7 +384,11 @@
       "upcoming": "يوماً بيوم",
       "done": "المُنجزة"
     },
-    "inDays": "{{count}} أيام",
+    "inDays_one": "يوم واحد",
+    "inDays_two": "يومان",
+    "inDays_few": "{{count}} أيام",
+    "inDays_many": "{{count}} يومًا",
+    "inDays_other": "{{count}} يوم",
     "inDaysLong": "بعد {{count}} يوماً",
     "inOneDay": "بعد يوم واحد",
     "examToday": "اليوم",

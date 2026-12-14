@@ -7,10 +7,11 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { ChildSummary } from '../../../api/types/config';
+import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { onSubjectFor, useTheme } from '../../../theme';
-import { formatMark } from '../../../utils/format';
+import { formatAverage } from '../../../utils/format';
 import { Icon } from '../../primitives/Icon';
 import { StatusBadge, statusTone } from '../../primitives/StatusBadge';
 import { Text } from '../../primitives/Text';
@@ -32,13 +33,21 @@ export function ChildCard({ child, selected = false, onPress, testID }: ChildCar
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
+  // Large text: nothing is cut, and "Selected" goes under the tags.
+  const large = useLargeText();
   const id = testID ?? `childCard.${child.studentId}`;
   const number = t('home.child.number', { number: language === 'ar' ? isoLTR(child.studentNumber) : child.studentNumber });
   const attendance = child.attendanceToday;
   const attendanceLabel = attendance ? t(`common.attendance.${attendance}`) : t('home.child.noAttendance');
-  const average =
-    child.termAverage === null ? null : t('home.child.average', { value: formatMark(child.termAverage, language) });
+  const mark = child.termAverage === null ? null : `${formatAverage(child.termAverage, language)}/20`;
+  const average = mark === null ? null : t('home.child.average', { value: language === 'ar' ? isoLTR(mark) : mark });
   const a11yLabel = [child.fullName, child.className, number, attendanceLabel, average].filter(Boolean).join(', ');
+
+  const selectedLabel = (
+    <Text variant="caption" weight={800} color="accent" testID={`${id}.selected`}>
+      {t('home.child.selected')}
+    </Text>
+  );
 
   return (
     <Pressable
@@ -66,21 +75,20 @@ export function ChildCard({ child, selected = false, onPress, testID }: ChildCar
         fgColor={onSubjectFor(child.avatarColor)}
       />
       <View style={[styles.grow, { gap: theme.space[1] }]}>
-        <Text weight={800} numberOfLines={1}>
+        <Text weight={800} numberOfLines={large ? undefined : 1}>
           {child.fullName}
         </Text>
-        <Text variant="caption" color="textMuted" numberOfLines={1}>
+        <Text variant="caption" color="textMuted" numberOfLines={large ? undefined : 1}>
           {`${child.className} · ${number}`}
         </Text>
         <View style={[styles.wrap, { gap: theme.space[2], marginTop: theme.space[1] }]}>
           <StatusBadge label={attendanceLabel} tone={attendance ? statusTone(attendance) : 'neutral'} testID={`${id}.attendance`} />
           {average ? <StatusBadge label={average} tone="info" testID={`${id}.average`} /> : null}
         </View>
+        {selected && large ? selectedLabel : null}
       </View>
       {selected ? (
-        <Text variant="caption" weight={800} color="accent" testID={`${id}.selected`}>
-          {t('home.child.selected')}
-        </Text>
+        large ? null : selectedLabel
       ) : (
         <Icon name="chevron-right" color="textMuted" />
       )}

@@ -5,17 +5,23 @@
 //   detail screens: `{ root, details: { 'reportCards.detail': ReportCardScreen } }` (C17); a detail draws a back
 //   ScreenHeader and is reached with `navigation.navigate('reportCards.detail', params)` from its root.
 //   To open another key with params (a homework, a lesson), use `openDrawerKey`.
+// - Parent app (C23, ADR-031): the active child lives around the navigator. Switching child pops every open
+//   stack to its root and remounts the root screens, so nothing of the previous child stays on screen.
+//   The key `children` (option `childSwitcher`) opens the switcher sheet; it has no route.
 // - No drawerPosition: React Navigation follows the layout direction, so the drawer opens from the
 //   right in Arabic. Android back: closes the drawer, then goes to Home (`firstRoute`), then exits.
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { PixelRatio, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { createDrawerNavigator, type DrawerContentComponentProps } from '@react-navigation/drawer';
 import { createNativeStackNavigator, type NativeStackNavigationOptions } from '@react-navigation/native-stack';
+import { ActiveChildProvider } from '../features/children/ActiveChildProvider';
 import { ChatRealtime } from '../features/messaging/realtime';
+import { useActiveChild } from '../hooks/useActiveChild';
 import { useTheme } from '../theme';
-import { DrawerKeysContext } from './drawerKeys';
+import { CHILDREN_KEY, DrawerKeysContext } from './drawerKeys';
 import { rootRouteFor } from './openDrawerKey';
 import { RoleDrawerContent } from './RoleDrawerContent';
 
@@ -35,6 +41,28 @@ export interface RoleDrawerOptions<K extends string> {
   screens: Record<K, RoleDrawerScreen>;
   /** Default: 'home'. */
   initialRouteName?: K;
+  /** Parent app: an active child, its switcher sheet and the `children` key that opens it. */
+  childSwitcher?: boolean;
+}
+
+/** A key's root screen. On a child switch it closes the details above it and starts afresh (C23). */
+function withChildReset(Root: React.ComponentType): React.ComponentType {
+  function ResettableRoot() {
+    const { epoch } = useActiveChild();
+    const navigation = useNavigation<NavigationProp<ParamListBase> & { popToTop: () => void }>();
+    const seen = useRef(epoch);
+    useEffect(() => {
+      if (seen.current !== epoch) {
+        seen.current = epoch;
+        if (navigation.getState().index > 0) {
+          navigation.popToTop();
+        }
+      }
+    }, [epoch, navigation]);
+    return <Root key={epoch} />;
+  }
+  ResettableRoot.displayName = `ChildReset(${Root.displayName ?? Root.name})`;
+  return ResettableRoot;
 }
 
 /** Root screens draw their own ScreenHeader (C11 `Screen`), so the native stack header is off. */
@@ -43,16 +71,21 @@ function useRootScreenOptions(): NativeStackNavigationOptions {
   return useMemo(() => ({ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }), [theme]);
 }
 
-export function createRoleDrawer<K extends string>({ screens, initialRouteName }: RoleDrawerOptions<K>): React.ComponentType {
+export function createRoleDrawer<K extends string>({
+  screens,
+  initialRouteName,
+  childSwitcher = false,
+}: RoleDrawerOptions<K>): React.ComponentType {
   const Drawer = createDrawerNavigator();
   const Stack = createNativeStackNavigator();
   const keys = Object.keys(screens) as K[];
-  const knownKeys: ReadonlySet<string> = new Set(keys);
+  const knownKeys: ReadonlySet<string> = new Set(childSwitcher ? [...keys, CHILDREN_KEY] : keys);
 
   const stacks = keys.map(key => {
     const entry = screens[key];
     // A function component is never a stack object, but TS cannot narrow the union's else branch.
-    const Root: React.ComponentType = isStack(entry) ? entry.root : (entry as React.ComponentType);
+    const RootScreen: React.ComponentType = isStack(entry) ? entry.root : (entry as React.ComponentType);
+    const Root = childSwitcher ? withChildReset(RootScreen) : RootScreen;
     const details = isStack(entry) ? Object.entries(entry.details ?? {}) : [];
     function KeyStack() {
       const options = useRootScreenOptions();
@@ -78,7 +111,7 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const panel = theme.layout.drawer;
-    return (
+    const drawer = (
       <DrawerKeysContext.Provider value={knownKeys}>
       <ChatRealtime />
       <Drawer.Navigator
@@ -108,6 +141,7 @@ export function createRoleDrawer<K extends string>({ screens, initialRouteName }
       </Drawer.Navigator>
       </DrawerKeysContext.Provider>
     );
+    return childSwitcher ? <ActiveChildProvider>{drawer}</ActiveChildProvider> : drawer;
   }
   RoleDrawer.displayName = 'RoleDrawer';
   return RoleDrawer;

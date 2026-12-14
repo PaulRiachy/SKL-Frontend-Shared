@@ -84,6 +84,12 @@ import Phone from 'lucide-react-native/icons/phone';
 import ScanFace from 'lucide-react-native/icons/scan-face';
 import Shield from 'lucide-react-native/icons/shield';
 import Sun from 'lucide-react-native/icons/sun';
+// C23 parent drawer and quick access
+import Baby from 'lucide-react-native/icons/baby';
+import FileBadge from 'lucide-react-native/icons/file-badge';
+import FileSignature from 'lucide-react-native/icons/file-signature';
+import IdCard from 'lucide-react-native/icons/id-card';
+import Users from 'lucide-react-native/icons/users';
 
 export const iconMap = {
   'arrow-left': ArrowLeft,
@@ -170,6 +176,12 @@ export const iconMap = {
   'scan-face': ScanFace,
   shield: Shield,
   sun: Sun,
+  // C23
+  baby: Baby,
+  'file-badge': FileBadge,
+  'file-signature': FileSignature,
+  'id-card': IdCard,
+  users: Users,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;
