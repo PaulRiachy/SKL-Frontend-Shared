@@ -68,8 +68,10 @@ export function ExamTimetableScreen() {
   const [sheet, setSheet] = useState<ExamSheetTarget | null>(null);
   const ltr = (s: string) => (language === "ar" ? isoLTR(s) : s);
 
+  // A parent's calendar holds every child's exams: "Omar · Mathematics".
+  const titleOf = (item: ExamItem) => (scope.childLine && scope.firstName ? `${scope.firstName} · ${item.subject}` : item.subject);
   const entryOf = (item: ExamItem): CalendarEntry => ({
-    title: item.subject,
+    title: titleOf(item),
     date: item.date,
     start: item.start,
     end: item.end,
@@ -111,12 +113,12 @@ export function ExamTimetableScreen() {
   const remind = async (item: ExamItem) => {
     await scheduleRevisionReminder({
       id: item.examSessionItemId,
-      title: item.subject,
+      title: titleOf(item),
       date: item.date,
       start: item.start,
     });
     setSheet(null);
-    toast.show({ tone: "success", message: t("exams.reminderSet") });
+    toast.show({ tone: "success", message: t("exams.reminderSet", { context: scope.childLine ? "parent" : undefined, name: scope.firstName }) });
   };
 
   const loaded =

@@ -16,6 +16,8 @@ export interface KeyValueRow {
   badge?: Omit<StatusBadgeProps, 'testID'>;
   /** Figures (amounts, dates, grades) line up. */
   tabular?: boolean;
+  /** Long text (medical notes): the value goes under the label, in regular weight. */
+  stacked?: boolean;
 }
 
 export interface KeyValueCardProps {
@@ -35,8 +37,8 @@ export function KeyValueCard({ rows, testID }: KeyValueCardProps) {
           accessible
           accessibilityLabel={`${row.label}, ${row.value ?? row.badge?.label ?? ''}`}
           style={[
-            large ? styles.stacked : styles.row,
-            { gap: large ? theme.space[1] : theme.space[3], paddingVertical: theme.space[3] },
+            large || row.stacked ? styles.stacked : styles.row,
+            { gap: large || row.stacked ? theme.space[1] : theme.space[3], paddingVertical: theme.space[3] },
             i < rows.length - 1 ? { borderBottomWidth: theme.layout.hairline, borderBottomColor: theme.colors.border } : null,
           ]}
         >
@@ -46,7 +48,7 @@ export function KeyValueCard({ rows, testID }: KeyValueCardProps) {
           {row.badge ? (
             <StatusBadge {...row.badge} />
           ) : (
-            <Text variant="bodySmall" weight={700} tabular={row.tabular} style={styles.value}>
+            <Text variant="bodySmall" weight={row.stacked ? 400 : 700} tabular={row.tabular} style={styles.value}>
               {row.value ?? ''}
             </Text>
           )}

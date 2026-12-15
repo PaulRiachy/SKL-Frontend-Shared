@@ -82,9 +82,14 @@ function DaysToSign({ dates, onOpen, onSignAll }: { dates: string[]; onOpen: (da
         accessibilityHint={t('agenda.toSignHint')}
         testID="agenda.toSign"
       />
-      {dates.length > 1 ? (
-        <Button variant="secondary" icon="signature" label={t('agenda.sign.all', { count: dates.length })} onPress={onSignAll} testID="agenda.signAll" />
-      ) : null}
+      {/* One day: "Sign"; several: "Sign all (n)" (prototype P banner @2636). */}
+      <Button
+        variant="secondary"
+        icon="signature"
+        label={dates.length > 1 ? t('agenda.sign.all', { count: dates.length }) : t('agenda.sign.action')}
+        onPress={onSignAll}
+        testID={dates.length > 1 ? 'agenda.signAll' : 'agenda.signOne'}
+      />
     </View>
   );
 }
@@ -92,11 +97,14 @@ function DaysToSign({ dates, onOpen, onSignAll }: { dates: string[]; onOpen: (da
 function DaySignature({
   day,
   unsignedText,
+  today = false,
   onSign,
   onView,
 }: {
   day: AgendaDay;
   unsignedText?: string;
+  /** The page of today: "Sign today" (prototype P @2656). */
+  today?: boolean;
   /** Parents. */
   onSign?: () => void;
   onView?: () => void;
@@ -112,7 +120,7 @@ function DaySignature({
       imageError={picture.error}
       onRetryImage={picture.retry}
       onView={onView}
-      action={onSign ? <Button icon="signature" label={t('agenda.sign.action')} onPress={onSign} testID="agenda.sign" /> : undefined}
+      action={onSign ? <Button icon="signature" label={t(today ? 'agenda.sign.today' : 'agenda.sign.action')} onPress={onSign} testID="agenda.sign" /> : undefined}
       testID="agenda.signature"
     />
   );
@@ -250,6 +258,7 @@ export function AgendaScreen() {
                   <DaySignature
                     day={day}
                     unsignedText={scope.childLine && isToday ? t('agenda.signTonight') : undefined}
+                    today={isToday}
                     onSign={
                       // A page with no lessons can't be signed (422, spec #73).
                       scope.childLine && day.periods.length > 0 ? () => setToSign({ dates: [day.date], periods: day.periods.length }) : undefined

@@ -174,6 +174,14 @@ function Form({ target, studentId, childLine, onClose }: SignAgendaSheetProps & 
         label={many ? t('agenda.sign.all', { count: dates.length }) : t('agenda.sign.action')}
         icon="signature"
         disabled={!ready}
+        // Says what is still missing (TalkBack reads it on the disabled button).
+        accessibilityHint={
+          ready
+            ? undefined
+            : [!hasInk && t('signature.needInk'), !read && t('signature.needRead'), !name.trim() && t('signature.nameRequired')]
+                .filter(Boolean)
+                .join(' ')
+        }
         loading={busy}
         onPress={submit}
         testID="signSheet.submit"

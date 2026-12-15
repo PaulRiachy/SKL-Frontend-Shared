@@ -72,6 +72,15 @@ export function NotificationsScreen() {
       testID="notifications"
       header={{
         title: t('notifications.title'),
+        // "2 unread · all your children" (prototype P @2831); hidden until the feed is in.
+        subtitle: feed.data
+          ? [
+              unread > 0 ? t('notifications.unreadCount', { count: unread }) : t('notifications.caughtUp'),
+              role === 'parent' && children.length > 1 ? t('notifications.allChildren') : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : undefined,
         actions: [
           {
             icon: 'check',

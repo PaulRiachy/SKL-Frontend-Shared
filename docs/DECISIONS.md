@@ -570,3 +570,29 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Confirm with the backend.** The fields of `myBookings[]` (we assume `bookingId`, `slotTime`, `teacherId`, `teacherName`); `meetingEvent: null` when nothing is planned; that both parents share a child's booking; our two codes; an optional `subjectCode` on teachers; `titleFr`; which types carry a `titleAr` (we expect the school certificate only); an `Idempotency-Key` on #102; a maximum length for `purpose` (we cap at 200).
 
 **Why.** Slots are contested: the app must show the server's latest state and never claim a booking it can't confirm.
+
+## ADR-036: Child profile, authorised pickups and Parent hardening (2026-12-15)
+**Decision.** Choices from C28 (#40, #41, #103–#106, Parent design audit):
+| Topic | Choice |
+|---|---|
+| Where the code lives | `SKL-Frontend-Parent/src/features/child-profile` (screen + sheet). Shared keeps the endpoints, mocks, hooks (`features/profile/api.ts`) and strings. |
+| Remove asks first | The prototype removes a person at once. Removing someone from the pickup list is a safety change, so a native confirmation comes first (as ADR-017/035). |
+| Relationship is required | The spec's #105 body has `relationship`; the prototype's "Family" default is dropped. |
+| Phone | Typed freely ("+961 70 987 654") and sent as E.164 (`normalizePhone`). Shown grouped (`formatPhone`), isolated in Arabic. |
+| 404 on remove | The person is already gone (the other guardian removed them): the list is refetched and it reads as done (spec #106). |
+| Medical review | `medicalUpdateRequest` on #103 = the open request: `{requestId, status: submitted | inReview, requestedAt}`; null when none. While one is open the button is disabled and a line says when it was asked. |
+| Our error codes | `MEDICAL_REVIEW_OPEN`, `PICKUP_DUPLICATE` (409). A 409 without a code reads as the one the action can meet (`profileErrorKey`). |
+| Duplicate pickup | Same phone or same name (case ignored) for that child (mock rule). |
+| Emergency contacts | The mock sends the guardian contacts; the spec lists `emergencyContacts[]` apart from `contacts[]`, so the backend may differ. |
+| Parent sign-in copy | i18next `context: role` on the greeting, subtitle, email placeholder and the forgot-password text (parents don't have a school email). |
+| Errors scenario on Parent | `/me/children` fails too, so a child section shows the ChildGate's ErrorState (`<drawerKey>.error`), not its own. |
+| One remove per row | Each pickup row has its own #106 mutation (`RemovePickupButton`): two quick removals keep both rows busy and both toasts (code review). Toasts still replace each other, one at a time. |
+| Add sheet and a child switch | The drawer already remounts the screen on a switch (`epoch`); the screen also closes the sheet and keys it by `studentId`, so a sheet can never add a person to the other child. |
+| Sheet closed while sending | A 400 with field errors then shows a toast (`childProfile.form.notAdded`), since the fields can't be shown. |
+| Detox on one emulator | `android.emu.running` attaches to a running emulator (`DETOX_EMU`, default `emulator-5554`) and never boots another (the user's request). It installs the staged APKs (`node scripts/detox-stage-apks.js` after `e2e:build`). `android.emu.debug` still boots one when none runs. |
+
+**Confirm with the backend.** Our two codes; the `medicalUpdateRequest` shape and statuses; whether a closed request is still returned; `emergencyContacts` vs `contacts`; how duplicates are detected; max lengths (we cap name and relationship at 80); whether the #50 report-card detail can carry `acknowledgedBy`/`acknowledgedAt` (the #17 parent signature cell shows only the state for now).
+
+**Open (product).** TalkBack users can't draw a signature, so they can't sign the agenda (#23), report card or slips. Options: accept the typed name as the signature when a screen reader is on, or keep it and send them to the office. The pad now reads as an image and the disabled Sign button says what is missing.
+
+**Why.** The pickup list decides who may take a child out of school: the app shows only what the server confirmed and never removes someone by a stray tap.

@@ -9,7 +9,9 @@ import { Text } from '../Text';
 import { usePressFeedback } from '../usePressFeedback';
 
 /** translucent: on an accent header · outline: on a white surface · plain: no chrome (inside fields). */
-export type IconButtonVariant = 'translucent' | 'outline' | 'plain';
+export type IconButtonVariant = 'translucent' | 'outline' | 'plain' | 'soft';
+/** A status colour for the icon (and the fill of `soft`): call = success, remove = danger (prototype P `child`). */
+export type IconButtonTone = 'success' | 'danger';
 
 export interface IconButtonProps {
   icon: IconName;
@@ -17,6 +19,8 @@ export interface IconButtonProps {
   label?: string;
   badge?: number;
   variant?: IconButtonVariant;
+  /** With `plain` or `soft`. */
+  tone?: IconButtonTone;
   disabled?: boolean;
   /** On/off buttons (captions): read as selected or not. */
   selected?: boolean;
@@ -38,6 +42,7 @@ export function IconButton({
   label,
   badge,
   variant = 'outline',
+  tone,
   disabled = false,
   selected,
   onPress,
@@ -48,7 +53,7 @@ export function IconButton({
   const { t } = useTranslation();
   const pressFeedback = usePressFeedback();
   const size = theme.layout.iconButton;
-  const fg: ColorToken = variant === 'translucent' ? 'onAccentFill' : 'text';
+  const fg: ColorToken = variant === 'translucent' ? 'onAccentFill' : tone === 'success' ? 'successOn' : tone === 'danger' ? 'dangerOn' : 'text';
   const showBadge = typeof badge === 'number' && badge > 0;
   const a11yLabel = showBadge ? t('common.badgeCount', { label: accessibilityLabel, count: badge }) : accessibilityLabel;
 
@@ -76,6 +81,7 @@ export function IconButton({
           borderColor: theme.colors.border,
         },
         variant === 'translucent' && { backgroundColor: theme.colors.translucentOnAccent },
+        variant === 'soft' && { backgroundColor: tone === 'success' ? theme.colors.successSoft : tone === 'danger' ? theme.colors.dangerSoft : theme.colors.accentSoft },
         pressFeedback(pressed),
       ]}
     >

@@ -15,6 +15,7 @@ import { Text } from '../../../components/primitives/Text';
 import { TextField, type TextFieldHandle } from '../../../components/primitives/TextField';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { isoLTR } from '../../../i18n/isoLTR';
+import { useRole } from '../../../hooks/useRole';
 import { useTheme } from '../../../theme';
 import { haptics } from '../../../utils/haptics';
 import { useForgotPassword, useResetPassword } from '../api';
@@ -56,6 +57,7 @@ export function ForgotPasswordSheet({ mode, onClose, onResetDone, onRequestNew }
 function RequestForm({ initialEmail, onClose }: { initialEmail: string; onClose: () => void }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const role = useRole();
   const { language } = useLanguage();
   const forgot = useForgotPassword();
   const [email, setEmail] = useState(initialEmail);
@@ -98,14 +100,14 @@ function RequestForm({ initialEmail, onClose }: { initialEmail: string; onClose:
   return (
     <View style={{ gap: theme.space[4] }}>
       <Text variant="body" color="textMuted">
-        {t('auth.forgotBody')}
+        {t('auth.forgotBody', { context: role })}
       </Text>
       <TextField
         label={t('auth.email')}
         type="email"
         value={email}
         onChange={setEmail}
-        placeholder={t('auth.emailPlaceholder')}
+        placeholder={t('auth.emailPlaceholder', { context: role })}
         error={fieldError}
         returnKeyType="send"
         onSubmitEditing={submit}

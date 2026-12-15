@@ -168,7 +168,7 @@ export { StudentProfileScreen } from './features/profile/screens/StudentProfileS
 export { ParentProfileScreen } from './features/profile/screens/ParentProfileScreen';
 export { EditProfileSheet } from './features/profile/components/EditProfileSheet';
 export { PROFILE_ROUTE } from './features/profile/routes';
-export { useStudentProfile } from './features/profile/api';
+export { useAddPickup, useRemovePickup, useRequestMedicalUpdate, useStudentProfile } from './features/profile/api';
 export { HelpScreen } from './features/help/screens/HelpScreen';
 export { FeesScreen } from './features/fees/screens/FeesScreen';
 export type { FeesCheckoutProps, FeesScreenProps } from './features/fees/screens/FeesScreen';

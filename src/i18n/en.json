@@ -112,7 +112,9 @@
     "SLIP_ALREADY_ANSWERED": "This slip has already been answered.",
     "SLIP_DEADLINE_PASSED": "The deadline has passed. Please contact the school.",
     "BOOKING_CLOSED": "Booking is closed. Please contact the school.",
-    "MEETINGS_STARTED": "The meetings have started, so this booking can’t be cancelled."
+    "MEETINGS_STARTED": "The meetings have started, so this booking can’t be cancelled.",
+    "MEDICAL_REVIEW_OPEN": "A review request is already open. The nurse will contact you.",
+    "PICKUP_DUPLICATE": "This person is already on the list."
   },
   "auth": {
     "school": "Al-Arz School",
@@ -156,7 +158,11 @@
     "passwordMismatch": "The passwords don't match",
     "resetSubmit": "Save password",
     "resetDone": "Password changed. Sign in with your new password.",
-    "requestNewLink": "Send a new link"
+    "requestNewLink": "Send a new link",
+    "greeting_parent": "Welcome",
+    "subtitle_parent": "Stay close to your child’s day",
+    "emailPlaceholder_parent": "name@example.com",
+    "forgotBody_parent": "Enter the email you gave the school. We’ll send you a link to set a new password."
   },
   "drawer": {
     "open": "Open menu",
@@ -270,7 +276,11 @@
     "openHint": "Marks it as read and opens it",
     "emptyTitle": "No notifications yet",
     "emptyBody": "New grades, homework and school news will show up here.",
-    "cantOpen": "This one can't be opened in the app yet."
+    "cantOpen": "This one can't be opened in the app yet.",
+    "unreadCount_one": "{{count}} unread",
+    "unreadCount_other": "{{count}} unread",
+    "caughtUp": "You’re all caught up",
+    "allChildren": "all your children"
   },
   "timetable": {
     "title": "Timetable",
@@ -311,7 +321,9 @@
       "holiday": "Holiday",
       "feeDue": "Fee due",
       "invigilation": "Invigilation"
-    }
+    },
+    "openFees": "Opens Fees",
+    "openMeetings": "Opens Meetings"
   },
   "agenda": {
     "title": "Agenda",
@@ -383,7 +395,8 @@
       "doneMany_one": "{{count}} day signed ✓",
       "doneMany_other": "{{count}} days signed ✓",
       "view": "View signature",
-      "someSigned": "Some of these days were already signed, so nothing was saved. The list is up to date now: sign the days that are left."
+      "someSigned": "Some of these days were already signed, so nothing was saved. The list is up to date now: sign the days that are left.",
+      "today": "Sign today"
     }
   },
   "attendance": {
@@ -470,7 +483,8 @@
     "emptyTitle": "No exams yet",
     "emptyBody": "The exam timetable will show here once the school publishes it.",
     "result": "Result",
-    "mark": "Mark"
+    "mark": "Mark",
+    "reminderSet_parent": "Reminder set for {{name}}’s exam 🔔"
   },
   "homework": {
     "title": "Homework",
@@ -536,7 +550,8 @@
       "submitted": "Homework submitted ✓",
       "submittedLate": "Submitted late ✓ · {{teacher}} notified",
       "markA11y": "Mark: {{mark}} out of {{max}}",
-      "markA11yNoMax": "Mark: {{mark}}"
+      "markA11yNoMax": "Mark: {{mark}}",
+      "notHandedIn_parent": "{{name}} didn’t hand this in."
     },
     "filterLabel": "Filter homework"
   },
@@ -644,7 +659,9 @@
       "downloadPdf": "Download PDF",
       "pdfOpened": "Report card opened (PDF)",
       "subjectRow": "{{subject}}, {{teacher}}, mark {{mark}} out of 20, class average {{classAverage}}. {{comment}}",
-      "version": "Version {{version}}"
+      "version": "Version {{version}}",
+      "parentNotSigned": "Not yet signed",
+      "parentRole": "Parent’s signature"
     },
     "sign": {
       "title": "Acknowledge report card",
@@ -716,7 +733,9 @@
     "linkNote": "Links open in your browser. The school checks every link before sharing it.",
     "openLink": "Open link",
     "openingLink": "Opening in browser…",
-    "loadingMore": "Loading older lessons…"
+    "loadingMore": "Loading older lessons…",
+    "intro": "Notes, board photos and files from your classes",
+    "intro_parent": "What {{name}} covered in class, with the teacher’s notes and files"
   },
   "viewer": {
     "close": "Close",
@@ -897,7 +916,9 @@
       "submit": "Update password",
       "sameAsOld": "Choose a password different from the current one",
       "notice": "You’ll be signed out on every device and asked to sign in again."
-    }
+    },
+    "roleParent": "Parent",
+    "openProfileHint": "Opens My profile"
   },
   "profile": {
     "title": "Profile",
@@ -1036,7 +1057,9 @@
     "drawn": "Signature box, signed",
     "yourName": "Your name",
     "nameRequired": "Type your name.",
-    "exportFailed": "We couldn’t read your signature. Please draw it again."
+    "exportFailed": "We couldn’t read your signature. Please draw it again.",
+    "needInk": "Draw your signature.",
+    "needRead": "Tick the box to confirm you read it."
   },
   "slips": {
     "title": "Permission slips",
@@ -1166,5 +1189,51 @@
       "unknown": "We couldn’t confirm that your request was sent. Close this and check your requests before sending it again."
     },
     "sent": "Request sent to the Registrar"
+  },
+  "childProfile": {
+    "title": "Child profile",
+    "switchChild": "Switch child",
+    "switchChildA11y": "Switch child. Now showing {{name}}",
+    "health": "Health",
+    "dateOfBirth": "Date of birth",
+    "bloodType": "Blood type",
+    "allergies": "Allergies",
+    "none": "None",
+    "medicalNotes": "Medical notes",
+    "notGiven": "Not given",
+    "updateMedical": "Update medical info",
+    "reviewSent": "Update request sent to the school nurse",
+    "reviewOpen": "Review requested on {{date}}. The nurse will contact you.",
+    "emergency": "Emergency contacts",
+    "call": "Call {{name}}",
+    "pickups": "Authorised to pick up",
+    "pickupsEmpty": "Only parents can pick up.",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "They will no longer be allowed to pick up {{child}}.",
+    "removeConfirm": "Remove",
+    "removed": "{{name}} removed",
+    "addPerson": "Add a person",
+    "staffNote": "School staff check ID at the gate for anyone not on this list.",
+    "form": {
+      "title": "Authorise a person",
+      "subtitle": "They may pick up {{name}} from school. Staff will check their ID.",
+      "fullName": "Full name",
+      "fullNamePlaceholder": "e.g. Joanna Haddad",
+      "relationship": "Relationship",
+      "relationshipPlaceholder": "e.g. Aunt",
+      "phone": "Phone",
+      "phonePlaceholder": "+961 …",
+      "phoneError": "Enter the number with the country code, e.g. {{example}}.",
+      "submit": "Add",
+      "added": "{{name}} added",
+      "notAdded": "{{name}} wasn’t added. Check the details and try again.",
+      "unknown": "We couldn’t confirm that this person was added. Close this and check the list.",
+      "fullNameRequired": "Enter their full name.",
+      "relationshipRequired": "Enter how they are related.",
+      "phoneRequired": "Enter their phone number."
+    },
+    "healthEmpty": "No health record yet.",
+    "contactsEmpty": "No emergency contact on file."
   }
 }

@@ -154,6 +154,9 @@ export const KNOWN_ERROR_CODES = [
   // Parent–teacher meetings (C27; our codes, ADR-035).
   'BOOKING_CLOSED',
   'MEETINGS_STARTED',
+  // Child profile (C28; our codes, ADR-036).
+  'MEDICAL_REVIEW_OPEN',
+  'PICKUP_DUPLICATE',
 ] as const;
 
 /**

@@ -38,6 +38,8 @@ import type { ReportCardRouteParams } from './ReportCardsScreen';
 
 export function ReportCardScreen() {
   const { t } = useTranslation();
+  const { language } = useLanguage();
+  const ltr = (v: string) => (language === 'ar' ? isoLTR(v) : v);
   const route = useRoute<RouteProp<{ detail: ReportCardRouteParams }, 'detail'>>();
   const reportCardId = route.params?.reportCardId;
   const card = useReportCard(reportCardId);
@@ -47,7 +49,7 @@ export function ReportCardScreen() {
       testID="reportCard"
       header={{
         title: d ? t('reportCards.detail.title', { term: d.term }) : t('reportCards.title'),
-        subtitle: d ? t('reportCards.detail.subtitle', { class: d.class, year: d.year }) : undefined,
+        subtitle: d ? t('reportCards.detail.subtitle', { class: ltr(d.class), year: ltr(d.year) }) : undefined,
         leading: 'back',
       }}
       query={card}
@@ -258,7 +260,7 @@ function Body({ rc }: { rc: ReportCard }) {
           align={alignForScript(rc.homeroom.comment)}
           testID="reportCard.homeroomComment"
         >
-          {hasArabic(rc.homeroom.comment) ? `«${rc.homeroom.comment}»` : `“${rc.homeroom.comment}”`}
+          {hasArabic(rc.homeroom.comment) || language === 'fr' ? `«${rc.homeroom.comment}»` : `“${rc.homeroom.comment}”`}
         </Text>
         <Text variant="bodySmall" color="textMuted" style={{ marginTop: theme.space[2] }}>
           {`— ${rc.homeroom.name}`}
@@ -280,6 +282,18 @@ function Body({ rc }: { rc: ReportCard }) {
               {t('reportCards.detail.coordinatorRole')}
             </Text>
           </View>
+          {/* Parents only: the parent's signature cell (prototype P @2747). */}
+          {rc.acknowledged === null ? null : (
+            <View style={large ? null : styles.flex} accessible testID="reportCard.parentSignature">
+              <Text variant="bodySmall" weight={700}>
+                {/* The #50 detail has no signer name or date (only the #49 list rows do): confirm with the backend. */}
+                {rc.acknowledged ? t('reportCards.acknowledged') : t('reportCards.detail.parentNotSigned')}
+              </Text>
+              <Text variant="caption" color="textMuted">
+                {t('reportCards.detail.parentRole')}
+              </Text>
+            </View>
+          )}
         </View>
       </Card>
 

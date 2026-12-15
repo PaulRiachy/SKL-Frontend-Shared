@@ -69,13 +69,14 @@ export function beirutDay(input: DateInput): SchoolDate {
   return isSchoolDate(input) ? input : formatInTimeZone(toInstant(input), SCHOOL_TZ, 'yyyy-MM-dd');
 }
 
-export type DayStyle = 'short' | 'medium' | 'long' | 'dayMonth' | 'weekday' | 'weekdayShort' | 'weekdayMonth' | 'monthYear';
+export type DayStyle = 'short' | 'medium' | 'long' | 'dayMonth' | 'dayMonthYear' | 'weekday' | 'weekdayShort' | 'weekdayMonth' | 'monthYear';
 
 const dayPatterns: Record<DayStyle, string> = {
   short: 'd MMM', // 16 Nov
   medium: 'EEE d MMM', // Mon 16 Nov
   long: 'EEEE d MMMM yyyy', // Monday 16 November 2026
   dayMonth: 'd MMMM', // 16 November
+  dayMonthYear: 'd MMMM yyyy', // 14 March 2012 (a date of birth)
   weekday: 'EEEE', // Monday
   weekdayShort: 'EEE', // Mon
   weekdayMonth: 'EEE MMM', // Wed Nov

@@ -142,10 +142,10 @@ export function SignInScreen() {
 
           <View style={{ gap: theme.space[1] }}>
             <Text variant="title2" accessibilityRole="header">
-              {t('auth.greeting')}
+              {t('auth.greeting', { context: role })}
             </Text>
             <Text variant="bodySmall" color="textMuted">
-              {t('auth.subtitle')}
+              {t('auth.subtitle', { context: role })}
             </Text>
           </View>
 
@@ -157,7 +157,7 @@ export function SignInScreen() {
             type="email"
             value={email}
             onChange={setEmail}
-            placeholder={t('auth.emailPlaceholder')}
+            placeholder={t('auth.emailPlaceholder', { context: role })}
             error={fieldErrors.email ? t(fieldErrors.email) : undefined}
             textContentType="username"
             returnKeyType="next"

@@ -8,7 +8,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey } from '../../../api/errors';
+import { errorMessageKey, isAppError } from '../../../api/errors';
 import type { ConductNote, ConductNotes } from '../../../api/types/conduct';
 import { HeroCard } from '../../../components/data-display/HeroCard';
 import { StatTiles } from '../../../components/data-display/StatTiles';
@@ -50,6 +50,11 @@ export function ConductScreen() {
         toast.show({ tone: 'success', message: t('conduct.answer.noted') });
       })
       .catch(e => {
+        // 409: the other parent acknowledged it meanwhile; the list refetches and shows it done.
+        if (isAppError(e) && e.status === 409) {
+          toast.show({ tone: 'info', message: t('errors.ALREADY_ACKNOWLEDGED') });
+          return;
+        }
         haptics.error();
         toast.show({ tone: 'error', message: t(errorMessageKey(e)) });
       })

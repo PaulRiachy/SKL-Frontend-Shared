@@ -31,6 +31,7 @@ import { SubjectAvatar } from '../../../components/primitives/SubjectAvatar';
 import { Text } from '../../../components/primitives/Text';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { PickerError, pickAttachment } from '../../../services/attachmentPicker';
+import { useStudentScope } from '../../../hooks/useStudentScope';
 import { useTheme } from '../../../theme';
 import { haptics } from '../../../utils/haptics';
 import { beirutDay, formatDay } from '../../../utils/dates';
@@ -159,6 +160,8 @@ function SheetBody({
   const pending = isPending(d);
   const canHandIn = pending && !readOnly;
   const missing = d.status === 'missing';
+  // Parents (read-only): "Omar didn't hand this in." (prototype P `hwDetail` @3056).
+  const scope = useStudentScope();
   const busy = handIn.isPending;
   const sub = d.submission;
   const badge = homeworkStatusBadge(
@@ -247,6 +250,14 @@ function SheetBody({
       </View>
 
       <KeyValueCard rows={rows} testID="homeworkSheet.details" />
+
+      {readOnly && missing && scope.firstName ? (
+        <Callout
+          tone="danger"
+          title={t('homework.sheet.notHandedIn_parent', { name: scope.firstName })}
+          testID="homeworkSheet.notHandedIn"
+        />
+      ) : null}
 
       {pending && d.redo ? (
         <Callout tone="warning" icon="notebook-pen" title={t('homework.sheet.redoTitle')} text={d.redo.reason} testID="homeworkSheet.redo" />

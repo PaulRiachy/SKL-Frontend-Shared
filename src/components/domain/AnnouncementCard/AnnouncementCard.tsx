@@ -70,7 +70,7 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta
     >
       <View accessible accessibilityLabel={summary} style={{ gap: theme.space[2] }}>
         <View style={[styles.row, styles.wrap, { gap: theme.space[3] }]}>
-          <View style={[styles.center, { width: avatar, height: avatar, borderRadius: avatar / 2, backgroundColor: theme.colors.accentFill }]}>
+          <View style={[styles.center, { width: avatar, height: avatar, borderRadius: theme.radius.pill, backgroundColor: theme.colors.accentFill }]}>
             {a.scope === 'school' ? (
               <CedarMark logo size={theme.layout.iconButtonIcon + theme.space[1]} testID={`${id}.cedar`} />
             ) : (

@@ -23,18 +23,25 @@ import { useRole } from '../../../hooks/useRole';
 import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
+import { openDrawerKey } from '../../../navigation/openDrawerKey';
 import { useTheme } from '../../../theme';
 import { beirutDay, formatDay } from '../../../utils/dates';
 import { useCalendarMonth } from '../api';
 import { addMonths, listFor, monthOf, typesByDate, type MonthKey } from '../month';
 
-/** Where a row leads (drawer keys); none for the other types. */
-function targetOf(item: CalendarItem): { key: string; hint: string } | undefined {
+/** Where a row leads (drawer key + params, ADR-030); none for the other types. Fees and meetings: parents' rows. */
+function targetOf(item: CalendarItem): { key: string; hint: string; params?: Record<string, string> } | undefined {
   if (item.type === 'deadline' && item.homeworkId) {
-    return { key: 'homework', hint: 'calendar.openHomework' };
+    return { key: 'homework', hint: 'calendar.openHomework', params: { homeworkId: item.homeworkId } };
   }
   if (item.type === 'exam') {
     return { key: 'examTimetable', hint: 'calendar.openExams' };
+  }
+  if (item.type === 'feeDue') {
+    return { key: 'fees', hint: 'calendar.openFees' };
+  }
+  if (item.type === 'meetingBooked') {
+    return { key: 'meetings', hint: 'calendar.openMeetings' };
   }
   return undefined;
 }
@@ -156,7 +163,7 @@ export function CalendarScreen() {
                         start={item.start ?? undefined}
                         end={item.end ?? undefined}
                         subtitle={role === 'parent' ? item.studentFirstName ?? undefined : undefined}
-                        onPress={canOpen && target ? () => navigation.navigate(target.key) : undefined}
+                        onPress={canOpen && target ? () => openDrawerKey(navigation, target.key, target.params) : undefined}
                         accessibilityHint={canOpen && target ? t(target.hint) : undefined}
                       />
                     );

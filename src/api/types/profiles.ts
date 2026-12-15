@@ -1,6 +1,6 @@
 // §6r Student profile (docs/reference/spec-profiles.md #103, spec-screens.md #33 #40).
-// The parent-only actions (#104–#106: medical update, pickups) are typed in C28.
-import type { IsoDate, IsoInstant, Uuid } from './common';
+// The parent-only actions: #104 medical update request, #105/#106 authorised pickups (C28, ADR-036).
+import type { IsoDate, IsoInstant } from './common';
 
 /** The spec elides this shape ("contacts": [ … ]): name, relationship and phone are our assumption (ADR-029). */
 export interface ProfileContact {
@@ -19,18 +19,50 @@ export interface StudentHealth {
 }
 
 export interface AuthorizedPickup {
-  pickupId: Uuid;
+  pickupId: string;
   fullName: string;
   relationship: string;
   phone: string;
 }
 
-/** An open request waiting for the nurse (#104). The spec gives no shape: confirm in C28. */
+/** Our assumption (ADR-036): `submitted` until the nurse picks it up in the CMS; closed requests are not returned. */
+export type MedicalUpdateStatus = 'submitted' | 'inReview';
+
+/** An open request waiting for the nurse (#104). Fields follow the #104 response plus `requestedAt` (ADR-036). */
 export interface MedicalUpdateRequest {
-  id: Uuid;
-  status: string;
+  requestId: string;
+  status: MedicalUpdateStatus;
   requestedAt: IsoInstant;
 }
+
+/** POST /students/{studentId}/medical-update-requests (#104). 409 MEDICAL_REVIEW_OPEN when one is open. */
+export interface RequestMedicalUpdate {
+  requestType: 'profileReview';
+}
+
+/** 201 body of #104: {"requestId": "med-001", "status": "submitted"}. */
+export interface MedicalUpdateCreated {
+  requestId: string;
+  status: MedicalUpdateStatus;
+}
+
+/** POST /students/{studentId}/authorized-pickups (#105). 400 field errors, 409 PICKUP_DUPLICATE. */
+export interface AddPickupRequest {
+  fullName: string;
+  /** Free text the parent types: "Aunt". */
+  relationship: string;
+  /** E.164. */
+  phone: string;
+}
+
+/** 201 body of #105: {"pickupId": "pk-3", "fullName": "Joanna Haddad"}. */
+export interface PickupCreated {
+  pickupId: string;
+  fullName: string;
+}
+
+/** The longest name or relationship the app sends (ours, ADR-036). */
+export const PICKUP_TEXT_MAX = 80;
 
 /** GET /students/{studentId}/profile. One response; the health and pickup parts go to parents only. */
 export interface StudentProfile {

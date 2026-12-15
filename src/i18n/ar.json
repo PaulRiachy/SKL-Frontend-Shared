@@ -112,7 +112,9 @@
     "SLIP_ALREADY_ANSWERED": "تمت الإجابة عن هذا الإذن سابقًا.",
     "SLIP_DEADLINE_PASSED": "انتهت المهلة. يُرجى التواصل مع المدرسة.",
     "BOOKING_CLOSED": "الحجز مغلق. يُرجى التواصل مع المدرسة.",
-    "MEETINGS_STARTED": "بدأت اللقاءات، ولم يعد إلغاء هذا الموعد ممكنًا."
+    "MEETINGS_STARTED": "بدأت اللقاءات، ولم يعد إلغاء هذا الموعد ممكنًا.",
+    "MEDICAL_REVIEW_OPEN": "هناك طلب مراجعة مفتوح بالفعل. ستتواصل معكم الممرضة.",
+    "PICKUP_DUPLICATE": "هذا الشخص مدرج في القائمة بالفعل."
   },
   "auth": {
     "school": "مدرسة الأرز",
@@ -156,7 +158,11 @@
     "passwordMismatch": "كلمتا المرور غير متطابقتين",
     "resetSubmit": "حفظ كلمة المرور",
     "resetDone": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
-    "requestNewLink": "إرسال رابط جديد"
+    "requestNewLink": "إرسال رابط جديد",
+    "greeting_parent": "أهلاً وسهلاً",
+    "subtitle_parent": "ابقَ قريباً من يوم ولدك الدراسي",
+    "emailPlaceholder_parent": "name@example.com",
+    "forgotBody_parent": "أدخلوا البريد الإلكتروني الذي أعطيتموه للمدرسة. سنرسل لكم رابطاً لتعيين كلمة مرور جديدة."
   },
   "drawer": {
     "open": "فتح القائمة",
@@ -282,7 +288,15 @@
     "openHint": "يحدّده كمقروء ويفتحه",
     "emptyTitle": "لا إشعارات بعد",
     "emptyBody": "ستظهر هنا العلامات الجديدة والفروض وأخبار المدرسة.",
-    "cantOpen": "لا يمكن فتح هذا الإشعار في التطبيق بعد."
+    "cantOpen": "لا يمكن فتح هذا الإشعار في التطبيق بعد.",
+    "unreadCount_zero": "غير المقروءة: {{count}}",
+    "unreadCount_one": "غير المقروءة: {{count}}",
+    "unreadCount_two": "غير المقروءة: {{count}}",
+    "unreadCount_few": "غير المقروءة: {{count}}",
+    "unreadCount_many": "غير المقروءة: {{count}}",
+    "unreadCount_other": "غير المقروءة: {{count}}",
+    "caughtUp": "لا جديد لديكم",
+    "allChildren": "جميع أولادكم"
   },
   "timetable": {
     "title": "البرنامج الأسبوعي",
@@ -323,7 +337,9 @@
       "holiday": "عطلة",
       "feeDue": "رسوم مستحقة",
       "invigilation": "مراقبة"
-    }
+    },
+    "openFees": "يفتح الأقساط",
+    "openMeetings": "يفتح الاجتماعات"
   },
   "agenda": {
     "title": "المفكرة اليومية",
@@ -407,7 +423,8 @@
       "doneMany_many": "تم توقيع {{count}} يومًا ✓",
       "doneMany_other": "تم توقيع {{count}} يوم ✓",
       "view": "عرض التوقيع",
-      "someSigned": "بعض هذه الأيام موقّع مسبقًا، لذلك لم يُحفظ شيء. القائمة محدّثة الآن: وقّعوا الأيام المتبقية."
+      "someSigned": "بعض هذه الأيام موقّع مسبقًا، لذلك لم يُحفظ شيء. القائمة محدّثة الآن: وقّعوا الأيام المتبقية.",
+      "today": "وقّعوا اليوم"
     }
   },
   "attendance": {
@@ -503,7 +520,8 @@
     "emptyTitle": "لا امتحانات بعد",
     "emptyBody": "سيظهر جدول الامتحانات هنا عندما تنشره المدرسة.",
     "result": "النتيجة",
-    "mark": "العلامة"
+    "mark": "العلامة",
+    "reminderSet_parent": "تم ضبط تذكير بامتحان {{name}} 🔔"
   },
   "homework": {
     "title": "الواجبات",
@@ -573,7 +591,8 @@
       "submitted": "تم تسليم الواجب ✓",
       "submittedLate": "سُلِّم متأخرًا ✓ · تم إبلاغ {{teacher}}",
       "markA11y": "العلامة: {{mark}} من {{max}}",
-      "markA11yNoMax": "العلامة: {{mark}}"
+      "markA11yNoMax": "العلامة: {{mark}}",
+      "notHandedIn_parent": "لم يسلّم {{name}} هذا الواجب."
     },
     "filterLabel": "تصفية الواجبات"
   },
@@ -701,7 +720,9 @@
       "downloadPdf": "تنزيل PDF",
       "pdfOpened": "تم فتح الشهادة (PDF)",
       "subjectRow": "{{subject}}، {{teacher}}، العلامة {{mark}} من 20، معدل الصف {{classAverage}}. {{comment}}",
-      "version": "النسخة {{version}}"
+      "version": "النسخة {{version}}",
+      "parentNotSigned": "لم يُوقَّع بعد",
+      "parentRole": "توقيع وليّ الأمر"
     },
     "sign": {
       "title": "توقيع الشهادة",
@@ -785,7 +806,9 @@
     "slideCount_two": "شريحتان",
     "slideCount_few": "{{count}} شرائح",
     "slideCount_many": "{{count}} شريحة",
-    "slideCount_other": "{{count}} شريحة"
+    "slideCount_other": "{{count}} شريحة",
+    "intro": "ملاحظات وصور اللوح وملفات من حصصك",
+    "intro_parent": "ما درسه {{name}} في الصف، مع ملاحظات المعلّم وملفاته"
   },
   "viewer": {
     "close": "إغلاق",
@@ -970,7 +993,9 @@
       "submit": "تحديث كلمة المرور",
       "sameAsOld": "يجب أن تكون مختلفة عن كلمة المرور الحالية",
       "notice": "سيتم تسجيل الخروج من جميع الأجهزة وسيُطلب تسجيل الدخول من جديد."
-    }
+    },
+    "roleParent": "وليّ أمر",
+    "openProfileHint": "يفتح ملفي الشخصي"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -1113,7 +1138,9 @@
     "drawn": "خانة التوقيع، موقّعة",
     "yourName": "الاسم",
     "nameRequired": "اكتبوا الاسم.",
-    "exportFailed": "تعذّرت قراءة التوقيع. يُرجى رسمه من جديد."
+    "exportFailed": "تعذّرت قراءة التوقيع. يُرجى رسمه من جديد.",
+    "needInk": "ارسموا توقيعكم.",
+    "needRead": "ضعوا علامة في المربع لتأكيد القراءة."
   },
   "slips": {
     "title": "الأذونات",
@@ -1251,5 +1278,51 @@
       "unknown": "تعذّر تأكيد إرسال طلبكم. أغلقوا هذه النافذة وتحققوا من طلباتكم قبل إعادة الإرسال."
     },
     "sent": "أُرسل الطلب إلى مكتب التسجيل"
+  },
+  "childProfile": {
+    "title": "ملف الطفل",
+    "switchChild": "تبديل الطفل",
+    "switchChildA11y": "تبديل الطفل. المعروض الآن: {{name}}",
+    "health": "الصحة",
+    "dateOfBirth": "تاريخ الميلاد",
+    "bloodType": "فئة الدم",
+    "allergies": "الحساسية",
+    "none": "لا يوجد",
+    "medicalNotes": "ملاحظات طبية",
+    "notGiven": "غير محدد",
+    "updateMedical": "تحديث المعلومات الطبية",
+    "reviewSent": "تم إرسال طلب التحديث إلى ممرضة المدرسة",
+    "reviewOpen": "طُلبت المراجعة في {{date}}. ستتواصل معكم الممرضة.",
+    "emergency": "جهات الاتصال في الطوارئ",
+    "call": "الاتصال بـ {{name}}",
+    "pickups": "المصرّح لهم بالاصطحاب",
+    "pickupsEmpty": "الاصطحاب من المدرسة للوالدين فقط.",
+    "remove": "إزالة {{name}}",
+    "removeTitle": "إزالة {{name}}؟",
+    "removeBody": "لن يُسمح لهذا الشخص باصطحاب {{child}} بعد الآن.",
+    "removeConfirm": "إزالة",
+    "removed": "تمت إزالة {{name}}",
+    "addPerson": "إضافة شخص",
+    "staffNote": "يتحقق موظفو المدرسة عند البوابة من هوية أي شخص غير مدرج في هذه القائمة.",
+    "form": {
+      "title": "التصريح لشخص",
+      "subtitle": "يمكنه اصطحاب {{name}} من المدرسة. سيتحقق الموظفون من هويته.",
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "مثلاً: جوانا حداد",
+      "relationship": "صلة القرابة",
+      "relationshipPlaceholder": "مثلاً: خالة",
+      "phone": "الهاتف",
+      "phonePlaceholder": "+961 …",
+      "phoneError": "أدخلوا الرقم مع رمز البلد، مثلاً {{example}}.",
+      "submit": "إضافة",
+      "added": "تمت إضافة {{name}}",
+      "notAdded": "لم تتم إضافة {{name}}. تحققوا من المعلومات وحاولوا مجددًا.",
+      "unknown": "تعذّر التأكد من إضافة هذا الشخص. أغلقوا النافذة وتحققوا من القائمة.",
+      "fullNameRequired": "أدخلوا الاسم الكامل.",
+      "relationshipRequired": "أدخلوا صلة القرابة.",
+      "phoneRequired": "أدخلوا رقم الهاتف."
+    },
+    "healthEmpty": "لا يوجد سجل صحي بعد.",
+    "contactsEmpty": "لا توجد جهة اتصال للطوارئ."
   }
 }

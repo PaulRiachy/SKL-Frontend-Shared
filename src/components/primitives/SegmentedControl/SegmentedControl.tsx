@@ -5,6 +5,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { HUGE_TEXT_SCALE, useLargeText } from '../../../hooks/useLargeText';
+import { stripBidi } from '../../../i18n/isoLTR';
 import { useTheme } from '../../../theme';
 import { Text } from '../Text';
 import { usePressFeedback } from '../usePressFeedback';
@@ -21,6 +22,8 @@ export interface SegmentedControlProps<K extends string = string> {
   /** Default 'tab'. 'radio' for a choice in a form (C27): read as one, and always stacked at the biggest text. */
   kind?: 'tab' | 'radio';
   disabled?: boolean;
+  /** The group's name for screen readers ("Language"), when a visible label sits outside it. */
+  accessibilityLabel?: string;
   testID?: string;
 }
 
@@ -30,6 +33,7 @@ export function SegmentedControl<K extends string = string>({
   onChange,
   kind = 'tab',
   disabled = false,
+  accessibilityLabel,
   testID = 'segmented',
 }: SegmentedControlProps<K>) {
   const theme = useTheme();
@@ -43,6 +47,7 @@ export function SegmentedControl<K extends string = string>({
     <View
       testID={testID}
       accessibilityRole={radio ? 'radiogroup' : 'tablist'}
+      accessibilityLabel={accessibilityLabel}
       style={[
         stacked ? null : styles.track,
         { padding: inset, gap: inset, borderRadius: theme.radius.input, backgroundColor: theme.colors.neutralSoft },
@@ -55,7 +60,7 @@ export function SegmentedControl<K extends string = string>({
             key={segment.key}
             testID={`${testID}.${segment.key}`}
             accessibilityRole={kind}
-            accessibilityLabel={segment.label}
+            accessibilityLabel={stripBidi(segment.label)}
             accessibilityState={radio ? { checked: selected, disabled } : { selected, disabled }}
             disabled={disabled}
             hitSlop={{ top: inset, bottom: inset }}

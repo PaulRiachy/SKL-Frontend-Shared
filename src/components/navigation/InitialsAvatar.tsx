@@ -21,6 +21,11 @@ export interface InitialsAvatarProps {
   variant?: 'body' | 'title1';
 }
 
+/** Initials of a person's name without the title: "Mrs. Rania Haddad" → "RH" (prototype P drawer and child profile). */
+export function personInitials(name: string): string {
+  return initialsOf(name.replace(/^(mr|mrs|ms|dr|m|mme|mlle)\.?\s+/i, ''));
+}
+
 /** Up to two letters, from a full name ("Omar Haddad" → "OH"). */
 export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);

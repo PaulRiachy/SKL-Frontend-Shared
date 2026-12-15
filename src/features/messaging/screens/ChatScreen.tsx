@@ -197,7 +197,8 @@ export function ChatScreen() {
         scroll={false}
         footer={composer}
       >
-        {conversationId || rows.length ? (
+        {/* A new thread, or an existing one with no messages yet (prototype P `thread` @2706): the hint. */}
+        {rows.length ? (
           list
         ) : (
           <View style={[styles.hint, { padding: theme.space.screenPadding }]}>

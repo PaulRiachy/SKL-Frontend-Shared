@@ -31,12 +31,13 @@ export function filterConductNotes(items: ConductNote[], filter: ConductFilter):
   return filter === 'all' ? items : items.filter(n => conductFilterOf(n.type) === filter);
 }
 
-/** #90, parents: `mutate(noteId)`. Safe to repeat. */
+/** #90, parents: `mutate(noteId)`. Safe to repeat. A 409 (the other parent acknowledged) refetches, like #57/#73/#79. */
 export function useAcknowledgeNote() {
   const client = useQueryClient();
   return useMutation<void, unknown, string>({
     mutationFn: id => api.call(endpoints.conduct.acknowledge, { path: { id } }),
     onSuccess: () => refreshAfterAction(client, qk.conduct.all),
+    onError: e => (isAppError(e) && e.status === 409 ? refreshAfterAction(client, qk.conduct.all) : undefined),
   });
 }
 

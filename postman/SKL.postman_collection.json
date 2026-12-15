@@ -2406,7 +2406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxnpvtqa\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxoe24y5\"\n}"
             }
           ],
           "event": [
@@ -2522,7 +2522,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnpvtqh\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxoe24y8\"\n}"
             }
           ],
           "event": [
@@ -2612,7 +2612,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxnpvtqo\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxoe24ya\"\n}"
             }
           ],
           "event": [
@@ -2996,7 +2996,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxnpvtrg\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxoe24yp\"\n}"
             }
           ],
           "event": [
@@ -3164,7 +3164,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxnpvtrn\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxoe24yr\"\n}"
             }
           ],
           "event": [
@@ -3520,7 +3520,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxnpvts9\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxoe24yx\"\n}"
             }
           ],
           "event": [
@@ -4023,7 +4023,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnpvtsn\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxoe24z3\"\n}"
             }
           ],
           "event": [
@@ -4105,7 +4105,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxnpvtst\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxoe24z5\"\n}"
             }
           ],
           "event": [
@@ -5765,7 +5765,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxnpvtud\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxoe24zy\"\n}"
             }
           ],
           "event": [
@@ -5847,7 +5847,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxnpvtuj\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxoe2500\"\n}"
             }
           ],
           "event": [
@@ -6130,7 +6130,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxnpvtup\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxoe2503\"\n}"
             }
           ],
           "event": [
@@ -6895,7 +6895,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxnpvtw8\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxoe250v\"\n}"
             }
           ],
           "event": [
@@ -7102,7 +7102,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxnpvtww\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxoe2510\"\n}"
             }
           ],
           "event": [
@@ -7269,7 +7269,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxnpvtxa\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxoe2516\"\n}"
             }
           ],
           "event": [
@@ -7351,7 +7351,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxnpvtxf\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxoe251a\"\n}"
             }
           ],
           "event": [
@@ -7512,7 +7512,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxnpvtxq\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxoe251f\"\n}"
             }
           ],
           "event": [
@@ -7599,7 +7599,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"fullName\": \"Omar Haddad\",\n  \"studentNo\": \"ARZ-S-1041\",\n  \"class\": \"EB9 B · Brevet class\",\n  \"homeroom\": \"Ms. Khoury\",\n  \"termAverage\": 15.6,\n  \"attendanceRate\": 97,\n  \"officialExam\": \"Brevet · June 2027\",\n  \"email\": \"o.haddad@alarz.edu.lb\",\n  \"phone\": \"+96170204041\",\n  \"contacts\": [\n    {\n      \"name\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"name\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"address\": \"Achrafieh, Beirut\",\n  \"health\": {\n    \"dateOfBirth\": \"2012-03-14\",\n    \"bloodType\": \"O+\",\n    \"allergies\": [],\n    \"medicalNotes\": \"Mild asthma\"\n  },\n  \"emergencyContacts\": [\n    {\n      \"name\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"name\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"authorizedPickups\": [\n    {\n      \"pickupId\": \"pk-1\",\n      \"fullName\": \"Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"medicalUpdateRequest\": null\n}"
+              "body": "{\n  \"fullName\": \"Omar Haddad\",\n  \"studentNo\": \"ARZ-S-1041\",\n  \"class\": \"EB9 B · Brevet class\",\n  \"homeroom\": \"Ms. Khoury\",\n  \"termAverage\": 15.6,\n  \"attendanceRate\": 97,\n  \"officialExam\": \"Brevet · June 2027\",\n  \"email\": \"o.haddad@alarz.edu.lb\",\n  \"phone\": \"+96170204041\",\n  \"contacts\": [\n    {\n      \"name\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"name\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"address\": \"Achrafieh, Beirut\",\n  \"health\": {\n    \"dateOfBirth\": \"2012-03-14\",\n    \"bloodType\": \"O+\",\n    \"allergies\": [],\n    \"medicalNotes\": \"Mild asthma — inhaler kept at the nurse's office.\"\n  },\n  \"emergencyContacts\": [\n    {\n      \"name\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"name\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"authorizedPickups\": [\n    {\n      \"pickupId\": \"pk-1\",\n      \"fullName\": \"Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    },\n    {\n      \"pickupId\": \"pk-2\",\n      \"fullName\": \"Georges Haddad\",\n      \"relationship\": \"Grandfather\",\n      \"phone\": \"+96171330912\"\n    }\n  ],\n  \"medicalUpdateRequest\": null\n}"
             }
           ],
           "event": [
@@ -7630,6 +7630,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -7643,16 +7647,80 @@
                 "medical-update-requests"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestType\": \"profileReview\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /students/{studentId}/medical-update-requests"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/medical-update-requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "medical-update-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"requestType\": \"profileReview\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"requestId\": \"med-0003\",\n  \"status\": \"submitted\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"requestId\",\"status\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7670,6 +7738,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -7683,16 +7755,80 @@
                 "authorized-pickups"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Joanna Haddad\",\n  \"relationship\": \"Aunt\",\n  \"phone\": \"+96170987654\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /students/{studentId}/authorized-pickups"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/authorized-pickups",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "authorized-pickups"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Joanna Haddad\",\n  \"relationship\": \"Aunt\",\n  \"phone\": \"+96170987654\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"pickupId\": \"pk-0003\",\n  \"fullName\": \"Joanna Haddad\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"pickupId\",\"fullName\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7726,14 +7862,48 @@
             },
             "description": "DELETE /students/{studentId}/authorized-pickups/{pickupId}"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "204 (mock fixture)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{studentId}}/authorized-pickups/{{pickupId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{studentId}}",
+                    "authorized-pickups",
+                    "{{pickupId}}"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }

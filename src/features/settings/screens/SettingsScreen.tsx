@@ -68,7 +68,8 @@ export function SettingsScreen() {
   const name = profile.data?.fullName ?? user?.fullName ?? '';
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
   // Arabic: both parts are isolated, so a right-to-left mark in front gives the line its direction.
-  const line2 = [home.data?.student.class, profile.data?.email]
+  // Parents: "Parent · email" (prototype P `settings` @2910).
+  const line2 = [role === 'parent' ? t('settings.roleParent') : home.data?.student.class, profile.data?.email]
     .filter((s): s is string => !!s)
     .map(ltr)
     .join(' · ')
@@ -109,8 +110,9 @@ export function SettingsScreen() {
               title={name}
               subtitle={line2 || undefined}
               chevron={!!profile.data}
-              onPress={profile.data ? () => setSheet('edit') : undefined}
-              accessibilityHint={profile.data ? t('settings.editHint') : undefined}
+              // Parents open My profile (prototype P @2910); the others edit here (#34).
+              onPress={profile.data ? (role === 'parent' ? () => navigation.navigate('profile') : () => setSheet('edit')) : undefined}
+              accessibilityHint={profile.data ? t(role === 'parent' ? 'settings.openProfileHint' : 'settings.editHint') : undefined}
             />
           </Card>
           {profile.isError && !profile.data ? (

@@ -112,7 +112,9 @@
     "SLIP_ALREADY_ANSWERED": "Une réponse a déjà été donnée à cette autorisation.",
     "SLIP_DEADLINE_PASSED": "Le délai est dépassé. Veuillez contacter l’école.",
     "BOOKING_CLOSED": "Les réservations sont closes. Veuillez contacter l’école.",
-    "MEETINGS_STARTED": "Les réunions ont commencé : ce rendez-vous ne peut plus être annulé."
+    "MEETINGS_STARTED": "Les réunions ont commencé : ce rendez-vous ne peut plus être annulé.",
+    "MEDICAL_REVIEW_OPEN": "Une demande de vérification est déjà en cours. L’infirmière vous contactera.",
+    "PICKUP_DUPLICATE": "Cette personne est déjà sur la liste."
   },
   "auth": {
     "school": "École Al-Arz",
@@ -156,7 +158,11 @@
     "passwordMismatch": "Les mots de passe ne correspondent pas",
     "resetSubmit": "Enregistrer",
     "resetDone": "Mot de passe modifié. Connectez-vous avec le nouveau mot de passe.",
-    "requestNewLink": "Envoyer un nouveau lien"
+    "requestNewLink": "Envoyer un nouveau lien",
+    "greeting_parent": "Bienvenue",
+    "subtitle_parent": "Suivez la journée de votre enfant",
+    "emailPlaceholder_parent": "nom@exemple.com",
+    "forgotBody_parent": "Saisissez l’adresse e-mail donnée à l’école. Nous vous enverrons un lien pour choisir un nouveau mot de passe."
   },
   "drawer": {
     "open": "Ouvrir le menu",
@@ -270,7 +276,12 @@
     "openHint": "La marque comme lue et l'ouvre",
     "emptyTitle": "Aucune notification",
     "emptyBody": "Les nouvelles notes, les devoirs et les actualités de l'école apparaîtront ici.",
-    "cantOpen": "Celle-ci ne s'ouvre pas encore dans l'application."
+    "cantOpen": "Celle-ci ne s'ouvre pas encore dans l'application.",
+    "unreadCount_one": "{{count}} non lue",
+    "unreadCount_many": "{{count}} non lues",
+    "unreadCount_other": "{{count}} non lues",
+    "caughtUp": "Vous êtes à jour",
+    "allChildren": "tous vos enfants"
   },
   "timetable": {
     "title": "Emploi du temps",
@@ -311,7 +322,9 @@
       "holiday": "Congé",
       "feeDue": "Frais à régler",
       "invigilation": "Surveillance"
-    }
+    },
+    "openFees": "Ouvre les frais",
+    "openMeetings": "Ouvre les rendez-vous"
   },
   "agenda": {
     "title": "Agenda",
@@ -383,7 +396,8 @@
       "doneMany_one": "{{count}} jour signé ✓",
       "doneMany_other": "{{count}} jours signés ✓",
       "view": "Voir la signature",
-      "someSigned": "Certains de ces jours étaient déjà signés : rien n’a été enregistré. La liste est à jour, signez les jours restants."
+      "someSigned": "Certains de ces jours étaient déjà signés : rien n’a été enregistré. La liste est à jour, signez les jours restants.",
+      "today": "Signer aujourd’hui"
     }
   },
   "attendance": {
@@ -470,7 +484,8 @@
     "emptyTitle": "Pas encore d’examens",
     "emptyBody": "Le calendrier des examens s’affichera ici dès que l’école le publiera.",
     "result": "Résultat",
-    "mark": "Note"
+    "mark": "Note",
+    "reminderSet_parent": "Rappel enregistré pour l’examen de {{name}} 🔔"
   },
   "homework": {
     "title": "Devoirs",
@@ -536,7 +551,8 @@
       "submitted": "Devoir rendu ✓",
       "submittedLate": "Rendu en retard ✓ · {{teacher}} prévenu(e)",
       "markA11y": "Note : {{mark}} sur {{max}}",
-      "markA11yNoMax": "Note : {{mark}}"
+      "markA11yNoMax": "Note : {{mark}}",
+      "notHandedIn_parent": "{{name}} n’a pas rendu ce devoir."
     },
     "filterLabel": "Filtrer les devoirs"
   },
@@ -644,7 +660,9 @@
       "downloadPdf": "Télécharger le PDF",
       "pdfOpened": "Bulletin ouvert (PDF)",
       "subjectRow": "{{subject}}, {{teacher}}, note {{mark}} sur 20, moyenne de la classe {{classAverage}}. {{comment}}",
-      "version": "Version {{version}}"
+      "version": "Version {{version}}",
+      "parentNotSigned": "Pas encore signé",
+      "parentRole": "Signature du parent"
     },
     "sign": {
       "title": "Signer le bulletin",
@@ -716,7 +734,9 @@
     "linkNote": "Les liens s’ouvrent dans votre navigateur. L’école vérifie chaque lien avant de le partager.",
     "openLink": "Ouvrir le lien",
     "openingLink": "Ouverture dans le navigateur…",
-    "loadingMore": "Chargement des séances précédentes…"
+    "loadingMore": "Chargement des séances précédentes…",
+    "intro": "Notes, photos du tableau et fichiers de tes cours",
+    "intro_parent": "Ce que {{name}} a vu en classe, avec les notes et fichiers du professeur"
   },
   "viewer": {
     "close": "Fermer",
@@ -897,7 +917,9 @@
       "submit": "Mettre à jour le mot de passe",
       "sameAsOld": "Le nouveau mot de passe doit être différent de l’actuel",
       "notice": "Une nouvelle connexion sera demandée sur tous les appareils."
-    }
+    },
+    "roleParent": "Parent",
+    "openProfileHint": "Ouvre Mon profil"
   },
   "profile": {
     "title": "Profil",
@@ -1036,7 +1058,9 @@
     "drawn": "Zone de signature, signée",
     "yourName": "Votre nom",
     "nameRequired": "Saisissez votre nom.",
-    "exportFailed": "Impossible de lire votre signature. Veuillez la refaire."
+    "exportFailed": "Impossible de lire votre signature. Veuillez la refaire.",
+    "needInk": "Dessinez votre signature.",
+    "needRead": "Cochez la case pour confirmer votre lecture."
   },
   "slips": {
     "title": "Autorisations",
@@ -1166,5 +1190,51 @@
       "unknown": "Nous n’avons pas pu confirmer l’envoi. Fermez cette fenêtre et vérifiez vos demandes avant de renvoyer."
     },
     "sent": "Demande envoyée au secrétariat"
+  },
+  "childProfile": {
+    "title": "Profil de l’enfant",
+    "switchChild": "Changer d’enfant",
+    "switchChildA11y": "Changer d’enfant. Affiché : {{name}}",
+    "health": "Santé",
+    "dateOfBirth": "Date de naissance",
+    "bloodType": "Groupe sanguin",
+    "allergies": "Allergies",
+    "none": "Aucune",
+    "medicalNotes": "Notes médicales",
+    "notGiven": "Non renseigné",
+    "updateMedical": "Mettre à jour les infos médicales",
+    "reviewSent": "Demande envoyée à l’infirmière de l’école",
+    "reviewOpen": "Vérification demandée le {{date}}. L’infirmière vous contactera.",
+    "emergency": "Contacts d’urgence",
+    "call": "Appeler {{name}}",
+    "pickups": "Autorisés à venir le chercher",
+    "pickupsEmpty": "Seuls les parents peuvent venir à la sortie.",
+    "remove": "Retirer {{name}}",
+    "removeTitle": "Retirer {{name}} ?",
+    "removeBody": "Cette personne ne sera plus autorisée à récupérer {{child}}.",
+    "removeConfirm": "Retirer",
+    "removed": "{{name}} retiré(e)",
+    "addPerson": "Ajouter une personne",
+    "staffNote": "Le personnel vérifie la pièce d’identité à la porte pour toute personne absente de cette liste.",
+    "form": {
+      "title": "Autoriser une personne",
+      "subtitle": "Elle pourra venir chercher {{name}} à l’école. Le personnel vérifiera sa pièce d’identité.",
+      "fullName": "Nom complet",
+      "fullNamePlaceholder": "ex. Joanna Haddad",
+      "relationship": "Lien de parenté",
+      "relationshipPlaceholder": "ex. Tante",
+      "phone": "Téléphone",
+      "phonePlaceholder": "+961 …",
+      "phoneError": "Saisissez le numéro avec l’indicatif du pays, ex. {{example}}.",
+      "submit": "Ajouter",
+      "added": "{{name}} ajouté(e)",
+      "notAdded": "{{name}} n’a pas été ajouté(e). Vérifiez les informations et réessayez.",
+      "unknown": "Nous n’avons pas pu confirmer l’ajout. Fermez et vérifiez la liste.",
+      "fullNameRequired": "Saisissez son nom complet.",
+      "relationshipRequired": "Saisissez le lien de parenté.",
+      "phoneRequired": "Saisissez son numéro de téléphone."
+    },
+    "healthEmpty": "Aucun dossier de santé pour l’instant.",
+    "contactsEmpty": "Aucun contact d’urgence enregistré."
   }
 }

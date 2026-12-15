@@ -36,7 +36,13 @@ import type { SlipResponseQuery, SlipResponseRequest, SlipResponseResult, Studen
 import type { BookMeetingRequest, BookMeetingResponse, StudentMeetings } from './types/meetings';
 import type { CreateDocumentRequest, CreateDocumentResponse, DocumentRequests } from './types/documentRequests';
 import type { HelpContent } from './types/help';
-import type { StudentProfile } from './types/profiles';
+import type {
+  AddPickupRequest,
+  MedicalUpdateCreated,
+  PickupCreated,
+  RequestMedicalUpdate,
+  StudentProfile,
+} from './types/profiles';
 import type { Library } from './types/library';
 import type { AnnouncementsPage, AnnouncementsQuery } from './types/announcements';
 import type { ConductNotes, ConductQuery, ConductReplyRequest, ConductReplyResponse } from './types/conduct';
@@ -397,12 +403,12 @@ export const endpoints = defineRegistry({
   profiles: {
     // #103 SP CHANGED (health and pickups for parents only)
     student: def<NoBody, StudentProfile>()({ method: 'GET', path: '/students/{studentId}/profile', live: false }),
-    // #104 P · TODO types: C28
-    requestMedicalUpdate: def()({ method: 'POST', path: '/students/{studentId}/medical-update-requests', live: false }),
-    // #105 P · TODO types: C28
-    addPickup: def()({ method: 'POST', path: '/students/{studentId}/authorized-pickups', live: false }),
-    // #106 P · TODO types: C28
-    removePickup: def()({ method: 'DELETE', path: '/students/{studentId}/authorized-pickups/{pickupId}', live: false }),
+    // #104 P · 201 · 409 MEDICAL_REVIEW_OPEN
+    requestMedicalUpdate: def<RequestMedicalUpdate, MedicalUpdateCreated>()({ method: 'POST', path: '/students/{studentId}/medical-update-requests', live: false }),
+    // #105 P · 201 · 400 fields · 409 PICKUP_DUPLICATE
+    addPickup: def<AddPickupRequest, PickupCreated>()({ method: 'POST', path: '/students/{studentId}/authorized-pickups', live: false }),
+    // #106 P · 204 · 404 → the app refetches the profile
+    removePickup: def<NoBody, void>()({ method: 'DELETE', path: '/students/{studentId}/authorized-pickups/{pickupId}', live: false }),
   },
 
   // §6s

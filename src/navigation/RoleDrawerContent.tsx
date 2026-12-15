@@ -9,7 +9,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { DrawerFooter } from '../components/navigation/DrawerFooter';
 import { DrawerHeader } from '../components/navigation/DrawerHeader';
 import { DrawerMenu } from '../components/navigation/DrawerMenu';
-import { initialsOf } from '../components/navigation/InitialsAvatar';
+import { personInitials } from '../components/navigation/InitialsAvatar';
 import { useToast } from '../components/overlays/Toast';
 import { useBadges, useCmsConfig, useProfile } from '../features/config/api';
 import { useStudentHome } from '../features/home/api';
@@ -42,10 +42,11 @@ export function RoleDrawerContent({ knownKeys, state, navigation }: RoleDrawerCo
   const badges = useBadges(childId, { enabled: role !== 'parent' || !!childId });
   const groups = buildDrawerModel(cms.data?.sidebar, knownKeys, badges.data);
   const activeKey = state.routes[state.index]?.name;
-  const name = user?.fullName ?? '';
+  // The display name ("Mr. Fadi Haddad"), as on Home; the account name until /me/profile is cached.
+  const profile = useProfile();
+  const name = profile.data?.displayName ?? user?.fullName ?? '';
   // Line 2 (C13): students "class · school" (class from their home, school from /me/profile; both
   // cached by Home); parents "Parent · 2 children · school" (blueprint C09). Teachers: the portal name until C29.
-  const profile = useProfile();
   const home = useStudentHome(role === 'student' ? user?.studentId : undefined);
   const studentLine = [home.data?.student.class, profile.data?.schoolName].filter(Boolean).join(' · ');
   const parentLine =
@@ -79,7 +80,15 @@ export function RoleDrawerContent({ knownKeys, state, navigation }: RoleDrawerCo
 
   return (
     <DrawerMenu
-      header={<DrawerHeader initials={initialsOf(name)} name={name} line2={line2} />}
+      header={
+        <DrawerHeader
+          initials={personInitials(name)}
+          name={name}
+          line2={line2}
+          // Parents: the header opens My profile (prototype P `.drawer-head` @502).
+          onPress={role === 'parent' && knownKeys.has('profile') ? () => onSelect('profile') : undefined}
+        />
+      }
       groups={groups}
       activeKey={activeKey}
       onSelect={onSelect}

@@ -252,7 +252,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** `students.meetings`, `meetings.book` (moving an existing booking reschedules it; 409 SLOT_TAKEN_OR_CLASH), `meetings.cancel`, `documentRequests` list and create.
 - **Components:** SlotGrid (C25: available, taken, clash, mine; 10-minute slots).
 
-### C28: Child profile and Parent hardening `[ ]`
+### C28: Child profile and Parent hardening `[x]`
 - **Screens:** #40 Child profile (health, emergency contacts, pickups), #41 Authorise a person.
 - **Endpoints:** `students.profile` (parent variant, no-store), `medicalUpdateRequests`, authorized pickups add and delete.
 - **Hardening:** the same as C22, for the Parent app.

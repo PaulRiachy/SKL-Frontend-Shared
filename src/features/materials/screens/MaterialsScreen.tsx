@@ -257,6 +257,9 @@ export function MaterialsScreen() {
       >
         {(d: MaterialsResponse) => (
           <View ref={bodyRef} collapsable={false} style={{ gap: theme.space[4] }}>
+            <Text variant="bodySmall" color="textMuted" testID="materials.intro">
+              {t('materials.intro', { ...copy, name: scope.firstName ?? '' })}
+            </Text>
             <SegmentedControl
               segments={TABS.map(key => ({ key, label: t(`materials.tabs.${key}`) }))}
               value={tab}

@@ -170,6 +170,8 @@ function LessonRow({
   onlineLabel: string;
 }) {
   const person = lesson.teacher ?? lesson.className ?? undefined;
+  // Only the student joins: a parent sees the "Online class" line and the Now tag (prototype P `timetable` @2821).
+  const canJoin = useRole() !== 'parent';
   return (
     <TimelineRow
       testID={`timetable.row.P${lesson.period}`}
@@ -183,7 +185,7 @@ function LessonRow({
       timeOutside
       now={status === 'now'}
       past={status === 'past'}
-      joinUrl={lesson.online ? lesson.joinUrl ?? undefined : undefined}
+      joinUrl={canJoin && lesson.online ? lesson.joinUrl ?? undefined : undefined}
       onJoin={onJoin}
     />
   );

@@ -27,6 +27,7 @@ import { ANNOUNCEMENTS } from './seed/announcements';
 import { CONDUCT_GRADES, CONDUCT_NOTES } from './seed/conduct';
 import { DEMO_VIDEO_URI, demoPdfUri } from './seed/materialPdfs';
 import type { NotifyPrefs } from './seed/types';
+import type { MedicalUpdateRequest } from '../api/types/profiles';
 import { CONVERSATIONS } from './seed/messaging';
 import { FEES, SAVED_CARDS } from './seed/fees';
 import { SLIPS } from './seed/slips';
@@ -234,8 +235,10 @@ export function buildDb() {
     meetingBookings: clone(MEETING_BOOKINGS),
     /** Registrar requests (C27), newest first. */
     documentRequests: clone(DOCUMENT_REQUESTS),
-    /** studentId → address, exam, health, pickups (C21; parents edit in C28). */
+    /** studentId → address, exam, health, pickups (C21; parents add and remove pickups in C28). */
     studentProfiles: clone(STUDENT_PROFILES),
+    /** studentId → the open medical review request (#104, C28). The nurse closes it in the CMS (not modelled). */
+    medicalUpdates: {} as Record<string, MedicalUpdateRequest>,
     /** userId → wall-clock times of recent sends (429 above 30 per minute, spec #27). */
     messageSendLog: {} as Record<string, number[]>,
     /** The newest generated message time (keeps mock sends in order under the pinned clock). */

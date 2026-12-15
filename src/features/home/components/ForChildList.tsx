@@ -72,7 +72,8 @@ export function ForChildList({ items, today, canOpen, onOpen, testID = 'home.for
         const opens = canOpen(style.target);
         return {
           key: `${item.type}-${i}`,
-          testID: `${testID}.${item.type}`,
+          // The first of a type keeps the plain id (Detox); a repeat gets its position.
+          testID: items.findIndex(o => o.type === item.type) === i ? `${testID}.${item.type}` : `${testID}.${item.type}.${i}`,
           title: item.title,
           subtitle: subtitle(item),
           leading: <TintedIcon icon={style.icon} tint={style.tint} />,

@@ -113,6 +113,7 @@ export function SignaturePad({ ref, onChange, onClear, height, disabled = false,
           testID={testID}
           collapsable={false}
           accessible
+          accessibilityRole="image"
           accessibilityLabel={t(hasInk ? 'signature.drawn' : 'signature.empty')}
           accessibilityHint={t('signature.how')}
           accessibilityState={{ disabled }}

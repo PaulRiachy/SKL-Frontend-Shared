@@ -78,7 +78,8 @@ describe('useSaveCard', () => {
     const sent = JSON.stringify(call.mock.calls.map(c => c[1]));
     expect(sent).toContain('tok_mock_visa_0002_202903');
     expect(sent).not.toMatch(/4000|987/);
-    expect(JSON.stringify(h.client.getMutationCache().getAll().map(m => m.state))).not.toMatch(/4000|987/);
+    // submittedAt is a wall-clock time (it can contain "987"): only the data and variables matter.
+    expect(JSON.stringify(h.client.getMutationCache().getAll().map(m => ({ ...m.state, submittedAt: 0 })))).not.toMatch(/4000|987/);
     const fees = await api.call(endpoints.fees.forStudent, OMAR);
     expect(fees.savedCards).toHaveLength(2);
     expect(fees.savedCards?.[1]).toMatchObject({ last4: '0002', expiryMonth: 3, expiryYear: 2029, isDefault: false });

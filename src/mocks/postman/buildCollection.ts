@@ -52,6 +52,8 @@ const SAMPLE_BODIES: Record<string, unknown> = {
   'fees.pay': { feeIds: ['fee-0', 'fee-1'], savedCardId: 'card-4242' },
   'slips.respond': { decision: 'signed', signerName: 'Fadi Haddad', confirmedConsent: true },
   'conduct.reply': { text: 'Thank you, noted. We will talk to Omar about it.' },
+  'profiles.requestMedicalUpdate': { requestType: 'profileReview' },
+  'profiles.addPickup': { fullName: 'Joanna Haddad', relationship: 'Aunt', phone: '+96170987654' },
 };
 
 /** Which demo user the example is recorded as (default: the parent, whose shapes are the richest). */
@@ -214,6 +216,9 @@ async function recordExample(entry: AnyEndpoint): Promise<MockResult | undefined
   }
   if (entry.id === 'reportCards.acknowledge') {
     vars.reportCardId = db.reportCards.find(c => !c.acknowledgedBy)?.id ?? '';
+  }
+  if (entry.id === 'profiles.removePickup') {
+    vars.pickupId = 'pk-2';
   }
   if (entry.id === 'notifications.markRead') {
     vars.id = db.notifications.find(n => n.userId === user.id)?.id ?? 'ntf-1';
