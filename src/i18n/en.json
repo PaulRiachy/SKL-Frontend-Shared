@@ -43,7 +43,15 @@
         "late": "L",
         "absent": "A",
         "excused": "E"
-      }
+      },
+      "rollNumber": "No. {{number}}",
+      "minutesLate": "{{count}} min late",
+      "minutesLateLabel": "Minutes late",
+      "fewerMinutes": "One minute less",
+      "moreMinutes": "One minute more",
+      "statusFor": "{{name}}, attendance",
+      "notSaved": "Not saved",
+      "saved": "Saved"
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -114,7 +122,8 @@
     "BOOKING_CLOSED": "Booking is closed. Please contact the school.",
     "MEETINGS_STARTED": "The meetings have started, so this booking can’t be cancelled.",
     "MEDICAL_REVIEW_OPEN": "A review request is already open. The nurse will contact you.",
-    "PICKUP_DUPLICATE": "This person is already on the list."
+    "PICKUP_DUPLICATE": "This person is already on the list.",
+    "FUTURE_PERIOD": "This period hasn't started yet."
   },
   "auth": {
     "school": "Al-Arz School",
@@ -1311,5 +1320,38 @@
     "openStudent": "Open {{name}}",
     "missingTitle": "Couldn't find this class",
     "missingBody": "Go back to My classes and choose it again."
+  },
+  "rollCall": {
+    "title": "Attendance",
+    "subtitle": "{{subject}} {{group}} · {{period}} · {{date}}",
+    "period": "P{{number}}",
+    "periodTime": "P{{number}} · {{time}}",
+    "periods": "Period",
+    "allPresent": "All present",
+    "allMarked": "All marked present",
+    "submit": "Submit · notify parents",
+    "update": "Update · notify parents",
+    "submitted": "Attendance submitted",
+    "alertsSent_one": "Submitted · {{count}} parent alert sent",
+    "alertsSent_other": "Submitted · {{count}} parent alerts sent",
+    "unmarked_one": "{{count}} student not marked yet",
+    "unmarked_other": "{{count}} students not marked yet",
+    "alreadyTitle": "Already submitted",
+    "alreadyBody": "Your changes update it. Parents are alerted again only for new absences or late arrivals.",
+    "futureTitle": "This period hasn't started",
+    "futureBody": "It starts at {{time}}. You can take the roll call then.",
+    "pickTitle": "Attendance",
+    "pickSubtitle": "Today's classes",
+    "pickHint": "Take the roll call for {{name}}",
+    "taken": "Taken",
+    "notTaken": "Not taken",
+    "noClassesTitle": "No classes today",
+    "noClassesBody": "The roll call opens for the periods you teach.",
+    "noLessonTitle": "No lesson with this class today",
+    "noLessonBody": "The roll call opens for the periods you teach this class.",
+    "emptyTitle": "No students in this class",
+    "emptyBody": "Students appear here once the office adds them to the class.",
+    "missingTitle": "Class not found",
+    "missingBody": "Open the roll call from one of your classes."
   }
 }

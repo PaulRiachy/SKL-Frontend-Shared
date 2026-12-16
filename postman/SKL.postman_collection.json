@@ -2406,7 +2406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxoe24y5\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxqj5yrk\"\n}"
             }
           ],
           "event": [
@@ -2522,7 +2522,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxoe24y8\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxqj5yrn\"\n}"
             }
           ],
           "event": [
@@ -2612,7 +2612,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxoe24ya\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxqj5yrp\"\n}"
             }
           ],
           "event": [
@@ -2996,7 +2996,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxoe24yp\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxqj5yrz\"\n}"
             }
           ],
           "event": [
@@ -3164,7 +3164,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxoe24yr\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxqj5ys1\"\n}"
             }
           ],
           "event": [
@@ -3520,7 +3520,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxoe24yx\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxqj5ys5\"\n}"
             }
           ],
           "event": [
@@ -4023,7 +4023,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxoe24z3\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxqj5ys9\"\n}"
             }
           ],
           "event": [
@@ -4105,7 +4105,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxoe24z5\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxqj5ysb\"\n}"
             }
           ],
           "event": [
@@ -5049,14 +5049,67 @@
             },
             "description": "GET /classes/{classId}/attendance?date=&period="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "attendance"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "{{date}}"
+                    },
+                    {
+                      "key": "period",
+                      "value": "",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqj5ysj\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5100,14 +5153,67 @@
             },
             "description": "PUT /classes/{classId}/attendance?date=&period="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "attendance"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "{{date}}"
+                    },
+                    {
+                      "key": "period",
+                      "value": "",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqj5ysn\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5765,7 +5871,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxoe24zy\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxqj5ysw\"\n}"
             }
           ],
           "event": [
@@ -5847,7 +5953,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxoe2500\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxqj5ysy\"\n}"
             }
           ],
           "event": [
@@ -6130,7 +6236,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxoe2503\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxqj5yt0\"\n}"
             }
           ],
           "event": [
@@ -6895,7 +7001,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxoe250v\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxqj5ytp\"\n}"
             }
           ],
           "event": [
@@ -7102,7 +7208,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxoe2510\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxqj5yts\"\n}"
             }
           ],
           "event": [
@@ -7269,7 +7375,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxoe2516\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxqj5ytx\"\n}"
             }
           ],
           "event": [
@@ -7351,7 +7457,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxoe251a\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxqj5ytz\"\n}"
             }
           ],
           "event": [
@@ -7512,7 +7618,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxoe251f\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxqj5yu2\"\n}"
             }
           ],
           "event": [
@@ -7952,14 +8058,67 @@
             },
             "description": "GET /teachers/me/classes?filter=&termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/teachers/me/classes?termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "teachers",
+                    "me",
+                    "classes"
+                  ],
+                  "query": [
+                    {
+                      "key": "filter",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqj5yue\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7997,14 +8156,61 @@
             },
             "description": "GET /classes/{classId}?date="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}?date={{date}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "{{date}}"
+                    }
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqj5yug\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }

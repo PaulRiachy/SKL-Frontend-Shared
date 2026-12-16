@@ -270,7 +270,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** `teachers.home`, `teachers.classes` (filter today/all/grade), `classes.get` (§6c, §6s).
 - **Also:** wire the shared screens the teacher uses: #05, #06, #07, #08/#09, #33–#37.
 
-### C30: Roll call `[ ]`
+### C30: Roll call `[x]`
 - **Screens:** #50 Roll call.
 - **Endpoints:** class attendance get and put (date and period; 422 for a future period) (§6l).
 - **Components:** AttendanceStatusPicker (C26: P/L/A/E, with a minutes-late stepper for Late), RollCallRow (C67), AttendanceCounts. "Submit" notifies parents.

@@ -77,6 +77,9 @@ export const qk = {
     /** One student's term (termId omitted = the active term). */
     forStudent: (studentId: string, termId?: string) =>
       keyFor(endpoints.attendance.forStudent, { path: { studentId }, query: { termId } }),
+    /** Teachers: one class, one date, one period (#69). */
+    rollCall: (classId: string, date: string, period: number) =>
+      keyFor(endpoints.attendance.rollCall, { path: { classId }, query: { date, period } }),
   },
   exams: {
     ...roots.exams,

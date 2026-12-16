@@ -52,7 +52,16 @@ import type { NotificationsPage, NotificationsQuery } from './types/notification
 import type { TimetableQuery, TimetableWeek } from './types/timetable';
 import type { CalendarQuery, CalendarRange } from './types/calendar';
 import type { AgendaQuery, AgendaWeek, SignAgendaRequest, SignAgendaResponse } from './types/agenda';
-import type { AttendanceQuery, AttendanceSummary, ExcuseRequest, ExcuseResponse } from './types/attendance';
+import type {
+  AttendanceQuery,
+  AttendanceSummary,
+  ExcuseRequest,
+  ExcuseResponse,
+  RollCallQuery,
+  RollCallResponse,
+  SaveRollCallRequest,
+  SaveRollCallResponse,
+} from './types/attendance';
 import type { ExamTimetable, ExamTimetableQuery } from './types/exams';
 import type {
   HandInRequest,
@@ -285,10 +294,10 @@ export const endpoints = defineRegistry({
   attendance: {
     // #68 SPT · pendingAlerts for parents only
     forStudent: def<NoBody, AttendanceSummary, AttendanceQuery>()({ method: 'GET', path: '/students/{studentId}/attendance?termId=', live: false }),
-    // #69 T · TODO types: C30
-    rollCall: def()({ method: 'GET', path: '/classes/{classId}/attendance?date=&period=', live: false }),
-    // #70 T NEW · TODO types: C30
-    saveRollCall: def()({ method: 'PUT', path: '/classes/{classId}/attendance?date=&period=', live: false }),
+    // #69 T · 403 CLASS_NOT_ASSIGNED
+    rollCall: def<NoBody, RollCallResponse, RollCallQuery>()({ method: 'GET', path: '/classes/{classId}/attendance?date=&period=', live: false }),
+    // #70 T NEW · 422 future period, 403 CLASS_NOT_ASSIGNED; absent/late alert the parents
+    saveRollCall: def<SaveRollCallRequest, SaveRollCallResponse, RollCallQuery>()({ method: 'PUT', path: '/classes/{classId}/attendance?date=&period=', live: false }),
     // #71 P CHANGED · 409 EXCUSE_ALREADY_REVIEWED
     excuse: def<ExcuseRequest, ExcuseResponse>()({ method: 'POST', path: '/attendance-records/{id}/excuse', live: false }),
   },

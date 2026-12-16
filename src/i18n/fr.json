@@ -43,7 +43,15 @@
         "late": "R",
         "absent": "A",
         "excused": "E"
-      }
+      },
+      "rollNumber": "N° {{number}}",
+      "minutesLate": "{{count}} min de retard",
+      "minutesLateLabel": "Minutes de retard",
+      "fewerMinutes": "Une minute de moins",
+      "moreMinutes": "Une minute de plus",
+      "statusFor": "{{name}}, présence",
+      "notSaved": "Non enregistré",
+      "saved": "Enregistré"
     },
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
@@ -114,7 +122,8 @@
     "BOOKING_CLOSED": "Les réservations sont closes. Veuillez contacter l’école.",
     "MEETINGS_STARTED": "Les réunions ont commencé : ce rendez-vous ne peut plus être annulé.",
     "MEDICAL_REVIEW_OPEN": "Une demande de vérification est déjà en cours. L’infirmière vous contactera.",
-    "PICKUP_DUPLICATE": "Cette personne est déjà sur la liste."
+    "PICKUP_DUPLICATE": "Cette personne est déjà sur la liste.",
+    "FUTURE_PERIOD": "Cette heure de cours n'a pas encore commencé."
   },
   "auth": {
     "school": "École Al-Arz",
@@ -1312,5 +1321,40 @@
     "openStudent": "Ouvrir {{name}}",
     "missingTitle": "Classe introuvable",
     "missingBody": "Revenez à Mes classes et choisissez-la à nouveau."
+  },
+  "rollCall": {
+    "title": "Appel",
+    "subtitle": "{{subject}} {{group}} · {{period}} · {{date}}",
+    "period": "H{{number}}",
+    "periodTime": "H{{number}} · {{time}}",
+    "periods": "Heure de cours",
+    "allPresent": "Tous présents",
+    "allMarked": "Tous marqués présents",
+    "submit": "Valider · prévenir les parents",
+    "update": "Mettre à jour · prévenir les parents",
+    "submitted": "Appel enregistré",
+    "alertsSent_one": "Enregistré · {{count}} alerte envoyée aux parents",
+    "alertsSent_many": "Enregistré · {{count}} alertes envoyées aux parents",
+    "alertsSent_other": "Enregistré · {{count}} alertes envoyées aux parents",
+    "unmarked_one": "{{count}} élève pas encore marqué",
+    "unmarked_many": "{{count}} élèves pas encore marqués",
+    "unmarked_other": "{{count}} élèves pas encore marqués",
+    "alreadyTitle": "Appel déjà fait",
+    "alreadyBody": "Vos modifications le mettent à jour. Les parents ne sont prévenus que pour les nouvelles absences ou retards.",
+    "futureTitle": "Cette heure n'a pas commencé",
+    "futureBody": "Elle commence à {{time}}. Vous pourrez faire l'appel à ce moment-là.",
+    "pickTitle": "Appel",
+    "pickSubtitle": "Les classes d'aujourd'hui",
+    "pickHint": "Faire l'appel de {{name}}",
+    "taken": "Fait",
+    "notTaken": "À faire",
+    "noClassesTitle": "Pas de cours aujourd'hui",
+    "noClassesBody": "L'appel s'ouvre pour les heures où vous enseignez.",
+    "noLessonTitle": "Pas de cours avec cette classe aujourd'hui",
+    "noLessonBody": "L'appel s'ouvre pour les heures où vous avez cette classe.",
+    "emptyTitle": "Aucun élève dans cette classe",
+    "emptyBody": "Les élèves apparaissent ici une fois ajoutés par l'administration.",
+    "missingTitle": "Classe introuvable",
+    "missingBody": "Ouvrez l'appel depuis une de vos classes."
   }
 }

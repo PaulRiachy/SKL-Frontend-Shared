@@ -243,6 +243,10 @@ export const layout = {
   pageDot: { size: 6, activeWidth: 18 },
   /** FilterChips (C21) and SegmentedControl (C22) visual height; hitSlop brings the target to 44. */
   chipHeight: 36,
+  /** AttendanceStatusPicker (C26): prototype `.att-btns button` 34 × 34 radius 10, rounded to the grid (36, radius badge); hitSlop to 44. */
+  attendancePill: 36,
+  /** RollCallRow (C67): below this width for avatar + name, the pills wrap under the name (large text). */
+  rollCallNameMin: 160,
   /** Drawer panel (C08): prototype 82 % of the screen, at most 300. */
   drawer: { widthRatio: 0.82, maxWidth: 300 },
   /** DrawerItem count badge (prototype `.dbadge` 20 × 20). */

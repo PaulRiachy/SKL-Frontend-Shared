@@ -1,5 +1,6 @@
 // §6l attendance hook (spec-attendance.md #68, spec-screens #25): term rate, counts and recent days.
 // Parents also get `pendingAlerts` and can explain them (#71, spec-screens #26).
+// Teachers take the roll call per period (#69 GET / #70 PUT, spec-screens #50, C30).
 import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -8,7 +9,12 @@ import { isAppError } from '../../api/errors';
 import { uploadFile, type LocalFile } from '../../api/files';
 import { qk } from '../../api/queryKeys';
 import { refreshAfterAction } from '../../api/refresh';
-import type { ExcuseReason, ExcuseResponse } from '../../api/types/attendance';
+import type {
+  ExcuseReason,
+  ExcuseResponse,
+  SaveRollCallEntry,
+  SaveRollCallResponse,
+} from '../../api/types/attendance';
 
 /** termId omitted = the active term. */
 export function useAttendance(studentId: string | null | undefined, termId?: string) {
@@ -60,5 +66,43 @@ export function useExcuse(attendanceRecordId: string, callbacks: ExcuseCallbacks
       callbacks.onError?.(e);
       return isAppError(e) && e.status === 409 ? refreshAfterAction(client, qk.attendance.all) : undefined;
     },
+  });
+}
+
+/** #69, teachers: one class, one date (YYYY-MM-DD), one period (bell number). Disabled until all three are known. */
+export function useRollCall(classId: string | undefined, date: string | undefined, period: number | undefined) {
+  return useQuery({
+    queryKey: qk.attendance.rollCall(classId ?? '', date ?? '', period ?? 0),
+    queryFn: ({ signal }) =>
+      api.call(endpoints.attendance.rollCall, {
+        path: { classId: classId ?? '' },
+        query: { date: date ?? '', period: period ?? 0 },
+        signal,
+      }),
+    enabled: !!classId && !!date && !!period,
+  });
+}
+
+export interface SaveRollCallVars {
+  classId: string;
+  date: string;
+  period: number;
+  entries: SaveRollCallEntry[];
+}
+
+/**
+ * #70, teachers: save (or update) one period's roll call. 422 FUTURE_PERIOD before the bell. Refreshes the
+ * roll call, the class rosters (#107/#108 today's status), Home (#16 "attendance done") and the badges.
+ */
+export function useSaveRollCall() {
+  const client = useQueryClient();
+  return useMutation<SaveRollCallResponse, unknown, SaveRollCallVars>({
+    mutationFn: ({ classId, date, period, entries }) =>
+      api.call(endpoints.attendance.saveRollCall, {
+        path: { classId },
+        query: { date, period },
+        body: { entries },
+      }),
+    onSuccess: () => refreshAfterAction(client, qk.attendance.all, qk.teacherClasses.all),
   });
 }

@@ -35,6 +35,7 @@ import { MEETING_BOOKINGS, MEETING_EVENT } from './seed/meetings';
 import { DOCUMENT_REQUESTS } from './seed/documentRequests';
 import { STUDENT_PROFILES } from './seed/profiles';
 import { CLASS_STATS, ROSTERS } from './seed/rosters';
+import type { RollCallStatus } from '../api/types/attendance';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
 export interface SessionFamily {
@@ -203,6 +204,8 @@ export function buildDb() {
     idempotency: {} as Record<string, { status: number; body: unknown }>,
     /** Term attendance per student (C15; an excuse changes the parents' pending alerts, C25). */
     attendance: clone(ATTENDANCE),
+    /** Saved roll calls (C30): `classId|date|period` → studentId → status (+ minutes late). Starts empty. */
+    rollCalls: {} as Record<string, Record<string, { status: RollCallStatus; minutesLate: number | null }>>,
     /** Agenda signatures: studentId → date → signature (mutated by agenda.sign, C25). */
     agendaSignatures: clone(AGENDA_SIGNATURES),
     /** studentId → termId → subjects with their assessments (C17; teachers publish/score in C31). */

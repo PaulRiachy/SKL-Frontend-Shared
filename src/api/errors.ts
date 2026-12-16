@@ -121,6 +121,7 @@ export function fromResponse(status: number, text: string, headers: Record<strin
 export const KNOWN_ERROR_CODES = [
   'NOT_LINKED',
   'CLASS_NOT_ASSIGNED',
+  'FUTURE_PERIOD',
   'TERM_LOCKED',
   'REPORT_CARD_LOCKED',
   'ALREADY_SUBMITTED',

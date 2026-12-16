@@ -626,3 +626,30 @@ The rest of the list is installed and pinned (and added here) by the card that f
 - `nextTime`/`nextPeriod` in the mock come from the seeded Monday slots (demo data, not day-aware).
 
 **Why.** Teacher-only screens stay out of the shared package, and nothing the API decides (homeroom, mention) is worked out on the phone.
+
+## ADR-038: Teacher roll call (2026-12-16)
+**Decision.** Choices from C30 (#50 Roll call, §6l #69/#70):
+| Topic | Choice |
+|---|---|
+| Statuses | The picker offers P / L / A / E (blueprint C26, prototype `e`). `RollCallStatus = present \| late \| absent \| excused`; GET returns `null` for a period not taken yet. The spec's GET enum has no `excused`. |
+| Minutes late | Late opens a stepper (blueprint C26): 1–60, default 5, sent only with `late` (spec #70 body). The GET entries also carry `minutesLate` (optional, ours) so an update shows what was saved. |
+| Date and period | Route params `{ classId, date?, period? }`. Without a period, the screen reads today's teacher timetable (#17) for this class's lessons: the latest one that has started, else the first. Two lessons today → a segmented control. No lesson → an empty state. |
+| Future period | The PUT answers 422 `FUTURE_PERIOD` (our code). The screen sees it first from the lesson start: a warning callout gives the time, and the rows and the submit button are locked. The GET still answers (all null). |
+| Already submitted | An info callout. The button reads "Update · notify parents" and stays disabled until something changes. Rows show "saved" (check) and "changed" (accent dot). |
+| Submit | Every student must be marked; a caption counts those left. The PUT answers `{ saved, alertsSent }`, and `alertsSent` (ours, optional) is the number of parent alerts the server raised (students newly late or absent). The toast shows it; without it the toast reads "Attendance submitted". The phone never counts the alerts itself. After a save the screen goes back (to the class or today's list), where the prototype goes Home. "All present" marks everyone present (prototype `markAll('p')`). |
+| Layout | The counts row and "All present" are stacked, where the prototype has one row: four chips plus the button don't fit one line at large text or in French. Today's classes pass the lesson time, so a class with two lessons opens the right one. |
+| Navigation | `attendance` is a hidden drawer key (not in the CMS sidebar). Its root lists today's classes (#16, Taken / Not taken) for Home's tile. The prototype tile opens My classes; this list is one tap shorter. #50 is a detail route of both the `attendance` and `classes` stacks, so back returns to the class. |
+| Pill colours | A selected pill is filled with the status `…On` shade and has `surface` text, ≥ 4.5:1 in both modes (the prototype's white on the plain tone is ~3:1, ADR-009). E is blue (info), as in AttendanceCounts, not the prototype's accent. |
+| Mock | `db.rollCalls` (`classId\|date\|period`) starts empty. A save sets today's roster status (#108) and marks the Home slot done (#16). For a student who is a real seed student (Omar) and newly late or absent, it adds a parent pending alert (#68) and an `attendance` notification. |
+
+**Confirm with the backend.**
+- Whether a teacher may set `excused` (and does the GET return it?).
+- `minutesLate` on GET entries; its bounds.
+- `alertsSent` on the PUT response.
+- The 422 code (`FUTURE_PERIOD`).
+- Whether the parent alert fires again on an update (we alert only on a change to late/absent).
+- How `alreadySubmitted` relates to #16 `attendanceSubmitted`.
+- Whether a PUT may send a subset of the class (we always send everyone).
+- A past date's period not on the class's timetable (no 4xx in the mock).
+
+**Why.** The spec gives a GET and a PUT but no lifecycle. These rules keep the screen honest about what the server will accept, and keep parent alerts from being sent twice.

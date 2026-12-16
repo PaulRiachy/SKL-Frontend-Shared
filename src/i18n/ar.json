@@ -43,7 +43,15 @@
         "late": "م",
         "absent": "غ",
         "excused": "ب"
-      }
+      },
+      "rollNumber": "رقم {{number}}",
+      "minutesLate": "تأخّر {{count}} د",
+      "minutesLateLabel": "دقائق التأخير",
+      "fewerMinutes": "دقيقة أقل",
+      "moreMinutes": "دقيقة أكثر",
+      "statusFor": "{{name}}، الحضور",
+      "notSaved": "غير محفوظ",
+      "saved": "محفوظ"
     },
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور",
@@ -114,7 +122,8 @@
     "BOOKING_CLOSED": "الحجز مغلق. يُرجى التواصل مع المدرسة.",
     "MEETINGS_STARTED": "بدأت اللقاءات، ولم يعد إلغاء هذا الموعد ممكنًا.",
     "MEDICAL_REVIEW_OPEN": "هناك طلب مراجعة مفتوح بالفعل. ستتواصل معكم الممرضة.",
-    "PICKUP_DUPLICATE": "هذا الشخص مدرج في القائمة بالفعل."
+    "PICKUP_DUPLICATE": "هذا الشخص مدرج في القائمة بالفعل.",
+    "FUTURE_PERIOD": "لم تبدأ هذه الحصة بعد."
   },
   "auth": {
     "school": "مدرسة الأرز",
@@ -1416,5 +1425,46 @@
     "openStudent": "فتح {{name}}",
     "missingTitle": "تعذّر العثور على هذا الصف",
     "missingBody": "ارجع إلى «صفوفي» واختره مجددًا."
+  },
+  "rollCall": {
+    "title": "الحضور",
+    "subtitle": "{{subject}} {{group}} · {{period}} · {{date}}",
+    "period": "حصة {{number}}",
+    "periodTime": "حصة {{number}} · {{time}}",
+    "periods": "الحصة",
+    "allPresent": "الجميع حاضر",
+    "allMarked": "تم تسجيل الجميع حاضرين",
+    "submit": "إرسال · إبلاغ الأهل",
+    "update": "تحديث · إبلاغ الأهل",
+    "submitted": "تم إرسال الحضور",
+    "alertsSent_zero": "تم الإرسال · لم يُرسل أي تنبيه",
+    "alertsSent_one": "تم الإرسال · أُرسل تنبيه واحد للأهل",
+    "alertsSent_two": "تم الإرسال · أُرسل تنبيهان للأهل",
+    "alertsSent_few": "تم الإرسال · أُرسلت {{count}} تنبيهات للأهل",
+    "alertsSent_many": "تم الإرسال · أُرسل {{count}} تنبيهًا للأهل",
+    "alertsSent_other": "تم الإرسال · أُرسل {{count}} تنبيه للأهل",
+    "unmarked_zero": "لا تلاميذ بلا تسجيل",
+    "unmarked_one": "تلميذ واحد لم يُسجَّل بعد",
+    "unmarked_two": "تلميذان لم يُسجَّلا بعد",
+    "unmarked_few": "{{count}} تلاميذ لم يُسجَّلوا بعد",
+    "unmarked_many": "{{count}} تلميذًا لم يُسجَّلوا بعد",
+    "unmarked_other": "{{count}} تلميذ لم يُسجَّلوا بعد",
+    "alreadyTitle": "تم الإرسال سابقًا",
+    "alreadyBody": "تعديلاتك تحدّثه. لا يُبلَّغ الأهل إلا عن الغيابات أو التأخيرات الجديدة.",
+    "futureTitle": "لم تبدأ هذه الحصة",
+    "futureBody": "تبدأ عند {{time}}. يمكنك تسجيل الحضور حينها.",
+    "pickTitle": "الحضور",
+    "pickSubtitle": "صفوف اليوم",
+    "pickHint": "تسجيل حضور {{name}}",
+    "taken": "مُسجَّل",
+    "notTaken": "غير مُسجَّل",
+    "noClassesTitle": "لا حصص اليوم",
+    "noClassesBody": "يُفتح تسجيل الحضور للحصص التي تدرّسها.",
+    "noLessonTitle": "لا حصة مع هذا الصف اليوم",
+    "noLessonBody": "يُفتح تسجيل الحضور للحصص التي تدرّس فيها هذا الصف.",
+    "emptyTitle": "لا تلاميذ في هذا الصف",
+    "emptyBody": "يظهر التلاميذ هنا بعد أن تضيفهم الإدارة إلى الصف.",
+    "missingTitle": "الصف غير موجود",
+    "missingBody": "افتح تسجيل الحضور من أحد صفوفك."
   }
 }

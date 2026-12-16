@@ -32,6 +32,8 @@ export * from './components/inputs/SlotGrid';
 export * from './components/domain/DateBadge';
 export * from './components/domain/ExamRow';
 export * from './components/domain/AttendanceCounts';
+export * from './components/inputs/AttendanceStatusPicker';
+export * from './components/domain/RollCallRow';
 export * from './components/domain/AgendaDayCard';
 export * from './components/domain/HomeworkCard';
 export * from './components/domain/FeedbackBlock';

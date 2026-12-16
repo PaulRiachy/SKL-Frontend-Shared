@@ -3,16 +3,77 @@
 // only"), null for students and teachers (ADR-027). Teachers of the student's class may read it too
 // (S P T). termId omitted = the active term; an unknown term → 404.
 // excuse (#71, parents): a reason, a note and/or a file. Sent again it replaces the last one, until the office has
-// reviewed it (409 EXCUSE_ALREADY_REVIEWED). Roll call (#69–#70) comes in C30.
+// reviewed it (409 EXCUSE_ALREADY_REVIEWED).
+// Roll call (#69 GET / #70 PUT, teachers, C30, ADR-038): one class, date and period (bell 1–7). 403
+// CLASS_NOT_ASSIGNED for a class the teacher doesn't teach; the PUT answers 422 FUTURE_PERIOD before the
+// period's bell. Not taken yet = every status null. A save sets today's roster status (#108), marks the
+// home slot done (#16) and, for a student newly late or absent, adds the parents' pending alert (#68) and
+// an `attendance` notification (spec: "Absent and late raise the parent alert").
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
-import { EXCUSE_NOTE_MAX, type AttendanceSummary, type ExcuseReason, type ExcuseResponse } from '../../api/types/attendance';
+import {
+  EXCUSE_NOTE_MAX,
+  MINUTES_LATE_MAX,
+  MINUTES_LATE_MIN,
+  type AttendanceSummary,
+  type ExcuseReason,
+  type ExcuseResponse,
+  type RollCallResponse,
+  type RollCallStatus,
+  type SaveRollCallResponse,
+} from '../../api/types/attendance';
+import type { SeedUser } from '../seed/types';
+import { BELLS } from '../seed/timetable';
+import { mockClock } from '../clock';
 import { withCaller } from '../auth';
-import { db } from '../db';
+import { db, find, nextId } from '../db';
+import { beirutDate } from './home';
 import { isEmpty, listOrEmpty } from '../scenarios';
 import { accessStudent, accessStudentOrTeacher } from './access';
 
 const REASONS: readonly ExcuseReason[] = ['trafficTransportDelay', 'medicalAppointment', 'familyReason'];
+const ROLL_STATUSES: readonly RollCallStatus[] = ['present', 'late', 'absent', 'excused'];
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** "HH:MM" now in Beirut (the mock clock). */
+function beirutTime(): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Beirut', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
+    mockClock.now(),
+  );
+}
+
+type RollCallTarget =
+  | { ok: true; classId: string; date: string; period: number; subject: string }
+  | { ok: false; error: ReturnType<typeof problem> };
+
+/** Shared checks for #69/#70: a teacher of this class, a valid date and bell number. */
+function rollCallTarget(user: SeedUser, path: Record<string, unknown>, query: Record<string, unknown>): RollCallTarget {
+  if (!user.roles.includes('teacher')) {
+    return { ok: false, error: problem(403, 'FORBIDDEN', 'Teachers only') };
+  }
+  const classId = String(path.classId ?? '');
+  if (!find.class(classId)) {
+    return { ok: false, error: problem(404, 'NOT_FOUND', 'Unknown class') };
+  }
+  const assignment = db.teachingAssignments.find(a => a.teacherId === user.id && a.classId === classId);
+  if (!assignment) {
+    return { ok: false, error: problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class') };
+  }
+  const date = String(query.date ?? '');
+  const period = Number(query.period);
+  if (!DATE.test(date) || !Number.isInteger(period) || !BELLS.some(b => b.period === period)) {
+    return { ok: false, error: problem(400, 'VALIDATION', 'date (YYYY-MM-DD) and period (a bell number) are required') };
+  }
+  return { ok: true, classId, date, period, subject: find.subject(assignment.subjectCode)?.name ?? assignment.subjectCode };
+}
+
+function isFuture(date: string, period: number): boolean {
+  const today = beirutDate();
+  const start = BELLS.find(b => b.period === period)?.start ?? '00:00';
+  return date > today || (date === today && start > beirutTime());
+}
+
+const rollKey = (classId: string, date: string, period: number) => `${classId}|${date}|${period}`;
 
 function findAlert(recordId: string) {
   for (const [studentId, terms] of Object.entries(db.attendance)) {
@@ -107,5 +168,128 @@ export function registerAttendanceHandlers(): void {
         return { body: { excuseStatus: 'submitted' } };
       }),
     { onErrorScenario: () => problem(409, 'EXCUSE_ALREADY_REVIEWED', 'The office has already reviewed this excuse') },
+  );
+
+  registerMockHandler(endpoints.attendance.rollCall, req =>
+    withCaller<RollCallResponse>(req, user => {
+      const target = rollCallTarget(user, req.path, req.query);
+      if (!target.ok) {
+        return target.error;
+      }
+      const saved = db.rollCalls[rollKey(target.classId, target.date, target.period)];
+      const roster = db.rosters[target.classId] ?? [];
+      return {
+        body: {
+          alreadySubmitted: !!saved,
+          entries: listOrEmpty(
+            req,
+            roster.map((s, i) => ({
+              studentId: s.studentId,
+              fullName: s.fullName,
+              rollNumber: i + 1,
+              status: saved?.[s.studentId]?.status ?? null,
+              minutesLate: saved?.[s.studentId]?.minutesLate ?? null,
+            })),
+          ),
+        },
+      };
+    }),
+  );
+
+  registerMockHandler(
+    endpoints.attendance.saveRollCall,
+    req =>
+      withCaller<SaveRollCallResponse>(req, user => {
+        const target = rollCallTarget(user, req.path, req.query);
+        if (!target.ok) {
+          return target.error;
+        }
+        if (isFuture(target.date, target.period)) {
+          return problem(422, 'FUTURE_PERIOD', 'This period has not started yet');
+        }
+        const entries = Array.isArray(req.body?.entries) ? req.body.entries : [];
+        const roster = db.rosters[target.classId] ?? [];
+        const known = new Set(roster.map(s => s.studentId));
+        if (new Set(entries.map(e => e.studentId)).size !== entries.length) {
+          return problem(400, 'VALIDATION', 'A student is listed twice', { entries: ['Duplicate studentId'] });
+        }
+        for (const e of entries) {
+          if (!known.has(e.studentId) || !ROLL_STATUSES.includes(e.status)) {
+            return problem(400, 'VALIDATION', 'Unknown student or status', { entries: ['Unknown student or status'] });
+          }
+          if (
+            e.minutesLate !== undefined &&
+            (e.status !== 'late' || !Number.isInteger(e.minutesLate) || e.minutesLate < MINUTES_LATE_MIN || e.minutesLate > MINUTES_LATE_MAX)
+          ) {
+            return problem(400, 'VALIDATION', 'minutesLate is for late only, 1–60', { entries: ['minutesLate out of range'] });
+          }
+        }
+        const key = rollKey(target.classId, target.date, target.period);
+        const before = db.rollCalls[key] ?? {};
+        const after = { ...before };
+        for (const e of entries) {
+          after[e.studentId] = { status: e.status, minutesLate: e.status === 'late' ? (e.minutesLate ?? null) : null };
+        }
+        db.rollCalls[key] = after;
+
+        const today = target.date === beirutDate();
+        // The day status follows the first period of the day that has a roll call (spec: "late = late in
+        // period 1"; seed comment in rosters.ts): a later period never changes it.
+        const earlier = Object.keys(db.rollCalls).some(k => {
+          const [c, dt, p] = k.split('|');
+          return c === target.classId && dt === target.date && Number(p) < target.period;
+        });
+        if (today && !earlier) {
+          for (const row of roster) {
+            if (after[row.studentId]) {
+              row.todayAttendance = after[row.studentId].status;
+            }
+          }
+          const slot = db.teacherStats[user.id]?.today.find(t => t.classId === target.classId && t.period === `P${target.period}`);
+          if (slot) {
+            slot.attendanceSubmitted = true;
+          }
+        }
+
+        const at = mockClock.now().toISOString();
+        let alertsSent = 0;
+        for (const e of entries) {
+          const newly = (e.status === 'late' || e.status === 'absent') && before[e.studentId]?.status !== e.status;
+          const student = newly ? find.student(e.studentId) : undefined;
+          if (!student) {
+            continue; // roster-only rows have no parents in the mock
+          }
+          const term = db.attendance[student.id]?.[db.school.activeTermId];
+          term?.pendingAlerts.unshift({
+            attendanceRecordId: nextId('att'),
+            date: target.date,
+            status: e.status,
+            period: target.period,
+            subject: target.subject,
+            minutesLate: e.status === 'late' ? (e.minutesLate ?? null) : null,
+            excuseStatus: 'pending',
+          });
+          alertsSent += 1;
+          const first = student.fullName.split(' ')[0];
+          for (const link of db.guardianLinks.filter(l => l.studentId === student.id)) {
+            db.notifications.unshift({
+              id: nextId('ntf'),
+              userId: link.parentUserId,
+              type: 'attendance',
+              title: e.status === 'late' ? 'Late arrival' : 'Absence',
+              text:
+                e.status === 'late'
+                  ? `${first} was late to ${target.subject} (period ${target.period})`
+                  : `${first} was absent from ${target.subject} (period ${target.period})`,
+              studentId: student.id,
+              target: { screen: 'Attendance', params: null },
+              read: false,
+              at,
+            });
+          }
+        }
+        return { body: { saved: entries.length, alertsSent } };
+      }),
+    { onErrorScenario: () => problem(422, 'FUTURE_PERIOD', 'This period has not started yet') },
   );
 }
