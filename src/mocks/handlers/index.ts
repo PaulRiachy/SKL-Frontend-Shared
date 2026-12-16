@@ -10,6 +10,7 @@ import { registerDocumentRequestsHandlers } from './documentRequests';
 import { registerExamsHandlers } from './exams';
 import { registerFeesHandlers } from './fees';
 import { registerFilesHandlers } from './files';
+import { registerGradebookHandlers } from './gradebook';
 import { registerGradesHandlers } from './grades';
 import { registerHelpHandlers } from './help';
 import { registerHomeHandlers } from './home';
@@ -36,6 +37,7 @@ export function registerAllHandlers(): void {
   registerAgendaHandlers();
   registerHomeworkHandlers();
   registerGradesHandlers();
+  registerGradebookHandlers();
   registerReportCardsHandlers();
   registerMaterialsHandlers();
   registerLibraryHandlers();

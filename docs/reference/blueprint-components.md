@@ -622,4 +622,4 @@ Coverage check: all 67 ids (C01–C67) are in both the §6 index and the §7 cat
 - **Behaviour / a11y / RTL notes:** —
 - **Source screenshot:** Teacher spec · image t024
 
-**Named in §1.3 P4 but with no catalogue entry:** "score entry" and "gradebook table" (teacher-only) have no C-number.
+**Named in §1.3 P4 but with no catalogue entry:** "score entry" and "gradebook table" (teacher-only) have no C-number. C31 built them as `ScorePill` (score entry; the editor is the #55 sheet), `AssessmentRow` and `StudentAverageRow` (the gradebook's two tabs), in `components/domain/` (ADR-039).

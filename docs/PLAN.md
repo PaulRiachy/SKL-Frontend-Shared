@@ -275,7 +275,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** class attendance get and put (date and period; 422 for a future period) (§6l).
 - **Components:** AttendanceStatusPicker (C26: P/L/A/E, with a minutes-late stepper for Late), RollCallRow (C67), AttendanceCounts. "Submit" notifies parents.
 
-### C31: Gradebook and assessments `[ ]`
+### C31: Gradebook and assessments `[x]`
 - **Screens:** #51 Gradebook (Assessments / Students tabs), #52 Student term breakdown (sheet, no request), #53 New/edit assessment, #54 Assessment detail, #55 Edit a score.
 - **Endpoints:** gradebook, assessments create/get/patch/delete, `scores.put` (409 concurrent edit), publish, export (§6i; TERM_LOCKED, 422 if weight exceeds 100).
 - **Components:** a gradebook table and score entry (P4).

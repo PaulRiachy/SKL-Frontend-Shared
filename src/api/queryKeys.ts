@@ -105,6 +105,14 @@ export const qk = {
     subject: (studentId: string, subjectId: string, termId?: string) =>
       keyFor(endpoints.grades.subject, { path: { studentId, subjectId }, query: { termId } }),
   },
+  gradebook: {
+    ...roots.gradebook,
+    /** Teachers: one class's term (termId omitted = the active term). Both tabs and the #52 sheet. */
+    forClass: (classId: string, termId?: string) =>
+      keyFor(endpoints.gradebook.forClass, { path: { classId }, query: { termId } }),
+    /** #43 one assessment with every student's score. */
+    assessment: (id: string) => keyFor(endpoints.gradebook.assessment, { path: { id } }),
+  },
   reportCards: {
     ...roots.reportCards,
     forStudent: (studentId: string) => keyFor(endpoints.reportCards.forStudent, { path: { studentId } }),

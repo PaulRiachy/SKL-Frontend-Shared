@@ -1,6 +1,7 @@
 // C14: the weekly timetable seed stays consistent: no teacher is in two classes in the same period.
 // C15: agenda, attendance and exam seeds agree with the timetable and the home numbers.
 // C17: grade and report-card seeds agree with the home average, the trend and the class's subjects.
+// C31: the gradebooks cover every roster student, keep CLASS_STATS and agree with the students' own grades.
 import { CLASS_PATTERNS } from '../seed/timetable';
 import { STUDENTS, TEACHING_ASSIGNMENTS } from '../seed/people';
 import { AGENDA_TOPICS } from '../seed/agenda';
@@ -14,6 +15,8 @@ import { STUDENT_STATS } from '../seed/state';
 import { GRADES, TERM_HISTORY } from '../seed/grades';
 import { REPORT_CARDS } from '../seed/reportCards';
 import { generalAverage } from '../handlers/grades';
+import { classTermAverage } from '../handlers/gradebook';
+import { GRADEBOOKS, GRADEBOOK_MARKS } from '../seed/gradebook';
 
 describe('timetable seed', () => {
   it('no teacher teaches two classes at once', () => {
@@ -140,6 +143,35 @@ describe('rosters seed (C29)', () => {
           expect(real.fullName).toBe(row.fullName);
           expect(ROSTERS[real.classId]).toContain(row);
         }
+      }
+    }
+  });
+});
+
+describe('gradebook seed (C31)', () => {
+  it.each(GRADEBOOKS.map(b => b.classId))('%s: marks for every roster student, class average = CLASS_STATS', classId => {
+    const book = GRADEBOOKS.find(b => b.classId === classId)!;
+    const names = ROSTERS[classId].map(r => r.fullName).sort();
+    expect(Object.keys(GRADEBOOK_MARKS[classId]).sort()).toEqual(names);
+    expect(Math.round(classTermAverage(book)! * 10) / 10).toBe(CLASS_STATS[classId].classAvg);
+    expect(book.assessments.filter(a => a.status === 'published')).toHaveLength(CLASS_STATS[classId].publishedAssessments);
+    expect(book.assessments.reduce((s, a) => s + a.weightPct, 0)).toBeLessThanOrEqual(100);
+    expect(TEACHING_ASSIGNMENTS.some(a => a.teacherId === 'u-301' && a.classId === classId && a.subjectCode === book.subjectCode)).toBe(true);
+  });
+
+  it("a full student's gradebook rows equal their own grades (same ids, scores, drafts)", () => {
+    for (const book of GRADEBOOKS) {
+      for (const row of ROSTERS[book.classId]) {
+        const subject = GRADES[row.studentId]?.[book.termId]?.find(s => s.code === book.subjectCode);
+        if (!subject) {
+          continue;
+        }
+        expect(subject.assessments.map(a => [a.id, a.name, a.max, a.weightPct, a.date, a.score, !!a.draft])).toEqual(
+          book.assessments.map(a => {
+            const s = book.scores[a.id][row.studentId];
+            return [a.id, a.title, a.maxScore, a.weightPct, a.date, s && !s.isAbsent ? s.score : null, a.status === 'draft'];
+          }),
+        );
       }
     }
   });

@@ -247,6 +247,8 @@ export const layout = {
   attendancePill: 36,
   /** RollCallRow (C67): below this width for avatar + name, the pills wrap under the name (large text). */
   rollCallNameMin: 160,
+  /** Gradebook score pill (C31 ScorePill, prototype `.score-pill`): touch height and room for "37.5". */
+  scorePill: { height: 36, minWidth: 56 },
   /** Drawer panel (C08): prototype 82 % of the screen, at most 300. */
   drawer: { widthRatio: 0.82, maxWidth: 300 },
   /** DrawerItem count badge (prototype `.dbadge` 20 × 20). */

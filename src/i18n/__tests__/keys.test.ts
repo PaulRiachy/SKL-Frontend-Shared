@@ -42,6 +42,15 @@ describe('translation files', () => {
       'SLOT_TAKEN_OR_CLASH',
       'EXCUSE_ALREADY_REVIEWED',
       'FIELD_MANAGED_BY_SCHOOL',
+      // C31 gradebook (ADR-039)
+      'DUPLICATE_TITLE',
+      'WEIGHT_OVER_100',
+      'MAX_BELOW_SCORE',
+      'NOT_A_DRAFT',
+      'SCORE_OUT_OF_RANGE',
+      'CONCURRENT_EDIT',
+      'NO_SCORES',
+      'REPORT_CARDS_FINALISED',
     ];
     codes.forEach(code => expect(enKeys).toContain(`errors.${code}`));
   });

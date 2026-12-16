@@ -653,3 +653,29 @@ The rest of the list is installed and pinned (and added here) by the card that f
 - A past date's period not on the class's timetable (no 4xx in the mock).
 
 **Why.** The spec gives a GET and a PUT but no lifecycle. These rules keep the screen honest about what the server will accept, and keep parent alerts from being sent twice.
+
+## ADR-039: Teacher gradebook and assessments (2026-12-16)
+**Decision.** Choices from C31 (#51–#55, §6i #41–#48):
+| Topic | Choice |
+|---|---|
+| Assumed fields | #43 also returns `classId, termId, type, maxScore, weightPct, source, publishedAt` (the spec's "…"): the header subtitle and the edit sheet need them. #41 `breakdown[]` lists every assessment of the term, drafts included, with `score: null` when not marked and `isAbsent`. Averages (`classAvg`, `avg`, `termAvg`) and their mentions are `null` before any mark (as ADR-023). `feedback` is nullable. |
+| Scales | #41 `avg` and `termAvg` are out of 20 (the gradebook list, prototype "/20"). #43 `classAverage` and #46 `updatedAssessmentAvg` are raw points on the assessment's own scale (prototype detail "14.3 /20" for a /20 quiz, "27.4 /40" for a test). |
+| Error codes (ours) | `TERM_LOCKED` (409, create/edit/delete/score), `DUPLICATE_TITLE` (409), `WEIGHT_OVER_100` (422), `MAX_BELOW_SCORE` (422), `NOT_A_DRAFT` (409, delete), `SCORE_OUT_OF_RANGE` (422), `CONCURRENT_EDIT` (409, the xmin check), `NO_SCORES` (422, publish), `REPORT_CARDS_FINALISED` (409, publish; named apart from the spec's `REPORT_CARD_LOCKED`, which is the 403 students get before release). Field codes land on their field in the sheet; a 409 refetches the gradebook. |
+| Type | A chip choice of the spec enum (`quiz \| test \| homework \| project \| exam`), not the prototype's free-text field. The tile letter and colour follow the type (`assessmentTypeColors`, taken from the subject palette). |
+| Score entry | Decimals are allowed ("17.5" or "12,5"; the spec example is 17.5, the prototype truncated). Empty = not marked. "Absent" is a switch, not "0 / absent": absent ≠ 0 and is left out of the average (spec rule). Quick chips: the maximum and 80 % of it (prototype). |
+| Weights | The sheet checks the weight against what the term has left (100 − the other assessments, drafts included), before the server's 422. |
+| Publish | A confirm first ("Students and parents will see them…"): publishing sends "Grades posted" pushes. The prototype doesn't ask. Unpublish doesn't ask. |
+| Edit / delete | The spec has PATCH and DELETE; the prototype has neither. A pencil in the #54 header opens the #53 sheet in edit mode (only changed fields are sent); a draft has "Delete draft" with a confirm. An assessment made from an exam (`source: exam`) is read-only here. |
+| Export | #48 returns a pre-signed CSV link; the app opens it outside (as receipts and report cards). |
+| Navigation | The `gradebook` drawer root is the class picker (prototype `grades`). #51 and #54 are detail routes of both the `classes` and `gradebook` stacks, so back returns to where they were opened. My classes and Class detail open #51 in the classes stack. |
+| Mock | `db.gradebooks` (class + subject + term). Every change writes through to `db.grades` for full seed students (Omar sees a teacher's published edit on #14/#15) and to `db.classStats` (#107/#108). The term lock (`terms.isLocked`) stands in for "report cards locked". `CONCURRENT_EDIT` only comes from the `errors` scenario. |
+
+**Confirm with the backend.**
+- The #43 extras, `breakdown[].isAbsent` and the drafts in `breakdown`.
+- Which averages are raw and which are /20 (#41 `avg`, #43 `classAverage`, #46 `updatedAssessmentAvg`).
+- All the error codes above; how "report cards locked" differs from the term lock.
+- Whether a PATCH may move an assessment to another term (the mock moves it with its scores).
+- Max lengths (we cap the title at 120 and feedback at 500) and an upper bound for `maxScore`.
+- What a publish notifies (we count each student plus their guardians) and whether a score change on published work notifies again.
+
+**Why.** The spec lists the endpoints and two rules (absent ≠ 0, weight ≤ 100 %) but no field set for #43 or error codes. These choices keep the teacher's view and the student's #14/#15 in step and stop the phone from guessing a scale.

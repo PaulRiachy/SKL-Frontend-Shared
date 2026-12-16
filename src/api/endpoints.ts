@@ -71,7 +71,24 @@ import type {
   StudentHomeworkList,
   StudentHomeworkQuery,
 } from './types/homework';
-import type { GradesQuery, StudentGrades, SubjectGrades } from './types/grades';
+import type {
+  AssessmentDetail,
+  ClassGradebook,
+  CreateAssessmentRequest,
+  CreatedAssessment,
+  ExportLink,
+  ExportQuery,
+  GradebookQuery,
+  GradesQuery,
+  PublishAssessmentRequest,
+  PublishAssessmentResponse,
+  SetScoreRequest,
+  SetScoreResponse,
+  StudentGrades,
+  SubjectGrades,
+  UpdateAssessmentRequest,
+  UpdatedAssessment,
+} from './types/grades';
 import type { ClassDetail, ClassDetailQuery, TeacherClassesQuery, TeacherClassesResponse } from './types/teacherClasses';
 import type {
   AcknowledgeReportCardRequest,
@@ -218,23 +235,24 @@ export const endpoints = defineRegistry({
 
   // §6i
   gradebook: {
-    // #41 T · TODO types: C31
-    forClass: def()({ method: 'GET', path: '/classes/{classId}/gradebook?termId=', live: false }),
-    // #42 T · TODO types: C31
-    createAssessment: def()({ method: 'POST', path: '/classes/{classId}/assessments', live: false }),
-    // #43 T · TODO types: C31
-    assessment: def()({ method: 'GET', path: '/assessments/{id}', live: false }),
-    // #44 T · TODO types: C31
-    updateAssessment: def()({ method: 'PATCH', path: '/assessments/{id}', live: false }),
-    // #45 T · TODO types: C31
-    deleteAssessment: def()({ method: 'DELETE', path: '/assessments/{id}', live: false }),
-    // #46 T · TODO types: C31
-    setScore: def()({ method: 'PUT', path: '/assessments/{id}/scores/{studentId}', live: false }),
-    // #47 T · TODO types: C31
-    publish: def()({ method: 'POST', path: '/assessments/{id}/publish', live: false }),
-    // #48 T CHANGED · TODO types: C31
-    export: def()({ method: 'GET', path: '/assessments/{id}/export?format=csv', live: false }),
+    // #41 T
+    forClass: def<NoBody, ClassGradebook, GradebookQuery>()({ method: 'GET', path: '/classes/{classId}/gradebook?termId=', live: false }),
+    // #42 T · 201 draft; 409 TERM_LOCKED / DUPLICATE_TITLE, 422 WEIGHT_OVER_100 (ADR-039)
+    createAssessment: def<CreateAssessmentRequest, CreatedAssessment>()({ method: 'POST', path: '/classes/{classId}/assessments', live: false }),
+    // #43 T
+    assessment: def<NoBody, AssessmentDetail>()({ method: 'GET', path: '/assessments/{id}', live: false }),
+    // #44 T · 422 MAX_BELOW_SCORE / WEIGHT_OVER_100, 409 TERM_LOCKED
+    updateAssessment: def<UpdateAssessmentRequest, UpdatedAssessment>()({ method: 'PATCH', path: '/assessments/{id}', live: false }),
+    // #45 T · 204, drafts only (409 NOT_A_DRAFT)
+    deleteAssessment: def<NoBody, void>()({ method: 'DELETE', path: '/assessments/{id}', live: false }),
+    // #46 T · 422 SCORE_OUT_OF_RANGE, 409 TERM_LOCKED / CONCURRENT_EDIT
+    setScore: def<SetScoreRequest, SetScoreResponse>()({ method: 'PUT', path: '/assessments/{id}/scores/{studentId}', live: false }),
+    // #47 T · 422 NO_SCORES, 409 REPORT_CARDS_FINALISED
+    publish: def<PublishAssessmentRequest, PublishAssessmentResponse>()({ method: 'POST', path: '/assessments/{id}/publish', live: false }),
+    // #48 T CHANGED · a pre-signed CSV link
+    export: def<NoBody, ExportLink, ExportQuery>()({ method: 'GET', path: '/assessments/{id}/export?format=csv', live: false }),
   },
+
 
   // §6j
   reportCards: {

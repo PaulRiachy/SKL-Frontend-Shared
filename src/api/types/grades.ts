@@ -3,9 +3,9 @@
 // (ADR-010 enum); screens show it as-is, tone comes from `toneFor20(average)`.
 // ADR-023: `generalAverage`/`mention` and a subject's `average`/`mention` are null before any published
 // mark; `trend` lists the PAST terms only (the current term is `generalAverage`).
-// The teacher gradebook (#41–#48) is typed in C31.
+// Teacher gradebook (#41–#48, spec-screens #51–#55, C31): fields marked "assumed" are our proposal (ADR-039).
 import type { Mention } from '../../utils/format';
-import type { IsoDate, Uuid } from './common';
+import type { IsoDate, IsoInstant, Uuid } from './common';
 
 export interface GradesQuery {
   /** Default: the active term. */
@@ -37,7 +37,7 @@ export interface StudentGrades {
   /** Coefficient-weighted; null before any published mark (ADR-023). */
   generalAverage: number | null;
   mention: Mention | null;
-  /** Omitted for students when the CMS setting is off. */
+  /** null for students when the CMS setting is off (ADR-027: the key is always sent). */
   rank: number | null;
   classSize: number | null;
   deltaFromLastTerm: number | null;
@@ -65,4 +65,148 @@ export interface SubjectGrades {
   average: number | null;
   mention: Mention | null;
   assessments: PublishedAssessment[];
+}
+
+// ---- Teacher gradebook (#41–#48) ----------------------------------------------------------------
+
+export type AssessmentStatus = 'draft' | 'published';
+/** `exam` = created from an exam (#77 publish, C37); manual = made in the gradebook. */
+export type AssessmentSource = 'manual' | 'exam';
+
+export const ASSESSMENT_TYPES: readonly AssessmentType[] = ['quiz', 'test', 'homework', 'project', 'exam'];
+/** Our caps (ADR-039): the spec gives none. */
+export const ASSESSMENT_TITLE_MAX = 120;
+export const SCORE_FEEDBACK_MAX = 500;
+
+export interface GradebookQuery {
+  /** Default: the active term. */
+  termId?: Uuid;
+}
+
+export interface GradebookAssessment {
+  id: Uuid;
+  title: string;
+  type: AssessmentType;
+  maxScore: number;
+  weightPct: number;
+  status: AssessmentStatus;
+  /** Mean mark out of 20 of the marked students; assumed null when nobody is marked. */
+  avg: number | null;
+  source: AssessmentSource;
+}
+
+export interface GradebookBreakdownItem {
+  assessmentId: Uuid;
+  /** Assumed: every assessment of the term is listed, drafts included; null = not marked. */
+  score: number | null;
+  maxScore: number;
+  /** Assumed (ADR-039): absent ≠ 0, so the sheet can say so. */
+  isAbsent: boolean;
+}
+
+export interface GradebookStudent {
+  studentId: Uuid;
+  fullName: string;
+  /** Published work only, out of 20; assumed null before any published mark (as ADR-023). */
+  termAvg: number | null;
+  mention: Mention | null;
+  breakdown: GradebookBreakdownItem[];
+}
+
+/** #41: one response for both tabs and the #52 student breakdown sheet. */
+export interface ClassGradebook {
+  isTermLocked: boolean;
+  /** Assumed null before any published mark. */
+  classAvg: number | null;
+  mention: Mention | null;
+  publishedCount: number;
+  totalCount: number;
+  assessments: GradebookAssessment[];
+  students: GradebookStudent[];
+}
+
+/** #42 body. */
+export interface CreateAssessmentRequest {
+  title: string;
+  type: AssessmentType;
+  termId: Uuid;
+  maxScore: number;
+  weightPct: number;
+}
+
+export interface CreatedAssessment {
+  id: Uuid;
+  status: AssessmentStatus;
+}
+
+/** #44 body: any of the fields. */
+export type UpdateAssessmentRequest = Partial<CreateAssessmentRequest>;
+
+/** #44 response: the id plus the fields that changed (spec example). */
+export type UpdatedAssessment = { id: Uuid } & Partial<CreateAssessmentRequest>;
+
+export interface AssessmentScore {
+  studentId: Uuid;
+  fullName: string;
+  /** null = not marked. */
+  score: number | null;
+  isAbsent: boolean;
+  /** Assumed nullable: no comment. */
+  feedback: string | null;
+}
+
+/** #43. The spec shows `{…, classAverage, gradedCount, totalStudents, scores}`; the "…" is assumed (ADR-039). */
+export interface AssessmentDetail {
+  id: Uuid;
+  title: string;
+  /** Assumed (…): the header subtitle and the edit sheet need them. */
+  classId: Uuid;
+  termId: Uuid;
+  type: AssessmentType;
+  maxScore: number;
+  weightPct: number;
+  source: AssessmentSource;
+  status: AssessmentStatus;
+  publishedAt: IsoInstant | null;
+  /** Raw points out of `maxScore` (prototype "14.3 /20"); null when nobody is marked. */
+  classAverage: number | null;
+  gradedCount: number;
+  totalStudents: number;
+  scores: AssessmentScore[];
+}
+
+/** #46 body. Empty score = not marked; absent is not 0 (spec rule). */
+export interface SetScoreRequest {
+  score: number | null;
+  isAbsent: boolean;
+  feedback: string | null;
+}
+
+export interface SetScoreResponse {
+  /** Raw points, as #43 `classAverage`; null when nobody is marked. */
+  updatedAssessmentAvg: number | null;
+  updatedStudentTermAvg: number | null;
+  mention: Mention | null;
+}
+
+/** #47 body. */
+export interface PublishAssessmentRequest {
+  publish: boolean;
+}
+
+export interface PublishAssessmentResponse {
+  status: AssessmentStatus;
+  publishedAt: IsoInstant | null;
+  notificationsQueued: number;
+}
+
+export interface ExportQuery {
+  format: 'csv';
+}
+
+/** #48 (CHANGED): a pre-signed link, not streamed bytes. */
+export interface ExportLink {
+  url: string;
+  expiresAt: IsoInstant;
+  name: string;
 }

@@ -50,6 +50,18 @@ export const subjectColors: Record<string, string> = {
   PE: '#10B981',
 };
 
+/**
+ * Gradebook type tiles (C31, prototype T `typeColor`: quiz indigo, test red, homework sky, exam amber). Taken from
+ * the subject palette so they share its contrast rule (onSubjectFor); keys = AssessmentType.
+ */
+export const assessmentTypeColors = {
+  quiz: subjectColors.En,
+  test: subjectColors.Bi,
+  homework: subjectColors.Ph,
+  project: subjectColors.Ar,
+  exam: subjectColors.Hi,
+} as const;
+
 /** Text on a subject colour. Subject colours don't change in dark mode, so neither does this. */
 export const onSubject = '#FFFFFF';
 /** Dark text for light subject colours (Hi, PE, Ph…), where white is under 4.5:1 (ADR-015). */
