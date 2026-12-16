@@ -34,6 +34,7 @@ import { SLIPS } from './seed/slips';
 import { MEETING_BOOKINGS, MEETING_EVENT } from './seed/meetings';
 import { DOCUMENT_REQUESTS } from './seed/documentRequests';
 import { STUDENT_PROFILES } from './seed/profiles';
+import { CLASS_STATS, ROSTERS } from './seed/rosters';
 
 /** One refresh-token family (rotation; reuse of an old generation revokes the family). */
 export interface SessionFamily {
@@ -184,6 +185,10 @@ export function buildDb() {
     parentBadges: clone(PARENT_BADGES),
     teacherBadges: clone(TEACHER_BADGES),
     teacherStats: clone(TEACHER_STATS),
+    /** classId → roster rows (C29, roster-only; teacher classes #108). */
+    rosters: clone(ROSTERS),
+    /** classId → class stats (#107/#108). */
+    classStats: clone(CLASS_STATS),
     /** One row per recipient (spec #21). */
     notifications: clone(NOTIFICATIONS),
     /** userId → notify switches (filled from the role defaults). */

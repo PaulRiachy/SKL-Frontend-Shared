@@ -596,3 +596,33 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Open (product).** TalkBack users can't draw a signature, so they can't sign the agenda (#23), report card or slips. Options: accept the typed name as the signature when a screen reader is on, or keep it and send them to the office. The pad now reads as an image and the disabled Sign button says what is missing.
 
 **Why.** The pickup list decides who may take a child out of school: the app shows only what the server confirmed and never removes someone by a stray tap.
+
+## ADR-037: Teacher app foundation, home and classes (2026-12-16)
+**Decision.** Choices from C29 (Teacher scaffold, #04 teacher, #48, #49, #107, #108):
+| Topic | Choice |
+|---|---|
+| Scaffold | The Teacher app is a copy of the Parent app's tracked files (Parent was made from `init` + Part B in C23), renamed to `lb.edu.alarz.skl.teacher` / `SklTeacher` / "Al-Arz Teacher", with the same pinned dependencies (`npm ci`). This gives the same result as `init` + §B9 without downloading the template again. |
+| Where the code lives | My classes and Class detail are teacher-only: `SKL-Frontend-Teacher/src/features/classes`. Shared keeps the endpoints, types, mocks, hooks (`features/teacherClasses`), strings, `CLASS_DETAIL_ROUTE` and `TeacherHomeScreen` (#04 is a shared screen). |
+| Drawer | Keys follow the CMS teacher sidebar: Teaching, then Messages, School news and Notifications (the prototype's "Inbox & announcements" split), Calendar, Settings, Help. Keys whose card hasn't landed are placeholders. |
+| Profile | Spec #33: "Teacher: profile card in Settings". No separate teacher profile screen. The Home identity card opens Settings, and the Settings card reads "Teacher · email" and opens Edit profile (#34). |
+| Home identity line | #16 carries neither the subject nor the homeroom, so Home also reads #107 (`all`, the same cache as My classes): "Mathematics · Homeroom EB9 B". `isHomeroom` comes from the API, never inferred. |
+| My classes card | The CHANGED #107 merges the gradebook list, so each card shows the class average with the API's mention and "N students · N assessments" (ProgressRow), the Homeroom tag, and Attendance / Gradebook buttons (shown only when the app has that drawer key). |
+| Filters | Chips: Today · All classes · one per grade code in the full list. The server filters, and the previous list stays on screen while the next one loads. |
+| Class actions | The prototype's 8 actions open their drawer key with `{ classId }`. An action whose module has no drawer key yet is hidden: roll call (C30) and Announce (C36). |
+| Roster seed | `mocks/seed/rosters.ts`: roster-only rows padded to each class's `studentsCount`, alphabetical, roll number = position. They are not full students, so the S/P handlers don't see them. Omar keeps `stu-1041`. |
+| `todayAttendance` | The day's status (gate check-in or first roll call), independent of whether this period's roll call is in (the spec example has `present` while `attendanceSubmitted: false`). Another date returns null. `excused` is included as in the attendance module. |
+| Student sheet | Shows only #108 data (name, class, roll number, today). The prototype's guardian, term average and conduct cards need teacher endpoints from later cards (C33/C35). |
+
+**Confirm with the backend.**
+- The extra #108 fields (`subjectCode`, `isHomeroom`).
+- Nullable `classAvg`/`mention` before the first published mark, and nullable `nextTime`/`nextPeriod`.
+- `filter` = a grade code (400 otherwise).
+- `CLASS_NOT_ASSIGNED` (403).
+- What `todayAttendance` means, and its values.
+- `termLabel` on #107 including the year ("1st term 2026-2027") while #16 sends "1st term".
+- The inner shape of #16's `teacher` block (`{id, fullName, displayName}`): the table lists it, the example omits it.
+- A `subjectCode` on #16 `todaysClasses[]` (the chip colour now comes from #107; never from the localised name).
+- The 403 code for a non-teacher on #16/#107/#108 (we send `FORBIDDEN`; the spec gives none).
+- `nextTime`/`nextPeriod` in the mock come from the seeded Monday slots (demo data, not day-aware).
+
+**Why.** Teacher-only screens stay out of the shared package, and nothing the API decides (homeroom, mention) is worked out on the phone.

@@ -254,6 +254,27 @@
       "feesOpen": "Ouvre les frais et paiements",
       "noChildrenTitle": "Aucun enfant associé",
       "noChildrenBody": "Demandez au secrétariat d'associer vos enfants à ce compte."
+    },
+    "teacher": {
+      "greeting": "Bonjour, {{name}} 👋",
+      "homeroom": "Titulaire {{group}}",
+      "termLine": "{{date}} · {{term}}",
+      "kpi": {
+        "classesToday": "Cours aujourd'hui",
+        "students": "Élèves",
+        "toGrade": "À corriger",
+        "newMessages": "Nouveaux messages"
+      },
+      "today": "Cours d'aujourd'hui",
+      "allClasses": "Voir toutes les classes",
+      "noClasses": "Pas de cours aujourd'hui",
+      "classLine": "{{subject}} · {{group}}",
+      "classMeta": "Salle {{room}} · {{time}} · {{period}}",
+      "students_one": "{{count}} élève",
+      "students_other": "{{count}} élèves",
+      "attendanceDone": "Appel fait",
+      "attention": "À traiter",
+      "attentionNone": "Rien à traiter pour l'instant."
     }
   },
   "timeline": {
@@ -919,7 +940,8 @@
       "notice": "Une nouvelle connexion sera demandée sur tous les appareils."
     },
     "roleParent": "Parent",
-    "openProfileHint": "Ouvre Mon profil"
+    "openProfileHint": "Ouvre Mon profil",
+    "roleTeacher": "Enseignant(e)"
   },
   "profile": {
     "title": "Profil",
@@ -1236,5 +1258,59 @@
     },
     "healthEmpty": "Aucun dossier de santé pour l’instant.",
     "contactsEmpty": "Aucun contact d’urgence enregistré."
+  },
+  "teacherClasses": {
+    "title": "Mes classes",
+    "subtitle_one": "{{term}} · {{count}} classe attribuée",
+    "subtitle_other": "{{term}} · {{count}} classes attribuées",
+    "filterLabel": "Afficher les classes",
+    "filterToday": "Aujourd'hui",
+    "filterAll": "Toutes les classes",
+    "homeroom": "Titulaire",
+    "meta": "{{group}} · Salle {{room}}",
+    "next": "{{time}} · {{period}}",
+    "gradebookLine": "{{students}} · {{assessments}}",
+    "assessments_one": "{{count}} évaluation",
+    "assessments_other": "{{count}} évaluations",
+    "attendance": "Appel",
+    "gradebook": "Notes",
+    "open": "Ouvrir {{subject}} {{group}}",
+    "emptyTodayTitle": "Pas de cours aujourd'hui",
+    "emptyTodayBody": "Choisissez Toutes les classes pour voir toutes vos classes.",
+    "emptyTitle": "Aucune classe attribuée",
+    "emptyBody": "Le secrétariat attribue vos classes. Elles s'afficheront ici.",
+    "emptyGradeTitle": "Aucune classe {{grade}}",
+    "attendanceFor": "Appel, {{group}}",
+    "gradebookFor": "Notes, {{group}}"
+  },
+  "classDetail": {
+    "title": "{{subject}} {{group}}",
+    "subtitle_one": "Salle {{room}} · {{count}} élève",
+    "subtitle_other": "Salle {{room}} · {{count}} élèves",
+    "stat": {
+      "average": "Moy. classe",
+      "attendance": "Présence",
+      "assignments": "Devoirs"
+    },
+    "actions": "Actions",
+    "action": {
+      "attendance": "Appel",
+      "gradebook": "Notes",
+      "homework": "Devoirs",
+      "newHomework": "Nouveau devoir",
+      "lessonLog": "Cahier de textes",
+      "conductNote": "Note de conduite",
+      "reportCards": "Bulletins",
+      "announce": "Annonce"
+    },
+    "students": "Élèves",
+    "rollNumber": "N° {{number}}",
+    "notTaken": "Non fait",
+    "noStudents": "Aucun élève dans cette classe pour l'instant.",
+    "sheetLine": "{{group}} · N° {{number}}",
+    "today": "Aujourd'hui",
+    "openStudent": "Ouvrir {{name}}",
+    "missingTitle": "Classe introuvable",
+    "missingBody": "Revenez à Mes classes et choisissez-la à nouveau."
   }
 }

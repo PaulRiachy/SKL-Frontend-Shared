@@ -69,7 +69,9 @@ export function SettingsScreen() {
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
   // Arabic: both parts are isolated, so a right-to-left mark in front gives the line its direction.
   // Parents: "Parent · email" (prototype P `settings` @2910).
-  const line2 = [role === 'parent' ? t('settings.roleParent') : home.data?.student.class, profile.data?.email]
+  // Teachers: "Teacher · email"; their profile card is this one (spec #33).
+  const roleLine = role === 'parent' ? t('settings.roleParent') : role === 'teacher' ? t('settings.roleTeacher') : home.data?.student.class;
+  const line2 = [roleLine, profile.data?.email]
     .filter((s): s is string => !!s)
     .map(ltr)
     .join(' · ')

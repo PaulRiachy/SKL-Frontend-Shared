@@ -254,6 +254,27 @@
       "feesOpen": "Opens fees & payments",
       "noChildrenTitle": "No children linked yet",
       "noChildrenBody": "Ask the school office to link your children to this account."
+    },
+    "teacher": {
+      "greeting": "Hello, {{name}} 👋",
+      "homeroom": "Homeroom {{group}}",
+      "termLine": "{{date}} · {{term}}",
+      "kpi": {
+        "classesToday": "Classes today",
+        "students": "Students",
+        "toGrade": "To grade",
+        "newMessages": "New messages"
+      },
+      "today": "Today's classes",
+      "allClasses": "Open all classes",
+      "noClasses": "No classes today",
+      "classLine": "{{subject}} · {{group}}",
+      "classMeta": "Room {{room}} · {{time}} · {{period}}",
+      "students_one": "{{count}} student",
+      "students_other": "{{count}} students",
+      "attendanceDone": "Attendance taken",
+      "attention": "Needs attention",
+      "attentionNone": "Nothing needs your attention right now."
     }
   },
   "timeline": {
@@ -918,7 +939,8 @@
       "notice": "You’ll be signed out on every device and asked to sign in again."
     },
     "roleParent": "Parent",
-    "openProfileHint": "Opens My profile"
+    "openProfileHint": "Opens My profile",
+    "roleTeacher": "Teacher"
   },
   "profile": {
     "title": "Profile",
@@ -1235,5 +1257,59 @@
     },
     "healthEmpty": "No health record yet.",
     "contactsEmpty": "No emergency contact on file."
+  },
+  "teacherClasses": {
+    "title": "My classes",
+    "subtitle_one": "{{term}} · {{count}} class assigned",
+    "subtitle_other": "{{term}} · {{count}} classes assigned",
+    "filterLabel": "Show classes",
+    "filterToday": "Today",
+    "filterAll": "All classes",
+    "homeroom": "Homeroom",
+    "meta": "{{group}} · Room {{room}}",
+    "next": "{{time}} · {{period}}",
+    "gradebookLine": "{{students}} · {{assessments}}",
+    "assessments_one": "{{count}} assessment",
+    "assessments_other": "{{count}} assessments",
+    "attendance": "Attendance",
+    "gradebook": "Gradebook",
+    "open": "Open {{subject}} {{group}}",
+    "emptyTodayTitle": "No classes today",
+    "emptyTodayBody": "Choose All classes to see every class you teach.",
+    "emptyTitle": "No classes assigned",
+    "emptyBody": "The school office assigns your classes. They will show here.",
+    "emptyGradeTitle": "No {{grade}} classes",
+    "attendanceFor": "Attendance, {{group}}",
+    "gradebookFor": "Gradebook, {{group}}"
+  },
+  "classDetail": {
+    "title": "{{subject}} {{group}}",
+    "subtitle_one": "Room {{room}} · {{count}} student",
+    "subtitle_other": "Room {{room}} · {{count}} students",
+    "stat": {
+      "average": "Class avg",
+      "attendance": "Attendance",
+      "assignments": "Assignments"
+    },
+    "actions": "Actions",
+    "action": {
+      "attendance": "Attendance",
+      "gradebook": "Gradebook",
+      "homework": "Homework",
+      "newHomework": "New homework",
+      "lessonLog": "Lesson log",
+      "conductNote": "Conduct note",
+      "reportCards": "Report cards",
+      "announce": "Announce"
+    },
+    "students": "Students",
+    "rollNumber": "No. {{number}}",
+    "notTaken": "Not taken",
+    "noStudents": "No students in this class yet.",
+    "sheetLine": "{{group}} · No. {{number}}",
+    "today": "Today",
+    "openStudent": "Open {{name}}",
+    "missingTitle": "Couldn't find this class",
+    "missingBody": "Go back to My classes and choose it again."
   }
 }

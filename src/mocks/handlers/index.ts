@@ -22,6 +22,7 @@ import { registerNotificationsHandlers } from './notifications';
 import { registerProfilesHandlers } from './profiles';
 import { registerReportCardsHandlers } from './reportCards';
 import { registerSlipsHandlers } from './slips';
+import { registerTeacherClassesHandlers } from './teacherClasses';
 import { registerTimetableHandlers } from './timetable';
 
 export function registerAllHandlers(): void {
@@ -47,6 +48,7 @@ export function registerAllHandlers(): void {
   registerMeetingsHandlers();
   registerDocumentRequestsHandlers();
   registerProfilesHandlers();
+  registerTeacherClassesHandlers();
   registerHelpHandlers();
   registerFilesHandlers();
 }

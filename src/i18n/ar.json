@@ -266,6 +266,31 @@
       "feesOpen": "يفتح الرسوم والمدفوعات",
       "noChildrenTitle": "لا أولاد مرتبطون بعد",
       "noChildrenBody": "اطلب من إدارة المدرسة ربط أولادك بهذا الحساب."
+    },
+    "teacher": {
+      "greeting": "مرحبًا، {{name}} 👋",
+      "homeroom": "مربّي صف {{group}}",
+      "termLine": "{{date}} · {{term}}",
+      "kpi": {
+        "classesToday": "حصص اليوم",
+        "students": "التلاميذ",
+        "toGrade": "للتصحيح",
+        "newMessages": "رسائل جديدة"
+      },
+      "today": "حصص اليوم",
+      "allClasses": "عرض كل الصفوف",
+      "noClasses": "لا حصص اليوم",
+      "classLine": "{{subject}} · {{group}}",
+      "classMeta": "القاعة {{room}} · {{time}} · {{period}}",
+      "students_zero": "{{count}} تلميذ",
+      "students_one": "تلميذ واحد",
+      "students_two": "تلميذان",
+      "students_few": "{{count}} تلاميذ",
+      "students_many": "{{count}} تلميذًا",
+      "students_other": "{{count}} تلميذ",
+      "attendanceDone": "تمّ تسجيل الحضور",
+      "attention": "بحاجة إلى متابعة",
+      "attentionNone": "لا شيء يحتاج إلى متابعتك الآن."
     }
   },
   "timeline": {
@@ -995,7 +1020,8 @@
       "notice": "سيتم تسجيل الخروج من جميع الأجهزة وسيُطلب تسجيل الدخول من جديد."
     },
     "roleParent": "وليّ أمر",
-    "openProfileHint": "يفتح ملفي الشخصي"
+    "openProfileHint": "يفتح ملفي الشخصي",
+    "roleTeacher": "معلّم"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -1324,5 +1350,71 @@
     },
     "healthEmpty": "لا يوجد سجل صحي بعد.",
     "contactsEmpty": "لا توجد جهة اتصال للطوارئ."
+  },
+  "teacherClasses": {
+    "title": "صفوفي",
+    "subtitle_zero": "{{term}} · لا صفوف",
+    "subtitle_one": "{{term}} · صف واحد",
+    "subtitle_two": "{{term}} · صفّان",
+    "subtitle_few": "{{term}} · {{count}} صفوف",
+    "subtitle_many": "{{term}} · {{count}} صفًا",
+    "subtitle_other": "{{term}} · {{count}} صف",
+    "filterLabel": "عرض الصفوف",
+    "filterToday": "اليوم",
+    "filterAll": "كل الصفوف",
+    "homeroom": "مربّي الصف",
+    "meta": "{{group}} · القاعة {{room}}",
+    "next": "{{time}} · {{period}}",
+    "gradebookLine": "{{students}} · {{assessments}}",
+    "assessments_zero": "لا تقييمات",
+    "assessments_one": "تقييم واحد",
+    "assessments_two": "تقييمان",
+    "assessments_few": "{{count}} تقييمات",
+    "assessments_many": "{{count}} تقييمًا",
+    "assessments_other": "{{count}} تقييم",
+    "attendance": "الحضور",
+    "gradebook": "العلامات",
+    "open": "فتح {{subject}} {{group}}",
+    "emptyTodayTitle": "لا حصص اليوم",
+    "emptyTodayBody": "اختر «كل الصفوف» لرؤية جميع صفوفك.",
+    "emptyTitle": "لا صفوف مسندة",
+    "emptyBody": "تُسند الإدارة صفوفك، وستظهر هنا.",
+    "emptyGradeTitle": "لا صفوف {{grade}}",
+    "attendanceFor": "الحضور، {{group}}",
+    "gradebookFor": "العلامات، {{group}}"
+  },
+  "classDetail": {
+    "title": "{{subject}} {{group}}",
+    "subtitle_zero": "القاعة {{room}} · {{count}} تلميذ",
+    "subtitle_one": "القاعة {{room}} · تلميذ واحد",
+    "subtitle_two": "القاعة {{room}} · تلميذان",
+    "subtitle_few": "القاعة {{room}} · {{count}} تلاميذ",
+    "subtitle_many": "القاعة {{room}} · {{count}} تلميذًا",
+    "subtitle_other": "القاعة {{room}} · {{count}} تلميذ",
+    "stat": {
+      "average": "معدّل الصف",
+      "attendance": "الحضور",
+      "assignments": "الفروض"
+    },
+    "actions": "الإجراءات",
+    "action": {
+      "attendance": "الحضور",
+      "gradebook": "العلامات",
+      "homework": "الفروض",
+      "newHomework": "فرض جديد",
+      "lessonLog": "دفتر الدروس",
+      "conductNote": "ملاحظة سلوك",
+      "reportCards": "الشهادات",
+      "announce": "إعلان"
+    },
+    "students": "التلاميذ",
+    "rollNumber": "رقم {{number}}",
+    "notTaken": "لم يُسجَّل",
+    "noStudents": "لا تلاميذ في هذا الصف بعد.",
+    "sheetLine": "{{group}} · رقم {{number}}",
+    "today": "اليوم",
+    "openStudent": "فتح {{name}}",
+    "missingTitle": "تعذّر العثور على هذا الصف",
+    "missingBody": "ارجع إلى «صفوفي» واختره مجددًا."
   }
 }

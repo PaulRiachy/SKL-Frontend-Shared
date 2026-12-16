@@ -170,6 +170,13 @@ export const qk = {
     student: (studentId: string, locale: string) =>
       [...keyFor(endpoints.profiles.student, { path: { studentId } }), locale] as const,
   },
+  teacherClasses: {
+    ...roots.teacherClasses,
+    /** Without termId: the active term. */
+    list: (filter: string, termId?: string) => keyFor(endpoints.teacherClasses.list, { query: { filter, termId } }),
+    /** Today's attendance lives in the roster: roll call (C30) invalidates `teacherClasses.all`. */
+    detail: (classId: string, date?: string) => keyFor(endpoints.teacherClasses.detail, { path: { classId }, query: { date } }),
+  },
   help: {
     ...roots.help,
     get: (locale: string) => [...keyFor(endpoints.help.get), locale] as const,

@@ -47,13 +47,16 @@
 - Every module has a Detox flow in each app that uses it (`e2e/<module>.e2e.ts`), running against the `default` scenario plus one of `empty` or `errors`.
   Use `e2e/helpers.ts` (`launch({ scenario, language, resetDb })`, `signIn`, `openDrawer`, `logout`); every test relaunches
   with `resetDb` so it starts signed out on a fresh db. Pattern: `e2e/auth.e2e.ts` in the Student app.
+- **Teacher phase (test only what the card adds):** run the Jest files the card adds or changes, typecheck + lint on
+  touched files, and the card's own Detox spec(s). No full Jest/Detox suite per card. If the card changes shared code,
+  also run the Jest tests of the shared modules it touched. One full Detox run on all three apps at the end of the phase.
 
 ## Definition of done (task card)
 - [ ] Screens match the prototype and the blueprint, checked by the design-auditor subagent (no blocking findings left).
 - [ ] The API layer matches the spec, checked by the contract-checker subagent.
 - [ ] All four states work, in EN/AR/FR and light/dark.
-- [ ] `npm run typecheck`, `npm run lint` and `npm test` pass in the active app.
-- [ ] The module's Detox flow passes on the emulator.
+- [ ] `npm run typecheck`, `npm run lint` and `npm test` pass in the active app (Teacher phase: only the card's own files, see Testing).
+- [ ] The module's Detox flow passes on the emulator (Teacher phase: only the card's own spec(s)).
 - [ ] PROGRESS.md entry written, PLAN.md card ticked, ADR added if a decision was made.
 
 ## Git

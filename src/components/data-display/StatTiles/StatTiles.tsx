@@ -27,10 +27,13 @@ export interface StatTilesProps {
   loadingCount?: number;
   /** Smaller tiles, number centred over the label, soft card shadow instead of a border (homework #12, C16). */
   compact?: boolean;
+  /** Full-size tiles with the number and label centred (class detail #49, C29). Compact tiles are always centred. */
+  centered?: boolean;
   testID?: string;
 }
 
-export function StatTiles({ items, loading = false, loadingCount = 4, compact = false, testID = 'statTiles' }: StatTilesProps) {
+export function StatTiles({ items, loading = false, loadingCount = 4, compact = false, centered = false, testID = 'statTiles' }: StatTilesProps) {
+  const middle = compact || centered;
   const theme = useTheme();
   const { t } = useTranslation();
   const showBones = useDelayedFlag(loading);
@@ -90,10 +93,10 @@ export function StatTiles({ items, loading = false, loadingCount = 4, compact = 
             accessibilityLabel={`${item.label}: ${item.value}`}
             style={tile}
           >
-            <Text variant={compact ? 'title2' : 'title1'} weight={800} tabular color={color} numberOfLines={1} align={compact ? 'center' : undefined}>
+            <Text variant={compact ? 'title2' : 'title1'} weight={800} tabular color={color} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} align={middle ? 'center' : undefined}>
               {String(item.value)}
             </Text>
-            <Text variant="caption" color="textMuted" numberOfLines={2} align={compact ? 'center' : undefined}>
+            <Text variant="caption" color="textMuted" numberOfLines={2} align={middle ? 'center' : undefined}>
               {item.label}
             </Text>
           </View>

@@ -63,6 +63,7 @@ import type {
   StudentHomeworkQuery,
 } from './types/homework';
 import type { GradesQuery, StudentGrades, SubjectGrades } from './types/grades';
+import type { ClassDetail, ClassDetailQuery, TeacherClassesQuery, TeacherClassesResponse } from './types/teacherClasses';
 import type {
   AcknowledgeReportCardRequest,
   AcknowledgeReportCardResponse,
@@ -413,10 +414,10 @@ export const endpoints = defineRegistry({
 
   // §6s
   teacherClasses: {
-    // #107 T CHANGED · TODO types: C29
-    list: def()({ method: 'GET', path: '/teachers/me/classes?filter=&termId=', live: false }),
-    // #108 T · TODO types: C29
-    detail: def()({ method: 'GET', path: '/classes/{classId}?date=', live: false }),
+    // #107 T CHANGED · filter = today | all | {gradeCode} · 400 unknown filter
+    list: def<NoBody, TeacherClassesResponse, TeacherClassesQuery>()({ method: 'GET', path: '/teachers/me/classes?filter=&termId=', live: false }),
+    // #108 T · 403 CLASS_NOT_ASSIGNED · 404 unknown class
+    detail: def<NoBody, ClassDetail, ClassDetailQuery>()({ method: 'GET', path: '/classes/{classId}?date=', live: false }),
   },
 
   // §6s

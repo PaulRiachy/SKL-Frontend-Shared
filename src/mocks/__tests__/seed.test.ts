@@ -7,7 +7,8 @@ import { AGENDA_TOPICS } from '../seed/agenda';
 import { ATTENDANCE } from '../seed/attendance';
 import { EXAM_ITEMS } from '../seed/exams';
 import { HOMEWORK, HOMEWORK_STATE } from '../seed/homework';
-import { SUBJECTS } from '../seed/school';
+import { CLASSES, SUBJECTS } from '../seed/school';
+import { CLASS_STATS, ROSTERS } from '../seed/rosters';
 import { FEES } from '../seed/fees';
 import { STUDENT_STATS } from '../seed/state';
 import { GRADES, TERM_HISTORY } from '../seed/grades';
@@ -117,6 +118,29 @@ describe('fees seed (C21) agrees with the home summary', () => {
   it('a paid item has its date, method and receipt; an unpaid one has none', () => {
     for (const f of FEES) {
       expect([f.paidOn, f.receiptId, f.method].every(v => (v !== null) === (f.status === 'paid'))).toBe(true);
+    }
+  });
+});
+
+describe('rosters seed (C29)', () => {
+  it.each(Object.keys(ROSTERS))('%s: one row per student, unique ids, stats present', classId => {
+    const cls = CLASSES.find(c => c.id === classId)!;
+    const roster = ROSTERS[classId];
+    expect(roster).toHaveLength(cls.studentsCount);
+    expect(new Set(roster.map(s => s.studentId)).size).toBe(roster.length);
+    expect(CLASS_STATS[classId]).toBeDefined();
+    expect(TEACHING_ASSIGNMENTS.some(a => a.teacherId === 'u-301' && a.classId === classId)).toBe(true);
+  });
+
+  it('a full student in a roster keeps the name of their student record', () => {
+    for (const roster of Object.values(ROSTERS)) {
+      for (const row of roster) {
+        const real = STUDENTS.find(s => s.id === row.studentId);
+        if (real) {
+          expect(real.fullName).toBe(row.fullName);
+          expect(ROSTERS[real.classId]).toContain(row);
+        }
+      }
     }
   });
 });

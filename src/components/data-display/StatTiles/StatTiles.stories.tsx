@@ -20,3 +20,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Homework: Story = {};
 export const Loading: Story = { args: { items: [], loading: true } };
+export const Centered: Story = {
+  args: {
+    centered: true,
+    items: [
+      { key: 'average', value: '13.9/20', label: 'Class avg' },
+      { key: 'attendance', value: '96%', label: 'Attendance' },
+      { key: 'assignments', value: 4, label: 'Assignments' },
+    ],
+  },
+};

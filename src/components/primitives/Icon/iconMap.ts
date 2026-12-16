@@ -90,6 +90,13 @@ import FileBadge from 'lucide-react-native/icons/file-badge';
 import FileSignature from 'lucide-react-native/icons/file-signature';
 import IdCard from 'lucide-react-native/icons/id-card';
 import Users from 'lucide-react-native/icons/users';
+// C29: teacher drawer, quick access and class actions.
+import BookPlus from 'lucide-react-native/icons/book-plus';
+import CalendarRange from 'lucide-react-native/icons/calendar-range';
+import Folder from 'lucide-react-native/icons/folder';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import NotebookText from 'lucide-react-native/icons/notebook-text';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
 
 export const iconMap = {
   'arrow-left': ArrowLeft,
@@ -182,6 +189,12 @@ export const iconMap = {
   'file-signature': FileSignature,
   'id-card': IdCard,
   users: Users,
+  'book-plus': BookPlus,
+  'calendar-range': CalendarRange,
+  folder: Folder,
+  'layout-grid': LayoutGrid,
+  'notebook-text': NotebookText,
+  'shield-check': ShieldCheck,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;

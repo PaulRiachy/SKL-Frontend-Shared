@@ -261,7 +261,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 
 ## Phase 5: Teacher app
 
-### C29: Teacher foundation, home and classes `[ ]`
+### C29: Teacher foundation, home and classes `[x]`
 - **Do:**
   - Scaffold SKL-Frontend-Teacher with the C03 recipe. The app id is `lb.edu.alarz.skl.teacher`.
   - Build the teacher drawer. Messages and School news are separate entries, and Notifications is included.

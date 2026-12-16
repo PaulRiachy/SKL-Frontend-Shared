@@ -92,7 +92,16 @@ export function HomeHero({
       <Text variant="bodySmall" color="onAccentFill">
         {date}
       </Text>
-      <Text testID={`${testID}.greeting`} variant="title1" color="onAccentFill" accessibilityRole="header">
+      {/* At most two lines: long names shrink a little instead of wrapping to a third (C29). */}
+      <Text
+        testID={`${testID}.greeting`}
+        variant="title1"
+        color="onAccentFill"
+        accessibilityRole="header"
+        numberOfLines={2}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+      >
         {greeting}
       </Text>
       {subtitle ? (
