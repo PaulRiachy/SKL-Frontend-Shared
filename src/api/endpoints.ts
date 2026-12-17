@@ -93,9 +93,14 @@ import type { ClassDetail, ClassDetailQuery, TeacherClassesQuery, TeacherClasses
 import type {
   AcknowledgeReportCardRequest,
   AcknowledgeReportCardResponse,
+  ClassReportCards,
+  ClassReportCardsQuery,
   ReportCard,
   ReportCardList,
   ReportCardPdf,
+  SubmitReportCardResponse,
+  UpdateCommentsRequest,
+  UpdateCommentsResponse,
 } from './types/reportCards';
 import type {
   ConversationsPage,
@@ -258,7 +263,7 @@ export const endpoints = defineRegistry({
   reportCards: {
     // #49 SP
     forStudent: def<NoBody, ReportCardList>()({ method: 'GET', path: '/students/{studentId}/report-cards', live: false }),
-    // #50 SPT CHANGED (S/P snapshot typed; the teacher bulletin is C32)
+    // #50 SPT CHANGED (teachers get `edit` on the same snapshot, ADR-040)
     detail: def<NoBody, ReportCard>()({ method: 'GET', path: '/report-cards/{reportCardId}', live: false }),
     // #51 SPT CHANGED
     pdf: def<NoBody, ReportCardPdf>()({ method: 'GET', path: '/report-cards/{reportCardId}/pdf', live: false }),
@@ -268,12 +273,16 @@ export const endpoints = defineRegistry({
       path: '/report-cards/{reportCardId}/acknowledge',
       live: false,
     }),
-    // #53 T · TODO types: C32
-    forClass: def()({ method: 'GET', path: '/classes/{classId}/report-cards?termId=', live: false }),
-    // #54 TH CHANGED · TODO types: C32
-    updateComments: def()({ method: 'PATCH', path: '/report-cards/{reportCardId}/comments', live: false }),
-    // #55 TH CHANGED · TODO types: C32
-    submit: def<NoBody>()({ method: 'POST', path: '/report-cards/{reportCardId}/submit', live: false }),
+    // #53 T · 403 CLASS_NOT_ASSIGNED (ADR-040)
+    forClass: def<NoBody, ClassReportCards, ClassReportCardsQuery>()({ method: 'GET', path: '/classes/{classId}/report-cards?termId=', live: false }),
+    // #54 TH CHANGED · 403 homeroom fields from a subject teacher, 409 submitted/approved
+    updateComments: def<UpdateCommentsRequest, UpdateCommentsResponse>()({
+      method: 'PATCH',
+      path: '/report-cards/{reportCardId}/comments',
+      live: false,
+    }),
+    // #55 TH CHANGED · 422 blank comment / unpublished marks, 409 already submitted
+    submit: def<NoBody, SubmitReportCardResponse>()({ method: 'POST', path: '/report-cards/{reportCardId}/submit', live: false }),
   },
 
   // §6k

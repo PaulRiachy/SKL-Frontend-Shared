@@ -4,7 +4,7 @@
 // - Students lose rank/classSize when `rankVisibleToStudents` is off and get the `norank` PDF.
 // - `acknowledged*` are parents only. SLOW_PDF_CARDS answer 503 on their first PDF request (retry path).
 // - acknowledge (#52, parents): 409 ALREADY_ACKNOWLEDGED (our code, ADR-033), 422 REPORT_CARD_LOCKED before release.
-// The teacher side (#53–#55, teacher detail/pdf) is C32.
+// The teacher side (#53–#55, teacher detail/pdf) is C32: see teacherReportCards.ts (ADR-040).
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
 import type { AcknowledgeReportCardResponse, ReportCard, ReportCardList, ReportCardPdf, ReportCardSummary } from '../../api/types/reportCards';
@@ -15,6 +15,8 @@ import { listOrEmpty } from '../scenarios';
 import { SLOW_PDF_CARDS, type SeedReportCard } from '../seed/reportCards';
 import type { SeedUser } from '../seed/types';
 import { accessStudent, localeOf, rankHiddenFor } from './access';
+import { teacherCardDetail, teacherCardPdf } from './teacherReportCards';
+import { REPORT_TERM_LABEL } from './termLabels';
 
 const PDF_LINK_TTL_MS = 10 * 60 * 1000;
 
@@ -91,6 +93,9 @@ export function registerReportCardsHandlers(): void {
 
   registerMockHandler(endpoints.reportCards.detail, req =>
     withCaller<ReportCard>(req, user => {
+      if (user.roles.includes('teacher')) {
+        return teacherCardDetail(user, String(req.path.reportCardId ?? ''), localeOf(req.headers));
+      }
       const found = openCard(user, String(req.path.reportCardId ?? ''));
       if (!found.ok) {
         return found.error;
@@ -139,6 +144,9 @@ export function registerReportCardsHandlers(): void {
 
   registerMockHandler(endpoints.reportCards.pdf, req =>
     withCaller<ReportCardPdf>(req, user => {
+      if (user.roles.includes('teacher')) {
+        return teacherCardPdf(user, String(req.path.reportCardId ?? ''));
+      }
       const found = openCard(user, String(req.path.reportCardId ?? ''));
       if (!found.ok) {
         return found.error;
@@ -193,10 +201,3 @@ export function registerReportCardsHandlers(): void {
     { onErrorScenario: () => problem(409, 'ALREADY_ACKNOWLEDGED', 'This report card is already acknowledged') },
   );
 }
-
-/** Server labels of the current term, e.g. "1st term 2026–2027". */
-const REPORT_TERM_LABEL: Record<'en' | 'fr' | 'ar', string[]> = {
-  en: ['1st term', '2nd term', '3rd term'],
-  fr: ['1er trimestre', '2e trimestre', '3e trimestre'],
-  ar: ['الفصل الأول', 'الفصل الثاني', 'الفصل الثالث'],
-};

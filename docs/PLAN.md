@@ -280,10 +280,10 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** gradebook, assessments create/get/patch/delete, `scores.put` (409 concurrent edit), publish, export (§6i; TERM_LOCKED, 422 if weight exceeds 100).
 - **Components:** a gradebook table and score entry (P4).
 
-### C32: Report-card checklist and bulletin editor `[ ]`
+### C32: Report-card checklist and bulletin editor `[x]`
 - **Screens:** #56 Report-card checklist, #57 Bulletin editor.
 - **Endpoints:** class report cards, get (teacher variant), comments patch (homeroom-only fields), submit, pdf (DRAFT watermark) (§6j).
-- **Notes:** quick-comment chips as in the prototype.
+- **Notes:** quick-comment chips as in the prototype (done: a tap sets the box, ADR-040). Done 2026-12-17 (ADR-040): conduct/effort dropdowns via the new shared `SelectField`.
 
 ### C33: Homework review `[ ]`
 - **Screens:** #58 Homework review, #59 New homework, #60 Homework detail, #61 Review a submission.

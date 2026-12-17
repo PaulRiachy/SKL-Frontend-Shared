@@ -8,7 +8,13 @@ import { endpoints } from '../../api/endpoints';
 import { isAppError } from '../../api/errors';
 import { qk } from '../../api/queryKeys';
 import { refreshAfterAction } from '../../api/refresh';
-import type { AcknowledgeReportCardResponse, ReportCardPdf } from '../../api/types/reportCards';
+import type {
+  AcknowledgeReportCardResponse,
+  ReportCardPdf,
+  SubmitReportCardResponse,
+  UpdateCommentsRequest,
+  UpdateCommentsResponse,
+} from '../../api/types/reportCards';
 
 export const PDF_RETRY_DELAY_MS = 1500;
 
@@ -63,5 +69,39 @@ export function useAcknowledgeReportCard(reportCardId: string, callbacks: Acknow
       callbacks.onError?.(e);
       return isAppError(e) && e.status === 409 ? refreshAfterAction(client, qk.reportCards.all) : undefined;
     },
+  });
+}
+
+// ---- Teachers (C32, ADR-040) ---------------------------------------------------------------------------
+
+/** #53: the class checklist. termId omitted = the active term. */
+export function useClassReportCards(classId: string | undefined, termId?: string) {
+  return useQuery({
+    queryKey: qk.reportCards.forClass(classId ?? '', termId),
+    queryFn: ({ signal }) =>
+      api.call(endpoints.reportCards.forClass, { path: { classId: classId ?? '' }, query: { termId }, signal }),
+    enabled: !!classId,
+  });
+}
+
+/** #50 (T): the same snapshot as #17 plus `edit`. Use `useReportCard`; the server adds `edit` for teachers. */
+
+/** #54: save comments; the homeroom teacher also sends conduct and effort. 409 refetches the card. */
+export function useUpdateComments(reportCardId: string) {
+  const client = useQueryClient();
+  return useMutation<UpdateCommentsResponse, unknown, UpdateCommentsRequest>({
+    mutationFn: body => api.call(endpoints.reportCards.updateComments, { path: { reportCardId }, body }),
+    onSuccess: () => refreshAfterAction(client, qk.reportCards.all),
+    onError: e => (isAppError(e) && e.status === 409 ? refreshAfterAction(client, qk.reportCards.all) : undefined),
+  });
+}
+
+/** #55: submit to the coordinator (locks edits). 422 COMMENT_REQUIRED / MARKS_NOT_PUBLISHED, 409 ALREADY_SUBMITTED. */
+export function useSubmitReportCard(reportCardId: string) {
+  const client = useQueryClient();
+  return useMutation<SubmitReportCardResponse, unknown, void>({
+    mutationFn: () => api.call(endpoints.reportCards.submit, { path: { reportCardId } }),
+    onSuccess: () => refreshAfterAction(client, qk.reportCards.all),
+    onError: e => (isAppError(e) && e.status === 409 ? refreshAfterAction(client, qk.reportCards.all) : undefined),
   });
 }

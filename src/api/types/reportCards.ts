@@ -72,6 +72,8 @@ export interface ReportCard {
   coordinatorApproved: boolean;
   /** Parents only. */
   acknowledged: boolean | null;
+  /** Teachers only (#50 "T" variant, ADR-040): the editable draft. Omitted for students and parents. */
+  edit?: ReportCardEdit;
 }
 
 /** #51: a pre-signed PDF link (rank / norank file chosen by the server). 503 = rendering timed out, retry. */
@@ -90,4 +92,95 @@ export interface AcknowledgeReportCardResponse {
   acknowledged: boolean;
   acknowledgedBy: string;
   acknowledgedAt: IsoInstant;
+}
+
+// ---- Teacher side (C32, ADR-040): #53 checklist, #50 teacher variant, #54 comments, #55 submit ----------
+
+/** draft → commented (PATCH) → submitted (teacher) → approved (coordinator, CMS). */
+export type ReportCardStatus = 'draft' | 'commented' | 'submitted' | 'approved';
+
+export const REPORT_CARD_STATUSES: readonly ReportCardStatus[] = ['draft', 'commented', 'submitted', 'approved'];
+
+/** Max length of a comment (ours, ADR-040). */
+export const REPORT_COMMENT_MAX = 500;
+
+export interface ClassReportCardRow {
+  reportCardId: Uuid;
+  studentId: Uuid;
+  fullName: string;
+  /** Null before the first published mark. */
+  generalAvg: number | null;
+  rank: number | null;
+  classSize: number | null;
+  mention: Mention | null;
+  status: ReportCardStatus;
+}
+
+export interface ReportCardStatusSummary {
+  draft: number;
+  commented: number;
+  submitted: number;
+  approved: number;
+  total: number;
+}
+
+/** #53 query: omitted termId = the active term. */
+export interface ClassReportCardsQuery {
+  termId?: string;
+}
+
+/** #53 (T). `commentsDueAt` / `releaseAt` are school dates. */
+export interface ClassReportCards {
+  isHomeroom: boolean;
+  commentsDueAt: IsoDate;
+  releaseAt: IsoDate;
+  /** Server label of the term, e.g. "1st term 2026–2027". */
+  term: string;
+  /** Class name, e.g. "EB9 B". */
+  className: string;
+  summary: ReportCardStatusSummary;
+  students: ClassReportCardRow[];
+}
+
+/** What a teacher can change on one card (#50 T variant). */
+export interface ReportCardEdit {
+  status: ReportCardStatus;
+  /** The caller is the class's homeroom teacher (general comment, conduct and effort are theirs). */
+  isHomeroom: boolean;
+  /** False once submitted or approved. */
+  editable: boolean;
+  /** The caller's own subject. */
+  subjectId: string;
+  subjectName: string;
+  /** The caller's own subject comment ('' = not written yet). */
+  subjectComment: string;
+  homeroomComment: string;
+  conduct: Mention | null;
+  effort: Mention | null;
+  approvedBy: string | null;
+  /** Comments due / release (school dates). */
+  commentsDueAt: IsoDate;
+}
+
+/** #54 (TH for the homeroom fields). */
+export interface UpdateCommentsRequest {
+  subjectId: string;
+  subjectComment?: string;
+  /** Homeroom only (403 otherwise). */
+  homeroomComment?: string;
+  conduct?: Mention;
+  effort?: Mention;
+}
+
+export interface UpdateCommentsResponse {
+  id: Uuid;
+  status: ReportCardStatus;
+  updatedAt: IsoInstant;
+}
+
+/** #55 */
+export interface SubmitReportCardResponse {
+  status: 'submitted';
+  submittedAt: IsoInstant;
+  coordinatorNotified: boolean;
 }

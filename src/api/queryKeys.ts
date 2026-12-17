@@ -117,6 +117,9 @@ export const qk = {
     ...roots.reportCards,
     forStudent: (studentId: string) => keyFor(endpoints.reportCards.forStudent, { path: { studentId } }),
     detail: (reportCardId: string) => keyFor(endpoints.reportCards.detail, { path: { reportCardId } }),
+    /** Teachers: one class's checklist (#53). termId omitted = the active term. */
+    forClass: (classId: string, termId?: string) =>
+      keyFor(endpoints.reportCards.forClass, { path: { classId }, query: { termId } }),
   },
   materials: {
     ...roots.materials,

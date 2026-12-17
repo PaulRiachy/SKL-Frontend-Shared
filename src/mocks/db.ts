@@ -7,6 +7,7 @@ import { CLASSES, SCHOOL, SUBJECTS, TERMS } from './seed/school';
 import { GRADEBOOKS } from './seed/gradebook';
 import { GRADES, TERM_HISTORY } from './seed/grades';
 import { LOCKED_REPORT_CARDS, REPORT_CARDS } from './seed/reportCards';
+import { TEACHER_REPORT_CARDS } from './seed/teacherReportCards';
 import { GUARDIAN_LINKS, STUDENTS, TEACHING_ASSIGNMENTS, USERS } from './seed/people';
 import {
   defaultPrefs,
@@ -217,6 +218,8 @@ export function buildDb() {
     termHistory: clone(TERM_HISTORY),
     /** Released report-card snapshots (C17; parents acknowledge in C25). */
     reportCards: clone(REPORT_CARDS),
+    /** Teacher drafts: comments + status per class and student (C32; rows are added on first use). */
+    teacherReportCards: clone(TEACHER_REPORT_CARDS),
     /** Cards not released yet (403 REPORT_CARD_LOCKED). */
     lockedReportCards: clone(LOCKED_REPORT_CARDS),
     /** reportCardId → PDF requests so far (SLOW_PDF_CARDS answer 503 on the first one, C17). */

@@ -679,3 +679,26 @@ The rest of the list is installed and pinned (and added here) by the card that f
 - What a publish notifies (we count each student plus their guardians) and whether a score change on published work notifies again.
 
 **Why.** The spec lists the endpoints and two rules (absent ≠ 0, weight ≤ 100 %) but no field set for #43 or error codes. These choices keep the teacher's view and the student's #14/#15 in step and stop the phone from guessing a scale.
+
+
+## ADR-040: Teacher report-card checklist and bulletin editor (2026-12-17)
+**Decision.** Choices from C32 (#56, #57; §6j #53–#55 and the teacher variants of #50/#51):
+| Topic | Choice |
+|---|---|
+| Status | `draft → commented → submitted → approved` (spec workflow). A save moves draft ⇄ commented: commented = every comment the caller owes is written (subject comment; the homeroom teacher also the general comment). Submit locks the card; approval is the coordinator's (CMS), only seeded in the mock. |
+| Teacher #50 | Same endpoint and snapshot as the student's, plus an optional `edit` block (status, `isHomeroom`, `editable`, own `subjectId`/`subjectName`/`subjectComment`, `homeroomComment`, `conduct`, `effort`, `approvedBy`, `commentsDueAt`). The spec lists these as top-level fields; we nest them so students and parents keep one `ReportCard` type. `subjectId` is the subject code in the mock (the spec example uses `sub-math`). |
+| Conduct / effort | The prototype shows them read-only; spec #54 lets the homeroom teacher set them, so the editor has mention chips (`Mention` enum, ADR-023). A homeroom submit needs both. They are two dropdowns side by side (new shared `SelectField`: a field frame that opens a bottom-sheet list). |
+| Who submits | Any teacher of the class submits their own subject comment (prototype: m9a/m10 need only Maths). The homeroom teacher must also have the general comment, conduct and effort. |
+| Error codes (ours) | `NOT_HOMEROOM` (403 homeroom fields from a subject teacher), `COMMENT_REQUIRED` (422, with field errors `subjectComment`/`homeroomComment`/`conduct`/`effort`), `MARKS_NOT_PUBLISHED` (422), `ALREADY_SUBMITTED` (409, PATCH and POST). 400 `VALIDATION` for a comment over 500 characters or an unknown mention. |
+| PDF | Teachers get a draft PDF (`DRAFT …` file name) until approved; opened outside the app like receipts. The prototype only shows a toast. |
+| Quick comments | The four prototype sentences as wrapped chips under the box. A tap SETS the box to that sentence (the prototype's `rcAdd` appended; changed after the phone check, 2026-12-17); the chip whose sentence is in the box shows selected, and tapping it again empties the box. |
+| Navigation | Like C31: the `reportCards` drawer root is the class picker; #56 and #57 are detail routes of both the `reportCards` and `classes` stacks. Class chips on #56 switch the class (prototype); there is no status filter (the prototype has none). |
+| Mock | `db.teacherReportCards` (class + student, created on first use; EB9 B seeded with the prototype's statuses and comments). Marks come from `seedAverage`/`seedMark` so list, editor and rank agree; subject marks are derived from the average, not read from the gradebook. A `termId` other than the active term answers an empty checklist. `MARKS_NOT_PUBLISHED` uses the class's published count. |
+
+**Confirm with the backend.**
+- Whether #50 T returns `edit` nested or the spec's top-level fields; `subjects[].counted`; numeric attendance for teachers.
+- Our four error codes and the 422 field-error keys; whether a subject teacher may submit or only the homeroom teacher.
+- `MARKS_NOT_PUBLISHED` per subject (we check the class) and the 503 render timeout on the teacher PDF.
+- Comment limit (we cap at 500), `termId` for another term, `subjectId` format.
+
+**Why.** The spec gives the endpoints and the lifecycle but not the editor's field rules; these choices keep the editor, the checklist and the student's released card consistent and avoid guessing on the phone.
