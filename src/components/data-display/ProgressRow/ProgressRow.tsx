@@ -29,12 +29,14 @@ export interface ProgressRowProps {
   /** 0–20; null = no mark yet. */
   value: number | null;
   mention?: Mention | null;
+  /** Put `meta` under the title (a long meta would otherwise squeeze the title to "M…"). Default: beside it. */
+  stackMeta?: boolean;
   onPress?: () => void;
   accessibilityHint?: string;
   testID?: string;
 }
 
-export function ProgressRow({ code, color, title, meta, value, mention, onPress, accessibilityHint, testID = 'progressRow' }: ProgressRowProps) {
+export function ProgressRow({ code, color, title, meta, value, mention, stackMeta = false, onPress, accessibilityHint, testID = 'progressRow' }: ProgressRowProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -82,7 +84,7 @@ export function ProgressRow({ code, color, title, meta, value, mention, onPress,
     >
       <SubjectAvatar code={code} color={color} size={32} />
       <View style={[styles.main, { gap: theme.space[2] }]}>
-        <View style={large ? null : [styles.line, { gap: theme.space[2] }]}>
+        <View style={large ? null : stackMeta ? { gap: theme.space[1] } : [styles.line, { gap: theme.space[2] }]}>
           <Text variant="body" weight={700} numberOfLines={large ? undefined : 1} style={styles.title}>
             {title}
           </Text>

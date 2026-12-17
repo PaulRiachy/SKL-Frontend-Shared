@@ -57,6 +57,18 @@ function PlainBackground({ style, pointerEvents }: BottomSheetBackgroundProps) {
   return <View pointerEvents={pointerEvents} style={style} />;
 }
 
+/** Holds the footer's current content; the sheet pushes updates into it through `slot`. */
+function FooterHost({ slot, initial }: { slot: React.MutableRefObject<((node: React.ReactNode) => void) | null>; initial: React.ReactNode }) {
+  const [node, setNode] = useState<React.ReactNode>(initial);
+  useEffect(() => {
+    slot.current = setNode;
+    return () => {
+      slot.current = null;
+    };
+  }, [slot]);
+  return <>{node}</>;
+}
+
 export function BottomSheet({ visible, onClose, title, footer, variant = 'auto', testID, children }: BottomSheetProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -141,6 +153,16 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
     [handleIndicator],
   );
 
+  // The footer is rendered through a stable component and updated through a slot. Passing `footer` straight into
+  // `renderFooter` gave gorhom a new `footerComponent` on every render of the form (every keystroke), so the footer
+  // remounted and re-laid out while the user typed, and fast typing lost characters (C33).
+  const footerSlot = useRef<((node: React.ReactNode) => void) | null>(null);
+  const latestFooter = useRef(footer);
+  latestFooter.current = footer;
+  useEffect(() => {
+    footerSlot.current?.(footer);
+  }, [footer]);
+
   const renderFooter = useCallback(
     (props: BottomSheetFooterProps) => (
       <BottomSheetFooter {...props}>
@@ -157,11 +179,11 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
             borderTopColor: theme.colors.border,
           }}
         >
-          {footer}
+          <FooterHost slot={footerSlot} initial={latestFooter.current} />
         </View>
       </BottomSheetFooter>
     ),
-    [footer, footerID, insets.bottom, theme],
+    [footerID, insets.bottom, theme],
   );
 
   return (

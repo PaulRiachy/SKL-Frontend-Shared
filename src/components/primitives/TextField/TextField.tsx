@@ -8,6 +8,7 @@ import { useTheme } from '../../../theme';
 import { Icon } from '../Icon';
 import { IconButton } from '../IconButton';
 import { MAX_FONT_SCALE, Text } from '../Text';
+import { useBufferedText } from '../useBufferedText';
 import { FieldShell, type FieldRequirement } from './FieldShell';
 
 export type TextFieldType = 'text' | 'email' | 'phone' | 'password';
@@ -80,7 +81,8 @@ export function TextField({
   const editable = !readOnly && !disabled;
   // Android picks a field's direction from its first strong letter. A phone number has none, so in Arabic
   // "+961 …" would show the "+" on the right: an invisible left-to-right mark in front settles it.
-  const markLtr = type === 'phone' && I18nManager.isRTL && value !== '';
+  const [text, onChangeText] = useBufferedText(value, onChange);
+  const markLtr = type === 'phone' && I18nManager.isRTL && text !== '';
 
   return (
     <FieldShell
@@ -115,8 +117,8 @@ export function TextField({
         accessibilityLabel={requirement ? `${label}, ${t(`common.${requirement}`)}` : label}
         accessibilityHint={accessibilityHint ?? error ?? helper}
         accessibilityState={{ disabled: !editable }}
-        value={markLtr ? `${LRM}${value}` : value}
-        onChangeText={type === 'phone' ? text => onChange(text.split(LRM).join('')) : onChange}
+        value={markLtr ? `${LRM}${text}` : text}
+        onChangeText={type === 'phone' ? raw => onChangeText(raw.split(LRM).join('')) : onChangeText}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textMuted}
         editable={editable}

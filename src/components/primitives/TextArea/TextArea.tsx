@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useTheme } from '../../../theme';
 import { MAX_FONT_SCALE, Text } from '../Text';
+import { useBufferedText } from '../useBufferedText';
 import { FieldShell, type FieldRequirement } from '../TextField/FieldShell';
 
 type PassThrough = Omit<
@@ -55,7 +56,8 @@ export function TextArea({
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const editable = !readOnly && !disabled;
-  const near = value.length >= maxLength * COUNTER_WARN_AT;
+  const [text, onChangeText] = useBufferedText(value, onChange);
+  const near = text.length >= maxLength * COUNTER_WARN_AT;
 
   return (
     <FieldShell
@@ -74,9 +76,9 @@ export function TextArea({
             variant="caption"
             tabular
             color={near ? 'warningOn' : 'textMuted'}
-            accessibilityLabel={t('common.charCount', { count: value.length, max: maxLength })}
+            accessibilityLabel={t('common.charCount', { count: text.length, max: maxLength })}
           >
-            {isoLTR(`${value.length} / ${maxLength}`)}
+            {isoLTR(`${text.length} / ${maxLength}`)}
           </Text>
         ) : null
       }
@@ -89,8 +91,8 @@ export function TextArea({
         accessibilityState={{ disabled: !editable }}
         multiline
         textAlignVertical="top"
-        value={value}
-        onChangeText={onChange}
+        value={text}
+        onChangeText={onChangeText}
         maxLength={maxLength}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textMuted}
