@@ -51,7 +51,18 @@ import type { StudentHomeResponse, TeacherHome } from './types/home';
 import type { NotificationsPage, NotificationsQuery } from './types/notifications';
 import type { TimetableQuery, TimetableWeek } from './types/timetable';
 import type { CalendarQuery, CalendarRange } from './types/calendar';
-import type { AgendaQuery, AgendaWeek, SignAgendaRequest, SignAgendaResponse } from './types/agenda';
+import type {
+  AddAgendaNoteRequest,
+  AddAgendaNoteResponse,
+  AgendaQuery,
+  AgendaWeek,
+  ClassAgendaWeek,
+  RemindUnsignedRequest,
+  RemindUnsignedResponse,
+  SignAgendaRequest,
+  SignAgendaResponse,
+} from './types/agenda';
+import type { LessonLogQuery, LessonLogResponse, SaveLessonRequest, SaveLessonResponse } from './types/lessonLog';
 import type {
   AttendanceQuery,
   AttendanceSummary,
@@ -352,20 +363,20 @@ export const endpoints = defineRegistry({
       live: false,
       idempotent: true,
     }),
-    // #74 T CHANGED · TODO types: C34
-    forClass: def()({ method: 'GET', path: '/classes/{classId}/agenda?weekOf=', live: false }),
-    // #75 T NEW · TODO types: C34
-    addNote: def()({ method: 'POST', path: '/classes/{classId}/agenda/notes', live: false }),
-    // #76 H · TODO types: C34
-    remind: def()({ method: 'POST', path: '/classes/{classId}/agenda/reminders', live: false }),
+    // #74 T CHANGED · subject teachers see their subject only; `signatures` for the homeroom teacher
+    forClass: def<NoBody, ClassAgendaWeek, AgendaQuery>()({ method: 'GET', path: '/classes/{classId}/agenda?weekOf=', live: false }),
+    // #75 T NEW · 201; the Add entry sheet calls only the parts that are filled in
+    addNote: def<AddAgendaNoteRequest, AddAgendaNoteResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/notes', live: false }),
+    // #76 H · 202; past days only; 409 nothing to remind, 429
+    remind: def<RemindUnsignedRequest, RemindUnsignedResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/reminders', live: false }),
   },
 
   // §6m
   lessonLog: {
-    // #77 T · TODO types: C34
-    list: def()({ method: 'GET', path: '/teachers/me/lesson-log?from=&to=', live: false }),
-    // #78 T CHANGED · TODO types: C34
-    save: def()({ method: 'PUT', path: '/classes/{classId}/lessons/{date}/{period}', live: false }),
+    // #77 T
+    list: def<NoBody, LessonLogResponse, LessonLogQuery>()({ method: 'GET', path: '/teachers/me/lesson-log?from=&to=', live: false }),
+    // #78 T CHANGED · upsert; 422 lesson not finished or term locked
+    save: def<SaveLessonRequest, SaveLessonResponse>()({ method: 'PUT', path: '/classes/{classId}/lessons/{date}/{period}', live: false }),
   },
 
   // §6n

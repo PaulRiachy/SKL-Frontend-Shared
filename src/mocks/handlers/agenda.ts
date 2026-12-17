@@ -26,7 +26,6 @@ import { db, find } from '../db';
 import { isEmpty } from '../scenarios';
 import {
   AGENDA_LESSONS,
-  AGENDA_NOTES,
   AGENDA_REMARKS,
   AGENDA_STUDENT_NOTES,
   AGENDA_TOPICS,
@@ -77,7 +76,7 @@ function historySigner(studentId: string): SeedUser | undefined {
   return link ? find.user(link.parentUserId) : undefined;
 }
 
-function signatureOn(student: SeedStudent, date: string): SeedAgendaSignature | undefined {
+export function signatureOn(student: SeedStudent, date: string): SeedAgendaSignature | undefined {
   const stored = db.agendaSignatures[student.id]?.[date];
   if (stored) {
     return stored;
@@ -129,8 +128,10 @@ function periodsOn(student: SeedStudent, date: string, today: string, nowTime: s
       out.push({ ...base, laterToday: true });
       continue;
     }
-    const topic = topics?.[bell.period - 1] ?? undefined;
-    const logged = lessons?.[bell.period];
+    // A lesson the teacher logged in the app (lessonLog.save) wins over the seed.
+    const saved = db.lessonLog[`${student.classId}|${date}|${bell.period}`];
+    const topic = saved?.chapter ?? topics?.[bell.period - 1] ?? undefined;
+    const logged = saved ? { lessonId: saved.lessonId, materials: lessons?.[bell.period]?.materials ?? 0 } : lessons?.[bell.period];
     out.push({
       ...base,
       topic: topic ?? null,
@@ -158,7 +159,7 @@ function dayOf(student: SeedStudent, date: string, today: string, nowTime: strin
     periods: periodsOn(student, date, today, nowTime),
     homeworkGiven: date <= today ? classHomework.filter(h => h.givenOn === date).map(h => homeworkRow(h, student.id, today)) : [],
     homeworkDue: classHomework.filter(h => h.due === date).map(h => homeworkRow(h, student.id, today)),
-    notes: [...(AGENDA_NOTES[student.classId]?.[date] ?? []), ...(date <= today ? AGENDA_STUDENT_NOTES[student.id]?.[date] ?? [] : [])],
+    notes: [...(db.agendaNotes[student.classId]?.[date] ?? []), ...(date <= today ? AGENDA_STUDENT_NOTES[student.id]?.[date] ?? [] : [])],
     remarks: date <= today ? AGENDA_REMARKS[student.id]?.[date] ?? [] : [],
     signature,
   };

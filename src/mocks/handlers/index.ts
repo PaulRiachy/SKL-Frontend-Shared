@@ -1,5 +1,7 @@
 // Every handler module. installMocks() (mocks/index.ts) and the Postman export call this.
 import { registerAgendaHandlers } from './agenda';
+import { registerTeacherAgendaHandlers } from './agendaTeacher';
+import { registerLessonLogHandlers } from './lessonLog';
 import { registerAnnouncementsHandlers } from './announcements';
 import { registerAttendanceHandlers } from './attendance';
 import { registerAuthHandlers } from './auth';
@@ -37,6 +39,8 @@ export function registerAllHandlers(): void {
   registerExamsHandlers();
   registerAttendanceHandlers();
   registerAgendaHandlers();
+  registerTeacherAgendaHandlers();
+  registerLessonLogHandlers();
   registerHomeworkHandlers();
   registerTeacherHomeworkHandlers();
   registerGradesHandlers();

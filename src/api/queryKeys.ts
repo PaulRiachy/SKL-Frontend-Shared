@@ -71,6 +71,14 @@ export const qk = {
     /** One student's week (`weekOf` = its Monday). */
     week: (studentId: string, weekOf: string) =>
       keyFor(endpoints.agenda.forStudent, { path: { studentId }, query: { weekOf } }),
+    /** Teachers: one class's week (`weekOf` = its Monday, C34). */
+    classWeek: (classId: string, weekOf: string) =>
+      keyFor(endpoints.agenda.forClass, { path: { classId }, query: { weekOf } }),
+  },
+  lessonLog: {
+    ...roots.lessonLog,
+    /** Teachers: the lesson log of a date range. */
+    range: (from: string, to: string) => keyFor(endpoints.lessonLog.list, { query: { from, to } }),
   },
   attendance: {
     ...roots.attendance,

@@ -89,3 +89,94 @@ export interface SignAgendaResponse {
   signedAt: IsoInstant;
   remainingUnsignedCount: number;
 }
+
+// ---- Teachers (C34) --------------------------------------------------------------------------------------
+// #74 GET /classes/{classId}/agenda?weekOf= : one class's week. Subject teachers see their own subject only; the
+// homeroom teacher also gets `signatures` per day. Field shapes under `homework`/`notes` are assumed (ADR-042).
+
+export type ClassEntryStatus = 'logged' | 'notLogged';
+
+export interface ClassAgendaEntry {
+  period: number;
+  /** Our additions (ADR-042): the lesson id, who teaches it, whether it is the caller's, and "Later today". */
+  lessonId: Uuid | null;
+  teacher: string;
+  mine: boolean;
+  laterToday: boolean | null;
+  subject: string;
+  /** ADR-021 (our addition): the CMS subject code for the chip. */
+  subjectCode: string | null;
+  topic: string | null;
+  status: ClassEntryStatus;
+}
+
+export interface ClassAgendaHomework {
+  homeworkId: Uuid;
+  title: string;
+  due: IsoDate;
+  /** Our additions, like AgendaHomework.subject: the day it was given, to split "Given" from "Due". */
+  givenOn: IsoDate;
+  subject: string | null;
+}
+
+/** Our addition (ADR-042): a remark names the student. */
+export interface ClassAgendaRemark extends AgendaRemark {
+  studentName: string;
+}
+
+export interface ClassSignatureItem {
+  studentId: Uuid;
+  studentName: string;
+  signed: boolean;
+  signedAt: IsoInstant | null;
+  /** The parent's note to the teacher. */
+  note: string | null;
+  /** Open with GET /files/{fileId}. */
+  imageFileId: Uuid | null;
+}
+
+export interface ClassSignatures {
+  signedCount: number;
+  total: number;
+  items: ClassSignatureItem[];
+}
+
+export interface ClassAgendaDay {
+  date: IsoDate;
+  status: AgendaDayStatus;
+  entries: ClassAgendaEntry[];
+  homework: ClassAgendaHomework[];
+  notes: string[];
+  remarks: ClassAgendaRemark[];
+  /** Homeroom teachers only, and only for days that are not upcoming; null otherwise (the key is always there). */
+  signatures: ClassSignatures | null;
+}
+
+export interface ClassAgendaWeek {
+  isHomeroom: boolean;
+  days: ClassAgendaDay[];
+}
+
+/** #75 POST /classes/{classId}/agenda/notes → 201 (the saved note). */
+export interface AddAgendaNoteRequest {
+  date: IsoDate;
+  text: string;
+  notifyParents: boolean;
+}
+
+export const AGENDA_NOTE_MAX = 500;
+
+export interface AddAgendaNoteResponse {
+  date: IsoDate;
+  text: string;
+}
+
+/** #76 POST /classes/{classId}/agenda/reminders → 202. Omit studentIds = every unsigned student. Past days only. */
+export interface RemindUnsignedRequest {
+  date: IsoDate;
+  studentIds?: Uuid[];
+}
+
+export interface RemindUnsignedResponse {
+  queuedCount: number;
+}

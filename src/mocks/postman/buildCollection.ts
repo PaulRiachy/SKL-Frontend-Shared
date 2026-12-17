@@ -21,6 +21,7 @@ export const SAMPLE_VARS: Record<string, string> = {
   role: 'parent',
   locale: 'en',
   date: '2026-11-16',
+  period: '2',
   weekOf: '2026-11-16',
   from: '2026-11-01',
   to: '2026-11-30',
@@ -46,6 +47,9 @@ const SAMPLE_BODIES: Record<string, unknown> = {
     noteToTeacher: 'Seen, thank you.',
     confirmedRead: true,
   },
+  'agenda.addNote': { date: '2026-11-17', text: 'Bring the geometry set on Thursday', notifyParents: true },
+  'agenda.remind': { date: '2026-11-13' },
+  'lessonLog.save': { chapter: 'Ch.4 Thales’ theorem — converse', covered: 'Statement and worked examples.' },
   'attendance.excuse': { reasonCode: 'trafficTransportDelay', note: 'Road closed on the Ring.' },
   'reportCards.acknowledge': { signerName: 'Fadi Haddad', confirmedRead: true },
   'fees.saveCard': { gatewayToken: 'tok_mock_mastercard_5511_202903' },
@@ -71,6 +75,11 @@ const EXAMPLE_CALLER: Record<string, string> = {
   'homework.review': DEMO_LOGINS.teacher,
   'homework.requestRedo': DEMO_LOGINS.teacher,
   'homework.remind': DEMO_LOGINS.teacher,
+  'agenda.forClass': DEMO_LOGINS.teacher,
+  'agenda.addNote': DEMO_LOGINS.teacher,
+  'agenda.remind': DEMO_LOGINS.teacher,
+  'lessonLog.list': DEMO_LOGINS.teacher,
+  'lessonLog.save': DEMO_LOGINS.teacher,
 };
 
 // ---- Postman v2.1 types (the subset we write) ----------------------------------------------------

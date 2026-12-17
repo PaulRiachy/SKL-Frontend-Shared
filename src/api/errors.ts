@@ -145,6 +145,11 @@ export const KNOWN_ERROR_CODES = [
   'FILE_TYPE_NOT_ALLOWED',
   // Homework, teacher side (C33, ADR-041: our codes)
   'NONE_PENDING',
+  // Agenda and lesson log, teacher side (C34, ADR-042: our codes)
+  'NOTHING_TO_REMIND',
+  'TOO_MANY_REMINDERS',
+  'NOT_HOMEROOM',
+  'LESSON_NOT_FINISHED',
   'NOTHING_HANDED_IN',
   // Auth (spec §6a, C08).
   'INVALID_CREDENTIALS',

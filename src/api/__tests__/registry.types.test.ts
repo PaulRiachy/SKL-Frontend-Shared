@@ -28,7 +28,7 @@ assertType<Equal<ReqOf<typeof getNoQuery>, NoBody>>();
 assertType<Equal<ResOf<typeof endpoints.files.get>, FileLink>>();
 assertType<Equal<ResOf<typeof endpoints.auth.login>, LoginResponse>>();
 assertType<Equal<ResOf<typeof endpoints.auth.logout>, void>>();
-assertType<Equal<ResOf<typeof endpoints.agenda.forClass>, unknown>>(); // an entry still untyped (C34 types it: pick another)
+assertType<Equal<ResOf<typeof endpoints.conduct.forClass>, unknown>>(); // an entry still untyped (C36 types it: pick another)
 assertType<Equal<ResOf<typeof endpoints.notifications.markAllRead>, void>>();
 assertType<Equal<CallArgs<typeof endpoints.help.get>, CallArgs<typeof endpoints.help.get>>>();
 
@@ -36,7 +36,7 @@ export async function typeCases(signal: AbortSignal): Promise<unknown[]> {
   // OK calls
   await api.call(endpoints.homework.forStudent, { path: { studentId: 's1' }, query: { termId: 't1' } });
   await api.call(endpoints.homework.forStudent, { path: { studentId: 's1' } });
-  await api.call(endpoints.lessonLog.save, { path: { classId: 'c', date: '2026-11-16', period: 3 }, body: {} });
+  await api.call(endpoints.lessonLog.save, { path: { classId: 'c', date: '2026-11-16', period: 3 }, body: { chapter: 'Ch.4', covered: 'Thales' } });
   await api.call(endpoints.help.get);
   await api.call(endpoints.help.get, { signal });
   await api.call(endpoints.notifications.markAllRead);

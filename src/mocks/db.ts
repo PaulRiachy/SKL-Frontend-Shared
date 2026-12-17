@@ -18,7 +18,7 @@ import {
   TEACHER_STATS,
 } from './seed/state';
 import { NOTIFICATIONS } from './seed/notifications';
-import { AGENDA_SIGNATURES, signatureFileId } from './seed/agenda';
+import { AGENDA_NOTES, AGENDA_SIGNATURES, signatureFileId } from './seed/agenda';
 import { ATTENDANCE } from './seed/attendance';
 import { SIGNATURE_PNGS } from './seed/signatures';
 import { HOMEWORK, HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
@@ -212,6 +212,12 @@ export function buildDb() {
     rollCalls: {} as Record<string, Record<string, { status: RollCallStatus; minutesLate: number | null }>>,
     /** Agenda signatures: studentId → date → signature (mutated by agenda.sign, C25). */
     agendaSignatures: clone(AGENDA_SIGNATURES),
+    /** "Notes for parents": classId → date → notes (seed + agenda.addNote, C34). */
+    agendaNotes: clone(AGENDA_NOTES),
+    /** Lessons the teachers logged (lessonLog.save, C34): `classId|date|period` → the lesson. */
+    lessonLog: {} as Record<string, { lessonId: string; chapter: string; covered: string }>,
+    /** Reminders sent to homeroom parents (agenda.remind, C34): `classId|date` → how many times (429 after 3). */
+    agendaReminders: {} as Record<string, number>,
     /** studentId → termId → subjects with their assessments (C17; teachers publish/score in C31). */
     grades: clone(GRADES),
     /** Teacher gradebooks, one per class + subject + term (C31). Mutations write the scores back to `grades`. */
