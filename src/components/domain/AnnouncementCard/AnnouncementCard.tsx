@@ -10,6 +10,7 @@ import type { Announcement } from '../../../api/types/announcements';
 import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
+import { formatDay, formatTime } from '../../../utils/dates';
 import { CedarMark } from '../../navigation/CedarMark';
 import { Button } from '../../primitives/Button';
 import { Icon } from '../../primitives/Icon';
@@ -42,16 +43,19 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta
   const pressFeedback = usePressFeedback();
   const id = testID ?? `announcement.${a.id}`;
   const author = a.by.detail ? `${a.by.name} · ${a.by.detail}` : a.by.name;
-  const time = formatAgo(a.at, now, t, language);
+  const scheduled = a.status === 'scheduled';
+  // A scheduled post shows when it goes out, not how long ago it was written.
+  const time = scheduled ? t('news.scheduledFor', { day: formatDay(a.at, language, 'medium'), time: formatTime(a.at) }) : formatAgo(a.at, now, t, language);
   const avatar = theme.layout.avatar[40];
   const large = useLargeText();
   const tags = (
     <>
+      {scheduled ? <StatusBadge label={t('news.scheduled')} tone="warning" size="S" testID={`${id}.scheduled`} /> : null}
       {a.tag ? <StatusBadge label={a.tag} tone="info" size="S" testID={`${id}.tag`} /> : null}
       {a.badge ? <StatusBadge label={a.badge.label} tone={a.badge.tone} size="S" testID={`${id}.badge`} /> : null}
     </>
   );
-  const summary = [author, time, a.tag ?? undefined, a.badge?.label, a.title, a.body].filter(Boolean).join(', ');
+  const summary = [author, time, scheduled ? t('news.scheduled') : undefined, a.tag ?? undefined, a.badge?.label, a.title, a.body].filter(Boolean).join(', ');
 
   return (
     <View
@@ -89,7 +93,7 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta
           </View>
           {large ? null : tags}
         </View>
-        {large && (a.tag || a.badge) ? <View style={[styles.row, styles.wrap, { gap: theme.space[2] }]}>{tags}</View> : null}
+        {large && (scheduled || a.tag || a.badge) ? <View style={[styles.row, styles.wrap, { gap: theme.space[2] }]}>{tags}</View> : null}
         <Text variant="body" weight={800}>
           {a.title}
         </Text>

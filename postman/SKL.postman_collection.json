@@ -1971,6 +1971,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -1982,16 +1986,78 @@
                 "announcements"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Radicals quiz results are in\",\n  \"body\": \"Class average 14.3/20. Corrections due Monday.\",\n  \"audience\": {\n    \"classIds\": [\n      \"cls-eb9b\"\n    ],\n    \"includeStudents\": true,\n    \"includeParents\": true\n  },\n  \"attachmentFileIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /announcements"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/announcements",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "announcements"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Radicals quiz results are in\",\n  \"body\": \"Class average 14.3/20. Corrections due Monday.\",\n  \"audience\": {\n    \"classIds\": [\n      \"cls-eb9b\"\n    ],\n    \"includeStudents\": true,\n    \"includeParents\": true\n  },\n  \"attachmentFileIds\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"ann-t-0003\",\n  \"status\": \"published\",\n  \"recipientCount\": 56,\n  \"publishedAt\": \"2026-11-16T07:41:00.000Z\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"id\",\"status\",\"recipientCount\",\"publishedAt\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -2406,7 +2472,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxrlhi2g\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxrwncdh\"\n}"
             }
           ],
           "event": [
@@ -2522,7 +2588,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxrlhi2j\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxrwncdl\"\n}"
             }
           ],
           "event": [
@@ -2612,7 +2678,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxrlhi2l\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxrwncdq\"\n}"
             }
           ],
           "event": [
@@ -3352,7 +3418,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxrlhi37\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxrwnces\"\n}"
             }
           ],
           "event": [
@@ -3946,7 +4012,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxrlhi3i\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxrwncfe\"\n}"
             }
           ],
           "event": [
@@ -4045,7 +4111,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3k\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfl\"\n}"
             }
           ],
           "event": [
@@ -4127,7 +4193,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3p\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfp\"\n}"
             }
           ],
           "event": [
@@ -4207,7 +4273,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3r\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfs\"\n}"
             }
           ],
           "event": [
@@ -4287,7 +4353,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3s\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfw\"\n}"
             }
           ],
           "event": [
@@ -4367,7 +4433,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3u\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfz\"\n}"
             }
           ],
           "event": [
@@ -4451,7 +4517,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3w\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncg2\"\n}"
             }
           ],
           "event": [
@@ -4533,7 +4599,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3y\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncg6\"\n}"
             }
           ],
           "event": [
@@ -4629,7 +4695,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi40\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncga\"\n}"
             }
           ],
           "event": [
@@ -4796,7 +4862,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrlhi44\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrwncgh\"\n}"
             }
           ],
           "event": [
@@ -4878,7 +4944,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrlhi47\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrwncgl\"\n}"
             }
           ],
           "event": [
@@ -5080,7 +5146,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi4e\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncgw\"\n}"
             }
           ],
           "event": [
@@ -5162,7 +5228,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrlhi4g\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrwnch0\"\n}"
             }
           ],
           "event": [
@@ -5244,7 +5310,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrlhi4i\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrwnch3\"\n}"
             }
           ],
           "event": [
@@ -5999,7 +6065,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi4p\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwnche\"\n}"
             }
           ],
           "event": [
@@ -6101,7 +6167,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi4r\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwnchi\"\n}"
             }
           ],
           "event": [
@@ -7080,7 +7146,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxrlhi5k\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxrwncj0\"\n}"
             }
           ],
           "event": [
@@ -7162,7 +7228,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxrlhi5m\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxrwncj4\"\n}"
             }
           ],
           "event": [
@@ -7244,7 +7310,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi5o\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncj7\"\n}"
             }
           ],
           "event": [
@@ -7322,7 +7388,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi5q\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncjb\"\n}"
             }
           ],
           "event": [
@@ -7402,7 +7468,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrlhi5s\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrwncje\"\n}"
             }
           ],
           "event": [
@@ -7482,7 +7548,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrlhi5u\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrwncjh\"\n}"
             }
           ],
           "event": [
@@ -7564,7 +7630,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrlhi5w\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrwncjp\"\n}"
             }
           ],
           "event": [
@@ -7651,7 +7717,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxrlhi60\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxrwncjs\"\n}"
             }
           ],
           "event": [
@@ -7804,14 +7870,64 @@
             },
             "description": "GET /conduct-notes?classId=&termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/conduct-notes?classId={{classId}}&termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "conduct-notes"
+                  ],
+                  "query": [
+                    {
+                      "key": "classId",
+                      "value": "{{classId}}"
+                    },
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"term\": \"1st term 2026–2027\",\n  \"summary\": {\n    \"positive\": 3,\n    \"concern\": 4,\n    \"warning\": 0\n  },\n  \"items\": [\n    {\n      \"id\": \"cn-820\",\n      \"type\": \"positive\",\n      \"category\": \"Participation\",\n      \"text\": \"Solved the Thales problem at the board and explained it clearly to the class.\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"role\": \"teacher\"\n      },\n      \"date\": \"2026-11-16\",\n      \"parentNotified\": false,\n      \"acknowledged\": false,\n      \"replySent\": false,\n      \"studentId\": \"stu-9b06\",\n      \"studentName\": \"Rana Saad\",\n      \"classId\": \"cls-eb9b\",\n      \"className\": \"EB9 B\"\n    },\n    {\n      \"id\": \"cn-805\",\n      \"type\": \"positive\",\n      \"category\": \"Behaviour\",\n      \"text\": \"Helped organise the Independence Day ceremony rehearsal.\",\n      \"by\": {\n        \"name\": \"Mr. Nehme\",\n        \"role\": \"teacher\"\n      },\n      \"date\": \"2026-11-13\",\n      \"parentNotified\": false,\n      \"acknowledged\": false,\n      \"replySent\": false,\n      \"studentId\": \"stu-1041\",\n      \"studentName\": \"Omar Haddad\",\n      \"classId\": \"cls-eb9b\",\n      \"className\": \"EB9 B\"\n    },\n    {\n      \"id\": \"cn-821\",\n      \"type\": \"concern\",\n      \"category\": \"Homework\",\n      \"text\": \"Exercises p.84 not submitted — second missing homework this month.\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"role\": \"teacher\"\n      },\n      \"date\": \"2026-11-13\",\n      \"parentNotified\": true,\n      \"acknowledged\": false,\n      \"replySent\": false,\n      \"studentId\": \"stu-9b04\",\n      \"studentName\": \"Nour Bishara\",\n      \"classId\": \"cls-eb9b\",\n      \"className\": \"EB9 B\"\n    },\n    {\n      \"id\": \"cn-803\",\n      \"type\": \"concern\",\n      \"category\": \"Punctuality\",\n      \"text\": \"Arrived late to P1 (08:05).\",\n      \"by\": {\n        \"name\": \"Administration\",\n        \"role\": \"office\"\n      },\n      \"date\": \"2026-11-12\",\n      \"parentNotified\": true,\n      \"acknowledged\": false,\n      \"replySent\": false,\n      \"studentId\": \"stu-1041\",\n      \"studentName\": \"Omar Haddad\",\n      \"classId\": \"cls-eb9b\",\n      \"className\": \"EB9 B\"\n    },\n    {\n      \"id\": \"cn-802\",\n      \"type\": \"concern\",\n      \"category\": \"Homework\",\n      \"text\": \"Map exercise not handed in.\",\n      \"by\": {\n        \"name\": \"Ms. Salameh\",\n        \"role\": \"teacher\"\n      },\n      \"date\": \"2026-11-11\",\n      \"parentNotified\": true,\n      \"acknowledged\": false,\n      \"replySent\": false,\n      \"studentId\": \"stu-1041\",\n      \"studentName\": \"Omar Haddad\",\n      \"classId\": \"cls-eb9b\",\n      \"className\": \"EB9 B\"\n    },\n    {\n      \"id\": \"cn-823\",\n      \"type\": \"concern\",\n      \"category\": \"Punctuality\",\n      \"text\": \"Late to P1 three times this week (traffic from Jounieh mentioned).\",\n      \"by\": {\n        \"name\": \"Administration\",\n        \"role\": \"office\"\n      },\n      \"date\": \"2026-11-11\",\n      \"parentNotified\": true,\n      \"acknowledged\": false,\n      \"replySent\": false,\n      \"studentId\": \"stu-9b03\",\n      \"studentName\": \"Lina Tannous\",\n      \"classId\": \"cls-eb9b\",\n      \"className\": \"EB9 B\"\n    },\n    {\n      \"id\": \"cn-801\",\n      \"type\": \"positive\",\n      \"category\": \"Participation\",\n      \"text\": \"Excellent explanation of rationalising denominators to the class.\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"role\": \"teacher\"\n      },\n      \"date\": \"2026-11-10\",\n      \"parentNotified\": false,\n      \"acknowledged\": false,\n      \"replySent\": false,\n      \"studentId\": \"stu-1041\",\n      \"studentName\": \"Omar Haddad\",\n      \"classId\": \"cls-eb9b\",\n      \"className\": \"EB9 B\"\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"term\",\"summary\",\"items\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -7829,6 +7945,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -7840,16 +7960,78 @@
                 "conduct-notes"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"stu-9b06\",\n  \"type\": \"concern\",\n  \"category\": \"Homework\",\n  \"text\": \"Exercises p.84 not submitted.\",\n  \"notifyParent\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /conduct-notes"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/conduct-notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "conduct-notes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentId\": \"stu-9b06\",\n  \"type\": \"concern\",\n  \"category\": \"Homework\",\n  \"text\": \"Exercises p.84 not submitted.\",\n  \"notifyParent\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"cn-0003\",\n  \"type\": \"concern\",\n  \"category\": \"Homework\",\n  \"text\": \"Exercises p.84 not submitted.\",\n  \"by\": {\n    \"name\": \"Ms. Khoury\",\n    \"role\": \"teacher\"\n  },\n  \"date\": \"2026-11-16\",\n  \"parentNotified\": true,\n  \"acknowledged\": false,\n  \"replySent\": false,\n  \"studentId\": \"stu-9b06\",\n  \"studentName\": \"Rana Saad\",\n  \"classId\": \"cls-eb9b\",\n  \"className\": \"EB9 B\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"id\",\"type\",\"category\",\"text\",\"by\",\"date\",\"parentNotified\",\"acknowledged\",\"replySent\",\"studentId\",\"studentName\",\"classId\",\"className\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -8416,7 +8598,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxrlhi6h\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxrwncku\"\n}"
             }
           ],
           "event": [
@@ -8623,7 +8805,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxrlhi6l\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxrwncl6\"\n}"
             }
           ],
           "event": [
@@ -8790,7 +8972,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxrlhi6s\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxrwncle\"\n}"
             }
           ],
           "event": [
@@ -8872,7 +9054,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxrlhi6u\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxrwnclh\"\n}"
             }
           ],
           "event": [
@@ -9033,7 +9215,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxrlhi6y\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxrwnclo\"\n}"
             }
           ],
           "event": [
@@ -9520,7 +9702,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi77\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncm8\"\n}"
             }
           ],
           "event": [
@@ -9612,7 +9794,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi79\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncmc\"\n}"
             }
           ],
           "event": [

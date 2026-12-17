@@ -55,6 +55,13 @@ const SAMPLE_BODIES: Record<string, unknown> = {
   'fees.saveCard': { gatewayToken: 'tok_mock_mastercard_5511_202903' },
   'fees.pay': { feeIds: ['fee-0', 'fee-1'], savedCardId: 'card-4242' },
   'slips.respond': { decision: 'signed', signerName: 'Fadi Haddad', confirmedConsent: true },
+  'conduct.create': { studentId: 'stu-9b06', type: 'concern', category: 'Homework', text: 'Exercises p.84 not submitted.', notifyParent: true },
+  'announcements.create': {
+    title: 'Radicals quiz results are in',
+    body: 'Class average 14.3/20. Corrections due Monday.',
+    audience: { classIds: ['cls-eb9b'], includeStudents: true, includeParents: true },
+    attachmentFileIds: [],
+  },
   'conduct.reply': { text: 'Thank you, noted. We will talk to Omar about it.' },
   'profiles.requestMedicalUpdate': { requestType: 'profileReview' },
   'homework.create': { classId: 'cls-eb9b', title: 'Quadratic equations', instructions: 'Exercises 1–6 p.90', dueDate: '2026-11-25', maxMark: 10 },
@@ -80,6 +87,9 @@ const EXAMPLE_CALLER: Record<string, string> = {
   'agenda.remind': DEMO_LOGINS.teacher,
   'lessonLog.list': DEMO_LOGINS.teacher,
   'lessonLog.save': DEMO_LOGINS.teacher,
+  'conduct.forClass': DEMO_LOGINS.teacher,
+  'conduct.create': DEMO_LOGINS.teacher,
+  'announcements.create': DEMO_LOGINS.teacher,
 };
 
 // ---- Postman v2.1 types (the subset we write) ----------------------------------------------------

@@ -23,6 +23,11 @@ export interface SeedAnnouncement {
   detail: string;
   /** null = the whole school. */
   classId: string | null;
+  /** Teacher posts to several classes (C36, ADR-044): the classes after the first. */
+  moreClassIds?: string[];
+  /** Teacher posts: who in those classes gets it. Default: both. */
+  toStudents?: boolean;
+  toParents?: boolean;
   tag: string | null;
   badge: AnnouncementBadge | null;
   isHighlighted: boolean;

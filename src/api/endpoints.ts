@@ -44,8 +44,22 @@ import type {
   StudentProfile,
 } from './types/profiles';
 import type { Library } from './types/library';
-import type { AnnouncementsPage, AnnouncementsQuery } from './types/announcements';
-import type { ConductNotes, ConductQuery, ConductReplyRequest, ConductReplyResponse } from './types/conduct';
+import type {
+  AnnouncementCreateRequest,
+  AnnouncementCreateResponse,
+  AnnouncementsPage,
+  AnnouncementsQuery,
+} from './types/announcements';
+import type {
+  ConductClassNotes,
+  ConductCreateRequest,
+  ConductForClassQuery,
+  ConductNotes,
+  ConductQuery,
+  ConductReplyRequest,
+  ConductReplyResponse,
+  TeacherConductNote,
+} from './types/conduct';
 import type {
   ClassMaterial,
   ClassMaterialsResponse,
@@ -204,8 +218,8 @@ export const endpoints = defineRegistry({
   announcements: {
     // #19 SPT CHANGED · S: school + own class; P: union over children; T: mine=true incl. scheduled
     list: def<NoBody, AnnouncementsPage, AnnouncementsQuery>()({ method: 'GET', path: '/announcements?studentId=&mine=&page=&pageSize=', live: false }),
-    // #20 T CHANGED · TODO types: C36
-    create: def()({ method: 'POST', path: '/announcements', live: false }),
+    // #20 T CHANGED · 403 when the audience has a class not assigned
+    create: def<AnnouncementCreateRequest, AnnouncementCreateResponse>()({ method: 'POST', path: '/announcements', live: false }),
   },
 
   // §6e
@@ -420,10 +434,10 @@ export const endpoints = defineRegistry({
   conduct: {
     // #87 SP · summary covers the whole term; acknowledged/replySent for parents only
     forStudent: def<NoBody, ConductNotes, ConductQuery>()({ method: 'GET', path: '/students/{studentId}/conduct-notes?termId=', live: false }),
-    // #88 T · TODO types: C36
-    forClass: def()({ method: 'GET', path: '/conduct-notes?classId=&termId=', live: false }),
-    // #89 T · TODO types: C36
-    create: def()({ method: 'POST', path: '/conduct-notes', live: false }),
+    // #88 T · own notes + all staff notes for homeroom students
+    forClass: def<NoBody, ConductClassNotes, ConductForClassQuery>()({ method: 'GET', path: '/conduct-notes?classId=&termId=', live: false }),
+    // #89 T · notifyParent defaults by type · 403 CLASS_NOT_ASSIGNED
+    create: def<ConductCreateRequest, TeacherConductNote>()({ method: 'POST', path: '/conduct-notes', live: false }),
     // #90 P · 204
     acknowledge: def<NoBody, void>()({ method: 'POST', path: '/conduct-notes/{id}/acknowledge', live: false }),
     // #91 P · 201; teacher authors only · 409 positive or archived note · Idempotency-Key (spec §1.2: message sends)

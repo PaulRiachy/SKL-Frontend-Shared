@@ -1,14 +1,21 @@
 // §6o conduct hooks (spec-conduct.md #87, spec-screens #20). The summary covers the whole term; the
 // chips filter on the phone. Parents acknowledge (#90) and reply (#91).
 import { useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
 import { isAppError } from '../../api/errors';
 import { newIdempotencyKey } from '../../api/idempotency';
 import { qk } from '../../api/queryKeys';
 import { refreshAfterAction } from '../../api/refresh';
-import type { ConductNote, ConductNoteType, ConductReplyResponse } from '../../api/types/conduct';
+import type {
+  ConductClassNotes,
+  ConductCreateRequest,
+  ConductNote,
+  ConductNoteType,
+  ConductReplyResponse,
+  TeacherConductNote,
+} from '../../api/types/conduct';
 
 /** #20: a student's conduct grade, term summary and notes (default: the active term). */
 export function useConductNotes(studentId: string | null | undefined, termId?: string) {
@@ -71,5 +78,24 @@ export function useReplyToNote(noteId: string, callbacks: ReplyCallbacks = {}) {
       // The note changed on the server: show its real state.
       return isAppError(e) && e.status === 409 ? refreshAfterAction(client, qk.conduct.all) : undefined;
     },
+  });
+}
+
+/** #70, teachers (#88): the own notes plus staff notes about homeroom students; one class or all (default term). */
+export function useConductForClass(classId?: string, termId?: string) {
+  return useQuery<ConductClassNotes>({
+    placeholderData: keepPreviousData,
+    queryKey: qk.conduct.forClass(classId, termId),
+    queryFn: ({ signal }) => api.call(endpoints.conduct.forClass, { query: { classId, termId }, signal }),
+  });
+}
+
+/** #71, teachers (#89): 422 field errors (type, category, text, studentId) land on the form; 403 for another class. */
+export function useCreateConductNote() {
+  const client = useQueryClient();
+  return useMutation<TeacherConductNote, unknown, ConductCreateRequest>({
+    mutationFn: body => api.call(endpoints.conduct.create, { body }),
+    // The student, parent, agenda and badge views of this child change too.
+    onSuccess: () => refreshAfterAction(client, qk.conduct.all, qk.agenda.all, qk.config.badgesAll()),
   });
 }

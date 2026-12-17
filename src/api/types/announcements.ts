@@ -1,5 +1,5 @@
 // §6e Announcements (docs/reference/spec-announcements-notifications.md #19, spec-screens.md #10).
-// The teacher create (#20) is typed in C36.
+// The teacher create (#20): C36 (ADR-044).
 import type { IsoInstant, PageQuery, Uuid } from './common';
 
 export type AnnouncementScope = 'school' | 'class';
@@ -60,4 +60,33 @@ export interface AnnouncementsQuery extends PageQuery {
   studentId?: Uuid;
   /** Teachers: "Sent by me", scheduled posts included. */
   mine?: boolean;
+}
+
+/** Title, body and file limits (our assumption, ADR-044). */
+export const ANNOUNCEMENT_TITLE_MAX = 120;
+export const ANNOUNCEMENT_BODY_MAX = 2000;
+export const ANNOUNCEMENT_MAX_FILES = 5;
+
+export interface AnnouncementAudience {
+  classIds: Uuid[];
+  includeStudents: boolean;
+  includeParents: boolean;
+}
+
+/** POST /announcements (#20). Files are uploaded first (purpose=announcement: PDF/JPG/PNG). */
+export interface AnnouncementCreateRequest {
+  title: string;
+  body: string;
+  audience: AnnouncementAudience;
+  attachmentFileIds: Uuid[];
+  /** A future instant: the post stays `scheduled` until then. */
+  scheduledAt?: IsoInstant | null;
+}
+
+export interface AnnouncementCreateResponse {
+  id: Uuid;
+  status: AnnouncementStatus;
+  recipientCount: number;
+  /** null while scheduled. */
+  publishedAt: IsoInstant | null;
 }

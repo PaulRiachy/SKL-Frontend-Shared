@@ -64,6 +64,11 @@ export function toInstant(input: DateInput): Date {
   return d;
 }
 
+/** The instant of a Beirut wall-clock time: `beirutInstant('2026-11-20', '14:30')`. */
+export function beirutInstant(day: SchoolDate, time: string): Date {
+  return fromZonedTime(`${day}T${time.slice(0, 5)}:00`, SCHOOL_TZ);
+}
+
 /** The Beirut calendar day of an input, as 'YYYY-MM-DD'. School dates pass through unchanged. */
 export function beirutDay(input: DateInput): SchoolDate {
   return isSchoolDate(input) ? input : formatInTimeZone(toInstant(input), SCHOOL_TZ, 'yyyy-MM-dd');

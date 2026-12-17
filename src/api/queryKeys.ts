@@ -154,6 +154,8 @@ export const qk = {
     ...roots.conduct,
     forStudent: (studentId: string, termId?: string) =>
       keyFor(endpoints.conduct.forStudent, { path: { studentId }, query: { termId } }),
+    /** Teachers (#88): the notes of one class, or of every class. */
+    forClass: (classId?: string, termId?: string) => keyFor(endpoints.conduct.forClass, { query: { classId, termId } }),
   },
   announcements: {
     ...roots.announcements,

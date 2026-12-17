@@ -1,5 +1,5 @@
 // §6o Conduct notes (docs/reference/spec-conduct.md #87, spec-screens.md #20).
-// Parents acknowledge (#90) and reply (#91). Teacher list/create (#88/#89) are typed in C36.
+// Parents acknowledge (#90) and reply (#91). Teacher list/create (#88/#89): C36 (ADR-044).
 import type { IsoDate, Uuid } from './common';
 
 /** Detentions count as warnings in the summary (spec #20 rule). */
@@ -63,4 +63,51 @@ export interface ConductReplyRequest {
 export interface ConductReplyResponse {
   conversationId: Uuid;
   messageId: Uuid;
+}
+
+/** #89: the note text, 1–500 characters (our limit: the spec gives none, ADR-044). */
+export const CONDUCT_TEXT_MAX = 500;
+
+export const CONDUCT_TYPES: readonly ConductNoteType[] = ['positive', 'concern', 'warning', 'detention'];
+
+/** Spec #89: notifyParent defaults to off for a positive note and on for the others. */
+export function defaultNotifyParent(type: ConductNoteType): boolean {
+  return type !== 'positive';
+}
+
+/** #88 item: the parent-side note plus who it is about (ADR-044: `classId`/`className` are our additions). */
+export interface TeacherConductNote extends ConductNote {
+  studentId: Uuid;
+  studentName: string;
+  classId: Uuid;
+  /** "EB9 B". */
+  className: string;
+  /** Always set for a teacher. */
+  acknowledged: boolean;
+  replySent: boolean;
+}
+
+/** GET /conduct-notes?classId=&termId= (teacher): the own notes plus all staff notes for homeroom students. */
+export interface ConductClassNotes {
+  /** Server label: "1st term 2026–2027". */
+  term: string;
+  /** Whole list, not the filtered one (the header line). */
+  summary: ConductSummary;
+  /** Newest first. */
+  items: TeacherConductNote[];
+}
+
+export interface ConductForClassQuery {
+  /** Omitted: every class the teacher teaches (ADR-044). */
+  classId?: Uuid;
+  termId?: Uuid;
+}
+
+/** POST /conduct-notes (#89) → 201 with the new note. */
+export interface ConductCreateRequest {
+  studentId: Uuid;
+  type: ConductNoteType;
+  category: string;
+  text: string;
+  notifyParent: boolean;
 }
