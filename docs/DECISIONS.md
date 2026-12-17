@@ -727,3 +727,29 @@ The rest of the list is installed and pinned (and added here) by the card that f
 - Whether the teacher can open a hand-in's files through `/files/{id}`.
 
 **Why.** The spec gives the endpoints and one-line payloads but not the teacher's detail shape or error codes; these choices keep #58–#61 and the student's #12/#13 in step.
+
+
+## ADR-042: Teacher class agenda and lesson log (2026-12-17)
+**Decision.** Choices from C34 (#62–#66; §6m #74–#78):
+| Topic | Choice |
+|---|---|
+| #74 shape | `{isHomeroom, days:[{date, status, entries[], homework[], notes[], remarks[], signatures?}]}`. Our additions to the spec shape: an entry also has `lessonId`, `teacher`, `mine`, `laterToday`, `subjectCode`; homework is `{homeworkId, title, due, givenOn, subject}`; a remark also has `studentName`. `isHomeroom` drives the signatures panel and "Remind" (never inferred on the phone). |
+| Day dot | `status` stays `signed \| unsigned \| upcoming`. Homeroom: `signed` from 90% signed (prototype `agDot`). A subject teacher: `signed` = every own entry logged, `unsigned` = one ended without a log, `upcoming` = nothing yet. The legend text follows (Signed / Not signed yet, or Logged / Not logged). |
+| Signatures | Only the homeroom teacher gets `signatures` ({signedCount, total, items[]}), and only for days that are not upcoming. #64 needs no request: the item carries the image file id, the time and the parent's note. |
+| #75 | Only the note is sent here (`{date, text, notifyParents}`, 201). The parents' agenda reads notes from the same store, so a new note shows there at once. |
+| #76 | Homeroom only (`403 NOT_HOMEROOM`), a past school day only (`422`), `409 NOTHING_TO_REMIND`, `429 TOO_MANY_REMINDERS` after 3 for the same day, else `202 {queuedCount}`. #64's "Remind this parent" sends `studentIds: [id]`. |
+| #77 / #78 | A list item also carries `group`, `subject`, `subjectCode` (so a row needs no second request). `missingCount` counts ended lessons without a log in the range. Save is the upsert PUT; `422 VALIDATION` with `chapter` / `covered` field errors, `422 LESSON_NOT_FINISHED` (the slot is not the caller's lesson, or has not ended). The "term locked" 422 is not mocked. |
+| #63 Add entry | Calls only the filled parts, in order: `lessonLog.save` (covered defaults to the topic, as the prototype), `homework.create` (due date from the next 10 school days, second chosen first; `maxMark` 10), `agenda.addNote`. A part that went through is not sent again on a retry. The prototype's student remark is a conduct note: it arrives with C36 (the conduct endpoints are still untyped). |
+| #66 | "Also add to homework list" creates a homework due in 3 school days with the chapter as its instructions. If that step fails the lesson stays logged and a toast says so. Chips quick-fill the chapter from the class's chapters logged in the last two weeks (from #77, no extra request; the prototype's list was fixed demo data). |
+| Not built | The signer's name on #64 (the prototype shows the guardian's name; `ClassSignatureItem` has no `signedBy`, so the sheet shows the student, day and time; to ask the backend). The prototype's "Message parent" button on #64: there is no endpoint to open a conversation with a parent (messaging has no create-conversation call in our registry). |
+| Navigation | Like C31–C33: the `agenda` drawer key's root is the class picker; #62 is a detail route of the `agenda` and `classes` stacks (`agenda.class`, `classes.agenda`; Class detail gets an "Agenda" action). `lessonLog` is a single root screen over all the teacher's classes; `{ classId }` filters it, "All classes" clears the filter. |
+| Mock | `db.agendaNotes` (seed + new notes), `db.lessonLog` (lessons the teacher saved), `db.agendaReminders`. A saved lesson shows as the topic in the student's and parent's agenda. Classes without seeded topics have their past lessons logged except about one in five, so the missing banner always has something. Roster-only students get a stable made-up signature (about 85% signed); Omar's are the real ones. |
+| Error codes (ours) | `NOTHING_TO_REMIND` (409), `TOO_MANY_REMINDERS` (429), `NOT_HOMEROOM` (403), `LESSON_NOT_FINISHED` (422). |
+
+**Confirm with the backend.**
+- The teacher shape of #74 (our additions above), and whether `signatures` is only for the homeroom teacher.
+- The error codes above, the reminder limit, and whether a reminder for today is refused or allowed.
+- `lessonLog.list` extras (`group`, `subject`, `subjectCode`) and the range limit; what "reviewed" means (we show it as a tag).
+- Whether saving a lesson for a slot the caller does not teach is `403` or `422`.
+
+**Why.** The spec lists the endpoints with one-line payloads; these choices keep #62–#66 and the parents' agenda (#22–#24) in step.

@@ -289,7 +289,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Screens:** #58 Homework review, #59 New homework, #60 Homework detail, #61 Review a submission.
 - **Endpoints:** class homework, create, get (teacher variant), student submission, review (mark and feedback), redo, reminders (§6h).
 
-### C34: Class agenda and lesson log `[ ]`
+### C34: Class agenda and lesson log `[x]`
 - **Screens:** #62 Class agenda (homeroom signatures and reminders), #63 Add agenda entry, #64 Signature detail, #65 Lesson log, #66 Log lesson.
 - **Endpoints:** class agenda, agenda notes, agenda reminders, `teachers.lessonLog`, `lessons.put` (upsert). Optionally `homework.create` after logging a lesson (default due date +3 school days) (§6m).
 - **Notes:** Add entry calls only the endpoints for the parts that are filled in (lesson, homework, note, conduct).
