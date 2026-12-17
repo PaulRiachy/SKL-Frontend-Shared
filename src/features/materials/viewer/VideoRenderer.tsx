@@ -112,8 +112,15 @@ export function VideoRenderer({ uri, captionsUrl, durationSec, onFirstPlay, onNe
           <Text variant="body" weight={800}>
             {t('viewer.endOfLesson')}
           </Text>
-          <Button label={t('viewer.replay')} variant="secondary" fullWidth={false} onPress={play} testID={`${testID}.replay`} />
-          {onNext ? <Button label={t('viewer.next')} fullWidth={false} onPress={onNext} testID={`${testID}.endNext`} /> : null}
+          {/* A Button that is not full width aligns to the start of its column: a wrapper centres each one. */}
+          <View style={styles.center}>
+            <Button label={t('viewer.replay')} variant="secondary" fullWidth={false} onPress={play} testID={`${testID}.replay`} />
+          </View>
+          {onNext ? (
+            <View style={styles.center}>
+              <Button label={t('viewer.next')} fullWidth={false} onPress={onNext} testID={`${testID}.endNext`} />
+            </View>
+          ) : null}
         </View>
       ) : null}
       <View style={[styles.ltr, { backgroundColor: theme.colors.surface, paddingHorizontal: theme.space[2], paddingTop: theme.space[2] }]}>

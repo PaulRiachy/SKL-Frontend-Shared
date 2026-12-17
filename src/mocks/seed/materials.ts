@@ -4,10 +4,10 @@
 // The teacher name comes from the class's teaching assignment (handlers/timetable.ts `teacherOf`).
 // "New" is per viewer: MATERIAL_SEEN lists what each user had already opened (ADR-024).
 // No native imports (the Postman export loads this in Node).
-import type { MaterialCategory, MaterialKind } from '../../api/types/materials';
+import type { MaterialCategory, MaterialKind, MaterialSection } from '../../api/types/materials';
 import type { BoardKey } from './materialBoards';
 
-export type MaterialSection = 'lesson' | 'revision' | 'textbook';
+export type { MaterialSection };
 
 export interface SeedLesson {
   lessonId: string;
@@ -38,6 +38,8 @@ export interface SeedMaterial {
   url?: string;
   /** Board photos: which seeded chalkboard PNG (seed/materialBoards.ts). */
   board?: BoardKey;
+  /** C35: hidden by the teacher (students and parents no longer see it). */
+  hidden?: boolean;
 }
 
 const EB9 = 'cls-eb9b';

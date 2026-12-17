@@ -103,6 +103,11 @@ export function registerFilesHandlers(): void {
             Object.values(db.homeworkState[hw.homeworkId] ?? {}).some(s => s.files?.some(f => f.fileId === row.fileId)) &&
             db.teachingAssignments.some(a => a.teacherId === user.id && a.classId === hw.classId && a.subjectCode === hw.subjectCode),
         );
+      // C35: a hidden material's file is closed to students and parents.
+      const hiddenFromViewer = !user.roles.includes('teacher') && db.materials.some(m => m.fileId === row.fileId && m.hidden);
+      if (hiddenFromViewer) {
+        return problem(403, 'FORBIDDEN', 'You cannot open this file');
+      }
       if (row.ownerId !== user.id && row.audience !== 'all' && !forLinkedStudent && !forClass && !forTeacher) {
         return problem(403, 'FORBIDDEN', 'You cannot open this file');
       }

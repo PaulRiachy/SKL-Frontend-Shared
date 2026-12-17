@@ -46,7 +46,16 @@ import type {
 import type { Library } from './types/library';
 import type { AnnouncementsPage, AnnouncementsQuery } from './types/announcements';
 import type { ConductNotes, ConductQuery, ConductReplyRequest, ConductReplyResponse } from './types/conduct';
-import type { MaterialsQuery, MaterialsResponse } from './types/materials';
+import type {
+  ClassMaterial,
+  ClassMaterialsResponse,
+  CreateMaterialRequest,
+  CreateMaterialResponse,
+  MaterialsQuery,
+  MaterialsResponse,
+  MaterialViewsResponse,
+  UpdateMaterialRequest,
+} from './types/materials';
 import type { StudentHomeResponse, TeacherHome } from './types/home';
 import type { NotificationsPage, NotificationsQuery } from './types/notifications';
 import type { TimetableQuery, TimetableWeek } from './types/timetable';
@@ -389,16 +398,16 @@ export const endpoints = defineRegistry({
     }),
     // #80 SPT · 204
     markViewed: def<NoBody, void>()({ method: 'POST', path: '/materials/{materialId}/views', live: false }),
-    // #81 T · TODO types: C35
-    forClass: def()({ method: 'GET', path: '/classes/{classId}/materials', live: false }),
-    // #82 T CHANGED · TODO types: C35
-    create: def()({ method: 'POST', path: '/materials', live: false }),
-    // #83 T · TODO types: C35
-    update: def()({ method: 'PATCH', path: '/materials/{materialId}', live: false }),
-    // #84 T · TODO types: C35
-    remove: def()({ method: 'DELETE', path: '/materials/{materialId}', live: false }),
-    // #85 T CHANGED · TODO types: C35
-    views: def()({ method: 'GET', path: '/materials/{materialId}/views', live: false }),
+    // #81 T · all three sections at once
+    forClass: def<NoBody, ClassMaterialsResponse>()({ method: 'GET', path: '/classes/{classId}/materials', live: false }),
+    // #82 T CHANGED · 201; JSON with a fileId (no multipart)
+    create: def<CreateMaterialRequest, CreateMaterialResponse>()({ method: 'POST', path: '/materials', live: false }),
+    // #83 T · any of {title, section, hidden}
+    update: def<UpdateMaterialRequest, ClassMaterial>()({ method: 'PATCH', path: '/materials/{materialId}', live: false }),
+    // #84 T · 204
+    remove: def<NoBody, void>()({ method: 'DELETE', path: '/materials/{materialId}', live: false }),
+    // #85 T CHANGED · Seen by
+    views: def<NoBody, MaterialViewsResponse>()({ method: 'GET', path: '/materials/{materialId}/views', live: false }),
   },
 
   // §6n

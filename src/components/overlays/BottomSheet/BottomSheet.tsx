@@ -191,6 +191,9 @@ export function BottomSheet({ visible, onClose, title, footer, variant = 'auto',
       ref={ref}
       onDismiss={onDismiss}
       onChange={onChange}
+      // A dropdown (SelectField) opens its own sheet from inside a form sheet: push it over the form. The default
+      // 'switch' minimised the form, whose onDismiss then closed it and left the dropdown stuck open (C35, Detox).
+      stackBehavior="push"
       enableDynamicSizing={variant === 'auto'}
       snapPoints={variant === 'full' ? FULL_SNAP : undefined}
       topInset={insets.top}

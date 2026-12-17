@@ -4,8 +4,8 @@
 //   `missed` is sent on the first page only. `isNew` is per viewer (db.materialViews).
 // - markViewed (#80 S P T): 204, idempotent. Teacher previews are not recorded. Recomputes the "new
 //   materials" home card and parent badge of the student concerned.
-// The teacher side (#81–#85) is C35. TODO C35: skip hidden/removed materials here, in newMaterialsCount and in
-// the class file access (handlers/files.ts `classIds`).
+// The teacher side (#81–#85) is handlers/materialsTeacher.ts (C35): hidden material is skipped here, in
+// newMaterialsCount and in the file access (handlers/files.ts).
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
 import type {
@@ -61,7 +61,7 @@ export function toItem(m: SeedMaterial, seen: Set<string>): MaterialItem {
 const byNewest = (a: SeedLesson, b: SeedLesson) => (a.date === b.date ? a.period - b.period : a.date < b.date ? 1 : -1);
 
 function lessonsView(studentId: string, classId: string, code: string | undefined, before: string | undefined, seen: Set<string>, empty: boolean): MaterialsResponse {
-  const classMaterials = db.materials.filter(m => m.classId === classId && m.section === 'lesson');
+  const classMaterials = db.materials.filter(m => m.classId === classId && m.section === 'lesson' && !m.hidden);
   const lessons = db.lessons
     .filter(l => l.classId === classId && classMaterials.some(m => m.lessonId === l.lessonId))
     .sort(byNewest);
@@ -111,7 +111,7 @@ function subjectsOf(codes: string[]): AvailableSubject[] {
 }
 
 function revisionView(classId: string, code: string | undefined, seen: Set<string>, empty: boolean): MaterialsResponse {
-  const all = db.materials.filter(m => m.classId === classId && m.section === 'revision');
+  const all = db.materials.filter(m => m.classId === classId && m.section === 'revision' && !m.hidden);
   const codes = [...new Set(all.map(m => m.subjectCode))].sort((a, b) => subjectOrder(a) - subjectOrder(b));
   const subjects: MaterialSubjectGroup[] = codes
     .filter(c => !code || c === code)
@@ -126,7 +126,7 @@ function revisionView(classId: string, code: string | undefined, seen: Set<strin
 }
 
 function textbooksView(classId: string, code: string | undefined, seen: Set<string>, empty: boolean): MaterialsResponse {
-  const all = db.materials.filter(m => m.classId === classId && m.section === 'textbook');
+  const all = db.materials.filter(m => m.classId === classId && m.section === 'textbook' && !m.hidden);
   const rest = { missed: null, groups: null, nextBefore: null, subjects: null };
   return empty
     ? { ...rest, availableSubjects: [], items: [] }
@@ -140,7 +140,7 @@ function textbooksView(classId: string, code: string | undefined, seen: Set<stri
 /** Materials of a class the user has not opened yet. */
 export function newMaterialsCount(userId: string, classId: string): number {
   const seen = seenBy(userId);
-  return db.materials.filter(m => m.classId === classId && !seen.has(m.materialId)).length;
+  return db.materials.filter(m => m.classId === classId && !m.hidden && !seen.has(m.materialId)).length;
 }
 
 /** Keeps the home "new materials" card (student) and the parent badge + "for your child" row in step. */

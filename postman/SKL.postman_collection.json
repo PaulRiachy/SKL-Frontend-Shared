@@ -2406,7 +2406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxqjkie7\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxrlhi2g\"\n}"
             }
           ],
           "event": [
@@ -2522,7 +2522,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxqjkie9\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxrlhi2j\"\n}"
             }
           ],
           "event": [
@@ -2612,7 +2612,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxqjkieb\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxrlhi2l\"\n}"
             }
           ],
           "event": [
@@ -2957,7 +2957,7 @@
           },
           "response": [
             {
-              "name": "404 (mock fixture)",
+              "name": "200 (mock fixture)",
               "originalRequest": {
                 "method": "GET",
                 "header": [
@@ -2987,8 +2987,8 @@
                   ]
                 }
               },
-              "status": "404",
-              "code": 404,
+              "status": "OK",
+              "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -2996,7 +2996,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Homework not found\",\n  \"traceId\": \"mock-mxqjkiel\"\n}"
+              "body": "{\n  \"id\": \"hw-371\",\n  \"title\": \"Exercises p.84 — Radicals\",\n  \"subject\": \"Mathematics\",\n  \"subjectCode\": \"M\",\n  \"teacher\": \"Ms. Khoury\",\n  \"teacherUserId\": \"u-301\",\n  \"dueAt\": \"2026-11-12T05:40:00Z\",\n  \"status\": \"marked\",\n  \"reminderSentAt\": null,\n  \"instructions\": \"Exercises 1–12 p.84 (CRDP textbook): simplify and rationalise the expressions. Show your working.\",\n  \"submission\": {\n    \"submissionId\": \"sub-371-1041\",\n    \"submittedAt\": \"2026-11-12T05:10:00Z\",\n    \"late\": false,\n    \"files\": [\n      {\n        \"fileId\": \"fil-hw371\",\n        \"name\": \"omar_haddad_exercises_p84.jpg\",\n        \"contentType\": \"image/jpeg\"\n      }\n    ]\n  },\n  \"mark\": 9,\n  \"maxScore\": 10,\n  \"feedback\": \"Very clean work. Check exercise 7 — simplify the final radical.\",\n  \"feedbackBy\": \"Ms. Khoury\",\n  \"redo\": null\n}"
             }
           ],
           "event": [
@@ -3005,10 +3005,90 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
                   "pm.test('has the required keys', () => {",
                   "  const json = pm.response.json();",
-                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "  [\"id\",\"title\",\"subject\",\"subjectCode\",\"teacher\",\"teacherUserId\",\"dueAt\",\"status\",\"reminderSentAt\",\"instructions\",\"submission\",\"mark\",\"maxScore\",\"feedback\",\"feedbackBy\",\"redo\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "homework.teacherDetail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/homework/{{homeworkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "homework",
+                "{{homeworkId}}"
+              ]
+            },
+            "description": "GET /homework/{homeworkId}"
+          },
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/homework/{{homeworkId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "homework",
+                    "{{homeworkId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"hw-371\",\n  \"classId\": \"cls-eb9b\",\n  \"title\": \"Exercises p.84 — Radicals\",\n  \"instructions\": \"Exercises 1–12 p.84 (CRDP textbook): simplify and rationalise the expressions. Show your working.\",\n  \"dueDate\": \"2026-11-12\",\n  \"dueAt\": \"2026-11-12T05:40:00Z\",\n  \"maxMark\": 10,\n  \"totalStudents\": 28,\n  \"submittedCount\": 7,\n  \"lateCount\": 2,\n  \"notSubmittedCount\": 21,\n  \"markedCount\": 4,\n  \"students\": [\n    {\n      \"studentId\": \"stu-9b09\",\n      \"fullName\": \"Adam Khoury\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b01\",\n      \"fullName\": \"Aya Hassan\",\n      \"submissionId\": \"sub-371-9b01\",\n      \"status\": \"marked\",\n      \"late\": false,\n      \"mark\": 9,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b10\",\n      \"fullName\": \"Celine Haddad\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b11\",\n      \"fullName\": \"Charbel Rizk\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b12\",\n      \"fullName\": \"Christa Abboud\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b13\",\n      \"fullName\": \"Elie Gemayel\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b14\",\n      \"fullName\": \"Hadi Chahine\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b15\",\n      \"fullName\": \"Jana Moussa\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b17\",\n      \"fullName\": \"Joseph Sfeir\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b16\",\n      \"fullName\": \"Joy Karam\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b02\",\n      \"fullName\": \"Karim Mansour\",\n      \"submissionId\": \"sub-371-9b02\",\n      \"status\": \"submitted\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b18\",\n      \"fullName\": \"Layal Haber\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b03\",\n      \"fullName\": \"Lina Tannous\",\n      \"submissionId\": \"sub-371-9b03\",\n      \"status\": \"marked\",\n      \"late\": true,\n      \"mark\": 6,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b19\",\n      \"fullName\": \"Marc Daher\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b20\",\n      \"fullName\": \"Mira Azar\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b21\",\n      \"fullName\": \"Nadim Saliba\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b04\",\n      \"fullName\": \"Nour Bishara\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-1041\",\n      \"fullName\": \"Omar Haddad\",\n      \"submissionId\": \"sub-371-1041\",\n      \"status\": \"marked\",\n      \"late\": false,\n      \"mark\": 9,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b22\",\n      \"fullName\": \"Perla Nakhle\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b06\",\n      \"fullName\": \"Rana Saad\",\n      \"submissionId\": \"sub-371-9b06\",\n      \"status\": \"submitted\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b23\",\n      \"fullName\": \"Rayan Hobeika\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b24\",\n      \"fullName\": \"Reem Osman\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b07\",\n      \"fullName\": \"Sami Farah\",\n      \"submissionId\": \"sub-371-9b07\",\n      \"status\": \"marked\",\n      \"late\": true,\n      \"mark\": 5,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b26\",\n      \"fullName\": \"Sara Atallah\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b25\",\n      \"fullName\": \"Serge Bou Khalil\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b08\",\n      \"fullName\": \"Tala Aoun\",\n      \"submissionId\": \"sub-371-9b08\",\n      \"status\": \"submitted\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b27\",\n      \"fullName\": \"Tony Fakhoury\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    },\n    {\n      \"studentId\": \"stu-9b28\",\n      \"fullName\": \"Yasmina Harb\",\n      \"submissionId\": null,\n      \"status\": \"missing\",\n      \"late\": false,\n      \"mark\": null,\n      \"reminderSentAt\": null\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"id\",\"classId\",\"title\",\"instructions\",\"dueDate\",\"dueAt\",\"maxMark\",\"totalStudents\",\"submittedCount\",\"lateCount\",\"notSubmittedCount\",\"markedCount\",\"students\"].forEach(k => pm.expect(json).to.have.property(k));",
                   "});"
                 ]
               }
@@ -3042,14 +3122,56 @@
             },
             "description": "GET /classes/{classId}/homework"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/homework",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "homework"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"hw-418\",\n      \"title\": \"Factorisation problems\",\n      \"dueDate\": \"2026-11-23\",\n      \"maxMark\": 10,\n      \"submittedCount\": 0,\n      \"markedCount\": 0,\n      \"totalStudents\": 28\n    },\n    {\n      \"id\": \"hw-412\",\n      \"title\": \"Thales' theorem worksheet\",\n      \"dueDate\": \"2026-11-18\",\n      \"maxMark\": 10,\n      \"submittedCount\": 0,\n      \"markedCount\": 0,\n      \"totalStudents\": 28\n    },\n    {\n      \"id\": \"hw-371\",\n      \"title\": \"Exercises p.84 — Radicals\",\n      \"dueDate\": \"2026-11-12\",\n      \"maxMark\": 10,\n      \"submittedCount\": 7,\n      \"markedCount\": 4,\n      \"totalStudents\": 28\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"items\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -3067,6 +3189,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -3078,16 +3204,78 @@
                 "homework"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classId\": \"cls-eb9b\",\n  \"title\": \"Quadratic equations\",\n  \"instructions\": \"Exercises 1–6 p.90\",\n  \"dueDate\": \"2026-11-25\",\n  \"maxMark\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /homework"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/homework",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "homework"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"classId\": \"cls-eb9b\",\n  \"title\": \"Quadratic equations\",\n  \"instructions\": \"Exercises 1–6 p.90\",\n  \"dueDate\": \"2026-11-25\",\n  \"maxMark\": 10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"hw-0003\",\n  \"title\": \"Quadratic equations\",\n  \"dueDate\": \"2026-11-25\",\n  \"maxMark\": 10,\n  \"submittedCount\": 0,\n  \"markedCount\": 0,\n  \"totalStudents\": 28\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"id\",\"title\",\"dueDate\",\"maxMark\",\"submittedCount\",\"markedCount\",\"totalStudents\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -3164,7 +3352,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxqjkien\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxrlhi37\"\n}"
             }
           ],
           "event": [
@@ -3211,14 +3399,57 @@
             },
             "description": "GET /homework/{homeworkId}/students/{studentId}"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/homework/{{homeworkId}}/students/{{studentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "homework",
+                    "{{homeworkId}}",
+                    "students",
+                    "{{studentId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"homeworkId\": \"hw-371\",\n  \"studentId\": \"stu-9b02\",\n  \"fullName\": \"Karim Mansour\",\n  \"title\": \"Exercises p.84 — Radicals\",\n  \"dueDate\": \"2026-11-12\",\n  \"submissionId\": \"sub-371-9b02\",\n  \"status\": \"submitted\",\n  \"late\": false,\n  \"submittedAt\": \"2026-11-11T19:40:00Z\",\n  \"maxMark\": 10,\n  \"mark\": null,\n  \"feedback\": null,\n  \"reminderSentAt\": null,\n  \"files\": [\n    {\n      \"fileId\": \"fil-hw371-9b02\",\n      \"name\": \"karim_mansour_p84.jpg\",\n      \"contentType\": \"image/jpeg\"\n    }\n  ],\n  \"history\": []\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"homeworkId\",\"studentId\",\"fullName\",\"title\",\"dueDate\",\"submissionId\",\"status\",\"late\",\"submittedAt\",\"maxMark\",\"mark\",\"feedback\",\"reminderSentAt\",\"files\",\"history\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -3236,6 +3467,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -3249,16 +3484,80 @@
                 "review"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mark\": 8,\n  \"feedback\": \"Show all your steps.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "PUT /submissions/{submissionId}/review"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "review"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mark\": 8,\n  \"feedback\": \"Show all your steps.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"marked\",\n  \"returnedAt\": \"2026-11-16T07:41:00.000Z\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"returnedAt\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -3276,6 +3575,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -3289,16 +3592,71 @@
                 "redo"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Only problems 1–3 were in the photo.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /submissions/{submissionId}/redo"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "204 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/submissions/{{submissionId}}/redo",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "submissions",
+                    "{{submissionId}}",
+                    "redo"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Only problems 1–3 were in the photo.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
@@ -3316,6 +3674,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -3329,16 +3691,80 @@
                 "reminders"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notifyStudent\": true,\n  \"notifyParent\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /homework/{homeworkId}/reminders"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "202 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/homework/{{homeworkId}}/reminders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "homework",
+                    "{{homeworkId}}",
+                    "reminders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notifyStudent\": true,\n  \"notifyParent\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"studentCount\": 21\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 202', () => pm.response.to.have.status(202));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"studentCount\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -3520,7 +3946,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxqjkier\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxrlhi3i\"\n}"
             }
           ],
           "event": [
@@ -3619,7 +4045,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkies\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3k\"\n}"
             }
           ],
           "event": [
@@ -3701,7 +4127,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkieu\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3p\"\n}"
             }
           ],
           "event": [
@@ -3781,7 +4207,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkiew\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3r\"\n}"
             }
           ],
           "event": [
@@ -3861,7 +4287,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkiey\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3s\"\n}"
             }
           ],
           "event": [
@@ -3941,7 +4367,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkif0\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3u\"\n}"
             }
           ],
           "event": [
@@ -4025,7 +4451,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkif2\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3w\"\n}"
             }
           ],
           "event": [
@@ -4107,7 +4533,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkif6\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi3y\"\n}"
             }
           ],
           "event": [
@@ -4203,7 +4629,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkif8\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi40\"\n}"
             }
           ],
           "event": [
@@ -4370,7 +4796,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxqjkifc\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrlhi44\"\n}"
             }
           ],
           "event": [
@@ -4452,7 +4878,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxqjkife\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrlhi47\"\n}"
             }
           ],
           "event": [
@@ -4612,14 +5038,62 @@
             },
             "description": "GET /classes/{classId}/report-cards?termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/report-cards?termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "report-cards"
+                  ],
+                  "query": [
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi4e\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -4652,14 +5126,56 @@
             },
             "description": "PATCH /report-cards/{reportCardId}/comments"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/report-cards/{{reportCardId}}/comments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "report-cards",
+                    "{{reportCardId}}",
+                    "comments"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrlhi4g\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -4692,14 +5208,56 @@
             },
             "description": "POST /report-cards/{reportCardId}/submit"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/report-cards/{{reportCardId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "report-cards",
+                    "{{reportCardId}}",
+                    "submit"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrlhi4i\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5373,7 +5931,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}",
+              "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}&period={{period}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5389,8 +5947,7 @@
                 },
                 {
                   "key": "period",
-                  "value": "",
-                  "disabled": true
+                  "value": "{{period}}"
                 }
               ]
             },
@@ -5412,7 +5969,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}",
+                  "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}&period={{period}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -5428,8 +5985,7 @@
                     },
                     {
                       "key": "period",
-                      "value": "",
-                      "disabled": true
+                      "value": "{{period}}"
                     }
                   ]
                 }
@@ -5443,7 +5999,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkifo\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi4p\"\n}"
             }
           ],
           "event": [
@@ -5477,7 +6033,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}",
+              "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}&period={{period}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5493,8 +6049,7 @@
                 },
                 {
                   "key": "period",
-                  "value": "",
-                  "disabled": true
+                  "value": "{{period}}"
                 }
               ]
             },
@@ -5516,7 +6071,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}",
+                  "raw": "{{baseUrl}}/classes/{{classId}}/attendance?date={{date}}&period={{period}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -5532,8 +6087,7 @@
                     },
                     {
                       "key": "period",
-                      "value": "",
-                      "disabled": true
+                      "value": "{{period}}"
                     }
                   ]
                 }
@@ -5547,7 +6101,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkifq\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi4r\"\n}"
             }
           ],
           "event": [
@@ -5924,14 +6478,62 @@
             },
             "description": "GET /classes/{classId}/agenda?weekOf="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/agenda?weekOf={{weekOf}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "agenda"
+                  ],
+                  "query": [
+                    {
+                      "key": "weekOf",
+                      "value": "{{weekOf}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"isHomeroom\": true,\n  \"days\": [\n    {\n      \"date\": \"2026-11-16\",\n      \"status\": \"unsigned\",\n      \"entries\": [\n        {\n          \"period\": 1,\n          \"lessonId\": \"les-cls-eb9b-2026-11-16-1\",\n          \"teacher\": \"Mr. Itani\",\n          \"mine\": false,\n          \"laterToday\": null,\n          \"subject\": \"Arabic\",\n          \"subjectCode\": \"Ar\",\n          \"topic\": \"القواعد: التمييز\",\n          \"status\": \"logged\"\n        },\n        {\n          \"period\": 2,\n          \"lessonId\": \"les-82\",\n          \"teacher\": \"Ms. Khoury\",\n          \"mine\": true,\n          \"laterToday\": null,\n          \"subject\": \"Mathematics\",\n          \"subjectCode\": \"M\",\n          \"topic\": \"Ch.4 Thales’ theorem — converse\",\n          \"status\": \"logged\"\n        },\n        {\n          \"period\": 3,\n          \"lessonId\": null,\n          \"teacher\": \"Ms. Zein\",\n          \"mine\": false,\n          \"laterToday\": true,\n          \"subject\": \"English\",\n          \"subjectCode\": \"En\",\n          \"topic\": null,\n          \"status\": \"notLogged\"\n        },\n        {\n          \"period\": 4,\n          \"lessonId\": null,\n          \"teacher\": \"Dr. Rahal\",\n          \"mine\": false,\n          \"laterToday\": true,\n          \"subject\": \"Life & Earth Sciences\",\n          \"subjectCode\": \"Bi\",\n          \"topic\": null,\n          \"status\": \"notLogged\"\n        },\n        {\n          \"period\": 5,\n          \"lessonId\": null,\n          \"teacher\": \"Mr. Daccache\",\n          \"mine\": false,\n          \"laterToday\": true,\n          \"subject\": \"French\",\n          \"subjectCode\": \"Fr\",\n          \"topic\": null,\n          \"status\": \"notLogged\"\n        },\n        {\n          \"period\": 6,\n          \"lessonId\": null,\n          \"teacher\": \"Ms. Salameh\",\n          \"mine\": false,\n          \"laterToday\": true,\n          \"subject\": \"History, Geography & Civics\",\n          \"subjectCode\": \"Hi\",\n          \"topic\": null,\n          \"status\": \"notLogged\"\n        },\n        {\n          \"period\": 7,\n          \"lessonId\": null,\n          \"teacher\": \"Mr. Nehme\",\n          \"mine\": false,\n          \"laterToday\": true,\n          \"subject\": \"Physical Education\",\n          \"subjectCode\": \"PE\",\n          \"topic\": null,\n          \"status\": \"notLogged\"\n        }\n      ],\n      \"homework\": [\n        {\n          \"homeworkId\": \"hw-418\",\n          \"title\": \"Factorisation problems\",\n          \"due\": \"2026-11-23\",\n          \"givenOn\": \"2026-11-16\",\n          \"subject\": \"Mathematics\"\n        }\n      ],\n      \"notes\": [\n        \"1st term exams start Thu 26 Nov — timetable in the app\"\n      ],\n      \"remarks\": [],\n      \"signatures\": {\n        \"signedCount\": 24,\n        \"total\": 28,\n        \"items\": [\n          {\n            \"studentId\": \"stu-9b09\",\n            \"studentName\": \"Adam Khoury\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:23:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          },\n          {\n            \"studentId\": \"stu-9b01\",\n            \"studentName\": \"Aya Hassan\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:06:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v3\"\n          },\n          {\n            \"studentId\": \"stu-9b10\",\n            \"studentName\": \"Celine Haddad\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:59:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v2\"\n          },\n          {\n            \"studentId\": \"stu-9b11\",\n            \"studentName\": \"Charbel Rizk\",\n            \"signed\": false,\n            \"signedAt\": null,\n            \"note\": null,\n            \"imageFileId\": null\n          },\n          {\n            \"studentId\": \"stu-9b12\",\n            \"studentName\": \"Christa Abboud\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:31:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          },\n          {\n            \"studentId\": \"stu-9b13\",\n            \"studentName\": \"Elie Gemayel\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T21:25:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          },\n          {\n            \"studentId\": \"stu-9b14\",\n            \"studentName\": \"Hadi Chahine\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:46:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v1\"\n          },\n          {\n            \"studentId\": \"stu-9b15\",\n            \"studentName\": \"Jana Moussa\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T20:57:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v2\"\n          },\n          {\n            \"studentId\": \"stu-9b17\",\n            \"studentName\": \"Joseph Sfeir\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T21:12:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v3\"\n          },\n          {\n            \"studentId\": \"stu-9b16\",\n            \"studentName\": \"Joy Karam\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T20:01:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v2\"\n          },\n          {\n            \"studentId\": \"stu-9b02\",\n            \"studentName\": \"Karim Mansour\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T20:17:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          },\n          {\n            \"studentId\": \"stu-9b18\",\n            \"studentName\": \"Layal Haber\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:33:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          },\n          {\n            \"studentId\": \"stu-9b03\",\n            \"studentName\": \"Lina Tannous\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:21:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          },\n          {\n            \"studentId\": \"stu-9b19\",\n            \"studentName\": \"Marc Daher\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T21:27:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          },\n          {\n            \"studentId\": \"stu-9b20\",\n            \"studentName\": \"Mira Azar\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:13:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v2\"\n          },\n          {\n            \"studentId\": \"stu-9b21\",\n            \"studentName\": \"Nadim Saliba\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T20:24:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v3\"\n          },\n          {\n            \"studentId\": \"stu-9b04\",\n            \"studentName\": \"Nour Bishara\",\n            \"signed\": false,\n            \"signedAt\": null,\n            \"note\": null,\n            \"imageFileId\": null\n          },\n          {\n            \"studentId\": \"stu-1041\",\n            \"studentName\": \"Omar Haddad\",\n            \"signed\": false,\n            \"signedAt\": null,\n            \"note\": null,\n            \"imageFileId\": null\n          },\n          {\n            \"studentId\": \"stu-9b22\",\n            \"studentName\": \"Perla Nakhle\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T21:35:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          },\n          {\n            \"studentId\": \"stu-9b06\",\n            \"studentName\": \"Rana Saad\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T20:47:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v2\"\n          },\n          {\n            \"studentId\": \"stu-9b23\",\n            \"studentName\": \"Rayan Hobeika\",\n            \"signed\": false,\n            \"signedAt\": null,\n            \"note\": null,\n            \"imageFileId\": null\n          },\n          {\n            \"studentId\": \"stu-9b24\",\n            \"studentName\": \"Reem Osman\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:00:00Z\",\n            \"note\": \"Thank you, we will follow up at home.\",\n            \"imageFileId\": \"fil-sig-v1\"\n          },\n          {\n            \"studentId\": \"stu-9b07\",\n            \"studentName\": \"Sami Farah\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:08:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v3\"\n          },\n          {\n            \"studentId\": \"stu-9b26\",\n            \"studentName\": \"Sara Atallah\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T19:15:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v2\"\n          },\n          {\n            \"studentId\": \"stu-9b25\",\n            \"studentName\": \"Serge Bou Khalil\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T20:11:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v2\"\n          },\n          {\n            \"studentId\": \"stu-9b08\",\n            \"studentName\": \"Tala Aoun\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T21:02:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v3\"\n          },\n          {\n            \"studentId\": \"stu-9b27\",\n            \"studentName\": \"Tony Fakhoury\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T20:26:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v3\"\n          },\n          {\n            \"studentId\": \"stu-9b28\",\n            \"studentName\": \"Yasmina Harb\",\n            \"signed\": true,\n            \"signedAt\": \"2026-11-16T21:37:00Z\",\n            \"note\": null,\n            \"imageFileId\": \"fil-sig-v4\"\n          }\n        ]\n      }\n    },\n    {\n      \"date\": \"2026-11-17\",\n      \"status\": \"upcoming\",\n      \"entries\": [],\n      \"homework\": [],\n      \"notes\": [],\n      \"remarks\": [],\n      \"signatures\": null\n    },\n    {\n      \"date\": \"2026-11-18\",\n      \"status\": \"upcoming\",\n      \"entries\": [],\n      \"homework\": [\n        {\n          \"homeworkId\": \"hw-412\",\n          \"title\": \"Thales' theorem worksheet\",\n          \"due\": \"2026-11-18\",\n          \"givenOn\": \"2026-11-12\",\n          \"subject\": \"Mathematics\"\n        }\n      ],\n      \"notes\": [\n        \"Parent–teacher meetings today, 15:00–18:00\"\n      ],\n      \"remarks\": [],\n      \"signatures\": null\n    },\n    {\n      \"date\": \"2026-11-19\",\n      \"status\": \"upcoming\",\n      \"entries\": [],\n      \"homework\": [],\n      \"notes\": [],\n      \"remarks\": [],\n      \"signatures\": null\n    },\n    {\n      \"date\": \"2026-11-20\",\n      \"status\": \"upcoming\",\n      \"entries\": [],\n      \"homework\": [],\n      \"notes\": [\n        \"Independence Day ceremony — full school uniform\"\n      ],\n      \"remarks\": [],\n      \"signatures\": null\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"isHomeroom\",\"days\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5949,6 +6551,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -5963,16 +6569,81 @@
                 "notes"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-17\",\n  \"text\": \"Bring the geometry set on Thursday\",\n  \"notifyParents\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /classes/{classId}/agenda/notes"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/agenda/notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "agenda",
+                    "notes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"date\": \"2026-11-17\",\n  \"text\": \"Bring the geometry set on Thursday\",\n  \"notifyParents\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"date\": \"2026-11-17\",\n  \"text\": \"Bring the geometry set on Thursday\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"date\",\"text\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5990,6 +6661,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -6004,16 +6679,81 @@
                 "reminders"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-13\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /classes/{classId}/agenda/reminders"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "202 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/agenda/reminders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "agenda",
+                    "reminders"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"date\": \"2026-11-13\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"queuedCount\": 5\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 202', () => pm.response.to.have.status(202));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"queuedCount\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6061,14 +6801,66 @@
             },
             "description": "GET /teachers/me/lesson-log?from=&to="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/teachers/me/lesson-log?from={{from}}&to={{to}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "teachers",
+                    "me",
+                    "lesson-log"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "{{from}}"
+                    },
+                    {
+                      "key": "to",
+                      "value": "{{to}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"missingCount\": 9,\n  \"items\": [\n    {\n      \"lessonId\": \"les-82\",\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-16\",\n      \"period\": 2,\n      \"chapter\": \"Ch.4 Thales’ theorem — converse\",\n      \"covered\": \"Ch.4 Thales’ theorem — converse\",\n      \"status\": \"logged\",\n      \"reviewed\": false,\n      \"materialsCount\": 2,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9b-2026-11-13-2\",\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-13\",\n      \"period\": 2,\n      \"chapter\": \"Ch.4 Thales’ theorem — exercises\",\n      \"covered\": \"Ch.4 Thales’ theorem — exercises\",\n      \"status\": \"logged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-13-4\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-13\",\n      \"period\": 4,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9a-2026-11-13-7\",\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-13\",\n      \"period\": 7,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-76\",\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-12\",\n      \"period\": 3,\n      \"chapter\": \"Ch.4 Thales’ theorem\",\n      \"covered\": \"Ch.4 Thales’ theorem\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 2,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-12-4\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-12\",\n      \"period\": 4,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-12\",\n      \"period\": 5,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-11\",\n      \"period\": 1,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-11-2\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-11\",\n      \"period\": 2,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9b-2026-11-11-5\",\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-11\",\n      \"period\": 5,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Ch.3 Radicals — practice exercises\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-10-1\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-10\",\n      \"period\": 1,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-71\",\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-10\",\n      \"period\": 2,\n      \"chapter\": \"Ch.3 Radicals — rationalising denominators\",\n      \"covered\": \"Ch.3 Radicals — rationalising denominators\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 2,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9a-2026-11-10-3\",\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-10\",\n      \"period\": 3,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9b-2026-11-09-2\",\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-09\",\n      \"period\": 2,\n      \"chapter\": \"Ch.3 Radicals — quiz corrections\",\n      \"covered\": \"Ch.3 Radicals — quiz corrections\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9a-2026-11-09-4\",\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-09\",\n      \"period\": 4,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-09-6\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-09\",\n      \"period\": 6,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-06\",\n      \"period\": 2,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-06-4\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-06\",\n      \"period\": 4,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9a-2026-11-06-7\",\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-06\",\n      \"period\": 7,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-05\",\n      \"period\": 3,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-05-4\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-05\",\n      \"period\": 4,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-05\",\n      \"period\": 5,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-04\",\n      \"period\": 1,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-04-2\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-04\",\n      \"period\": 2,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-04\",\n      \"period\": 5,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-03-1\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-03\",\n      \"period\": 1,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-03\",\n      \"period\": 2,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9a-2026-11-03-3\",\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-03\",\n      \"period\": 3,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": null,\n      \"classId\": \"cls-eb9b\",\n      \"date\": \"2026-11-02\",\n      \"period\": 2,\n      \"chapter\": null,\n      \"covered\": null,\n      \"status\": \"notLogged\",\n      \"reviewed\": false,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-eb9a-2026-11-02-4\",\n      \"classId\": \"cls-eb9a\",\n      \"date\": \"2026-11-02\",\n      \"period\": 4,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"EB9 A\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"lessonId\": \"les-cls-s1b-2026-11-02-6\",\n      \"classId\": \"cls-s1b\",\n      \"date\": \"2026-11-02\",\n      \"period\": 6,\n      \"chapter\": \"Ch.3 Radicals — practice exercises\",\n      \"covered\": \"Mixed practice; corrections on the board.\",\n      \"status\": \"logged\",\n      \"reviewed\": true,\n      \"materialsCount\": 0,\n      \"group\": \"S1 B\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\"\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"missingCount\",\"items\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6086,6 +6878,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -6101,16 +6897,82 @@
                 "{{period}}"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"chapter\": \"Ch.4 Thales’ theorem — converse\",\n  \"covered\": \"Statement and worked examples.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "PUT /classes/{classId}/lessons/{date}/{period}"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/lessons/{{date}}/{{period}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "lessons",
+                    "{{date}}",
+                    "{{period}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"chapter\": \"Ch.4 Thales’ theorem — converse\",\n  \"covered\": \"Statement and worked examples.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"lessonId\": \"les-82\",\n  \"status\": \"logged\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"lessonId\",\"status\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6218,7 +7080,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxqjkig3\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxrlhi5k\"\n}"
             }
           ],
           "event": [
@@ -6300,7 +7162,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxqjkig5\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxrlhi5m\"\n}"
             }
           ],
           "event": [
@@ -6346,14 +7208,56 @@
             },
             "description": "GET /classes/{classId}/materials"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/classes/{{classId}}/materials",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "classes",
+                    "{{classId}}",
+                    "materials"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi5o\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6384,14 +7288,54 @@
             },
             "description": "POST /materials"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "403 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/materials",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "materials"
+                  ]
+                }
+              },
+              "status": "403",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi5q\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6423,14 +7367,55 @@
             },
             "description": "PATCH /materials/{materialId}"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/materials/{{materialId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "materials",
+                    "{{materialId}}"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrlhi5s\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6462,14 +7447,55 @@
             },
             "description": "DELETE /materials/{materialId}"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/materials/{{materialId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "materials",
+                    "{{materialId}}"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrlhi5u\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6502,14 +7528,56 @@
             },
             "description": "GET /materials/{materialId}/views"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/materials/{{materialId}}/views",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "materials",
+                    "{{materialId}}",
+                    "views"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrlhi5w\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6583,7 +7651,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxqjkig7\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxrlhi60\"\n}"
             }
           ],
           "event": [
@@ -7348,7 +8416,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxqjkigq\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxrlhi6h\"\n}"
             }
           ],
           "event": [
@@ -7555,7 +8623,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxqjkigv\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxrlhi6l\"\n}"
             }
           ],
           "event": [
@@ -7722,7 +8790,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxqjkigz\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxrlhi6s\"\n}"
             }
           ],
           "event": [
@@ -7804,7 +8872,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxqjkih1\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxrlhi6u\"\n}"
             }
           ],
           "event": [
@@ -7965,7 +9033,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxqjkih5\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxrlhi6y\"\n}"
             }
           ],
           "event": [
@@ -8452,7 +9520,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkihh\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi77\"\n}"
             }
           ],
           "event": [
@@ -8544,7 +9612,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxqjkihi\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrlhi79\"\n}"
             }
           ],
           "event": [

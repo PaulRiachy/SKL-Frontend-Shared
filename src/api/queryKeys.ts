@@ -141,6 +141,10 @@ export const qk = {
     /** One view of a student's materials. The `before` cursor is the infinite query's page param, not part of the key. */
     forStudent: (studentId: string, view: MaterialsView, subjectId?: string) =>
       keyFor(endpoints.materials.forStudent, { path: { studentId }, query: { view, subjectId } }),
+    /** Teachers (#27): every material of one class. */
+    forClass: (classId: string) => keyFor(endpoints.materials.forClass, { path: { classId } }),
+    /** Teachers (#69): who has seen one material. */
+    views: (materialId: string) => keyFor(endpoints.materials.views, { path: { materialId } }),
   },
   library: {
     ...roots.library,

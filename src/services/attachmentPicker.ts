@@ -13,7 +13,8 @@ import type { LocalFile } from '../api/files';
 import { appliedLaunchArgs } from '../dev/launchArgs';
 
 export type PickSource = 'camera' | 'photos' | 'files';
-export type PickKind = 'image' | 'pdf';
+/** `video` (C35, class materials): files only, mp4 up to 200 MB (the camera and photo picker stay photo-only). */
+export type PickKind = 'image' | 'pdf' | 'video';
 
 export class PickerError extends Error {
   constructor(readonly reason: 'cameraUnavailable' | 'failed', message?: string) {
@@ -76,7 +77,7 @@ export async function pickAttachment(source: PickSource, accept: PickKind[] = ['
   if (source === 'photos') {
     return fromImageResponse(await launchImageLibrary({ ...PHOTO_OPTIONS, selectionLimit: limit })).slice(0, limit);
   }
-  const allowed = [...(accept.includes('pdf') ? [types.pdf] : []), ...(accept.includes('image') ? [types.images] : [])];
+  const allowed = [...(accept.includes('pdf') ? [types.pdf] : []), ...(accept.includes('image') ? [types.images] : []), ...(accept.includes('video') ? [types.video] : [])];
   try {
     const docs = await pick({ type: allowed, mode: 'import', allowMultiSelection: limit > 1 });
     return docs

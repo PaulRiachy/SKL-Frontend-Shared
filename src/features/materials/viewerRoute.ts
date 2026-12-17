@@ -14,6 +14,8 @@ export interface ViewerItem {
   pages?: number;
   durationSec?: number;
   sizeBytes?: number;
+  /** Teacher preview (C35): the subtitle reads "Preview · PDF · Page 1 / 2". */
+  preview?: boolean;
   /** Board photo caption: "Ms. Khoury · Mathematics · Mon 16 Nov". */
   caption?: string;
 }

@@ -116,6 +116,10 @@ function ViewerBody({ item, onClose, onNext, t }: BodyProps) {
     subtitle = t('viewer.durationOf', { kind: kindLabel, duration: isoLTR(formatDuration(item.durationSec)) });
   }
 
+  if (item.preview) {
+    subtitle = t('materials.teacher.viewer.preview', { kind: subtitle });
+  }
+
   // No saved copy and no connection: say so instead of a generic error (CONVENTIONS: offline state).
   const offlineNoCopy = !local && isAppError(link.error) && link.error.kind === 'offline';
 

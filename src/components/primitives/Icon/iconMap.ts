@@ -95,6 +95,7 @@ import Users from 'lucide-react-native/icons/users';
 import BookPlus from 'lucide-react-native/icons/book-plus';
 // C31 gradebook: edit an assessment, delete a draft.
 import Pencil from 'lucide-react-native/icons/pencil';
+import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import CalendarRange from 'lucide-react-native/icons/calendar-range';
 import Folder from 'lucide-react-native/icons/folder';
@@ -201,6 +202,7 @@ export const iconMap = {
   'notebook-text': NotebookText,
   'shield-check': ShieldCheck,
   pencil: Pencil,
+  ellipsis: Ellipsis,
   'trash-2': Trash2,
 } satisfies Record<string, LucideIcon>;
 

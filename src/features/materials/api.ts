@@ -3,13 +3,36 @@
 //   (20 lessons per page); revision and textbooks come in one page (nextBefore absent → no next page).
 // - markViewed is fire and forget (spec #80): the "new" dot goes at once (cache patch), the server call
 //   never surfaces an error. Offline, the id waits in store/pendingViews and is sent when back online.
-// Teacher previews are never sent (C35 doesn't call this).
-import { keepPreviousData, onlineManager, useInfiniteQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
+// Teacher previews are never sent: the teacher's viewer items carry no materialId (C35).
+// Teacher side (#81–#85, C35): useClassMaterials, useCreateMaterial (uploads the file first), useUpdateMaterial,
+// useRemoveMaterial, useMaterialViews. Every change refetches the class list, the student feeds and the badges.
+import {
+  keepPreviousData,
+  onlineManager,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
+import { uploadFile, type LocalFile } from '../../api/files';
 import { qk } from '../../api/queryKeys';
-import type { MaterialItem, MaterialsResponse, MaterialsView } from '../../api/types/materials';
+import { refreshAfterAction } from '../../api/refresh';
+import type {
+  ClassMaterial,
+  ClassMaterialsResponse,
+  CreateMaterialRequest,
+  CreateMaterialResponse,
+  MaterialItem,
+  MaterialsResponse,
+  MaterialsView,
+  MaterialViewsResponse,
+  UpdateMaterialRequest,
+} from '../../api/types/materials';
 import { pendingViews } from '../../store/pendingViews';
 
 type Feed = InfiniteData<MaterialsResponse, string | undefined>;
@@ -134,4 +157,64 @@ export function useMarkViewed() {
     },
     [qc],
   );
+}
+
+
+// ---- Teacher side (C35) ----
+
+/** #81: every material of one class (all three sections; the tabs filter on the phone). */
+export function useClassMaterials(classId: string | undefined) {
+  return useQuery<ClassMaterialsResponse>({
+    queryKey: qk.materials.forClass(classId ?? ''),
+    queryFn: ({ signal }) => api.call(endpoints.materials.forClass, { path: { classId: classId ?? '' }, signal }),
+    enabled: !!classId,
+  });
+}
+
+/** #85: who has seen one material. `enabled` false keeps a closed sheet from asking. */
+export function useMaterialViews(materialId: string | null | undefined) {
+  return useQuery<MaterialViewsResponse>({
+    queryKey: qk.materials.views(materialId ?? ''),
+    queryFn: ({ signal }) => api.call(endpoints.materials.views, { path: { materialId: materialId ?? '' }, signal }),
+    enabled: !!materialId,
+  });
+}
+
+function refreshMaterials(client: QueryClient) {
+  return refreshAfterAction(client, qk.materials.all, qk.agenda.all, qk.config.badgesAll(), qk.home.all);
+}
+
+export interface PostMaterialVars extends Omit<CreateMaterialRequest, 'fileId'> {
+  /** Files and photos: uploaded first (purpose=material), then the post sends the `fileId`. Links omit it. */
+  file?: LocalFile;
+}
+
+/** #82: upload (if a file), then POST /materials. 422 field errors land on the form (title, url, fileId, date). */
+export function useCreateMaterial() {
+  const client = useQueryClient();
+  return useMutation<CreateMaterialResponse, unknown, PostMaterialVars>({
+    mutationFn: async ({ file, ...body }) => {
+      const fileId = file ? (await uploadFile(file, 'material')).fileId : undefined;
+      return api.call(endpoints.materials.create, { body: { ...body, ...(fileId ? { fileId } : {}) } });
+    },
+    onSuccess: () => refreshMaterials(client),
+  });
+}
+
+/** #83: rename, move to Revision, hide or show. */
+export function useUpdateMaterial(materialId: string) {
+  const client = useQueryClient();
+  return useMutation<ClassMaterial, unknown, UpdateMaterialRequest>({
+    mutationFn: body => api.call(endpoints.materials.update, { path: { materialId }, body }),
+    onSuccess: () => refreshMaterials(client),
+  });
+}
+
+/** #84: students and parents lose access. */
+export function useRemoveMaterial(materialId: string) {
+  const client = useQueryClient();
+  return useMutation<void, unknown, void>({
+    mutationFn: () => api.call(endpoints.materials.remove, { path: { materialId } }),
+    onSuccess: () => refreshMaterials(client),
+  });
 }

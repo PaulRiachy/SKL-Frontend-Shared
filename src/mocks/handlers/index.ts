@@ -20,6 +20,7 @@ import { registerHomeworkHandlers } from './homework';
 import { registerTeacherHomeworkHandlers } from './homeworkTeacher';
 import { registerLibraryHandlers } from './library';
 import { registerMaterialsHandlers } from './materials';
+import { registerTeacherMaterialsHandlers } from './materialsTeacher';
 import { registerMeetingsHandlers } from './meetings';
 import { registerMessagingHandlers } from './messaging';
 import { registerNotificationsHandlers } from './notifications';
@@ -48,6 +49,7 @@ export function registerAllHandlers(): void {
   registerReportCardsHandlers();
   registerTeacherReportCardsHandlers();
   registerMaterialsHandlers();
+  registerTeacherMaterialsHandlers();
   registerLibraryHandlers();
   registerConductHandlers();
   registerAnnouncementsHandlers();
