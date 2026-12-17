@@ -702,3 +702,28 @@ The rest of the list is installed and pinned (and added here) by the card that f
 - Comment limit (we cap at 500), `termId` for another term, `subjectId` format.
 
 **Why.** The spec gives the endpoints and the lifecycle but not the editor's field rules; these choices keep the editor, the checklist and the student's released card consistent and avoid guessing on the phone.
+
+
+## ADR-041: Teacher homework review (2026-12-17)
+**Decision.** Choices from C33 (#58–#61; §6h #31 T, #32, #33, #35–#38):
+| Topic | Choice |
+|---|---|
+| #31 teacher variant | One path, two shapes, so the registry has a second entry `homework.teacherDetail` (`GET /homework/{homeworkId}`, no `studentId`) next to the S/P `homework.detail`. It returns `{id, classId, title, instructions, dueDate, dueAt, maxMark, totalStudents, submittedCount, lateCount, notSubmittedCount, markedCount, students[]}`; each student row adds `reminderSentAt`. Registered entries: 113. |
+| Counts | `submittedCount` = handed in, marked ones included (#32 and #31). The list pill follows the prototype: past due → "{n} to review" (submitted − marked), else "{n} missing", else "Returned"; due today → "Due today"; later → "Open". |
+| #35 | `{submissionId?, status, late, submittedAt, maxMark, mark, feedback, reminderSentAt, files[], history[]}`; a history entry is `{submissionId, submittedAt, archivedAt, reason, files[]}` (hand-ins sent back by #37, kept). |
+| #36 / #37 | Review needs a hand-in (404 for an unknown submission) and a mark 0..max (decimals): `422 SCORE_OUT_OF_RANGE`; feedback ≤ 500. Redo needs a reason (422 field error), archives the hand-in and puts the student back to todo/missing with `redo.reason`; a second redo of the same submission is 404 (it is no longer active). |
+| #38 | The prototype always reminds the student and the parent, so the screens send `notifyStudent` and `notifyParent` as `true` (no toggles). Omit `studentIds` = everyone pending; named students that are not pending are left out; none left → `409 NONE_PENDING`. The 429 limit is not mocked. |
+| Prototype gaps filled from the spec | The prototype's sheet has no history and no "Ask to redo"; both come from #35/#37. The sheet lists every file (the prototype shows one) and opens them in the Material viewer (`<stack>.viewer`). |
+| Navigation | Like C31/C32: the existing `homeworkReview` drawer key's root is the class picker; #58 and #60 are detail routes of the `homeworkReview` and `classes` stacks (`classes.homework`, `classes.homeworkDetail`). Class detail's "Homework" and "New homework" open #58 in the classes stack (the latter with `compose`). |
+| Due date | A dropdown of the next 10 school days (Mon–Fri), the third chosen first (prototype). |
+| Mock | `db.homework` is a mutable copy of the seed (create pushes to it); EB9 B's `hw-371` has the prototype's class-wide hand-ins (7 of 28, 4 marked, 2 late) for the roster students. A hand-in's files open for the teacher of that homework's class and subject. |
+| Error codes (ours) | `NONE_PENDING` (409), `NOTHING_HANDED_IN` (409, not used by the mock yet: an unknown/inactive submission is 404), `SCORE_OUT_OF_RANGE` (422, shared with the gradebook). |
+
+**Confirm with the backend.**
+- The teacher variant of #31 (one path or a separate one), its field names, and `reminderSentAt` per student.
+- `submittedCount` including marked work; `lateCount` on the list (#32 has none).
+- Codes for a mark out of range, a redo without a hand-in, and a reminder with nobody pending (409); the 429 limit.
+- A maximum length for feedback and for the redo reason (we cap at 500), the maximum mark (we cap at 100) and the title length (120).
+- Whether the teacher can open a hand-in's files through `/files/{id}`.
+
+**Why.** The spec gives the endpoints and one-line payloads but not the teacher's detail shape or error codes; these choices keep #58–#61 and the student's #12/#13 in step.

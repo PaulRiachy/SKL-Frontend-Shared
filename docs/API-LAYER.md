@@ -7,7 +7,7 @@ Source of truth for every endpoint: **Combined Specification v2.0 §6a–6t** (1
 `docs/reference/spec-<module>.md` in C02. Base URL: the gateway root, with no `/api` and no `/v1` (ADR-026). Registry paths are the spec paths minus `/api/v1` (`/auth/login`); the gateway adds `/api` (→ `/api/auth/login`).
 
 ## 1. The registry: `src/api/endpoints.ts`
-This file is the one place endpoints live. All 112 are registered (C06), all `live: false`.
+This file is the one place endpoints live. All 112 spec endpoints are registered (C06) plus `homework.teacherDetail` (ADR-041) = 113, all `live: false`.
 ```ts
 export const endpoints = defineRegistry({
   auth: {

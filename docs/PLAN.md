@@ -285,7 +285,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** class report cards, get (teacher variant), comments patch (homeroom-only fields), submit, pdf (DRAFT watermark) (§6j).
 - **Notes:** quick-comment chips as in the prototype (done: a tap sets the box, ADR-040). Done 2026-12-17 (ADR-040): conduct/effort dropdowns via the new shared `SelectField`.
 
-### C33: Homework review `[ ]`
+### C33: Homework review `[x]`
 - **Screens:** #58 Homework review, #59 New homework, #60 Homework detail, #61 Review a submission.
 - **Endpoints:** class homework, create, get (teacher variant), student submission, review (mark and feedback), redo, reminders (§6h).
 
