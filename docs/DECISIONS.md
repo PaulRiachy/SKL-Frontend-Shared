@@ -753,3 +753,21 @@ The rest of the list is installed and pinned (and added here) by the card that f
 - Whether saving a lesson for a slot the caller does not teach is `403` or `422`.
 
 **Why.** The spec lists the endpoints with one-line payloads; these choices keep #62–#66 and the parents' agenda (#22–#24) in step.
+
+---
+
+## ADR-043: Teacher class materials (2026-12-17)
+**Decision.** Choices from C35 (#27, #28, #67–#69; §6n #81–#85):
+| Topic | Choice |
+|---|---|
+| #81 shape | `{items:[{id,title,kind,section,lessonId,date,period,fileId,url,hidden,seenCount,totalStudents}]}`. `date`/`period` come from the lesson (null for revision and textbooks). The mock lists only the teacher's own subject in the class. |
+| #82 | JSON with a `fileId` (the file is uploaded first, purpose `material`, video up to 200 MB, slides as PDF) or a `url`. `date`/`period` are optional (lesson posts only). Response = the new item plus `notificationStatus` (`queued`/`none`, spec #67). 422 field errors: title, url, fileId, date. |
+| #83 / #84 | PATCH any of `{title, section, hidden}`; moving to Revision drops the lesson. DELETE 204. A hidden or removed material leaves the student and parent lists, the "new" count and the file link (403). |
+| #85 | Roster order; `firstSeenAt` ISO instant or null. Only student views count; a teacher preview sends no `materialId`, so nothing is recorded (spec #80). |
+| Error codes (ours) | `CLASS_NOT_ASSIGNED` (403), 422 for form errors where the spec says 400. |
+| Screens | `materials` drawer root = class picker; #27 is a detail route of the `materials` and `classes` stacks. The viewer is the shared one (preview subtitle). Seen-by opens from the row; the prototype's viewer footer button is not built. Periods P1–P7. |
+| Sheets | Dropdowns inside a sheet work because `BottomSheet` pushes the second sheet (`stackBehavior="push"`). A sheet that may later get a footer must have one when it opens. |
+
+**Confirm with the backend.** The #81 extras and subject filter, `notificationStatus`, the 400 vs 422 choice, `firstSeenAt` as an instant, the bell schedule behind P1–P7.
+
+**Why.** The spec gives one-line payloads for #81–#85; these choices keep the teacher screens and the student feeds (#27) in step.

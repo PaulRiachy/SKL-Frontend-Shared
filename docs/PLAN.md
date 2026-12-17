@@ -294,7 +294,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Endpoints:** class agenda, agenda notes, agenda reminders, `teachers.lessonLog`, `lessons.put` (upsert). Optionally `homework.create` after logging a lesson (default due date +3 school days) (§6m).
 - **Notes:** Add entry calls only the endpoints for the parts that are filled in (lesson, homework, note, conduct).
 
-### C35: Materials (teacher) `[ ]`
+### C35: Materials (teacher) `[x]`
 - **Screens:** #27 Class materials (teacher), #28 Material viewer (teacher variant, added in C02), #67 Post a material, #68 Manage a material, #69 Seen by students.
 - **Endpoints:** class materials, `files.upload` (purpose material, video up to 200 MB, slides as PDF), materials post/patch/delete, materials views (§6n).
 
