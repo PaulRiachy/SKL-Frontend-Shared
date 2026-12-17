@@ -298,7 +298,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Screens:** #27 Class materials (teacher), #28 Material viewer (teacher variant, added in C02), #67 Post a material, #68 Manage a material, #69 Seen by students.
 - **Endpoints:** class materials, `files.upload` (purpose material, video up to 200 MB, slides as PDF), materials post/patch/delete, materials views (§6n).
 
-### C36: Conduct and announcements (teacher) `[ ]`
+### C36: Conduct and announcements (teacher) `[x]`
 - **Screens:** #70 Conduct notes (teacher), #71 New conduct note, #10 School news ("Sent by me" uses `mine=true`), #11 New announcement.
 - **Endpoints:** conduct-notes list and create (`notifyParent` defaults by type), announcements list and create (audience, attachments, scheduledAt) (§6o, §6e).
 

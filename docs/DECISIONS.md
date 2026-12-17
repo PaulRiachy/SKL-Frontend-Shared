@@ -771,3 +771,18 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Confirm with the backend.** The #81 extras and subject filter, `notificationStatus`, the 400 vs 422 choice, `firstSeenAt` as an instant, the bell schedule behind P1–P7.
 
 **Why.** The spec gives one-line payloads for #81–#85; these choices keep the teacher screens and the student feeds (#27) in step.
+
+## ADR-044: Teacher conduct notes and announcements (2026-12-17)
+**Decision.** Choices from C36 (#70, #71, #10 teacher, #11; §6o #88/#89, §6e #19/#20):
+| Topic | Choice |
+|---|---|
+| #88 shape | `{term, summary:{positive,concern,warning}, items:[note + studentId, studentName, classId, className, acknowledged, replySent]}`. `classId` is optional (omitted = every class the teacher teaches or is homeroom of); 403 `CLASS_NOT_ASSIGNED` for another class. Visible: the caller's own notes plus every staff note about students of a class they are homeroom teacher of. The summary counts the whole list (the screen's header line); chips filter on the phone. |
+| #89 | `{studentId, type, category, text, notifyParent}` → 201 with the new note (teacher item). `notifyParent` defaults to off for positive and on for the others (the sheet sets it on each type change, the teacher can flip it). Text 1–500 (our limit); 422 field errors (`studentId`, `type`, `category`, `text`); 403 `CLASS_NOT_ASSIGNED` for a student outside the teacher's classes. The note joins `db.conductNotes`, so student, parent, agenda and badges see it. |
+| Categories | One flat list for every type (prototype `CD_CATS`): Participation, Homework, Behaviour, Punctuality, Uniform, Phone use. The phone shows translated labels but sends the English label, which the server stores and parents see as-is. |
+| #20 | `{title ≤120, body ≤2000, audience:{classIds[], includeStudents, includeParents}, attachmentFileIds[] ≤5, scheduledAt?}` → 201 `{id, status, recipientCount, publishedAt}`. At least one class and one audience; 403 `CLASS_NOT_ASSIGNED` for a class the teacher does not teach; 422 for the rest, `scheduledAt` must be in the future (stays `scheduled`, `publishedAt` null). `recipientCount` = roster size × audiences. Files go up first (`announcement`, PDF/JPG/PNG). |
+| Visibility | A class post reaches students only if `includeStudents`, parents only if `includeParents`; scheduled posts never reach them. "Sent by me" (`mine=true`) lists scheduled posts, tagged "Scheduled · goes out {day} at {time}". |
+| Screens | `conduct` drawer root = #70 (class dropdown narrows by `classId`; chips All / Positive / Concerns / Warnings). #71 and #11 are sheets. The class-detail "Conduct note" and "Announce" tiles open them through route params `{classId, compose}`. #11 lives in Shared (`features/announcements/components`) because `SchoolNewsScreen` is shared; #71 is teacher-only (Teacher `features/conduct`). The #63 student remark (Positive/Concern) calls `conduct.create` and notifies when "Notify parents" is on or the tone is Concern. |
+
+**Confirm with the backend.** The #88 envelope and extras, the #89 response (we return the created note in the #88 item shape), `CLASS_NOT_ASSIGNED`, the 500/120/2000 limits, 422 vs 400, `recipientCount` rules, whether a CMS list gives the conduct categories (and their languages), whether a homeroom teacher who does not teach the class may post to it, SMS on `notifyParent`.
+
+**Why.** The spec gives one-line payloads for #88–#89 and #20; these choices keep the teacher screens and the student/parent views (#87, #19) in step.
