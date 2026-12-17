@@ -6,8 +6,8 @@ const all: AnyEndpoint[] = Object.values(endpoints).flatMap(m => Object.values(m
 const byId = (id: string) => all.find(e => e.id === id);
 
 describe('endpoint registry', () => {
-  it('registers all 112 endpoints of spec §6a–6t', () => {
-    expect(all).toHaveLength(112);
+  it('registers all 112 endpoints of spec §6a–6t, plus homework.teacherDetail (ADR-041)', () => {
+    expect(all).toHaveLength(113);
   });
 
   it('stamps id, module and name', () => {
@@ -22,7 +22,9 @@ describe('endpoint registry', () => {
 
   it('has unique ids and unique method + path', () => {
     expect(new Set(all.map(e => e.id)).size).toBe(all.length);
-    expect(new Set(all.map(e => `${e.method} ${splitPath(e.path).basePath}`)).size).toBe(all.length);
+    // homework.teacherDetail shares #31's method + path (one URL, two response shapes by role, ADR-041).
+    const own = all.filter(e => e.id !== 'homework.teacherDetail');
+    expect(new Set(own.map(e => `${e.method} ${splitPath(e.path).basePath}`)).size).toBe(own.length);
   });
 
   it('is entirely mocked for now (live: false)', () => {

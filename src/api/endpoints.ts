@@ -64,12 +64,22 @@ import type {
 } from './types/attendance';
 import type { ExamTimetable, ExamTimetableQuery } from './types/exams';
 import type {
+  ClassHomeworkList,
+  CreateHomeworkRequest,
+  CreateHomeworkResponse,
   HandInRequest,
   HandInResponse,
   HomeworkDetail,
   HomeworkDetailQuery,
+  RemindRequest,
+  RemindResponse,
+  RequestRedoRequest,
+  ReviewSubmissionRequest,
+  ReviewSubmissionResponse,
   StudentHomeworkList,
   StudentHomeworkQuery,
+  StudentSubmission,
+  TeacherHomeworkDetail,
 } from './types/homework';
 import type {
   AssessmentDetail,
@@ -212,22 +222,24 @@ export const endpoints = defineRegistry({
   homework: {
     // #30 SP
     forStudent: def<NoBody, StudentHomeworkList, StudentHomeworkQuery>()({ method: 'GET', path: '/students/{studentId}/homework?termId=', live: false }),
-    // #31 SPT CHANGED · S/P typed (C16); the teacher summary shape: TODO types: C33
+    // #31 SPT CHANGED · S/P typed (C16); the teacher variant is `teacherDetail` (same path, other shape, ADR-041)
     detail: def<NoBody, HomeworkDetail, HomeworkDetailQuery>()({ method: 'GET', path: '/homework/{homeworkId}?studentId=', live: false }),
-    // #32 T · TODO types: C33
-    forClass: def()({ method: 'GET', path: '/classes/{classId}/homework', live: false }),
-    // #33 T · TODO types: C33
-    create: def()({ method: 'POST', path: '/homework', live: false }),
+    // #31 T (ADR-041): the teacher's summary of one homework
+    teacherDetail: def<NoBody, TeacherHomeworkDetail>()({ method: 'GET', path: '/homework/{homeworkId}', live: false }),
+    // #32 T · 403 CLASS_NOT_ASSIGNED
+    forClass: def<NoBody, ClassHomeworkList>()({ method: 'GET', path: '/classes/{classId}/homework', live: false }),
+    // #33 T · 201 · 422 field errors
+    create: def<CreateHomeworkRequest, CreateHomeworkResponse>()({ method: 'POST', path: '/homework', live: false }),
     // #34 S
     handIn: def<HandInRequest, HandInResponse>()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: false, idempotent: true }),
-    // #35 T · TODO types: C33
-    studentSubmission: def()({ method: 'GET', path: '/homework/{homeworkId}/students/{studentId}', live: false }),
-    // #36 T · TODO types: C33
-    review: def()({ method: 'PUT', path: '/submissions/{submissionId}/review', live: false }),
-    // #37 T NEW · TODO types: C33
-    requestRedo: def()({ method: 'POST', path: '/submissions/{submissionId}/redo', live: false }),
-    // #38 T · TODO types: C33
-    remind: def()({ method: 'POST', path: '/homework/{homeworkId}/reminders', live: false }),
+    // #35 T
+    studentSubmission: def<NoBody, StudentSubmission>()({ method: 'GET', path: '/homework/{homeworkId}/students/{studentId}', live: false }),
+    // #36 T · 422 mark out of range
+    review: def<ReviewSubmissionRequest, ReviewSubmissionResponse>()({ method: 'PUT', path: '/submissions/{submissionId}/review', live: false }),
+    // #37 T NEW · 404 when that hand-in is not active (ADR-041)
+    requestRedo: def<RequestRedoRequest>()({ method: 'POST', path: '/submissions/{submissionId}/redo', live: false }),
+    // #38 T · 202 · 409 none pending · 429 limit
+    remind: def<RemindRequest, RemindResponse>()({ method: 'POST', path: '/homework/{homeworkId}/reminders', live: false }),
   },
 
   // §6i

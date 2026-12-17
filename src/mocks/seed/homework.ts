@@ -41,6 +41,16 @@ export interface SeedHomeworkState {
   feedbackByUserId?: string;
   reminderSentAt?: string;
   redo?: { reason: string; at: string };
+  /** Hand-ins sent back for redo (#37): kept in the history, no longer active (C33). */
+  archived?: SeedArchivedSubmission[];
+}
+
+export interface SeedArchivedSubmission {
+  submissionId: string;
+  submittedAt: string;
+  archivedAt: string;
+  reason: string;
+  files: SeedSubmissionFile[];
 }
 
 /** 07:40 Beirut (UTC+2 in November) = 05:40Z. */
@@ -143,6 +153,13 @@ export const HOMEWORK_FILES: (SeedSubmissionFile & { ownerId: string; studentId:
   { fileId: 'fil-hw371', name: 'omar_haddad_exercises_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-1041', studentId: 'stu-1041' },
   { fileId: 'fil-hw368', name: 'omar_haddad_resume_petit_prince.pdf', contentType: 'application/pdf', ownerId: 'u-1041', studentId: 'stu-1041' },
   { fileId: 'fil-hw369', name: 'omar_haddad_lab_report_density.pdf', contentType: 'application/pdf', ownerId: 'u-1041', studentId: 'stu-1041' },
+  // C33: the rest of EB9 B's hand-ins for hw-371 (roster-only students, teacher review demo; prototype h1).
+  { fileId: 'fil-hw371-9b01', name: 'aya_hassan_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-9b01', studentId: 'stu-9b01' },
+  { fileId: 'fil-hw371-9b02', name: 'karim_mansour_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-9b02', studentId: 'stu-9b02' },
+  { fileId: 'fil-hw371-9b03', name: 'lina_tannous_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-9b03', studentId: 'stu-9b03' },
+  { fileId: 'fil-hw371-9b06', name: 'rana_saad_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-9b06', studentId: 'stu-9b06' },
+  { fileId: 'fil-hw371-9b07', name: 'sami_farah_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-9b07', studentId: 'stu-9b07' },
+  { fileId: 'fil-hw371-9b08', name: 'tala_aoun_p84.jpg', contentType: 'image/jpeg', ownerId: 'u-9b08', studentId: 'stu-9b08' },
   { fileId: 'fil-hw501', name: 'maya_haddad_decimals_p38.jpg', contentType: 'image/jpeg', ownerId: 'u-3188', studentId: 'stu-3188' },
 ];
 
@@ -160,6 +177,12 @@ export const HOMEWORK_STATE: Record<string, Record<string, SeedHomeworkState>> =
   'hw-418': { 'stu-1041': { status: 'todo' } },
   'hw-366': { 'stu-1041': { status: 'missing', reminderSentAt: '2026-11-11T15:00:00Z' } },
   'hw-371': {
+    'stu-9b01': { status: 'marked', late: false, submissionId: 'sub-371-9b01', submittedAt: '2026-11-11T18:10:00Z', files: [file('fil-hw371-9b01')], score: 9, feedback: 'Good work — check ex. 7 again.', feedbackByUserId: 'u-301' },
+    'stu-9b02': { status: 'submitted', late: false, submissionId: 'sub-371-9b02', submittedAt: '2026-11-11T19:40:00Z', files: [file('fil-hw371-9b02')] },
+    'stu-9b03': { status: 'marked', late: true, submissionId: 'sub-371-9b03', submittedAt: '2026-11-12T16:05:00Z', files: [file('fil-hw371-9b03')], score: 6, feedback: 'Good work — check ex. 7 again.', feedbackByUserId: 'u-301' },
+    'stu-9b06': { status: 'submitted', late: false, submissionId: 'sub-371-9b06', submittedAt: '2026-11-11T20:20:00Z', files: [file('fil-hw371-9b06')] },
+    'stu-9b07': { status: 'marked', late: true, submissionId: 'sub-371-9b07', submittedAt: '2026-11-13T07:00:00Z', files: [file('fil-hw371-9b07')], score: 5, feedback: 'Show all your steps.', feedbackByUserId: 'u-301' },
+    'stu-9b08': { status: 'submitted', late: false, submissionId: 'sub-371-9b08', submittedAt: '2026-11-12T04:50:00Z', files: [file('fil-hw371-9b08')] },
     'stu-1041': {
       status: 'marked',
       late: false,

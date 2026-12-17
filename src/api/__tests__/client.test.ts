@@ -75,7 +75,7 @@ describe('request building', () => {
     const t = fakeTransport(() => json(201, {}));
     configureApi({ transports: { http: t.transport, mock: t.transport } });
     await api.call(endpoints.homework.handIn, { path: { homeworkId: 'h' }, body: { fileIds: ['f'] } });
-    await api.call(endpoints.homework.create, { body: {} });
+    await api.call(endpoints.homework.create, { body: { classId: 'c', title: 't', instructions: '', dueDate: '2026-11-20', maxMark: 10 } });
     expect(t.calls[0].headers['Idempotency-Key']).toMatch(/^[0-9a-f-]{36}$/);
     expect(t.calls[1].headers['Idempotency-Key']).toBeUndefined();
   });

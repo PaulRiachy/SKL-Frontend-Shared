@@ -34,7 +34,7 @@ import {
   signatureFileId,
   type SeedAgendaSignature,
 } from '../seed/agenda';
-import { HOMEWORK, type SeedHomework } from '../seed/homework';
+import type { SeedHomework } from '../seed/homework';
 import { BELLS } from '../seed/timetable';
 import type { SeedStudent, SeedUser } from '../seed/types';
 import { accessStudent } from './access';
@@ -151,7 +151,7 @@ function dayOf(student: SeedStudent, date: string, today: string, nowTime: strin
         note: asParent && sig.note ? sig.note : null,
       }
     : null;
-  const classHomework = HOMEWORK.filter(h => h.classId === student.classId);
+  const classHomework = db.homework.filter(h => h.classId === student.classId);
   return {
     date,
     status: date > today ? 'upcoming' : signature ? 'signed' : 'unsigned',

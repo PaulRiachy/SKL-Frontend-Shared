@@ -53,6 +53,10 @@ const SAMPLE_BODIES: Record<string, unknown> = {
   'slips.respond': { decision: 'signed', signerName: 'Fadi Haddad', confirmedConsent: true },
   'conduct.reply': { text: 'Thank you, noted. We will talk to Omar about it.' },
   'profiles.requestMedicalUpdate': { requestType: 'profileReview' },
+  'homework.create': { classId: 'cls-eb9b', title: 'Quadratic equations', instructions: 'Exercises 1–6 p.90', dueDate: '2026-11-25', maxMark: 10 },
+  'homework.review': { mark: 8, feedback: 'Show all your steps.' },
+  'homework.requestRedo': { reason: 'Only problems 1–3 were in the photo.' },
+  'homework.remind': { notifyStudent: true, notifyParent: true },
   'profiles.addPickup': { fullName: 'Joanna Haddad', relationship: 'Aunt', phone: '+96170987654' },
 };
 
@@ -60,6 +64,13 @@ const SAMPLE_BODIES: Record<string, unknown> = {
 const EXAMPLE_CALLER: Record<string, string> = {
   'home.teacher': DEMO_LOGINS.teacher,
   'help.get': DEMO_LOGINS.teacher,
+  'homework.teacherDetail': DEMO_LOGINS.teacher,
+  'homework.forClass': DEMO_LOGINS.teacher,
+  'homework.create': DEMO_LOGINS.teacher,
+  'homework.studentSubmission': DEMO_LOGINS.teacher,
+  'homework.review': DEMO_LOGINS.teacher,
+  'homework.requestRedo': DEMO_LOGINS.teacher,
+  'homework.remind': DEMO_LOGINS.teacher,
 };
 
 // ---- Postman v2.1 types (the subset we write) ----------------------------------------------------
@@ -207,6 +218,14 @@ async function recordExample(entry: AnyEndpoint): Promise<MockResult | undefined
   }
   if (entry.id === 'agenda.sign') {
     db.files.push({ fileId: 'fileId-from-POST-files', ownerId: user.id, purpose: 'signature', uri: 'https://files.example/signature.png', name: 'signature.png', contentType: 'image/png', sizeBytes: 12_000 });
+  }
+  if (entry.id.startsWith('homework.')) {
+    // Teacher examples: EB9 B's Radicals homework, Karim's hand-in.
+    vars.homeworkId = 'hw-371';
+    vars.submissionId = 'sub-371-9b02';
+    if (entry.id === 'homework.studentSubmission') {
+      vars.studentId = 'stu-9b02';
+    }
   }
   if (entry.id === 'attendance.excuse') {
     vars.id = 'att-8841';

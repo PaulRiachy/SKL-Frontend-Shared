@@ -21,7 +21,7 @@ import { NOTIFICATIONS } from './seed/notifications';
 import { AGENDA_SIGNATURES, signatureFileId } from './seed/agenda';
 import { ATTENDANCE } from './seed/attendance';
 import { SIGNATURE_PNGS } from './seed/signatures';
-import { HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
+import { HOMEWORK, HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
 import { LESSONS, MATERIALS, seededMaterialViews } from './seed/materials';
 import { BOARD_PNGS } from './seed/materialBoards';
 import { LIBRARY_BOOKS } from './seed/library';
@@ -200,6 +200,8 @@ export function buildDb() {
     accessTokens: {} as Record<string, AccessTokenRow>,
     devices: [] as DeviceRow[],
     files: [...seededFiles(), ...seededHomeworkFiles(), ...seededMaterialFiles(), ...seededBookFiles(), ...seededAnnouncementFiles()],
+    /** All homework (C33: teachers create more; the seed array stays untouched). */
+    homework: clone(HOMEWORK),
     /** homeworkId → studentId → hand-in state (mutated by homework.handIn, C16). */
     homeworkState: clone(HOMEWORK_STATE),
     /** `userId|METHOD|path|Idempotency-Key` → first response (hand-ins replay it, spec §1.2). */

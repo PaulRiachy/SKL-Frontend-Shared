@@ -95,7 +95,15 @@ export function registerFilesHandlers(): void {
       // files to records (submissions seen by the teacher, signatures…) widen this rule.
       const forLinkedStudent = (row.studentIds ?? []).some(id => accessStudent(user, id).ok);
       const forClass = (row.classIds ?? []).some(id => inClass(user, id));
-      if (row.ownerId !== user.id && row.audience !== 'all' && !forLinkedStudent && !forClass) {
+      // C33: a hand-in opens for the teacher of that homework's class and subject.
+      const forTeacher =
+        row.purpose === 'submission' &&
+        db.homework.some(
+          hw =>
+            Object.values(db.homeworkState[hw.homeworkId] ?? {}).some(s => s.files?.some(f => f.fileId === row.fileId)) &&
+            db.teachingAssignments.some(a => a.teacherId === user.id && a.classId === hw.classId && a.subjectCode === hw.subjectCode),
+        );
+      if (row.ownerId !== user.id && row.audience !== 'all' && !forLinkedStudent && !forClass && !forTeacher) {
         return problem(403, 'FORBIDDEN', 'You cannot open this file');
       }
       const ttlMs = row.contentType === 'video/mp4' ? 2 * 60 * 60_000 : 10 * 60_000;

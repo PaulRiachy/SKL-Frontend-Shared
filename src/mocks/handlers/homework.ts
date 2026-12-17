@@ -18,7 +18,7 @@ import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, find, nextId } from '../db';
 import { isEmpty } from '../scenarios';
-import { HOMEWORK, type SeedHomework, type SeedHomeworkState } from '../seed/homework';
+import type { SeedHomework, SeedHomeworkState } from '../seed/homework';
 import { accessStudent } from './access';
 import { shortTeacherName } from './timetable';
 
@@ -32,14 +32,14 @@ function teacherName(userId: string | undefined): string {
 }
 
 /** The server's SQL CASE. */
-function statusOf(hw: SeedHomework, state: SeedHomeworkState | undefined, now: Date): HomeworkStatus {
+export function statusOf(hw: SeedHomework, state: SeedHomeworkState | undefined, now: Date): HomeworkStatus {
   if (state?.status === 'submitted' || state?.status === 'marked') {
     return state.status;
   }
   return now.getTime() > Date.parse(hw.dueAt) ? 'missing' : 'todo';
 }
 
-function itemOf(hw: SeedHomework, studentId: string, now: Date): StudentHomeworkItem {
+export function itemOf(hw: SeedHomework, studentId: string, now: Date): StudentHomeworkItem {
   const state = db.homeworkState[hw.homeworkId]?.[studentId];
   const status = statusOf(hw, state, now);
   const teacherUserId = teacherIdOf(hw) ?? '';
@@ -73,7 +73,7 @@ export function homeworkItemsOf(studentId: string): StudentHomeworkItem[] {
     return [];
   }
   const now = mockClock.now();
-  return HOMEWORK.filter(h => h.classId === student.classId && h.givenOn >= term.startDate && h.givenOn <= term.endDate)
+  return db.homework.filter(h => h.classId === student.classId && h.givenOn >= term.startDate && h.givenOn <= term.endDate)
     .map(h => itemOf(h, studentId, now))
     .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
 }
@@ -98,7 +98,7 @@ export function registerHomeworkHandlers(): void {
       const now = mockClock.now();
       const items = isEmpty(req)
         ? []
-        : HOMEWORK.filter(h => h.classId === access.student.classId && h.givenOn >= term.startDate && h.givenOn <= term.endDate)
+        : db.homework.filter(h => h.classId === access.student.classId && h.givenOn >= term.startDate && h.givenOn <= term.endDate)
             .map(h => itemOf(h, access.student.id, now))
             .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
       // Teachers get the class summary shape of #31/#32 in C33.
@@ -112,7 +112,7 @@ export function registerHomeworkHandlers(): void {
 
   registerMockHandler(endpoints.homework.detail, req =>
     withCaller<HomeworkDetail>(req, user => {
-      const hw = HOMEWORK.find(h => h.homeworkId === String(req.path.homeworkId));
+      const hw = db.homework.find(h => h.homeworkId === String(req.path.homeworkId));
       if (!hw) {
         return problem(404, 'NOT_FOUND', 'Homework not found');
       }
@@ -172,7 +172,7 @@ export function registerHomeworkHandlers(): void {
         }
         const studentId = user.studentId;
         const student = find.student(studentId);
-        const hw = HOMEWORK.find(h => h.homeworkId === String(req.path.homeworkId));
+        const hw = db.homework.find(h => h.homeworkId === String(req.path.homeworkId));
         if (!hw || !student) {
           return problem(404, 'NOT_FOUND', 'Homework not found');
         }

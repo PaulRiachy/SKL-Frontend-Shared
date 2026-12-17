@@ -12,7 +12,19 @@ import { endpoints } from '../../api/endpoints';
 import { isAppError } from '../../api/errors';
 import { uploadFile, type LocalFile } from '../../api/files';
 import { qk } from '../../api/queryKeys';
-import type { HandInResponse } from '../../api/types/homework';
+import { refreshAfterAction } from '../../api/refresh';
+import type {
+  ClassHomeworkList,
+  CreateHomeworkRequest,
+  CreateHomeworkResponse,
+  HandInResponse,
+  RemindRequest,
+  RemindResponse,
+  ReviewSubmissionRequest,
+  ReviewSubmissionResponse,
+  StudentSubmission,
+  TeacherHomeworkDetail,
+} from '../../api/types/homework';
 
 /** Students pass their own studentId, parents a child's. */
 export function useStudentHomework(studentId: string | null | undefined, termId?: string) {
@@ -107,4 +119,76 @@ export function useHandIn(homeworkId: string, callbacks: HandInCallbacks = {}) {
   });
 
   return { ...mutation, progress };
+}
+
+// ---- Teacher side (C33, spec #31 T #32 #33 #35–#38, screens #58–#61) --------------------------------------
+// Every change refreshes the teacher's lists and the students' homework (the student sees the mark, the redo
+// reason or the reminder at once), plus Home, the agenda and the badges.
+
+function refreshHomework(client: ReturnType<typeof useQueryClient>) {
+  return refreshAfterAction(client, qk.homework.all, qk.agenda.all, qk.teacherClasses.all);
+}
+
+/** #32: one class's homework, newest due date first. */
+export function useClassHomework(classId: string | undefined) {
+  return useQuery<ClassHomeworkList>({
+    queryKey: qk.homework.forClass(classId ?? ''),
+    queryFn: ({ signal }) => api.call(endpoints.homework.forClass, { path: { classId: classId ?? '' }, signal }),
+    enabled: !!classId,
+  });
+}
+
+/** #31 T: counts and one row per student. */
+export function useTeacherHomework(homeworkId: string | undefined) {
+  return useQuery<TeacherHomeworkDetail>({
+    queryKey: qk.homework.teacherDetail(homeworkId ?? ''),
+    queryFn: ({ signal }) => api.call(endpoints.homework.teacherDetail, { path: { homeworkId: homeworkId ?? '' }, signal }),
+    enabled: !!homeworkId,
+  });
+}
+
+/** #35: one student's hand-in (files, mark, history). `enabled` is false while the #61 sheet is closed. */
+export function useStudentSubmission(homeworkId: string | undefined, studentId: string | undefined, enabled = true) {
+  return useQuery<StudentSubmission>({
+    queryKey: qk.homework.studentSubmission(homeworkId ?? '', studentId ?? ''),
+    queryFn: ({ signal }) =>
+      api.call(endpoints.homework.studentSubmission, { path: { homeworkId: homeworkId ?? '', studentId: studentId ?? '' }, signal }),
+    enabled: enabled && !!homeworkId && !!studentId,
+  });
+}
+
+/** #33: 201, 422 field errors (title, dueDate, maxMark). */
+export function useCreateHomework() {
+  const client = useQueryClient();
+  return useMutation<CreateHomeworkResponse, unknown, CreateHomeworkRequest>({
+    mutationFn: body => api.call(endpoints.homework.create, { body }),
+    onSuccess: () => refreshHomework(client),
+  });
+}
+
+/** #36: mark + feedback; can be updated later. 422 SCORE_OUT_OF_RANGE. */
+export function useReviewSubmission(submissionId: string) {
+  const client = useQueryClient();
+  return useMutation<ReviewSubmissionResponse, unknown, ReviewSubmissionRequest>({
+    mutationFn: body => api.call(endpoints.homework.review, { path: { submissionId }, body }),
+    onSuccess: () => refreshHomework(client),
+  });
+}
+
+/** #37: archives the hand-in; the student can hand in again. 409 when nothing was handed in. */
+export function useRequestRedo(submissionId: string) {
+  const client = useQueryClient();
+  return useMutation<unknown, unknown, { reason: string }>({
+    mutationFn: body => api.call(endpoints.homework.requestRedo, { path: { submissionId }, body }),
+    onSuccess: () => refreshHomework(client),
+  });
+}
+
+/** #38: omit studentIds = everyone pending. 202; 409 NONE_PENDING, 429 limit. */
+export function useRemindHomework(homeworkId: string) {
+  const client = useQueryClient();
+  return useMutation<RemindResponse, unknown, RemindRequest>({
+    mutationFn: body => api.call(endpoints.homework.remind, { path: { homeworkId }, body }),
+    onSuccess: () => refreshHomework(client),
+  });
 }

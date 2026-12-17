@@ -143,6 +143,9 @@ export const KNOWN_ERROR_CODES = [
   'FIELD_MANAGED_BY_SCHOOL',
   'FILE_TOO_LARGE',
   'FILE_TYPE_NOT_ALLOWED',
+  // Homework, teacher side (C33, ADR-041: our codes)
+  'NONE_PENDING',
+  'NOTHING_HANDED_IN',
   // Auth (spec §6a, C08).
   'INVALID_CREDENTIALS',
   'ACCOUNT_LOCKED',

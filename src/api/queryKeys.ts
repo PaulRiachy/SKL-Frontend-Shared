@@ -95,6 +95,13 @@ export const qk = {
     /** One homework; parents pass the child, students may omit it. */
     detail: (homeworkId: string, studentId?: string) =>
       keyFor(endpoints.homework.detail, { path: { homeworkId }, query: { studentId } }),
+    /** Teachers: one class's homework (C33). */
+    forClass: (classId: string) => keyFor(endpoints.homework.forClass, { path: { classId } }),
+    /** Teachers: one homework with the class counts and rows. */
+    teacherDetail: (homeworkId: string) => keyFor(endpoints.homework.teacherDetail, { path: { homeworkId } }),
+    /** Teachers: one student's hand-in. */
+    studentSubmission: (homeworkId: string, studentId: string) =>
+      keyFor(endpoints.homework.studentSubmission, { path: { homeworkId, studentId } }),
   },
   grades: {
     ...roots.grades,

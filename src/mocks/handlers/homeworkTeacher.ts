@@ -1,0 +1,320 @@
+// §6h Homework handlers, teacher side (spec-homework.md #31 T, #32, #33, #35–#38; spec-screens #58–#61; C33, ADR-041).
+// Teachers of the class + subject only (403 CLASS_NOT_ASSIGNED). The roster rows (C29) are the students; their
+// hand-ins live in `db.homeworkState` next to the student side, so a review or a redo shows up in #30/#31 at once.
+// - submittedCount = handed in (marked ones included); lateCount = handed in after the due time.
+// - review: only a handed-in work (409 NOTHING_HANDED_IN), mark 0..max (422 SCORE_OUT_OF_RANGE), feedback ≤ 500.
+// - redo (404 when the hand-in is not active): archives the hand-in into the history (kept), the status goes back to todo/missing with `redo.reason`.
+// - remind: pending = no active hand-in; omit studentIds = everyone pending; 409 NONE_PENDING; 202.
+// Error codes are ours (ADR-041): CLASS_NOT_ASSIGNED, NOTHING_HANDED_IN, NONE_PENDING, SCORE_OUT_OF_RANGE.
+import { endpoints } from '../../api/endpoints';
+import { problem, registerMockHandler, type MockResult } from '../../api/transport/mockRegistry';
+import {
+  HOMEWORK_FEEDBACK_MAX,
+  HOMEWORK_MAX_MARK_CAP,
+  HOMEWORK_TITLE_MAX,
+  type ClassHomeworkItem,
+  type ClassHomeworkList,
+  type CreateHomeworkResponse,
+  type HomeworkStudentRow,
+  type RemindResponse,
+  type ReviewSubmissionResponse,
+  type StudentSubmission,
+  type TeacherHomeworkDetail,
+} from '../../api/types/homework';
+import { withCaller } from '../auth';
+import { mockClock } from '../clock';
+import { db, find, nextId } from '../db';
+import { isEmpty } from '../scenarios';
+import type { SeedHomework, SeedHomeworkState } from '../seed/homework';
+import type { SeedUser } from '../seed/types';
+import { beirutDate } from './home';
+import { statusOf } from './homework';
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function ownHomework(user: SeedUser, homeworkId: string): { hw: SeedHomework } | { error: MockResult<never> } {
+  if (!user.roles.includes('teacher')) {
+    return { error: problem(403, 'FORBIDDEN', 'Teachers only') };
+  }
+  const hw = db.homework.find(h => h.homeworkId === homeworkId);
+  if (!hw) {
+    return { error: problem(404, 'NOT_FOUND', 'Homework not found') };
+  }
+  const mine = db.teachingAssignments.some(
+    a => a.teacherId === user.id && a.classId === hw.classId && a.subjectCode === hw.subjectCode,
+  );
+  return mine ? { hw } : { error: problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class') };
+}
+
+/** The teacher's subject in the class, or a problem. */
+function ownClass(user: SeedUser, classId: string): { subjectCode: string } | { error: MockResult<never> } {
+  if (!user.roles.includes('teacher')) {
+    return { error: problem(403, 'FORBIDDEN', 'Teachers only') };
+  }
+  if (!find.class(classId)) {
+    return { error: problem(404, 'NOT_FOUND', 'Unknown class') };
+  }
+  const a = db.teachingAssignments.find(x => x.teacherId === user.id && x.classId === classId);
+  return a ? { subjectCode: a.subjectCode } : { error: problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class') };
+}
+
+const handedIn = (s: SeedHomeworkState | undefined) => s?.status === 'submitted' || s?.status === 'marked';
+
+function summaryOf(hw: SeedHomework): ClassHomeworkItem {
+  const roster = db.rosters[hw.classId] ?? [];
+  const states = db.homeworkState[hw.homeworkId] ?? {};
+  return {
+    id: hw.homeworkId,
+    title: hw.title,
+    dueDate: hw.due,
+    maxMark: hw.maxScore,
+    submittedCount: roster.filter(r => handedIn(states[r.studentId])).length,
+    markedCount: roster.filter(r => states[r.studentId]?.status === 'marked').length,
+    totalStudents: roster.length,
+  };
+}
+
+function rowsOf(hw: SeedHomework): HomeworkStudentRow[] {
+  const now = mockClock.now();
+  const states = db.homeworkState[hw.homeworkId] ?? {};
+  return (db.rosters[hw.classId] ?? []).map(r => {
+    const state = states[r.studentId];
+    const status = statusOf(hw, state, now);
+    const done = status === 'submitted' || status === 'marked';
+    return {
+      studentId: r.studentId,
+      fullName: r.fullName,
+      submissionId: done ? state?.submissionId ?? null : null,
+      status,
+      late: done && !!state?.late,
+      mark: status === 'marked' ? state?.score ?? null : null,
+      reminderSentAt: !done ? state?.reminderSentAt ?? null : null,
+    };
+  });
+}
+
+/** The hand-in a submission id belongs to (any homework of a class the caller teaches). */
+function findSubmission(user: SeedUser, submissionId: string) {
+  for (const hw of db.homework) {
+    const byStudent = db.homeworkState[hw.homeworkId] ?? {};
+    for (const [studentId, state] of Object.entries(byStudent)) {
+      if (state.submissionId === submissionId && handedIn(state)) {
+        const own = ownHomework(user, hw.homeworkId);
+        return 'error' in own ? own : { hw, studentId, state };
+      }
+    }
+  }
+  return { error: problem(404, 'NOT_FOUND', 'Submission not found') };
+}
+
+export function registerTeacherHomeworkHandlers(): void {
+  registerMockHandler(endpoints.homework.forClass, req =>
+    withCaller<ClassHomeworkList>(req, user => {
+      const classId = String(req.path.classId);
+      const own = ownClass(user, classId);
+      if ('error' in own) {
+        return own.error;
+      }
+      if (isEmpty(req)) {
+        return { body: { items: [] } };
+      }
+      const items = db.homework
+        .filter(h => h.classId === classId && h.subjectCode === own.subjectCode)
+        .sort((a, b) => b.due.localeCompare(a.due))
+        .map(summaryOf);
+      return { body: { items } };
+    }),
+  );
+
+  registerMockHandler(endpoints.homework.create, req =>
+    withCaller<CreateHomeworkResponse>(req, user => {
+      const body = req.body ?? {};
+      const classId = String(body.classId ?? '');
+      const own = ownClass(user, classId);
+      if ('error' in own) {
+        return own.error;
+      }
+      const title = String(body.title ?? '').trim();
+      const instructions = String(body.instructions ?? '').trim();
+      const dueDate = String(body.dueDate ?? '');
+      const maxMark = Number(body.maxMark);
+      const errors: Record<string, string[]> = {};
+      if (!title || title.length > HOMEWORK_TITLE_MAX) {
+        errors.title = ['Title is required (max 120 characters)'];
+      }
+      if (!DATE_RE.test(dueDate) || Number.isNaN(Date.parse(dueDate))) {
+        errors.dueDate = ['Pick a due date'];
+      }
+      if (!Number.isFinite(maxMark) || maxMark <= 0 || maxMark > HOMEWORK_MAX_MARK_CAP) {
+        errors.maxMark = ['The mark must be between 1 and 100'];
+      }
+      if (Object.keys(errors).length) {
+        return problem(422, 'VALIDATION', 'Check the form', errors);
+      }
+      const hw: SeedHomework = {
+        homeworkId: nextId('hw'),
+        classId,
+        subjectCode: own.subjectCode,
+        title,
+        givenOn: beirutDate(),
+        due: dueDate,
+        // 07:40 Beirut, the start of the first period (same rule as the seed).
+        dueAt: `${dueDate}T05:40:00Z`,
+        instructions,
+        maxScore: maxMark,
+      };
+      db.homework.push(hw);
+      return { status: 201, body: summaryOf(hw) };
+    }),
+  );
+
+  registerMockHandler(endpoints.homework.teacherDetail, req =>
+    withCaller<TeacherHomeworkDetail>(req, user => {
+      const own = ownHomework(user, String(req.path.homeworkId));
+      if ('error' in own) {
+        return own.error;
+      }
+      const { hw } = own;
+      const students = rowsOf(hw);
+      const done = students.filter(s => s.status === 'submitted' || s.status === 'marked');
+      return {
+        body: {
+          id: hw.homeworkId,
+          classId: hw.classId,
+          title: hw.title,
+          instructions: hw.instructions,
+          dueDate: hw.due,
+          dueAt: hw.dueAt,
+          maxMark: hw.maxScore,
+          totalStudents: students.length,
+          submittedCount: done.length,
+          lateCount: done.filter(s => s.late).length,
+          notSubmittedCount: students.length - done.length,
+          markedCount: students.filter(s => s.status === 'marked').length,
+          students: isEmpty(req) ? [] : students,
+        },
+      };
+    }),
+  );
+
+  registerMockHandler(endpoints.homework.studentSubmission, req =>
+    withCaller<StudentSubmission>(req, user => {
+      const own = ownHomework(user, String(req.path.homeworkId));
+      if ('error' in own) {
+        return own.error;
+      }
+      const { hw } = own;
+      const studentId = String(req.path.studentId);
+      const row = (db.rosters[hw.classId] ?? []).find(r => r.studentId === studentId);
+      if (!row) {
+        return problem(404, 'NOT_FOUND', 'This student is not in the class');
+      }
+      const state = db.homeworkState[hw.homeworkId]?.[studentId];
+      const status = statusOf(hw, state, mockClock.now());
+      const done = status === 'submitted' || status === 'marked';
+      return {
+        body: {
+          homeworkId: hw.homeworkId,
+          studentId,
+          fullName: row.fullName,
+          title: hw.title,
+          dueDate: hw.due,
+          submissionId: done ? state?.submissionId ?? null : null,
+          status,
+          late: done && !!state?.late,
+          submittedAt: done ? state?.submittedAt ?? null : null,
+          maxMark: hw.maxScore,
+          mark: status === 'marked' ? state?.score ?? null : null,
+          feedback: status === 'marked' ? state?.feedback ?? null : null,
+          reminderSentAt: !done ? state?.reminderSentAt ?? null : null,
+          files: done ? state?.files ?? [] : [],
+          history: state?.archived ?? [],
+        },
+      };
+    }),
+  );
+
+  registerMockHandler(endpoints.homework.review, req =>
+    withCaller<ReviewSubmissionResponse>(req, user => {
+      const found = findSubmission(user, String(req.path.submissionId));
+      if ('error' in found) {
+        return found.error;
+      }
+      const { hw, state } = found;
+      const mark = Number(req.body?.mark);
+      const feedback = String(req.body?.feedback ?? '').trim();
+      if (req.body?.mark === null || req.body?.mark === undefined || !Number.isFinite(mark) || mark < 0 || mark > hw.maxScore) {
+        return problem(422, 'SCORE_OUT_OF_RANGE', 'The mark must be between 0 and the maximum', {
+          mark: [`Enter a mark from 0 to ${hw.maxScore}`],
+        });
+      }
+      if (feedback.length > HOMEWORK_FEEDBACK_MAX) {
+        return problem(422, 'VALIDATION', 'Feedback is too long', { feedback: ['Max 500 characters'] });
+      }
+      state.status = 'marked';
+      state.score = Math.round(mark * 100) / 100;
+      state.feedback = feedback || undefined;
+      state.feedbackByUserId = user.id;
+      return { body: { status: 'marked', returnedAt: mockClock.now().toISOString() } };
+    }),
+  );
+
+  registerMockHandler(endpoints.homework.requestRedo, req =>
+    withCaller<undefined>(req, user => {
+      const found = findSubmission(user, String(req.path.submissionId));
+      if ('error' in found) {
+        return found.error;
+      }
+      const { state } = found;
+      const reason = String(req.body?.reason ?? '').trim();
+      if (!reason || reason.length > HOMEWORK_FEEDBACK_MAX) {
+        return problem(422, 'VALIDATION', 'Say what to redo', { reason: ['A reason is required (max 500 characters)'] });
+      }
+      const at = mockClock.now().toISOString();
+      (state.archived ??= []).push({
+        submissionId: state.submissionId ?? '',
+        submittedAt: state.submittedAt ?? at,
+        archivedAt: at,
+        reason,
+        files: state.files ?? [],
+      });
+      // Back to "not handed in": the CASE rule then gives todo or missing, and the student sees `redo.reason`.
+      state.status = 'todo';
+      state.redo = { reason, at };
+      delete state.submissionId;
+      delete state.submittedAt;
+      delete state.files;
+      delete state.late;
+      delete state.score;
+      delete state.feedback;
+      delete state.feedbackByUserId;
+      return { body: undefined };
+    }),
+  );
+
+  registerMockHandler(endpoints.homework.remind, req =>
+    withCaller<RemindResponse>(req, user => {
+      const own = ownHomework(user, String(req.path.homeworkId));
+      if ('error' in own) {
+        return own.error;
+      }
+      const { hw } = own;
+      const asked = Array.isArray(req.body?.studentIds) ? req.body.studentIds.map(String) : undefined;
+      const now = mockClock.now();
+      const byStudent = (db.homeworkState[hw.homeworkId] ??= {});
+      const pending = (db.rosters[hw.classId] ?? []).filter(r => {
+        const s = statusOf(hw, byStudent[r.studentId], now);
+        return (s === 'todo' || s === 'missing') && (!asked || asked.includes(r.studentId));
+      });
+      if (pending.length === 0) {
+        return problem(409, 'NONE_PENDING', 'Nobody is waiting to hand in');
+      }
+      const at = now.toISOString();
+      for (const r of pending) {
+        const s = (byStudent[r.studentId] ??= { status: 'todo' });
+        s.reminderSentAt = at;
+      }
+      return { status: 202, body: { studentCount: pending.length } };
+    }),
+  );
+}
