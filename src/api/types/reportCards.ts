@@ -43,8 +43,6 @@ export interface ReportCardSubject {
   name: string;
   subjectId?: Uuid | null;
   teacher?: string | null;
-  /** Teacher bulletin editor only (C43 moves it to `subjectId`): the subject code. Not sent to students. */
-  code?: string | null;
   mark?: number | null;
   classAverage?: number | null;
   /** Teacher's words, any script. */
@@ -79,8 +77,17 @@ export interface ReportCard {
   acknowledged?: boolean | null;
   acknowledgedBy?: string | null;
   acknowledgedAt?: IsoInstant | null;
-  /** Teachers only (#50 "T" variant, ADR-040): the editable draft. Omitted for students and parents. */
-  edit?: ReportCardEdit;
+  /**
+   * Teachers only (#50 "T" variant, C43): flat fields, omitted for students and parents. `status` is the draft's stage,
+   * `isHomeroom` = the caller is the class's homeroom teacher, `subjectComment` the caller's first subject's comment
+   * (every subject's own comment is on `subjects[].comment`), `editableSubjectIds` the subjects the caller may still
+   * comment on (empty once the card is submitted or approved).
+   */
+  status?: ReportCardStatus | null;
+  isHomeroom?: boolean | null;
+  subjectComment?: string | null;
+  homeroomComment?: string | null;
+  editableSubjectIds?: Uuid[] | null;
 }
 
 /** #51: a pre-signed PDF link (rank / norank file chosen by the server). 503 = rendering timed out, retry. */
@@ -139,8 +146,8 @@ export interface ClassReportCardsQuery {
 /** #53 (T). `commentsDueAt` / `releaseAt` are school dates. */
 export interface ClassReportCards {
   isHomeroom: boolean;
-  commentsDueAt: IsoDate;
-  releaseAt: IsoDate;
+  commentsDueAt?: IsoDate | null;
+  releaseAt?: IsoDate | null;
   /** Server label of the term, e.g. "1st term 2026–2027". */
   term: string;
   /** Class name, e.g. "EB9 B". */
@@ -149,34 +156,16 @@ export interface ClassReportCards {
   students: ClassReportCardRow[];
 }
 
-/** What a teacher can change on one card (#50 T variant). */
-export interface ReportCardEdit {
-  status: ReportCardStatus;
-  /** The caller is the class's homeroom teacher (general comment, conduct and effort are theirs). */
-  isHomeroom: boolean;
-  /** False once submitted or approved. */
-  editable: boolean;
-  /** The caller's own subject. */
-  subjectId: string;
-  subjectName: string;
-  /** The caller's own subject comment ('' = not written yet). */
-  subjectComment: string;
-  homeroomComment: string;
-  conduct?: Mention | null;
-  effort?: Mention | null;
-  approvedBy?: string | null;
-  /** Comments due / release (school dates). */
-  commentsDueAt: IsoDate;
-}
-
 /** #54 (TH for the homeroom fields). */
 export interface UpdateCommentsRequest {
-  subjectId: string;
+  /** Required with `subjectComment` (C43): which of the caller's subjects. */
+  subjectId?: string;
   subjectComment?: string;
   /** Homeroom only (403 otherwise). */
   homeroomComment?: string;
-  conduct?: Mention;
-  effort?: Mention;
+  /** Free text, at most 100 characters (C41). The app sends the mention's label ("Very good"). */
+  conduct?: string;
+  effort?: string;
 }
 
 export interface UpdateCommentsResponse {

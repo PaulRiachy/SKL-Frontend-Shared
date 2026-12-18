@@ -23,7 +23,6 @@ import { uploadFile, type LocalFile } from '../../api/files';
 import { qk } from '../../api/queryKeys';
 import { refreshAfterAction } from '../../api/refresh';
 import type {
-  ClassMaterial,
   ClassMaterialsResponse,
   CreateMaterialRequest,
   CreateMaterialResponse,
@@ -32,6 +31,7 @@ import type {
   MaterialsView,
   MaterialViewsResponse,
   UpdateMaterialRequest,
+  UpdateMaterialResponse,
 } from '../../api/types/materials';
 import { pendingViews } from '../../store/pendingViews';
 
@@ -203,7 +203,7 @@ export function useCreateMaterial() {
 /** #83: rename, move to Revision, hide or show. */
 export function useUpdateMaterial(materialId: string) {
   const client = useQueryClient();
-  return useMutation<ClassMaterial, unknown, UpdateMaterialRequest>({
+  return useMutation<UpdateMaterialResponse, unknown, UpdateMaterialRequest>({
     mutationFn: body => api.call(endpoints.materials.update, { path: { materialId }, body }),
     onSuccess: () => refreshMaterials(client),
   });

@@ -156,7 +156,7 @@ function dayOf(student: SeedStudent, date: string, today: string, nowTime: strin
     periods: periodsOn(student, date, today, nowTime),
     homeworkGiven: date <= today ? classHomework.filter(h => h.givenOn === date).map(h => homeworkRow(h, student.id, today)) : [],
     homeworkDue: classHomework.filter(h => h.due === date).map(h => homeworkRow(h, student.id, today)),
-    notes: [...(db.agendaNotes[student.classId]?.[date] ?? []), ...(date <= today ? AGENDA_STUDENT_NOTES[student.id]?.[date] ?? [] : [])],
+    notes: [...(db.agendaNotes[student.classId]?.[date] ?? []), ...(date <= today ? AGENDA_STUDENT_NOTES[student.id]?.[date] ?? [] : []), ...(db.agendaStudentNotes[student.id]?.[date] ?? [])],
     remarks: date <= today ? AGENDA_REMARKS[student.id]?.[date] ?? [] : [],
     signature,
   };

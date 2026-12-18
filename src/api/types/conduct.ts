@@ -75,13 +75,10 @@ export function defaultNotifyParent(type: ConductNoteType): boolean {
   return type !== 'positive';
 }
 
-/** #88 item: the parent-side note plus who it is about (ADR-044: `classId`/`className` are our additions). */
+/** #88 item: the parent-side note plus who it is about (C43: the backend row has no class, so the screen shows none). */
 export interface TeacherConductNote extends ConductNote {
   studentId: Uuid;
   studentName: string;
-  classId: Uuid;
-  /** "EB9 B". */
-  className: string;
   /** Always set for a teacher. */
   acknowledged: boolean;
   replySent: boolean;
@@ -89,12 +86,17 @@ export interface TeacherConductNote extends ConductNote {
 
 /** GET /conduct-notes?classId=&termId= (teacher): the own notes plus all staff notes for homeroom students. */
 export interface ConductClassNotes {
-  /** Server label: "1st term 2026–2027". */
-  term: string;
-  /** Whole list, not the filtered one (the header line). */
-  summary: ConductSummary;
-  /** Newest first. */
+  /** Newest first. The counts (header line) are made on the phone from this list (C43). */
   items: TeacherConductNote[];
+}
+
+/** Counts for the header line of the teacher's list: positive, concern, and warning + detention. */
+export function conductCounts(items: readonly { type: ConductNoteType }[]): ConductSummary {
+  return {
+    positive: items.filter(n => n.type === 'positive').length,
+    concern: items.filter(n => n.type === 'concern').length,
+    warning: items.filter(n => n.type === 'warning' || n.type === 'detention').length,
+  };
 }
 
 export interface ConductForClassQuery {
@@ -103,7 +105,14 @@ export interface ConductForClassQuery {
   termId?: Uuid;
 }
 
-/** POST /conduct-notes (#89) → 201 with the new note. */
+/** POST /conduct-notes (#89) → 201 `{id, notificationStatus}`; the list is refetched (C43). */
+export interface ConductCreateResponse {
+  id: Uuid;
+  /** `queued` when parents were notified, else `skipped`. */
+  notificationStatus: 'queued' | 'skipped';
+}
+
+/** POST /conduct-notes (#89) body. */
 export interface ConductCreateRequest {
   studentId: Uuid;
   type: ConductNoteType;

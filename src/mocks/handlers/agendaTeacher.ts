@@ -6,6 +6,8 @@
 //   Signatures: the real ones (db.agendaSignatures, seeded for Omar) plus a deterministic made-up share for the
 //   roster-only students, so the class view always has signed and unsigned rows.
 // - addNote: 201, the text goes to db.agendaNotes (parents see it in their agenda). 422 VALIDATION.
+// - createEntry (C43, #63): lesson + homework + parent note + remark in one call, all-or-nothing (validated first).
+//   `classCourseId` is required with homework and when the teacher has more than one subject in the class.
 // - remind: homeroom only (403 NOT_HOMEROOM), past days only (422 VALIDATION), 409 NOTHING_TO_REMIND, 429 after
 //   3 reminders for the same day, else 202 {queuedCount}.
 // Error codes are ours (ADR-042).
@@ -18,6 +20,7 @@ import {
 import {
   AGENDA_NOTE_MAX,
   type AddAgendaNoteResponse,
+  type CreateAgendaEntryResponse,
   type ClassAgendaDay,
   type ClassAgendaEntry,
   type ClassAgendaHomework,
@@ -28,14 +31,18 @@ import {
 } from '../../api/types/agenda';
 import { withCaller } from '../auth';
 import { mockClock } from '../clock';
-import { db, find } from '../db';
+import { db, find, nextId } from '../db';
 import { isEmpty } from '../scenarios';
 import { AGENDA_REMARKS, signatureFileId } from '../seed/agenda';
 import { BELLS } from '../seed/timetable';
 import type { SeedUser } from '../seed/types';
 import { mondayOf, signatureOn } from './agenda';
 import { beirutDate } from './home';
-import { beirutClock, isoWeekday, lessonStateOf } from './lessonLog';
+import { beirutClock, isoWeekday, lessonStateOf, ownSlot, slotEnded, slotKey } from './lessonLog';
+import { courseIdFor } from './teacherClasses';
+import { HOMEWORK_TITLE_MAX } from '../../api/types/homework';
+import { CONDUCT_TEXT_MAX } from '../../api/types/conduct';
+import { LESSON_CHAPTER_MAX, LESSON_COVERED_MAX } from '../../api/types/lessonLog';
 import {
   addDays,
   lessonFor,
@@ -278,9 +285,134 @@ export function registerTeacherAgendaHandlers(): void {
         });
       }
       const classId = String(req.path.classId);
-      const byDate = (db.agendaNotes[classId] ??= {});
-      byDate[date] = [...(byDate[date] ?? []), text];
-      return { status: 201, body: { date, text } };
+      const studentId = req.body?.studentId ? String(req.body.studentId) : undefined;
+      if (studentId && !(db.rosters[classId] ?? []).some(r => r.studentId === studentId)) {
+        return problem(422, 'STUDENT_NOT_ENROLLED', 'That student is not in this class');
+      }
+      if (studentId) {
+        const byStudent = (db.agendaStudentNotes[studentId] ??= {});
+        byStudent[date] = [...(byStudent[date] ?? []), text];
+      } else {
+        const byDate = (db.agendaNotes[classId] ??= {});
+        byDate[date] = [...(byDate[date] ?? []), text];
+      }
+      return { status: 201, body: { id: nextId('an') } };
+    }),
+  );
+
+  registerMockHandler(endpoints.agenda.createEntry, req =>
+    withCaller<CreateAgendaEntryResponse>(req, user => {
+      const classId = String(req.path.classId ?? '');
+      const own = ownClass(user, classId);
+      if ('error' in own) {
+        return own.error;
+      }
+      const b = req.body ?? {};
+      const date = String(b.date ?? '');
+      const codes = db.teachingAssignments
+        .filter(x => x.teacherId === user.id && x.classId === classId)
+        .map(x => x.subjectCode);
+      const bad = (field: string, msg: string) =>
+        problem(422, 'INVALID_AGENDA_ENTRY', 'Check the entry', { [field]: [msg] });
+      const chapter = typeof b.chapter === 'string' ? b.chapter.trim() : '';
+      const covered = typeof b.covered === 'string' ? b.covered.trim() : '';
+      const hasLesson = !!chapter || !!covered || b.period != null;
+      const period = Number(b.period);
+      const note = typeof b.parentNote === 'string' ? b.parentNote.trim() : '';
+      const hw = b.homework as { title?: string; dueDate?: string } | null | undefined;
+      const remark = b.remark as { studentId?: string; type?: string; text?: string } | null | undefined;
+      if (!ISO_DATE.test(date) || typeof b.notifyParents !== 'boolean') {
+        return bad('date', 'Pick a day');
+      }
+      if (!hasLesson && !hw && !note && !remark) {
+        return bad('entry', 'Fill in at least one part');
+      }
+      // The subject: the chosen course, or the only one the teacher has here.
+      const picked = b.classCourseId ? codes.find(c => courseIdFor(classId, c) === b.classCourseId) : undefined;
+      if (b.classCourseId && !picked) {
+        return problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this subject in this class');
+      }
+      if (!picked && (hw || codes.length > 1)) {
+        return bad('classCourseId', 'Pick the subject');
+      }
+      const code = picked ?? codes[0];
+      if (hasLesson) {
+        if (!chapter || chapter.length > LESSON_CHAPTER_MAX) {
+          return bad('chapter', 'Add the chapter or topic');
+        }
+        if (!covered || covered.length > LESSON_COVERED_MAX) {
+          return bad('covered', 'Add what was covered');
+        }
+        if (!Number.isInteger(period) || period < 1 || period > 8) {
+          return bad('period', 'Pick the period (1 to 8)');
+        }
+        if (!code || !ownSlot(user.id, classId, date, period) || !slotEnded(date, period)) {
+          return problem(422, 'LESSON_NOT_FINISHED', 'This lesson has not finished yet');
+        }
+      }
+      if (hw) {
+        if (!hw.title?.trim() || hw.title.trim().length > HOMEWORK_TITLE_MAX || !hw.dueDate || !ISO_DATE.test(hw.dueDate) || hw.dueDate < date) {
+          return bad('homework', 'Add a title and a due date on or after the day');
+        }
+      }
+      if (note.length > AGENDA_NOTE_MAX) {
+        return bad('parentNote', 'Up to 500 characters');
+      }
+      if (remark) {
+        const text = remark.text?.trim() ?? '';
+        if (!text || text.length > CONDUCT_TEXT_MAX || (remark.type !== 'positive' && remark.type !== 'concern')) {
+          return bad('remark', 'Pick positive or concern and write the remark');
+        }
+        if (!(db.rosters[classId] ?? []).some(r => r.studentId === remark.studentId)) {
+          return problem(422, 'STUDENT_NOT_ENROLLED', 'That student is not in this class');
+        }
+      }
+      // All checks passed: write every part.
+      const res: CreateAgendaEntryResponse = { id: nextId('ae') };
+      if (hasLesson) {
+        const key = slotKey(classId, date, period);
+        res.lessonId = db.lessonLog[key]?.lessonId ?? lessonStateOf(classId, date, period)?.lessonId ?? nextId('les');
+        db.lessonLog[key] = { lessonId: res.lessonId, chapter, covered };
+      }
+      if (hw && code) {
+        const homeworkId = nextId('hw');
+        db.homework.push({
+          homeworkId,
+          classId,
+          subjectCode: code,
+          title: hw.title!.trim(),
+          givenOn: date,
+          due: hw.dueDate!,
+          dueAt: `${hw.dueDate}T05:40:00Z`,
+          instructions: '',
+          maxScore: 10,
+          attachments: [],
+        });
+        res.homeworkId = homeworkId;
+      }
+      if (note) {
+        const byDate = (db.agendaNotes[classId] ??= {});
+        byDate[date] = [...(byDate[date] ?? []), note];
+        res.noteId = nextId('an');
+      }
+      if (remark?.studentId) {
+        const remarkId = nextId('cn');
+        db.conductNotes.unshift({
+          id: remarkId,
+          studentId: remark.studentId,
+          termId: db.school.activeTermId,
+          type: remark.type as 'positive' | 'concern',
+          category: remark.type === 'positive' ? 'Participation' : 'Behaviour',
+          text: remark.text!.trim(),
+          byUserId: user.id,
+          date,
+          parentNotified: b.notifyParents || remark.type !== 'positive',
+          acknowledged: false,
+          replySent: false,
+        });
+        res.remarkId = remarkId;
+      }
+      return { status: 201, body: res };
     }),
   );
 

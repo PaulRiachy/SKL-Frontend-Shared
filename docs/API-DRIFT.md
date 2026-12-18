@@ -121,6 +121,8 @@ No card works on these 6. The screens, types and mocks stay in the code, so they
 | `profiles.student` | `name` → `fullName` on contacts; drop `medicalUpdateRequest.requestedAt` |
 
 ### C43: teacher
+**Status: done 2026-12-19** (ADR-060). Every row below is applied on the mocks; `subjectId` stays mocked until Q3 is answered.
+
 | Endpoint | Change |
 |---|---|
 | `teacherClasses.list` | One row per class and subject. New `classCourseId`: keep it, other calls need it. `subjectId` is **our mocked addition** until the backend sends it (Q3) |

@@ -119,9 +119,18 @@ export interface CreateMaterialRequest {
   notify: boolean;
 }
 
-/** 201: the new material (a superset of the spec's `{id}`) and whether the notification was queued (spec #67). */
-export interface CreateMaterialResponse extends ClassMaterial {
+/** 201 `{id, notificationStatus}` (C43): the class list is refetched to show the new material. */
+export interface CreateMaterialResponse {
+  id: Uuid;
   notificationStatus: 'queued' | 'none';
+}
+
+/** 200 of PATCH /materials/{id} (C43): the slim row; the class list is refetched. */
+export interface UpdateMaterialResponse {
+  id: Uuid;
+  title: string;
+  section: MaterialSection;
+  hidden: boolean;
 }
 
 /** Any of these (rename, move to Revision, hide or show). */

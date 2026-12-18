@@ -43,14 +43,17 @@ describe('translation files', () => {
       'EXCUSE_ALREADY_REVIEWED',
       'FIELD_MANAGED_BY_SCHOOL',
       // C31 gradebook (ADR-039)
-      'DUPLICATE_TITLE',
-      'WEIGHT_OVER_100',
+      'ASSESSMENT_TITLE_EXISTS',
+      'ASSESSMENT_WEIGHT_BUDGET_EXCEEDED',
       'MAX_BELOW_SCORE',
       'NOT_A_DRAFT',
       'SCORE_OUT_OF_RANGE',
-      'CONCURRENT_EDIT',
+      'SCORE_CONFLICT',
       'ASSESSMENT_NO_SCORES',
-      'REPORT_CARDS_FINALISED',
+      'ASSESSMENT_ACTIVE_TERM_REQUIRED',
+      'HOMEWORK_HAS_SUBMISSIONS',
+      'ATTENDANCE_NON_SCHOOL_DAY',
+      'ATTENDANCE_ROSTER_MISMATCH',
     ];
     codes.forEach(code => expect(enKeys).toContain(`errors.${code}`));
   });

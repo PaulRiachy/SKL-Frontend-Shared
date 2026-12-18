@@ -15,10 +15,21 @@ export function useTeacherClasses(filter: TeacherClassesFilter = 'today', termId
 }
 
 /** `date` is a school date (YYYY-MM-DD); the server defaults to today in Asia/Beirut. */
-export function useClassDetail(classId: string | undefined, date?: string) {
+export function useClassDetail(classId: string | undefined, date?: string, classCourseId?: string) {
   return useQuery({
-    queryKey: qk.teacherClasses.detail(classId ?? '', date),
-    queryFn: ({ signal }) => api.call(endpoints.teacherClasses.detail, { path: { classId: classId ?? '' }, query: { date }, signal }),
+    queryKey: qk.teacherClasses.detail(classId ?? '', date, classCourseId),
+    queryFn: ({ signal }) => api.call(endpoints.teacherClasses.detail, { path: { classId: classId ?? '' }, query: { date, classCourseId }, signal }),
     enabled: !!classId,
   });
+}
+
+/**
+ * The teacher's course row for a class (C43): the one named by `classCourseId`, else the first course in that class.
+ * Screens read the subject, `subjectId` and `isHomeroom` from it (the detail no longer carries them).
+ */
+export function useCourse(classId: string | undefined, classCourseId?: string) {
+  const query = useTeacherClasses('all');
+  const rows = (query.data?.classes ?? []).filter(c => c.classId === classId);
+  const course = (classCourseId ? rows.find(c => c.classCourseId === classCourseId) : undefined) ?? rows[0];
+  return { course, courses: rows, query };
 }

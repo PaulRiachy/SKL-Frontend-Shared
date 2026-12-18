@@ -229,6 +229,8 @@ export function buildDb() {
     agendaSignatures: clone(AGENDA_SIGNATURES),
     /** "Notes for parents": classId → date → notes (seed + agenda.addNote, C34). */
     agendaNotes: clone(AGENDA_NOTES),
+    /** Notes for ONE student's parents (agenda.addNote with studentId, C43): studentId → date → notes. */
+    agendaStudentNotes: {} as Record<string, Record<string, string[]>>,
     /** Lessons the teachers logged (lessonLog.save, C34): `classId|date|period` → the lesson. */
     lessonLog: {} as Record<string, { lessonId: string; chapter: string; covered: string }>,
     /** Reminders sent to homeroom parents (agenda.remind, C34): `classId|date` → how many times (429 after 3). */

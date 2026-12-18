@@ -52,14 +52,29 @@ describe('teacher homework', () => {
 
   it('#33 creates a homework (201, shown to the class); 422 with field errors', async () => {
     const created = await api.call(endpoints.homework.create, {
-      body: { classId: 'cls-eb9b', title: ' Quadratics ', instructions: 'p. 90', dueDate: '2026-11-25', maxMark: 20 },
+      body: { classId: 'cls-eb9b', subjectId: 'subj-M', title: ' Quadratics ', instructions: 'p. 90', dueDate: '2026-11-25', maxMark: 20 },
     });
-    expect(created).toMatchObject({ title: 'Quadratics', dueDate: '2026-11-25', maxMark: 20, submittedCount: 0, totalStudents: 28 });
+    expect(created).toMatchObject({ title: 'Quadratics', dueDate: '2026-11-25', maxMark: 20, subjectId: 'subj-M', attachments: [], status: 'todo' });
     const list = await api.call(endpoints.homework.forClass, { path: { classId: 'cls-eb9b' } });
-    expect(list.items[0].id).toBe(created.id);
-    const e = await failure(api.call(endpoints.homework.create, { body: { classId: 'cls-eb9b', title: '', instructions: '', dueDate: 'x', maxMark: 0 } }));
+    expect(list.items.some(i => i.id === created.homeworkId)).toBe(true);
+    const e = await failure(api.call(endpoints.homework.create, { body: { classId: 'cls-eb9b', subjectId: 'subj-M', title: '', instructions: '', dueDate: 'x', maxMark: 0 } }));
     expect(e.status).toBe(422);
     expect(Object.keys(e.errors ?? {}).sort()).toEqual(['dueDate', 'maxMark', 'title']);
+    const noSubject = await failure(api.call(endpoints.homework.create, { body: { classId: 'cls-eb9b', title: 'x', instructions: '', dueDate: '2026-11-25', maxMark: 5 } as never }));
+    expect([noSubject.status, Object.keys(noSubject.errors ?? {})]).toEqual([422, ['subjectId']]);
+    const other = await failure(api.call(endpoints.homework.create, { body: { classId: 'cls-eb9b', subjectId: 'subj-Ph', title: 'x', instructions: '', dueDate: '2026-11-25', maxMark: 5 } }));
+    expect([other.status, other.code]).toEqual([403, 'CLASS_NOT_ASSIGNED']);
+  });
+
+  it('delete: a homework nobody handed in goes (204); one with hand-ins is refused (409)', async () => {
+    const created = await api.call(endpoints.homework.create, {
+      body: { classId: 'cls-eb9b', subjectId: 'subj-M', title: 'Temp', instructions: '', dueDate: '2026-11-25', maxMark: 5 },
+    });
+    await api.call(endpoints.homework.delete, { path: { homeworkId: created.homeworkId } });
+    const list = await api.call(endpoints.homework.forClass, { path: { classId: 'cls-eb9b' } });
+    expect(list.items.some(i => i.id === created.homeworkId)).toBe(false);
+    const has = await failure(api.call(endpoints.homework.delete, { path: { homeworkId: HW } }));
+    expect([has.status, has.code]).toEqual([409, 'HOMEWORK_HAS_SUBMISSIONS']);
   });
 
   it('#35 + #36: review marks the hand-in; 422 above the maximum; the student sees the mark', async () => {
@@ -79,7 +94,7 @@ describe('teacher homework', () => {
     const after = await api.call(endpoints.homework.studentSubmission, { path: { homeworkId: HW, studentId: 'stu-9b06' } });
     expect(after).toMatchObject({ status: 'missing', submissionId: null });
     expect(after.history).toHaveLength(1);
-    expect(after.history[0]).toMatchObject({ submissionId: sub.submissionId, reason: 'Photo is blurred' });
+    expect(after.history[0]).toMatchObject({ submissionId: sub.submissionId, redoReason: 'Photo is blurred' });
     const again = await failure(api.call(endpoints.homework.requestRedo, { path: { submissionId: sub.submissionId! }, body: { reason: 'x' } }));
     expect(again.status).toBe(404);
   });

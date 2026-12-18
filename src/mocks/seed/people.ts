@@ -133,6 +133,8 @@ export const TEACHING_ASSIGNMENTS: TeachingAssignment[] = [
   // Ms. Khoury: Maths EB9 B, EB9 A and S1 B (prototype `classes`).
   ...eb9('u-301', 'M'),
   { teacherId: 'u-301', classId: 'cls-s1b', subjectCode: 'M' },
+  // C43 (ADR-052): the demo teacher also gives Physics to S1 B, so one class has two of her courses.
+  { teacherId: 'u-301', classId: 'cls-s1b', subjectCode: 'Ph' },
   ...eb9('u-302', 'Ar'),
   ...eb9('u-303', 'Fr'),
   ...eb9('u-304', 'En'),

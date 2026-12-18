@@ -4,6 +4,7 @@ import type { SignedUrl, Uuid } from './common';
 export type FilePurpose =
   | 'submission'
   | 'material'
+  | 'homework'
   | 'signature'
   | 'excuse'
   | 'announcement'

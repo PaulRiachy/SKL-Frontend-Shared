@@ -29,6 +29,7 @@ import type { SeedHomework, SeedHomeworkState } from '../seed/homework';
 import type { SeedUser } from '../seed/types';
 import { beirutDate } from './home';
 import { statusOf } from './homework';
+import { subjectIdFor } from './teacherClasses';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -46,16 +47,18 @@ function ownHomework(user: SeedUser, homeworkId: string): { hw: SeedHomework } |
   return mine ? { hw } : { error: problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class') };
 }
 
-/** The teacher's subject in the class, or a problem. */
-function ownClass(user: SeedUser, classId: string): { subjectCode: string } | { error: MockResult<never> } {
+/** Every subject the teacher gives to the class (C43: there can be two), or a problem. */
+function ownClass(user: SeedUser, classId: string): { subjectCodes: string[] } | { error: MockResult<never> } {
   if (!user.roles.includes('teacher')) {
     return { error: problem(403, 'FORBIDDEN', 'Teachers only') };
   }
   if (!find.class(classId)) {
     return { error: problem(404, 'NOT_FOUND', 'Unknown class') };
   }
-  const a = db.teachingAssignments.find(x => x.teacherId === user.id && x.classId === classId);
-  return a ? { subjectCode: a.subjectCode } : { error: problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class') };
+  const mine = db.teachingAssignments.filter(x => x.teacherId === user.id && x.classId === classId);
+  return mine.length
+    ? { subjectCodes: mine.map(a => a.subjectCode) }
+    : { error: problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class') };
 }
 
 const handedIn = (s: SeedHomeworkState | undefined) => s?.status === 'submitted' || s?.status === 'marked';
@@ -65,6 +68,7 @@ function summaryOf(hw: SeedHomework): ClassHomeworkItem {
   const states = db.homeworkState[hw.homeworkId] ?? {};
   return {
     id: hw.homeworkId,
+    subjectId: subjectIdFor(hw.subjectCode),
     title: hw.title,
     dueDate: hw.due,
     maxMark: hw.maxScore,
@@ -88,7 +92,6 @@ function rowsOf(hw: SeedHomework): HomeworkStudentRow[] {
       status,
       late: done && !!state?.late,
       mark: status === 'marked' ? state?.score ?? null : null,
-      reminderSentAt: !done ? state?.reminderSentAt ?? null : null,
     };
   });
 }
@@ -119,7 +122,7 @@ export function registerTeacherHomeworkHandlers(): void {
         return { body: { items: [] } };
       }
       const items = db.homework
-        .filter(h => h.classId === classId && h.subjectCode === own.subjectCode)
+        .filter(h => h.classId === classId && own.subjectCodes.includes(h.subjectCode))
         .sort((a, b) => b.due.localeCompare(a.due))
         .map(summaryOf);
       return { body: { items } };
@@ -139,6 +142,12 @@ export function registerTeacherHomeworkHandlers(): void {
       const dueDate = String(body.dueDate ?? '');
       const maxMark = Number(body.maxMark);
       const errors: Record<string, string[]> = {};
+      const subjectCode = own.subjectCodes.find(c => subjectIdFor(c) === body.subjectId);
+      if (!body.subjectId) {
+        errors.subjectId = ['Pick the subject'];
+      } else if (!subjectCode) {
+        return problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this subject in this class');
+      }
       if (!title || title.length > HOMEWORK_TITLE_MAX) {
         errors.title = ['Title is required (max 120 characters)'];
       }
@@ -148,13 +157,18 @@ export function registerTeacherHomeworkHandlers(): void {
       if (!Number.isFinite(maxMark) || maxMark <= 0 || maxMark > HOMEWORK_MAX_MARK_CAP) {
         errors.maxMark = ['The mark must be between 1 and 100'];
       }
-      if (Object.keys(errors).length) {
+      const fileIds: string[] = Array.isArray(body.attachmentFileIds) ? body.attachmentFileIds.map(String) : [];
+      const files = fileIds.map(id => db.files.find(f => f.fileId === id && f.ownerId === user.id && f.purpose === 'homework'));
+      if (new Set(fileIds).size !== fileIds.length || files.some(f => !f)) {
+        errors.attachmentFileIds = ['Upload each file with the purpose homework first'];
+      }
+      if (Object.keys(errors).length || !subjectCode) {
         return problem(422, 'INVALID_FIELDS', 'Check the form', errors);
       }
       const hw: SeedHomework = {
         homeworkId: nextId('hw'),
         classId,
-        subjectCode: own.subjectCode,
+        subjectCode,
         title,
         givenOn: beirutDate(),
         due: dueDate,
@@ -162,9 +176,45 @@ export function registerTeacherHomeworkHandlers(): void {
         dueAt: `${dueDate}T05:40:00Z`,
         instructions,
         maxScore: maxMark,
+        attachments: files.map(f => ({ fileId: f!.fileId, name: f!.name, contentType: f!.contentType })),
       };
       db.homework.push(hw);
-      return { status: 201, body: summaryOf(hw) };
+      return {
+        status: 201,
+        body: {
+          homeworkId: hw.homeworkId,
+          classId,
+          subjectId: subjectIdFor(subjectCode),
+          subject: find.subject(subjectCode)?.name ?? subjectCode,
+          teacher: user.displayName,
+          teacherUserId: user.id,
+          title,
+          instructions,
+          dueDate,
+          dueAt: hw.dueAt,
+          maxMark,
+          attachments: files.map(f => ({ fileId: f!.fileId, name: f!.name, contentType: f!.contentType, sizeBytes: f!.sizeBytes })),
+          status: 'todo',
+        },
+      };
+    }),
+  );
+
+  // C43: delete works only while nobody has handed in (409 HOMEWORK_HAS_SUBMISSIONS). There is no edit endpoint.
+  registerMockHandler(endpoints.homework.delete, req =>
+    withCaller<undefined>(req, user => {
+      const own = ownHomework(user, String(req.path.homeworkId));
+      if ('error' in own) {
+        return own.error;
+      }
+      const { hw } = own;
+      const states = db.homeworkState[hw.homeworkId] ?? {};
+      if (Object.values(states).some(s => handedIn(s) || (s.archived?.length ?? 0) > 0)) {
+        return problem(409, 'HOMEWORK_HAS_SUBMISSIONS', 'This homework already has hand-ins');
+      }
+      db.homework = db.homework.filter(h => h.homeworkId !== hw.homeworkId);
+      delete db.homeworkState[hw.homeworkId];
+      return { status: 204, body: undefined };
     }),
   );
 
@@ -179,8 +229,11 @@ export function registerTeacherHomeworkHandlers(): void {
       const done = students.filter(s => s.status === 'submitted' || s.status === 'marked');
       return {
         body: {
-          id: hw.homeworkId,
+          homeworkId: hw.homeworkId,
           classId: hw.classId,
+          subjectId: subjectIdFor(hw.subjectCode),
+          subject: find.subject(hw.subjectCode)?.name ?? hw.subjectCode,
+          attachments: (hw.attachments ?? []).map(f => ({ ...f, sizeBytes: 180 * 1024 })),
           title: hw.title,
           instructions: hw.instructions,
           dueDate: hw.due,
@@ -214,21 +267,21 @@ export function registerTeacherHomeworkHandlers(): void {
       const done = status === 'submitted' || status === 'marked';
       return {
         body: {
-          homeworkId: hw.homeworkId,
-          studentId,
-          fullName: row.fullName,
-          title: hw.title,
-          dueDate: hw.due,
           submissionId: done ? state?.submissionId ?? null : null,
           status,
           late: done && !!state?.late,
-          submittedAt: done ? state?.submittedAt ?? null : null,
           maxMark: hw.maxScore,
           mark: status === 'marked' ? state?.score ?? null : null,
           feedback: status === 'marked' ? state?.feedback ?? null : null,
-          reminderSentAt: !done ? state?.reminderSentAt ?? null : null,
           files: done ? state?.files ?? [] : [],
-          history: state?.archived ?? [],
+          history: (state?.archived ?? []).map(h => ({
+            submissionId: h.submissionId,
+            submittedAt: h.submittedAt,
+            archivedAt: h.archivedAt,
+            redoReason: h.reason,
+            files: h.files,
+          })),
+          redo: state?.redo ?? null,
         },
       };
     }),

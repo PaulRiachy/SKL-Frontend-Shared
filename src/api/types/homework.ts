@@ -132,6 +132,8 @@ export interface HandInResponse {
 /** #32 one row of GET /classes/{classId}/homework. `submittedCount` = handed in (marked ones included). */
 export interface ClassHomeworkItem {
   id: Uuid;
+  /** OUR mocked addition (ADR-052): the backend row has no subject. Lets a two-subject class show one subject at a time. */
+  subjectId?: Uuid;
   title: string;
   /** Due date, YYYY-MM-DD. */
   dueDate: string;
@@ -145,18 +147,35 @@ export interface ClassHomeworkList {
   items: ClassHomeworkItem[];
 }
 
-/** #33 body. */
+/** #33 body. `subjectId` says which subject, when the teacher gives two to one class (C43; mocked source, ADR-052). */
 export interface CreateHomeworkRequest {
   classId: Uuid;
+  subjectId: Uuid;
   title: string;
   instructions: string;
   /** YYYY-MM-DD. */
   dueDate: string;
   maxMark: number;
+  /** Ids of files uploaded with purpose `homework` (POST /files). Optional (C43). */
+  attachmentFileIds?: Uuid[];
 }
 
-/** #33 201 response (assumed: the new row of #32). */
-export type CreateHomeworkResponse = ClassHomeworkItem;
+/** #33 201 response (C43): the homework detail as the backend returns it. */
+export interface CreateHomeworkResponse {
+  homeworkId: Uuid;
+  classId: Uuid;
+  subjectId: Uuid;
+  subject?: string | null;
+  teacher?: string | null;
+  teacherUserId: Uuid;
+  title: string;
+  instructions?: string | null;
+  dueDate: string;
+  dueAt: IsoInstant;
+  maxMark: number;
+  attachments: HomeworkAttachment[];
+  status: string;
+}
 
 /** One student row of the teacher's #31. `status` is the student's status (todo/missing/submitted/marked). */
 export interface HomeworkStudentRow {
@@ -166,15 +185,17 @@ export interface HomeworkStudentRow {
   status: HomeworkStatus;
   late: boolean;
   mark?: number | null;
-  /** The teacher sent a reminder. */
-  reminderSentAt?: IsoInstant | null;
 }
 
 /** #31 T response: the homework with the class counts and one row per student. */
 export interface TeacherHomeworkDetail {
-  id: Uuid;
+  homeworkId: Uuid;
   classId: Uuid;
+  subjectId?: Uuid | null;
+  subject?: string | null;
   title: string;
+  /** The teacher's own files (C43). */
+  attachments?: HomeworkAttachment[] | null;
   instructions: string;
   /** YYYY-MM-DD. */
   dueDate: string;
@@ -188,33 +209,21 @@ export interface TeacherHomeworkDetail {
   students: HomeworkStudentRow[];
 }
 
-/** An archived hand-in kept in the history (#35, #37). */
-export interface HomeworkHistoryEntry {
-  submissionId: Uuid;
-  submittedAt: IsoInstant;
-  archivedAt: IsoInstant;
-  reason: string;
-  files: HomeworkSubmissionFile[];
-}
-
-/** #35 one student's row. */
+/**
+ * #35 one student's hand-in (C43). The backend sends no student or homework header: the screen passes `fullName`,
+ * the title and the due date from the roster row and the detail it already has. History entries are `HomeworkAttempt`s
+ * (`redoReason`, `returnedAt`); there is no per-student reminder time.
+ */
 export interface StudentSubmission {
-  homeworkId: Uuid;
-  studentId: Uuid;
-  fullName: string;
-  title: string;
-  /** YYYY-MM-DD. */
-  dueDate: string;
   submissionId?: Uuid | null;
   status: HomeworkStatus;
   late: boolean;
-  submittedAt?: IsoInstant | null;
   maxMark: number;
   mark?: number | null;
   feedback?: string | null;
-  reminderSentAt?: IsoInstant | null;
   files: HomeworkSubmissionFile[];
-  history: HomeworkHistoryEntry[];
+  history: HomeworkAttempt[];
+  redo?: HomeworkRedo | null;
 }
 
 /** #36 body: mark 0..max (decimals allowed). */

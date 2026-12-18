@@ -3,8 +3,8 @@
 // - #54 comments: own subject for any teacher of the class; the general comment, conduct and effort are the
 //   homeroom teacher's (403 NOT_HOMEROOM, ours). 409 ALREADY_SUBMITTED once submitted or approved. A save moves the
 //   card between draft and commented (commented = every comment the caller owes is written).
-// - #55 submit: 422 COMMENT_REQUIRED (field errors) or MARKS_NOT_PUBLISHED, 409 ALREADY_SUBMITTED.
-// - #50 (T) is the released-snapshot shape plus `edit`; #51 (T) is a draft-watermarked PDF until approval.
+// - #55 submit: 422 REPORT_CARD_INCOMPLETE (field errors) or MARKS_NOT_PUBLISHED, 409 ALREADY_SUBMITTED.
+// - #50 (T) is the released-snapshot shape plus flat teacher fields (status, isHomeroom, subjectComment, homeroomComment, editableSubjectIds, C43); #51 (T) is a draft-watermarked PDF until approval.
 // Marks are deterministic (`seedAverage`, `seedMark`) so list, editor and rank agree. Codes are ours (ADR-040).
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler, type MockResult } from '../../api/transport/mockRegistry';
@@ -19,7 +19,7 @@ import {
   type UpdateCommentsResponse,
 } from '../../api/types/reportCards';
 import type { Locale } from '../../api/types/common';
-import { MENTIONS, mentionFor, type Mention } from '../../utils/format';
+import { mentionFor, mentionWire, parseMention } from '../../utils/format';
 import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, find } from '../db';
@@ -28,6 +28,7 @@ import { COORDINATOR_NAME, SUBJECT_CLASS_AVG, seedAverage, seedMark, teacherCard
 import type { SeedUser } from '../seed/types';
 import { localeOf } from './access';
 import { REPORT_TERM_LABEL } from './termLabels';
+import { subjectIdFor } from './teacherClasses';
 
 /** Comments are due on this school date (prototype "Fri 4 Dec"). */
 const COMMENTS_DUE_AT = '2026-12-04';
@@ -38,7 +39,8 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 
 // ---- lookups --------------------------------------------------------------------------------------
 
-type Access = { classId: string; subjectCode: string; isHomeroom: boolean };
+/** `subjectCodes` = every subject the caller teaches in this class (C43: two is possible); `subjectCode` = the first. */
+type Access = { classId: string; subjectCode: string; subjectCodes: string[]; isHomeroom: boolean };
 
 function accessOf(user: SeedUser, classId: string): Access | { error: MockResult<never> } {
   if (!user.roles.includes('teacher')) {
@@ -48,11 +50,11 @@ function accessOf(user: SeedUser, classId: string): Access | { error: MockResult
   if (!cls) {
     return { error: problem(404, 'NOT_FOUND', 'Unknown class') };
   }
-  const a = db.teachingAssignments.find(x => x.teacherId === user.id && x.classId === classId);
-  if (!a) {
+  const mine = db.teachingAssignments.filter(x => x.teacherId === user.id && x.classId === classId);
+  if (!mine.length) {
     return { error: problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class') };
   }
-  return { classId, subjectCode: a.subjectCode, isHomeroom: cls.homeroomTeacherId === user.id };
+  return { classId, subjectCode: mine[0].subjectCode, subjectCodes: mine.map(a => a.subjectCode), isHomeroom: cls.homeroomTeacherId === user.id };
 }
 
 /** The draft row of a student, created empty on first use. */
@@ -128,7 +130,7 @@ const isLocked = (status: ReportCardStatus) => status === 'submitted' || status 
 /** Which comments the caller owes before the card counts as commented / can be submitted. */
 function missingFields(row: SeedTeacherCard, access: Access): string[] {
   const missing: string[] = [];
-  if (!(row.subjectComments[access.subjectCode] ?? '').trim()) {
+  if (access.subjectCodes.some(code => !(row.subjectComments[code] ?? '').trim())) {
     missing.push('subjectComment');
   }
   if (access.isHomeroom) {
@@ -167,7 +169,6 @@ export function teacherCardDetail(user: SeedUser, reportCardId: string, locale: 
     ar: `${SCHOOL_DAYS - absences} من ${SCHOOL_DAYS} يومًا`,
   }[locale];
   const homeroomName = find.user(cls?.homeroomTeacherId ?? '')?.displayName ?? '';
-  const own = subjects.find(s => s.code === access.subjectCode);
   const body: ReportCard = {
     id: reportCardId,
     school: { name: db.school.name, nameAr: db.school.nameAr },
@@ -180,7 +181,8 @@ export function teacherCardDetail(user: SeedUser, reportCardId: string, locale: 
       const idx = academic.findIndex(a => a.code === s.code);
       return {
         name: s.name,
-        code: s.code,
+        subjectId: subjectIdFor(s.code),
+        counted: s.code !== 'PE',
         teacher: s.teacher,
         mark: s.code === 'PE' ? seedMark(average, 7) : seedMark(average, Math.max(idx, 0)),
         classAverage: SUBJECT_CLASS_AVG[s.code] ?? round1(average),
@@ -192,25 +194,17 @@ export function teacherCardDetail(user: SeedUser, reportCardId: string, locale: 
     classSize: me?.classSize ?? null,
     mention: mentionFor(average),
     attendance: days,
-    conduct: row.conduct ?? 'good',
-    effort: row.effort ?? 'good',
+    conduct: mentionWire(row.conduct),
+    effort: mentionWire(row.effort),
     homeroom: { name: homeroomName, comment: row.homeroomComment },
     coordinator: COORDINATOR_NAME,
     coordinatorApproved: row.status === 'approved',
     acknowledged: null,
-    edit: {
-      status: row.status,
-      isHomeroom: access.isHomeroom,
-      editable: !isLocked(row.status),
-      subjectId: access.subjectCode,
-      subjectName: own?.name ?? access.subjectCode,
-      subjectComment: row.subjectComments[access.subjectCode] ?? '',
-      homeroomComment: row.homeroomComment,
-      conduct: row.conduct,
-      effort: row.effort,
-      approvedBy: row.approvedBy,
-      commentsDueAt: COMMENTS_DUE_AT,
-    },
+    status: row.status,
+    isHomeroom: access.isHomeroom,
+    subjectComment: row.subjectComments[access.subjectCode] ?? '',
+    homeroomComment: row.homeroomComment,
+    editableSubjectIds: isLocked(row.status) ? [] : access.subjectCodes.map(subjectIdFor),
   };
   return { body };
 }
@@ -299,7 +293,11 @@ export function registerTeacherReportCardsHandlers(): void {
         if (!body || typeof body !== 'object') {
           return problem(400, 'INVALID_FIELDS', 'A body is required');
         }
-        if (body.subjectId !== access.subjectCode) {
+        if (body.subjectComment !== undefined && !body.subjectId) {
+          return problem(400, 'INVALID_FIELDS', 'subjectId is required with subjectComment', { subjectId: ['required'] });
+        }
+        const code = body.subjectId ? access.subjectCodes.find(c => subjectIdFor(c) === body.subjectId) : undefined;
+        if (body.subjectId && !code) {
           return problem(403, 'CLASS_NOT_ASSIGNED', 'That is not your subject in this class');
         }
         const homeroomFields = body.homeroomComment !== undefined || body.conduct !== undefined || body.effort !== undefined;
@@ -318,26 +316,26 @@ export function registerTeacherReportCardsHandlers(): void {
         }
         for (const key of ['conduct', 'effort'] as const) {
           const v = body[key];
-          if (v !== undefined && !(MENTIONS as readonly string[]).includes(v)) {
+          if (v !== undefined && (typeof v !== 'string' || v.length > 100 || !parseMention(v))) {
             errors[key] = ['invalid'];
           }
         }
         if (Object.keys(errors).length) {
           return problem(400, 'INVALID_FIELDS', 'Check the comments', errors);
         }
-        if (body.subjectComment !== undefined) {
-          row.subjectComments[access.subjectCode] = body.subjectComment.trim();
+        if (body.subjectComment !== undefined && code) {
+          row.subjectComments[code] = body.subjectComment.trim();
         }
         if (body.homeroomComment !== undefined) {
           row.homeroomComment = body.homeroomComment.trim();
         }
         if (body.conduct !== undefined) {
-          row.conduct = body.conduct as Mention;
+          row.conduct = parseMention(body.conduct);
         }
         if (body.effort !== undefined) {
-          row.effort = body.effort as Mention;
+          row.effort = parseMention(body.effort);
         }
-        const written = (row.subjectComments[access.subjectCode] ?? '').trim() && (!access.isHomeroom || row.homeroomComment.trim());
+        const written = access.subjectCodes.every(c => (row.subjectComments[c] ?? '').trim()) && (!access.isHomeroom || row.homeroomComment.trim());
         row.status = written ? 'commented' : 'draft';
         return { body: { id: String(req.path.reportCardId), status: row.status, updatedAt: mockClock.now().toISOString() } };
       }),
@@ -358,7 +356,7 @@ export function registerTeacherReportCardsHandlers(): void {
         }
         const missing = missingFields(row, access);
         if (missing.length) {
-          return problem(422, 'COMMENT_REQUIRED', 'Write every comment before submitting', Object.fromEntries(missing.map(k => [k, ['required']])));
+          return problem(422, 'REPORT_CARD_INCOMPLETE', 'Write every comment before submitting', Object.fromEntries(missing.map(k => [k, ['required']])));
         }
         if ((db.classStats[hit.classId]?.publishedAssessments ?? 0) === 0) {
           return problem(422, 'MARKS_NOT_PUBLISHED', 'Publish at least one assessment first');

@@ -110,8 +110,21 @@ describe('useSaveRollCall', () => {
       api.call(endpoints.attendance.saveRollCall, {
         path: { classId: 'cls-eb9a' },
         query: { date: TODAY, period: 1 },
-        body: { entries: [{ studentId, status: 'present', minutesLate: 3 }] },
+        body: { entries: db.rosters['cls-eb9a'].map((s, i) => ({ studentId: s.studentId, status: 'present' as const, ...(i === 0 ? { minutesLate: 3 } : {}) })) },
       }),
     ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('422 ATTENDANCE_ROSTER_MISMATCH unless the whole roster is sent; 422 ATTENDANCE_NON_SCHOOL_DAY on a weekend; periods 1–8', async () => {
+    await signInAs(DEMO_LOGINS.teacher);
+    const roster = db.rosters['cls-eb9b'];
+    const save = (query: { date: string; period: number }, entries: { studentId: string; status: 'present' }[]) =>
+      api.call(endpoints.attendance.saveRollCall, { path: { classId: 'cls-eb9b' }, query, body: { entries } });
+    const whole = roster.map(s => ({ studentId: s.studentId, status: 'present' as const }));
+    await expect(save({ date: TODAY, period: 1 }, whole.slice(1))).rejects.toMatchObject({ status: 422, code: 'ATTENDANCE_ROSTER_MISMATCH' });
+    await expect(save({ date: TODAY, period: 1 }, [...whole.slice(1), { studentId: 'stu-nobody', status: 'present' }])).rejects.toMatchObject({ status: 422, code: 'ATTENDANCE_ROSTER_MISMATCH' });
+    await expect(save({ date: '2026-11-14', period: 1 }, whole)).rejects.toMatchObject({ status: 422, code: 'ATTENDANCE_NON_SCHOOL_DAY' });
+    await expect(save({ date: TODAY, period: 9 }, whole)).rejects.toMatchObject({ status: 400 });
+    await expect(save({ date: TODAY, period: 0 }, whole)).rejects.toMatchObject({ status: 400 });
   });
 });

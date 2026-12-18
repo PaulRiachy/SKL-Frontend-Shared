@@ -154,13 +154,40 @@ export interface AddAgendaNoteRequest {
   date: IsoDate;
   text: string;
   notifyParents: boolean;
+  /** Only this student's parents see the note (P21). Absent = the whole class. */
+  studentId?: Uuid;
+  /** Needed when the teacher has more than one subject in the class (C43). */
+  classCourseId?: Uuid;
 }
 
 export const AGENDA_NOTE_MAX = 500;
 
 export interface AddAgendaNoteResponse {
+  id: Uuid;
+}
+
+/** POST /classes/{classId}/agenda/entries → 201: lesson, homework, parent note and student remark in ONE call (#63). */
+export interface CreateAgendaEntryRequest {
   date: IsoDate;
-  text: string;
+  notifyParents: boolean;
+  /** Required with a lesson (chapter + covered); 1–8. */
+  period?: number | null;
+  /** Required with `homework`, and whenever the teacher has more than one subject in the class. */
+  classCourseId?: Uuid | null;
+  chapter?: string | null;
+  covered?: string | null;
+  homework?: { title: string; dueDate: IsoDate } | null;
+  parentNote?: string | null;
+  /** A conduct remark for one student: `positive` or `concern`. */
+  remark?: { studentId: Uuid; type: 'positive' | 'concern'; text: string } | null;
+}
+
+export interface CreateAgendaEntryResponse {
+  id: Uuid;
+  lessonId?: Uuid;
+  homeworkId?: Uuid;
+  noteId?: Uuid;
+  remarkId?: Uuid;
 }
 
 /** #76 POST /classes/{classId}/agenda/reminders → 202. Omit studentIds = every unsigned student. Past days only. */

@@ -48,7 +48,8 @@ describe('useTimetableWeek', () => {
     const lessons = h.current().data!.days[0].periods.filter(p => p.type === 'period');
     expect(lessons.length).toBeGreaterThan(0);
     for (const l of lessons) {
-      expect(l).toMatchObject({ subject: 'Mathematics', className: expect.any(String) });
+      expect(['Mathematics', 'Physics & Chemistry']).toContain(l.subject); // she also teaches Physics in S1 B (C43)
+      expect(l).toMatchObject({ className: expect.any(String) });
       expect(l).toHaveProperty('teacher', null);
     }
   });

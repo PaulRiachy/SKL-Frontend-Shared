@@ -52,8 +52,8 @@ describe('POST /materials', () => {
   it('posts a link under the lesson of that day and period (201), unseen and visible', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const made = await api.call(endpoints.materials.create, { body: link });
-    expect(made).toMatchObject({ title: 'CRDP maps', kind: 'link', section: 'lesson', lessonId: 'les-82', hidden: false, seenCount: 0, totalStudents: 28 });
-    expect((await forClass()).items.some(m => m.id === made.id)).toBe(true);
+    expect(made).toEqual({ id: expect.any(String), notificationStatus: 'queued' }); // notify: true
+    expect((await forClass()).items.find(m => m.id === made.id)).toMatchObject({ title: 'CRDP maps', kind: 'link', section: 'lesson', lessonId: 'les-82', hidden: false, seenCount: 0, totalStudents: 28 });
   });
 
   it('makes the lesson when the day and period have none', async () => {
@@ -61,7 +61,7 @@ describe('POST /materials', () => {
     const before = db.lessons.length;
     const made = await api.call(endpoints.materials.create, { body: { ...link, date: '2026-11-17', period: 5 } });
     expect(db.lessons).toHaveLength(before + 1);
-    expect(made).toMatchObject({ date: '2026-11-17', period: 5 });
+    expect((await forClass()).items.find(m => m.id === made.id)).toMatchObject({ date: '2026-11-17', period: 5 });
   });
 
   it('422 puts the problems on their fields: title, url, file', async () => {
@@ -78,7 +78,7 @@ describe('POST /materials', () => {
   it('a revision or textbook material sits under no lesson', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const made = await api.call(endpoints.materials.create, { body: { ...link, section: 'revision' } });
-    expect(made).toMatchObject({ section: 'revision', lessonId: null, date: null });
+    expect((await forClass()).items.find(m => m.id === made.id)).toMatchObject({ section: 'revision', lessonId: null, date: null });
   });
 });
 
@@ -98,9 +98,10 @@ describe('PATCH / DELETE /materials/{id}', () => {
   it('rename, move to Revision (drops the lesson), 422 for an empty title, 400 for nothing to change', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const renamed = await api.call(endpoints.materials.update, { path: { materialId: 'mat-502' }, body: { title: ' Exercises ' } });
-    expect(renamed.title).toBe('Exercises');
+    expect(renamed).toEqual({ id: 'mat-502', title: 'Exercises', section: 'lesson', hidden: false });
     const moved = await api.call(endpoints.materials.update, { path: { materialId: 'mat-502' }, body: { section: 'revision' } });
-    expect(moved).toMatchObject({ section: 'revision', lessonId: null });
+    expect(moved).toMatchObject({ id: 'mat-502', section: 'revision' });
+    expect((await forClass()).items.find(m => m.id === 'mat-502')).toMatchObject({ lessonId: null });
     expect((await failure(api.call(endpoints.materials.update, { path: { materialId: 'mat-502' }, body: { title: '' } })))?.status).toBe(422);
     expect((await failure(api.call(endpoints.materials.update, { path: { materialId: 'mat-502' }, body: {} })))?.status).toBe(400);
   });

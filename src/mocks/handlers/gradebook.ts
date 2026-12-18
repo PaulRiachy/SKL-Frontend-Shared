@@ -7,8 +7,8 @@
 // "14.3 /20" on the assessment's own scale, ADR-039).
 // Every change writes through: the class's full students get their `db.grades` subject rebuilt (so #14/#15
 // show it once published), and `db.classStats` (#107/#108 class average + published count) follows.
-// Error codes are ours (ADR-039): TERM_LOCKED, DUPLICATE_TITLE, WEIGHT_OVER_100, MAX_BELOW_SCORE, NOT_A_DRAFT,
-// SCORE_OUT_OF_RANGE, CONCURRENT_EDIT (errors scenario only), ASSESSMENT_NO_SCORES, REPORT_CARDS_FINALISED (the mock uses the
+// Error codes are ours (ADR-039): TERM_LOCKED, ASSESSMENT_TITLE_EXISTS, ASSESSMENT_WEIGHT_BUDGET_EXCEEDED, MAX_BELOW_SCORE, NOT_A_DRAFT,
+// SCORE_OUT_OF_RANGE, SCORE_CONFLICT (errors scenario only), ASSESSMENT_NO_SCORES, REPORT_CARD_LOCKED (the mock uses the
 // term lock as its stand-in for "report cards locked").
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler, type MockResult } from '../../api/transport/mockRegistry';
@@ -29,6 +29,7 @@ import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, find, nextId } from '../db';
 import { isEmpty } from '../scenarios';
+import { courseIdFor } from './teacherClasses';
 import type { SeedGradebook, SeedGradebookAssessment } from '../seed/gradebook';
 import type { SeedUser } from '../seed/types';
 
@@ -80,16 +81,43 @@ function isTeacher(user: SeedUser): boolean {
   return user.roles.includes('teacher');
 }
 
-/** The teacher's subject in this class, or a problem. */
-function assignmentOf(user: SeedUser, classId: string): { subjectCode: string } | { error: MockResult<never> } {
+/** The teacher's course (class + subject) named by `classCourseId`, or a problem (C43: it is required). */
+function assignmentOf(
+  user: SeedUser,
+  classId: string,
+  classCourseId: unknown,
+): { subjectCode: string } | { error: MockResult<never> } {
   if (!isTeacher(user)) {
     return { error: problem(403, 'FORBIDDEN', 'Teachers only') };
   }
   if (!find.class(classId)) {
     return { error: problem(404, 'NOT_FOUND', 'Unknown class') };
   }
-  const a = db.teachingAssignments.find(x => x.teacherId === user.id && x.classId === classId);
+  if (typeof classCourseId !== 'string' || !classCourseId) {
+    return { error: problem(400, 'INVALID_FIELDS', 'classCourseId is required', { classCourseId: ['Required.'] }) };
+  }
+  const a = db.teachingAssignments.find(
+    x => x.teacherId === user.id && x.classId === classId && courseIdFor(x.classId, x.subjectCode) === classCourseId,
+  );
   return a ? { subjectCode: a.subjectCode } : { error: problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class') };
+}
+
+// ---- edit tokens (C43) --------------------------------------------------------------------------
+// The real server hands out one opaque token per score row (`<scoreId>.<version>`, or `not-created`). The mock keeps
+// a version per assessment + student: a write needs the current token, then bumps it.
+
+const scoreVersions = new Map<string, number>();
+const versionKey = (assessmentId: string, studentId: string) => `${assessmentId}|${studentId}`;
+
+function tokenFor(assessmentId: string, studentId: string, hasRow: boolean): string {
+  const version = scoreVersions.get(versionKey(assessmentId, studentId));
+  return hasRow || version !== undefined ? `sc-${assessmentId}-${studentId}.${(version ?? 0).toString(16).padStart(8, '0')}` : 'not-created';
+}
+
+/** Test hook: another teacher edits the row, so the token the phone holds goes stale. */
+export function bumpScoreVersion(assessmentId: string, studentId: string): void {
+  const k = versionKey(assessmentId, studentId);
+  scoreVersions.set(k, (scoreVersions.get(k) ?? 0) + 1);
 }
 
 /** The gradebook of a class + subject + term; created empty on first use. */
@@ -193,7 +221,7 @@ function weightUsed(book: SeedGradebook, exceptId?: string): number {
 }
 
 const overWeight = (used: number) =>
-  problem(422, 'WEIGHT_OVER_100', `The term's weights would add up to more than 100% (${used}% already used)`);
+  problem(422, 'ASSESSMENT_WEIGHT_BUDGET_EXCEEDED', `The term's weights would add up to more than 100% (${used}% already used)`);
 
 // ---- responses ----------------------------------------------------------------------------------
 
@@ -243,14 +271,12 @@ function detailBody({ book, assessment: a }: Found): AssessmentDetail {
   return {
     id: a.id,
     title: a.title,
-    classId: book.classId,
     termId: book.termId,
     type: a.type,
     maxScore: a.maxScore,
     weightPct: a.weightPct,
     source: a.source,
     status: a.status,
-    publishedAt: a.publishedAt,
     classAverage: avg === null ? null : round1(avg),
     gradedCount: marked(book, a.id).length,
     totalStudents: roster.length,
@@ -262,6 +288,7 @@ function detailBody({ book, assessment: a }: Found): AssessmentDetail {
         score: s && !s.isAbsent ? s.score : null,
         isAbsent: s?.isAbsent ?? false,
         feedback: s?.feedback ?? null,
+        editToken: tokenFor(a.id, r.studentId, !!s),
       };
     }),
   };
@@ -274,7 +301,7 @@ export function registerGradebookHandlers(): void {
   registerMockHandler(endpoints.gradebook.forClass, req =>
     withCaller<ClassGradebook>(req, user => {
       const classId = String(req.path.classId ?? '');
-      const own = assignmentOf(user, classId);
+      const own = assignmentOf(user, classId, req.query.classCourseId);
       if ('error' in own) {
         return own.error;
       }
@@ -297,11 +324,12 @@ export function registerGradebookHandlers(): void {
     req =>
       withCaller(req, user => {
         const classId = String(req.path.classId ?? '');
-        const own = assignmentOf(user, classId);
+        const created = (req.body ?? {}) as Fields & { classCourseId?: string };
+        const own = assignmentOf(user, classId, created.classCourseId);
         if ('error' in own) {
           return own.error;
         }
-        const body = (req.body ?? {}) as Fields;
+        const body = created as Fields;
         if (body.title === undefined || body.type === undefined || body.termId === undefined || body.maxScore === undefined || body.weightPct === undefined) {
           return problem(400, 'INVALID_FIELDS', 'title, type, termId, maxScore and weightPct are required');
         }
@@ -309,12 +337,15 @@ export function registerGradebookHandlers(): void {
         if (invalid) {
           return invalid;
         }
+        if (body.termId !== db.school.activeTermId) {
+          return problem(422, 'ASSESSMENT_ACTIVE_TERM_REQUIRED', 'Select the active academic term.');
+        }
         if (termLocked(body.termId)) {
           return locked();
         }
         const book = bookFor(classId, own.subjectCode, body.termId);
         if (duplicateTitle(book, body.title)) {
-          return problem(409, 'DUPLICATE_TITLE', 'An assessment with this title already exists this term');
+          return problem(409, 'ASSESSMENT_TITLE_EXISTS', 'An assessment with this title already exists this term');
         }
         const used = weightUsed(book);
         if (used + body.weightPct > WEIGHT_TOTAL) {
@@ -368,7 +399,7 @@ export function registerGradebookHandlers(): void {
         }
         const target = targetTerm === book.termId ? book : bookFor(book.classId, book.subjectCode, targetTerm);
         if (body.title !== undefined && duplicateTitle(target, body.title, a.id)) {
-          return problem(409, 'DUPLICATE_TITLE', 'An assessment with this title already exists this term');
+          return problem(409, 'ASSESSMENT_TITLE_EXISTS', 'An assessment with this title already exists this term');
         }
         const used = weightUsed(target, a.id);
         if ((body.weightPct !== undefined || target !== book) && used + (body.weightPct ?? a.weightPct) > WEIGHT_TOTAL) {
@@ -449,7 +480,14 @@ export function registerGradebookHandlers(): void {
         if (termLocked(book.termId)) {
           return locked();
         }
-        const body = (req.body ?? {}) as { score?: unknown; isAbsent?: unknown; feedback?: unknown };
+        const body = (req.body ?? {}) as { score?: unknown; isAbsent?: unknown; feedback?: unknown; editToken?: unknown };
+        if (typeof body.editToken !== 'string' || !body.editToken) {
+          return problem(400, 'INVALID_FIELDS', 'Provide a student and a valid edit token.', { editToken: ['Required.'] });
+        }
+        const existing = book.scores[a.id]?.[studentId];
+        if (body.editToken !== tokenFor(a.id, studentId, !!existing)) {
+          return problem(409, 'SCORE_CONFLICT', 'The score was changed. Refresh it before saving again.');
+        }
         const isAbsent = body.isAbsent === true;
         const score = body.score === undefined || body.score === null ? null : body.score;
         if (score !== null && (typeof score !== 'number' || !Number.isFinite(score))) {
@@ -469,6 +507,7 @@ export function registerGradebookHandlers(): void {
           // Absent is not 0: an absent student has no score.
           rows[studentId] = { score: isAbsent ? null : score, isAbsent, feedback };
         }
+        bumpScoreVersion(a.id, studentId);
         syncBook(book);
         const avg = rawAverage(book, a);
         const term = studentTermAverage(book, studentId);
@@ -480,7 +519,7 @@ export function registerGradebookHandlers(): void {
           },
         };
       }),
-    { onErrorScenario: () => problem(409, 'CONCURRENT_EDIT', 'Someone else changed this score') },
+    { onErrorScenario: () => problem(409, 'SCORE_CONFLICT', 'The score was changed. Refresh it before saving again.') },
   );
 
   // #47
@@ -498,7 +537,7 @@ export function registerGradebookHandlers(): void {
           return problem(400, 'INVALID_FIELDS', 'publish must be true or false');
         }
         if (termLocked(book.termId)) {
-          return problem(409, 'REPORT_CARDS_FINALISED', 'Report cards for this term are locked');
+          return problem(409, 'REPORT_CARD_LOCKED', 'Report cards for this term are locked');
         }
         if (body.publish && !marked(book, a.id).length) {
           return problem(422, 'ASSESSMENT_NO_SCORES', 'Enter at least one score before publishing');
@@ -541,20 +580,24 @@ export function registerGradebookHandlers(): void {
     { onErrorScenario: () => problem(422, 'ASSESSMENT_NO_SCORES', 'Enter at least one score before publishing') },
   );
 
-  // #48
+  // #48 (C43): the CSV itself (`text/csv`). Columns: student, score, absent, feedback.
   registerMockHandler(endpoints.gradebook.export, req =>
     withCaller(req, user => {
       const found = ownAssessment(user, String(req.path.id ?? ''));
       if ('error' in found) {
         return found.error;
       }
-      if (req.query.format !== undefined && req.query.format !== 'csv') {
-        return problem(400, 'INVALID_FIELDS', 'format must be csv');
+      if (req.query.format !== 'csv') {
+        return problem(400, 'INVALID_FIELDS', 'Use format=csv for assessment export.');
       }
-      const cls = find.class(found.book.classId)?.name ?? found.book.classId;
-      const name = `${cls}_${found.assessment.title}`.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '.csv';
-      const expiresAt = new Date(mockClock.now().getTime() + 15 * 60 * 1000).toISOString();
-      return { body: { url: `https://files.mock.skl/exports/${encodeURIComponent(name)}?sig=mock`, expiresAt, name } };
+      const { book, assessment: a } = found;
+      const cell = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [['Student', 'Score', 'Absent', 'Feedback'].map(cell).join(',')];
+      for (const r of db.rosters[book.classId] ?? []) {
+        const s = book.scores[a.id]?.[r.studentId];
+        lines.push([cell(r.fullName), cell(s && !s.isAbsent ? s.score : null), cell(s?.isAbsent ? 'yes' : 'no'), cell(s?.feedback ?? null)].join(','));
+      }
+      return { body: lines.join('\r\n') + '\r\n' };
     }),
   );
 }

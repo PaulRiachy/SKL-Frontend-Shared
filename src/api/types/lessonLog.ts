@@ -18,11 +18,10 @@ export interface LessonLogItem {
   status: LessonLogStatus;
   reviewed: boolean;
   materialsCount: number;
-  /** Our additions (ADR-042): the row shows the class and the subject chip without a second request. */
-  group: string;
-  subject: string;
-  subjectCode?: string | null;
 }
+
+/** The range of GET /teachers/me/lesson-log is at most this many days (from ≤ to, `to - from < 31`). */
+export const LESSON_LOG_MAX_RANGE_DAYS = 31;
 
 export interface LessonLogResponse {
   /** Lessons in the range that ended without a log. */

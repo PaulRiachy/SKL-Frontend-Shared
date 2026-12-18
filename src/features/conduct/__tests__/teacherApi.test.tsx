@@ -1,7 +1,7 @@
 // C36: teacher conduct endpoints against the mock backend (spec #88 list, #89 create; ADR-044).
 import { api } from '../../../api/client';
 import { endpoints } from '../../../api/endpoints';
-import { defaultNotifyParent, type ConductCreateRequest } from '../../../api/types/conduct';
+import { conductCounts, defaultNotifyParent, type ConductCreateRequest } from '../../../api/types/conduct';
 import { DEMO_LOGINS } from '../../../mocks/seed/people';
 import { setupMockBackend, signInAs } from '../../../mocks/__testutils__/mockApi';
 import { setMockScenario } from '../../../mocks/scenarios';
@@ -15,10 +15,10 @@ describe('conduct.forClass (#88)', () => {
   it('own notes plus staff notes about homeroom students, newest first, with student and class', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const d = await forClass();
-    expect(d.term).toBe('1st term 2026–2027');
-    expect(d.summary).toEqual({ positive: 4, concern: 4, warning: 2 });
+    expect(Object.keys(d)).toEqual(['items']);
+    expect(conductCounts(d.items)).toEqual({ positive: 4, concern: 4, warning: 2 });
     expect(d.items).toHaveLength(10);
-    expect(d.items[0]).toMatchObject({ id: 'cn-820', studentName: 'Rana Saad', className: 'EB9 B', type: 'positive', by: { name: 'Ms. Khoury', role: 'teacher' } });
+    expect(d.items[0]).toMatchObject({ id: 'cn-820', studentName: 'Rana Saad', type: 'positive', by: { name: 'Ms. Khoury', role: 'teacher' } });
     expect(d.items.some(n => n.id === 'cn-805')).toBe(true); // Mr. Nehme about Omar: homeroom EB9 B
     expect(d.items.some(n => n.id === 'cn-811')).toBe(false); // EB6 A: not this teacher's class
   });
@@ -46,9 +46,10 @@ describe('conduct.create (#89)', () => {
     expect(defaultNotifyParent('detention')).toBe(true);
     await signInAs(DEMO_LOGINS.teacher);
     const note = await create({ studentId: 'stu-9b06', type: 'concern', category: 'Homework', text: '  Missing exercises.  ' } as ConductCreateRequest);
-    expect(note).toMatchObject({ studentName: 'Rana Saad', className: 'EB9 B', type: 'concern', text: 'Missing exercises.', parentNotified: true, by: { name: 'Ms. Khoury' } });
+    expect(note).toEqual({ id: expect.any(String), notificationStatus: 'queued' });
+    expect((await forClass()).items.find(n => n.id === note.id)).toMatchObject({ studentName: 'Rana Saad', type: 'concern', text: 'Missing exercises.', parentNotified: true, by: { name: 'Ms. Khoury' } });
     const positive = await create({ studentId: 'stu-1041', type: 'positive', category: 'Behaviour', text: 'Kind.', notifyParent: false });
-    expect(positive.parentNotified).toBe(false);
+    expect(positive.notificationStatus).toBe('skipped');
     expect((await forClass()).items[0].id).toBe(positive.id);
     // Omar's own view (student) lists it.
     await signInAs(DEMO_LOGINS.student);

@@ -12,6 +12,7 @@ import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
 import {
   LESSON_CHAPTER_MAX,
   LESSON_COVERED_MAX,
+  LESSON_LOG_MAX_RANGE_DAYS,
   type LessonLogItem,
   type LessonLogResponse,
   type SaveLessonResponse,
@@ -112,15 +113,15 @@ export function ownSlot(
   date: string,
   period: number,
 ) {
-  const a = db.teachingAssignments.find(
+  const mine = db.teachingAssignments.filter(
     x => x.teacherId === teacherId && x.classId === classId,
   );
   const wd = isoWeekday(date);
-  if (!a || wd > 5) {
+  if (mine.length === 0 || wd > 5) {
     return undefined;
   }
   const lesson = lessonFor(classId, wd as Weekday, period);
-  return lesson && lesson.code === a.subjectCode ? lesson : undefined;
+  return lesson && mine.some(a => a.subjectCode === lesson.code) ? lesson : undefined;
 }
 
 export function registerLessonLogHandlers(): void {
@@ -131,7 +132,7 @@ export function registerLessonLogHandlers(): void {
       }
       const from = String(req.query.from ?? '');
       const to = String(req.query.to ?? '');
-      if (!ISO_DATE.test(from) || !ISO_DATE.test(to) || from > to) {
+      if (!ISO_DATE.test(from) || !ISO_DATE.test(to) || from > to || Date.parse(to) - Date.parse(from) >= LESSON_LOG_MAX_RANGE_DAYS * 86_400_000) {
         return problem(
           400,
           'INVALID_FIELDS',
@@ -148,7 +149,7 @@ export function registerLessonLogHandlers(): void {
         d = addDays(d, -1), guard += 1
       ) {
         for (const a of db.teachingAssignments.filter(
-          x => x.teacherId === user.id,
+          (x, i, all) => x.teacherId === user.id && all.findIndex(y => y.teacherId === x.teacherId && y.classId === x.classId) === i,
         )) {
           for (const bell of BELLS) {
             const lesson = ownSlot(user.id, a.classId, d, bell.period);
@@ -167,9 +168,6 @@ export function registerLessonLogHandlers(): void {
               reviewed: !!state && addDays(d, 3) < beirutDate(mockClock.now()),
               materialsCount:
                 AGENDA_LESSONS[a.classId]?.[d]?.[bell.period]?.materials ?? 0,
-              group: find.class(a.classId)?.name ?? a.classId,
-              subject: lesson.subject,
-              subjectCode: lesson.code,
             });
           }
         }

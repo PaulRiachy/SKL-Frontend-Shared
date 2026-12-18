@@ -65,7 +65,7 @@ export const CLASS_PATTERNS: Record<string, WeekPattern> = {
     5: ['En', 'Ar', 'Bi', 'Ph', 'Fr', 'PE', 'M'],
   },
   'cls-s1b': {
-    1: ['Ph', 'Ph', 'Fr', 'En', 'Bi', 'M', 'Ar'],
+    1: ['Ph', 'En', 'Fr', 'Hi', 'Bi', 'M', 'Ar'],
     2: ['M', 'Ar', 'Fr', 'En', 'Bi', 'Ph', 'Hi'],
     3: ['Fr', 'M', 'Ph', 'Ar', 'En', 'Hi', 'PE'],
     4: ['Ar', 'En', 'Bi', 'M', 'Fr', 'Ph', 'Hi'],

@@ -10,7 +10,7 @@ import { db, find, nextId } from '../db';
 import type { SeedUser } from '../seed/types';
 import { accessStudent } from './access';
 
-const PURPOSES: readonly FilePurpose[] = ['submission', 'material', 'signature', 'excuse', 'announcement', 'examPaper', 'answerKey'];
+const PURPOSES: readonly FilePurpose[] = ['submission', 'material', 'homework', 'signature', 'excuse', 'announcement', 'examPaper', 'answerKey'];
 const TYPES = ['image/jpeg', 'image/png', 'application/pdf', 'video/mp4'];
 const LIMIT = 10 * 1024 * 1024;
 const VIDEO_LIMIT = 200 * 1024 * 1024;

@@ -158,13 +158,44 @@ export function useStudentSubmission(homeworkId: string | undefined, studentId: 
   });
 }
 
-/** #33: 201, 422 field errors (title, dueDate, maxMark). */
+/** #33: 201 with the homework detail, 422 field errors (title, dueDate, maxMark, subjectId). */
+export interface CreateHomeworkVars extends Omit<CreateHomeworkRequest, 'attachmentFileIds'> {
+  /** Picked files: uploaded first (purpose `homework`), then their ids go in the body. */
+  files?: LocalFile[];
+}
+
 export function useCreateHomework() {
   const client = useQueryClient();
   const keyFor = useAttemptKey();
-  return useMutation<CreateHomeworkResponse, unknown, CreateHomeworkRequest>({
-    mutationFn: body => api.call(endpoints.homework.create, { body, idempotencyKey: keyFor(body) }),
+  // local uri → fileId: a retry after a failed create reuses the uploads.
+  const uploaded = useRef(new Map<string, string>());
+  return useMutation<CreateHomeworkResponse, unknown, CreateHomeworkVars>({
+    mutationFn: async ({ files, ...rest }) => {
+      const attachmentFileIds: string[] = [];
+      for (const f of files ?? []) {
+        let id = uploaded.current.get(f.uri);
+        if (!id) {
+          id = (await uploadFile(f, 'homework')).fileId;
+          uploaded.current.set(f.uri, id);
+        }
+        attachmentFileIds.push(id);
+      }
+      const body: CreateHomeworkRequest = { ...rest, ...(attachmentFileIds.length ? { attachmentFileIds } : {}) };
+      return api.call(endpoints.homework.create, { body, idempotencyKey: keyFor(body) });
+    },
     onSuccess: () => refreshHomework(client),
+  });
+}
+
+/** C43: delete a homework nobody handed in (204). 409 HOMEWORK_HAS_SUBMISSIONS otherwise. There is no edit. */
+export function useDeleteHomework(homeworkId: string) {
+  const client = useQueryClient();
+  return useMutation<void, unknown, void>({
+    mutationFn: () => api.call(endpoints.homework.delete, { path: { homeworkId } }),
+    onSuccess: () => {
+      client.removeQueries({ queryKey: qk.homework.teacherDetail(homeworkId) });
+      return refreshHomework(client);
+    },
   });
 }
 

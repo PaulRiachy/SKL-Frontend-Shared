@@ -13,15 +13,17 @@ async function settled<T extends { isSuccess: boolean; isError: boolean }>(hook:
 }
 
 describe('useTeacherClasses', () => {
-  it('today: the spec example row for EB9 B, three classes on Monday', async () => {
+  it('today: the spec example row for EB9 B, three classes, four courses, on Monday', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const h = await settled(() => useTeacherClasses('today'));
     const data = h.current().data!;
     expect(data.termLabel).toBe('1st term 2026-2027');
-    expect(data.totalAssigned).toBe(3);
-    expect(data.classes.map(c => c.group)).toEqual(['EB9 B', 'EB9 A', 'S1 B']);
+    expect(data.totalAssigned).toBe(4);
+    expect(data.classes.map(c => c.group)).toEqual(['EB9 B', 'EB9 A', 'S1 B', 'S1 B']);
     expect(data.classes[0]).toEqual({
       classId: 'cls-eb9b',
+      classCourseId: 'cc-cls-eb9b-M',
+      subjectId: 'subj-M',
       subjectCode: 'M',
       subjectName: 'Mathematics',
       group: 'EB9 B',
@@ -36,13 +38,18 @@ describe('useTeacherClasses', () => {
       mention: 'good',
     });
     expect(data.classes.filter(c => c.isHomeroom)).toHaveLength(1);
+    // C43: one row per class AND subject; S1 B is taught in two subjects, each with its own course id.
+    expect(data.classes.filter(c => c.classId === 'cls-s1b').map(c => [c.classCourseId, c.subjectCode])).toEqual([
+      ['cc-cls-s1b-M', 'M'],
+      ['cc-cls-s1b-Ph', 'Ph'],
+    ]);
   });
 
   it('a grade code filters; an unknown filter is a 400', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const s1 = await settled(() => useTeacherClasses('S1'));
-    expect(s1.current().data!.classes.map(c => c.group)).toEqual(['S1 B']);
-    expect(s1.current().data!.totalAssigned).toBe(3);
+    expect(s1.current().data!.classes.map(c => c.group)).toEqual(['S1 B', 'S1 B']); // Maths and Physics
+    expect(s1.current().data!.totalAssigned).toBe(4);
     const bad = await settled(() => useTeacherClasses('XX'));
     expect(bad.current().error).toMatchObject({ status: 400 });
   });
@@ -69,7 +76,6 @@ describe('useClassDetail', () => {
       subjectName: 'Mathematics',
       group: 'EB9 B',
       room: '204',
-      isHomeroom: true,
       stats: { classAvg: 13.9, attendanceRate: 96, assignmentsCount: 4 },
     });
     expect(d.students).toHaveLength(28);

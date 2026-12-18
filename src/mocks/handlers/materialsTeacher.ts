@@ -20,6 +20,7 @@ import {
   type MaterialSection,
   type MaterialViewsResponse,
   type UpdateMaterialRequest,
+  type UpdateMaterialResponse,
 } from '../../api/types/materials';
 import { withCaller } from '../auth';
 import { mockClock } from '../clock';
@@ -201,12 +202,12 @@ export function registerTeacherMaterialsHandlers(): void {
         url: body.kind === 'link' ? body.url?.trim() : undefined,
       };
       db.materials.push(m);
-      return { status: 201, body: { ...toClassMaterial(m), notificationStatus: body.notify ? 'queued' : 'none' } };
+      return { status: 201, body: { id: m.materialId, notificationStatus: body.notify ? 'queued' : 'none' } };
     }),
   );
 
   registerMockHandler(endpoints.materials.update, req =>
-    withCaller<ClassMaterial>(req, user => {
+    withCaller<UpdateMaterialResponse>(req, user => {
       const own = ownMaterial(user, String(req.path.materialId));
       if ('error' in own) {
         return own.error;
@@ -242,7 +243,7 @@ export function registerTeacherMaterialsHandlers(): void {
       if (body.hidden !== undefined) {
         m.hidden = body.hidden;
       }
-      return { body: toClassMaterial(m) };
+      return { body: { id: m.materialId, title: m.title, section: m.section, hidden: !!m.hidden } };
     }),
   );
 

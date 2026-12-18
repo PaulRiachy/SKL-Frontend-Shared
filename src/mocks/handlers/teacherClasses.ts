@@ -17,24 +17,29 @@ function isWeekday(date: string): boolean {
   return day >= 1 && day <= 5;
 }
 
-/** One row per class the teacher teaches (first subject wins if a teacher had two in one class). */
-function rowsFor(teacherId: string): TeacherClassRow[] {
-  const seen = new Set<string>();
+/** The mock id of a course (class + subject): stable, so routes and tests can name it. */
+export const courseIdFor = (classId: string, subjectCode: string): string => `cc-${classId}-${subjectCode}`;
+/** OUR mocked `subjectId` (ADR-052, Q3). */
+export const subjectIdFor = (subjectCode: string): string => `subj-${subjectCode}`;
+
+/** One row per class and subject the teacher teaches (C43): two subjects in one class = two rows. */
+export function rowsFor(teacherId: string): TeacherClassRow[] {
   const slots = db.teacherStats[teacherId]?.today ?? [];
   return db.teachingAssignments
     .filter(a => a.teacherId === teacherId)
     .flatMap(a => {
       const cls = find.class(a.classId);
-      if (!cls || seen.has(cls.id)) {
+      if (!cls) {
         return [];
       }
-      seen.add(cls.id);
       const slot = slots.find(s => s.classId === cls.id);
       const stats = db.classStats[cls.id];
       const classAvg = stats?.classAvg ?? null;
       return [
         {
           classId: cls.id,
+          classCourseId: courseIdFor(cls.id, a.subjectCode),
+          subjectId: subjectIdFor(a.subjectCode),
           subjectCode: a.subjectCode,
           subjectName: find.subject(a.subjectCode)?.name ?? a.subjectCode,
           group: cls.name,
@@ -95,7 +100,9 @@ export function registerTeacherClassesHandlers(): void {
       if (!cls) {
         return problem(404, 'NOT_FOUND', 'Unknown class');
       }
-      const row = rowsFor(user.id).find(c => c.classId === classId);
+      const courseId = req.query.classCourseId ? String(req.query.classCourseId) : undefined;
+      const mine = rowsFor(user.id).filter(c => c.classId === classId);
+      const row = courseId ? mine.find(c => c.classCourseId === courseId) : mine[0];
       if (!row) {
         return problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class');
       }
@@ -109,10 +116,8 @@ export function registerTeacherClassesHandlers(): void {
       const body: ClassDetail = {
         classId,
         subjectName: row.subjectName,
-        subjectCode: row.subjectCode,
         group: cls.name,
         room: cls.room,
-        isHomeroom: row.isHomeroom,
         stats: {
           classAvg: stats?.classAvg ?? null,
           attendanceRate: stats?.attendanceRate ?? 0,

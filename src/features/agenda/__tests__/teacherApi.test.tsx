@@ -78,7 +78,7 @@ describe('teacher agenda', () => {
         notifyParents: true,
       },
     });
-    expect(res).toEqual({ date: '2026-11-17', text: 'Bring a calculator' });
+    expect(res.id).toBeTruthy();
     expect((await week('cls-eb9b', '2026-11-16')).days[1].notes).toContain(
       'Bring a calculator',
     );
@@ -88,6 +88,68 @@ describe('teacher agenda', () => {
       query: { weekOf: '2026-11-16' },
     });
     expect(student.days[1].notes).toContain('Bring a calculator');
+  });
+
+  it('#75 a note for ONE student reaches only that student’s parents', async () => {
+    const res = await api.call(endpoints.agenda.addNote, {
+      path: { classId: 'cls-eb9b' },
+      body: { date: '2026-11-17', text: 'Please see me about the quiz', notifyParents: true, studentId: 'stu-1041' },
+    });
+    expect(res.id).toBeTruthy();
+    expect((await week('cls-eb9b', '2026-11-16')).days[1].notes).not.toContain('Please see me about the quiz');
+    await signInAs(DEMO_LOGINS.student);
+    const mine = await api.call(endpoints.agenda.forStudent, { path: { studentId: 'stu-1041' }, query: { weekOf: '2026-11-16' } });
+    expect(mine.days[1].notes).toContain('Please see me about the quiz');
+  });
+
+  it('#63 createEntry saves the lesson, homework, parent note and remark in ONE call', async () => {
+    const log = await api.call(endpoints.lessonLog.list, { query: { from: '2026-11-02', to: '2026-11-16' } });
+    const slot = log.items.find(i => i.classId === 'cls-eb9b' && i.status === 'notLogged');
+    expect(slot).toBeDefined();
+    const res = await api.call(endpoints.agenda.createEntry, {
+      path: { classId: 'cls-eb9b' },
+      body: {
+        date: slot!.date,
+        notifyParents: true,
+        period: slot!.period,
+        classCourseId: 'cc-cls-eb9b-M',
+        chapter: 'Quadratics',
+        covered: 'Completing the square',
+        homework: { title: 'Exercise 4', dueDate: '2026-11-25' },
+        parentNote: 'Bring a calculator',
+        remark: { studentId: 'stu-1041', type: 'positive', text: 'Great participation' },
+      },
+    });
+    expect(Object.keys(res).sort()).toEqual(['homeworkId', 'id', 'lessonId', 'noteId', 'remarkId']);
+    const after = await api.call(endpoints.lessonLog.list, { query: { from: '2026-11-02', to: '2026-11-16' } });
+    expect(after.items.find(i => i.date === slot!.date && i.period === slot!.period && i.classId === 'cls-eb9b')).toMatchObject({ status: 'logged', chapter: 'Quadratics' });
+  });
+
+  it('#63 createEntry: all-or-nothing validation (nothing saved on a bad part)', async () => {
+    const empty = await failure(
+      api.call(endpoints.agenda.createEntry, { path: { classId: 'cls-eb9b' }, body: { date: '2026-11-17', notifyParents: false } }),
+    );
+    expect([empty.status, empty.code]).toEqual([422, 'INVALID_AGENDA_ENTRY']);
+    const noCourse = await failure(
+      api.call(endpoints.agenda.createEntry, {
+        path: { classId: 'cls-eb9b' },
+        body: { date: '2026-11-17', notifyParents: false, homework: { title: 'x', dueDate: '2026-11-25' } },
+      }),
+    );
+    expect([noCourse.status, noCourse.code]).toEqual([422, 'INVALID_AGENDA_ENTRY']);
+    const stranger = await failure(
+      api.call(endpoints.agenda.createEntry, {
+        path: { classId: 'cls-eb9b' },
+        body: { date: '2026-11-17', notifyParents: false, parentNote: 'Hello', remark: { studentId: 'stu-nobody', type: 'concern', text: 'x' } },
+      }),
+    );
+    expect([stranger.status, stranger.code]).toEqual([422, 'STUDENT_NOT_ENROLLED']);
+    expect((await week('cls-eb9b', '2026-11-16')).days[1].notes).not.toContain('Hello');
+  });
+
+  it('lesson log: 400 for a range of 31 days or more', async () => {
+    const e = await failure(api.call(endpoints.lessonLog.list, { query: { from: '2026-10-01', to: '2026-11-16' } }));
+    expect(e.status).toBe(400);
   });
 
   it('#75 422 for an empty note', async () => {
@@ -162,7 +224,7 @@ describe('lesson log', () => {
   it('#77 lists the teacher’s ended lessons, newest day first, with the not-logged ones counted', async () => {
     const res = await list();
     expect(res.items[0].date).toBe('2026-11-16');
-    expect(res.items.every(i => i.subjectCode === 'M')).toBe(true);
+    expect(res.items.every(i => i.classId && !('subjectCode' in i))).toBe(true);
     const missing = res.items.filter(i => i.status === 'notLogged');
     expect(res.missingCount).toBe(missing.length);
     expect(missing.length).toBeGreaterThan(0);

@@ -61,11 +61,19 @@ function rollCallTarget(user: SeedUser, path: Record<string, unknown>, query: Re
   }
   const date = String(query.date ?? '');
   const period = Number(query.period);
-  if (!DATE.test(date) || !Number.isInteger(period) || !BELLS.some(b => b.period === period)) {
-    return { ok: false, error: problem(400, 'INVALID_FIELDS', 'date (YYYY-MM-DD) and period (a bell number) are required') };
+  if (!DATE.test(date) || !Number.isInteger(period) || period < 1 || period > MAX_PERIOD) {
+    return { ok: false, error: problem(400, 'INVALID_FIELDS', 'date (YYYY-MM-DD) and period (1 to 8) are required') };
+  }
+  // Saturday and Sunday are not school days (ATTENDANCE_NON_SCHOOL_DAY, C43).
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+  if (weekday === 0 || weekday === 6) {
+    return { ok: false, error: problem(422, 'ATTENDANCE_NON_SCHOOL_DAY', 'This is not a school day') };
   }
   return { ok: true, classId, date, period, subject: find.subject(assignment.subjectCode)?.name ?? assignment.subjectCode };
 }
+
+/** The backend accepts periods 1–8 (the seed's bell schedule has seven; an eighth counts as started). */
+const MAX_PERIOD = 8;
 
 function isFuture(date: string, period: number): boolean {
   const today = beirutDate();
@@ -212,6 +220,10 @@ export function registerAttendanceHandlers(): void {
         const known = new Set(roster.map(s => s.studentId));
         if (new Set(entries.map(e => e.studentId)).size !== entries.length) {
           return problem(400, 'INVALID_FIELDS', 'A student is listed twice', { entries: ['Duplicate studentId'] });
+        }
+        // The whole roster must be sent, once each (ATTENDANCE_ROSTER_MISMATCH).
+        if (entries.length !== known.size || entries.some(e => !known.has(e.studentId))) {
+          return problem(422, 'ATTENDANCE_ROSTER_MISMATCH', 'Send every student of the class, once each');
         }
         for (const e of entries) {
           if (!known.has(e.studentId) || !ROLL_STATUSES.includes(e.status)) {

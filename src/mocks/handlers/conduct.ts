@@ -14,6 +14,7 @@ import {
   CONDUCT_TYPES,
   type ConductClassNotes,
   type ConductCreateRequest,
+  type ConductCreateResponse,
   type ConductNote,
   type ConductNoteType,
   type ConductNotes,
@@ -100,13 +101,10 @@ function teacherClassIds(user: SeedUser): Set<string> {
 
 function toTeacherNote(n: SeedConductNote): TeacherConductNote {
   const who = studentIn(n.studentId);
-  const classId = who?.classId ?? "";
   return {
     ...toNote(n, true),
     studentId: n.studentId,
     studentName: who?.name ?? n.studentId,
-    classId,
-    className: find.class(classId)?.name ?? "",
     acknowledged: n.acknowledged,
     replySent: n.replySent,
   };
@@ -155,17 +153,7 @@ function registerTeacherConduct(): void {
         })
       ).sort(byNewest);
       return {
-        body: {
-          term: `${term.label} ${db.school.academicYear.replace("-", "–")}`,
-          summary: {
-            positive: rows.filter((n) => n.type === "positive").length,
-            concern: rows.filter((n) => n.type === "concern").length,
-            warning: rows.filter(
-              (n) => n.type === "warning" || n.type === "detention"
-            ).length,
-          },
-          items: rows.map(toTeacherNote),
-        },
+        body: { items: rows.map(toTeacherNote) },
       };
     })
   );
@@ -173,7 +161,7 @@ function registerTeacherConduct(): void {
   registerMockHandler(
     endpoints.conduct.create,
     (req) =>
-      withCaller<TeacherConductNote>(req, (user) => {
+      withCaller<ConductCreateResponse>(req, (user) => {
         if (!user.roles.includes("teacher")) {
           return problem(403, "FORBIDDEN", "Teachers only");
         }
@@ -225,7 +213,10 @@ function registerTeacherConduct(): void {
           replySent: false,
         };
         db.conductNotes.unshift(note);
-        return { status: 201, body: toTeacherNote(note) };
+        return {
+          status: 201,
+          body: { id: note.id, notificationStatus: note.parentNotified ? "queued" : "skipped" },
+        };
       }),
     // The documented refusal in the `errors` scenario (spec #89: a student of another class).
     {

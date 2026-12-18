@@ -103,7 +103,7 @@ export function useUpdateComments(reportCardId: string) {
   });
 }
 
-/** #55: submit to the coordinator (locks edits). 422 COMMENT_REQUIRED / MARKS_NOT_PUBLISHED, 409 ALREADY_SUBMITTED. */
+/** #55: submit to the coordinator (locks edits). 422 REPORT_CARD_INCOMPLETE / MARKS_NOT_PUBLISHED, 409 ALREADY_SUBMITTED. */
 export function useSubmitReportCard(reportCardId: string) {
   const client = useQueryClient();
   return useMutation<SubmitReportCardResponse, unknown, void>({

@@ -357,7 +357,7 @@ backend's real shapes. No server is needed.
 - **Also:** partial and overdue fees, meeting mode and booking window, document delivery method. Delete card and document download stay in mock builds and are marked not available in live (ADR-054).
 - **Payment history:** in live, History lists paid fees without a receipt button, and a receipt opens only right after paying (ADR-054). Card payment stays mocked.
 
-### C43: Contract, teacher modules `[ ]`
+### C43: Contract, teacher modules `[x]`
 - **Drift:** §5 "C43" and the agenda and homework rows of §3.
 - **Do:** `classCourseId` through every class route, `editToken` on scores, CSV file export, flat report-card edit fields, refetch after creates, `POST /agenda/entries` for #63, student-targeted notes, homework attachments and delete.
 - **Homework create** needs `subjectId`: a teacher can teach two subjects to the same class (Physics and Maths in 9A), and it says which one the homework is for. The backend does not send it to teachers yet (Q3), so **mock it** (ADR-052):

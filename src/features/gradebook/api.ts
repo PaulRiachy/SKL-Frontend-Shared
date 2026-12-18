@@ -11,7 +11,7 @@ import type {
   AssessmentDetail,
   CreateAssessmentRequest,
   CreatedAssessment,
-  ExportLink,
+  ExportedCsv,
   PublishAssessmentResponse,
   SetScoreRequest,
   SetScoreResponse,
@@ -29,12 +29,12 @@ function refetchOnConflict(client: ReturnType<typeof useQueryClient>, e: unknown
 }
 
 /** #41: both tabs and the #52 breakdown sheet. termId omitted = the active term. */
-export function useClassGradebook(classId: string | undefined, termId?: string) {
+export function useClassGradebook(classId: string | undefined, classCourseId: string | undefined, termId?: string) {
   return useQuery({
-    queryKey: qk.gradebook.forClass(classId ?? '', termId),
+    queryKey: qk.gradebook.forClass(classId ?? '', classCourseId ?? '', termId),
     queryFn: ({ signal }) =>
-      api.call(endpoints.gradebook.forClass, { path: { classId: classId ?? '' }, query: { termId }, signal }),
-    enabled: !!classId,
+      api.call(endpoints.gradebook.forClass, { path: { classId: classId ?? '' }, query: { classCourseId: classCourseId ?? '', termId }, signal }),
+    enabled: !!classId && !!classCourseId,
   });
 }
 
@@ -47,7 +47,7 @@ export function useAssessment(id: string | undefined) {
   });
 }
 
-/** #42: a new draft. 409 TERM_LOCKED / DUPLICATE_TITLE, 422 WEIGHT_OVER_100. */
+/** #42: a new draft; the body names the course (`classCourseId`). 409 TERM_LOCKED / ASSESSMENT_TITLE_EXISTS, 422 ASSESSMENT_WEIGHT_BUDGET_EXCEEDED / ASSESSMENT_ACTIVE_TERM_REQUIRED. */
 export function useCreateAssessment(classId: string) {
   const client = useQueryClient();
   return useMutation<CreatedAssessment, unknown, CreateAssessmentRequest>({
@@ -57,7 +57,7 @@ export function useCreateAssessment(classId: string) {
   });
 }
 
-/** #44: any of title, type, termId, maxScore, weightPct. 422 MAX_BELOW_SCORE / WEIGHT_OVER_100, 409 TERM_LOCKED. */
+/** #44: any of title, type, termId, maxScore, weightPct. 422 MAX_BELOW_SCORE / ASSESSMENT_WEIGHT_BUDGET_EXCEEDED, 409 TERM_LOCKED. */
 export function useUpdateAssessment(id: string) {
   const client = useQueryClient();
   return useMutation<UpdatedAssessment, unknown, UpdateAssessmentRequest>({
@@ -86,15 +86,15 @@ export interface SetScoreVars extends SetScoreRequest {
 
 /**
  * #46: one student's score. The detail is patched at once from the answer (the row and the class average), then
- * everything is refetched. 422 SCORE_OUT_OF_RANGE, 409 TERM_LOCKED / CONCURRENT_EDIT (→ refetch).
+ * everything is refetched. 422 SCORE_OUT_OF_RANGE, 409 TERM_LOCKED / SCORE_CONFLICT (→ refetch).
  */
 export function useSetScore(assessmentId: string) {
   const client = useQueryClient();
   return useMutation<SetScoreResponse, unknown, SetScoreVars>({
-    mutationFn: ({ studentId, score, isAbsent, feedback }) =>
+    mutationFn: ({ studentId, score, isAbsent, feedback, editToken }) =>
       api.call(endpoints.gradebook.setScore, {
         path: { id: assessmentId, studentId },
-        body: { score: isAbsent ? null : score, isAbsent, feedback: feedback?.trim() ? feedback.trim() : null },
+        body: { score: isAbsent ? null : score, isAbsent, feedback: feedback?.trim() ? feedback.trim() : null, editToken },
       }),
     onSuccess: (res, vars) => {
       client.setQueryData<AssessmentDetail>(qk.gradebook.assessment(assessmentId), old => {
@@ -124,7 +124,7 @@ export function useSetScore(assessmentId: string) {
   });
 }
 
-/** #47: publish (true) or move back to draft (false). 422 ASSESSMENT_NO_SCORES, 409 REPORT_CARDS_FINALISED. */
+/** #47: publish (true) or move back to draft (false). 422 ASSESSMENT_NO_SCORES, 409 REPORT_CARD_LOCKED. */
 export function usePublishAssessment(id: string) {
   const client = useQueryClient();
   return useMutation<PublishAssessmentResponse, unknown, boolean>({
@@ -134,10 +134,13 @@ export function usePublishAssessment(id: string) {
   });
 }
 
-/** #48: a short-lived CSV link, fetched on tap (a GET used like an action, as the receipt link). */
+/** #48 (C43): the CSV itself, fetched on tap (a GET used like an action). The name is built from `fileName`. */
 export function useExportAssessment() {
-  return useMutation<ExportLink, unknown, string>({
+  return useMutation<ExportedCsv, unknown, { id: string; fileName: string }>({
     networkMode: 'always',
-    mutationFn: id => api.call(endpoints.gradebook.export, { path: { id }, query: { format: 'csv' } }),
+    mutationFn: async ({ id, fileName }) => {
+      const text = await api.call(endpoints.gradebook.export, { path: { id }, query: { format: 'csv' } });
+      return { name: fileName.endsWith('.csv') ? fileName : `${fileName}.csv`, text };
+    },
   });
 }

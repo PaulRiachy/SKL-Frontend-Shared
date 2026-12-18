@@ -14,7 +14,7 @@ const LINA = 'stu-9b03';
 const card = (classId: string, studentId: string) => teacherCardId(classId, studentId);
 const forClass = (classId: string) => api.call(endpoints.reportCards.forClass, { path: { classId } });
 const patch = (reportCardId: string, body: Record<string, unknown>) =>
-  api.call(endpoints.reportCards.updateComments, { path: { reportCardId }, body: { subjectId: 'M', ...body } });
+  api.call(endpoints.reportCards.updateComments, { path: { reportCardId }, body: { subjectId: 'subj-M', ...body } });
 const submit = (reportCardId: string) => api.call(endpoints.reportCards.submit, { path: { reportCardId } });
 
 describe('#53 checklist', () => {
@@ -49,13 +49,14 @@ describe('#53 checklist', () => {
 });
 
 describe('#50 / #51 teacher variants', () => {
-  it('detail carries the snapshot plus `edit`; the PDF is a draft until approval', async () => {
+  it('detail carries the snapshot plus the flat teacher fields (C43); the PDF is a draft until approval', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const d = await api.call(endpoints.reportCards.detail, { path: { reportCardId: card('cls-eb9b', OMAR) } });
     expect(d.student.fullName).toBe('Omar Haddad');
     expect(d.subjects).toHaveLength(8);
-    expect(d.edit).toMatchObject({ status: 'commented', isHomeroom: true, editable: true, subjectId: 'M' });
-    expect(d.edit!.subjectComment).toContain('Good progress');
+    expect(d).toMatchObject({ status: 'commented', isHomeroom: true, editableSubjectIds: ['subj-M'] });
+    expect(d.subjectComment).toContain('Good progress');
+    expect(d).not.toHaveProperty('edit');
     const draft = await api.call(endpoints.reportCards.pdf, { path: { reportCardId: card('cls-eb9b', OMAR) } });
     expect(draft.name.startsWith('DRAFT')).toBe(true);
     const approved = await api.call(endpoints.reportCards.pdf, { path: { reportCardId: card('cls-eb9b', 'stu-9b01') } });
@@ -68,20 +69,20 @@ describe('#54 comments and #55 submit', () => {
     await signInAs(DEMO_LOGINS.teacher);
     const id = card('cls-eb9b', LINA);
     expect((await patch(id, { subjectComment: 'Fine.' })).status).toBe('draft');
-    expect((await patch(id, { homeroomComment: 'Good.', conduct: 'good', effort: 'good' })).status).toBe('commented');
+    expect((await patch(id, { homeroomComment: 'Good.', conduct: 'Good', effort: 'Good' })).status).toBe('commented');
     expect((await submit(id)).status).toBe('submitted');
     await expect(patch(id, { subjectComment: 'More.' })).rejects.toMatchObject({ status: 409, code: 'ALREADY_SUBMITTED' });
     await expect(submit(id)).rejects.toMatchObject({ status: 409, code: 'ALREADY_SUBMITTED' });
     expect((await forClass('cls-eb9b')).summary.submitted).toBe(1);
   });
 
-  it('submit needs every comment: 422 COMMENT_REQUIRED with the missing fields', async () => {
+  it('submit needs every comment: 422 REPORT_CARD_INCOMPLETE with the missing fields', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const id = card('cls-eb9b', LINA);
     await patch(id, { subjectComment: 'Fine.' });
     await expect(submit(id)).rejects.toMatchObject({
       status: 422,
-      code: 'COMMENT_REQUIRED',
+      code: 'REPORT_CARD_INCOMPLETE',
       errors: { homeroomComment: ['required'], conduct: ['required'], effort: ['required'] },
     });
   });
@@ -99,8 +100,26 @@ describe('#54 comments and #55 submit', () => {
     const id = card('cls-eb9b', LINA);
     await expect(patch(id, { subjectComment: 'x'.repeat(501) })).rejects.toMatchObject({ status: 400, errors: { subjectComment: ['too_long'] } });
     await expect(patch(id, { conduct: 'meh' })).rejects.toMatchObject({ status: 400 });
-    await expect(patch(id, { subjectId: 'Ar', subjectComment: 'x' })).rejects.toMatchObject({ status: 403, code: 'CLASS_NOT_ASSIGNED' });
+    await expect(patch(id, { subjectId: 'subj-Ar', subjectComment: 'x' })).rejects.toMatchObject({ status: 403, code: 'CLASS_NOT_ASSIGNED' });
   });
 });
 
 const firstOf = (classId: string): string => db.rosters[classId][0].studentId;
+
+describe('C43: two subjects in one class, subjectId rules', () => {
+  it('S1 B: the teacher may edit both subjects; a comment without subjectId is 400; submit needs both comments', async () => {
+    await signInAs(DEMO_LOGINS.teacher);
+    const id = card('cls-s1b', firstOf('cls-s1b'));
+    const d = await api.call(endpoints.reportCards.detail, { path: { reportCardId: id } });
+    expect(d.editableSubjectIds).toEqual(['subj-M', 'subj-Ph']);
+    await expect(
+      api.call(endpoints.reportCards.updateComments, { path: { reportCardId: id }, body: { subjectComment: 'Fine.' } }),
+    ).rejects.toMatchObject({ status: 400, code: 'INVALID_FIELDS' });
+    await patch(id, { subjectComment: 'Maths fine.' });
+    await expect(submit(id)).rejects.toMatchObject({ status: 422, code: 'REPORT_CARD_INCOMPLETE' });
+    await patch(id, { subjectId: 'subj-Ph', subjectComment: 'Physics fine.' });
+    expect((await submit(id)).status).toBe('submitted');
+    const after = await api.call(endpoints.reportCards.detail, { path: { reportCardId: id } });
+    expect(after.editableSubjectIds).toEqual([]);
+  });
+});

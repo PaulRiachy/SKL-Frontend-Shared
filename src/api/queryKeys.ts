@@ -137,8 +137,8 @@ export const qk = {
   gradebook: {
     ...roots.gradebook,
     /** Teachers: one class's term (termId omitted = the active term). Both tabs and the #52 sheet. */
-    forClass: (classId: string, termId?: string) =>
-      keyFor(endpoints.gradebook.forClass, { path: { classId }, query: { termId } }),
+    forClass: (classId: string, classCourseId: string, termId?: string) =>
+      keyFor(endpoints.gradebook.forClass, { path: { classId }, query: { classCourseId, termId } }),
     /** #43 one assessment with every student's score. */
     assessment: (id: string) => keyFor(endpoints.gradebook.assessment, { path: { id } }),
   },
@@ -224,7 +224,8 @@ export const qk = {
     /** Without termId: the active term. */
     list: (filter: string, termId?: string) => keyFor(endpoints.teacherClasses.list, { query: { filter, termId } }),
     /** Today's attendance lives in the roster: roll call (C30) invalidates `teacherClasses.all`. */
-    detail: (classId: string, date?: string) => keyFor(endpoints.teacherClasses.detail, { path: { classId }, query: { date } }),
+    detail: (classId: string, date?: string, classCourseId?: string) =>
+      keyFor(endpoints.teacherClasses.detail, { path: { classId }, query: { date, classCourseId } }),
   },
   help: {
     ...roots.help,

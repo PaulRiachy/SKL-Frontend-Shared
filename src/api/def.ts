@@ -61,6 +61,8 @@ export interface EndpointFlags {
   idempotent?: boolean;
   /** Body is FormData (POST /files). */
   multipart?: boolean;
+  /** The response is plain text (a CSV file): `api.call` returns the string, not parsed JSON (C43). */
+  text?: boolean;
   /** Sends If-None-Match and handles 304 (GET /cms/config). */
   etag?: boolean;
   /**
@@ -88,6 +90,7 @@ export interface Endpoint<
   readonly auth: boolean;
   readonly idempotent: boolean;
   readonly multipart: boolean;
+  readonly text: boolean;
   readonly etag: boolean;
   readonly available: boolean;
   readonly [TYPES]?: { req: Req; res: Res; query: Q };
@@ -124,6 +127,7 @@ export function def<Req = Auto, Res = unknown, Q = Auto>() {
     auth: cfg.auth ?? true,
     idempotent: cfg.idempotent ?? false,
     multipart: cfg.multipart ?? false,
+    text: cfg.text ?? false,
     etag: cfg.etag ?? false,
     available: cfg.available ?? true,
   });

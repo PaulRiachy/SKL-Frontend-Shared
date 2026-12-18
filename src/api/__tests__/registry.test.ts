@@ -6,8 +6,8 @@ const all: AnyEndpoint[] = Object.values(endpoints).flatMap(m => Object.values(m
 const byId = (id: string) => all.find(e => e.id === id);
 
 describe('endpoint registry', () => {
-  it('registers all 113 endpoints of spec §6a–6t, plus homework.teacherDetail (ADR-041) and the 3 direct-API-only ones of C42 (cards, deleteCard, document download)', () => {
-    expect(all).toHaveLength(117);
+  it('registers all 113 endpoints of spec §6a–6t, plus homework.teacherDetail (ADR-041), the 3 direct-API-only ones of C42 (cards, deleteCard, document download) and the 2 of C43 (agenda.createEntry, homework.delete)', () => {
+    expect(all).toHaveLength(119);
   });
 
   it('stamps id, module and name', () => {
@@ -45,7 +45,7 @@ describe('endpoint registry', () => {
   it('sets the flags where the spec says', () => {
     const ids = (pred: (e: AnyEndpoint) => boolean) => all.filter(pred).map(e => e.id).sort();
     // conduct.reply: row #91 doesn't list the header, spec §1.2 asks for it on message sends (ADR-033).
-    expect(ids(e => e.idempotent)).toEqual(['agenda.addNote', 'agenda.sign', 'conduct.reply', 'fees.pay', 'homework.create', 'homework.handIn', 'messaging.send']);
+    expect(ids(e => e.idempotent)).toEqual(['agenda.addNote', 'agenda.createEntry', 'agenda.sign', 'conduct.reply', 'fees.pay', 'homework.create', 'homework.handIn', 'messaging.send']);
     expect(ids(e => e.multipart)).toEqual(['files.upload']);
     expect(ids(e => e.etag)).toEqual(['config.cms']);
     expect(ids(e => !e.auth)).toEqual([

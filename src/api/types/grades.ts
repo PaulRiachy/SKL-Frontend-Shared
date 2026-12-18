@@ -86,6 +86,8 @@ export const ASSESSMENT_TITLE_MAX = 120;
 export const SCORE_FEEDBACK_MAX = 500;
 
 export interface GradebookQuery {
+  /** Required (C43): which of the teacher's courses in the class. */
+  classCourseId: Uuid;
   /** Default: the active term. */
   termId?: Uuid;
 }
@@ -134,6 +136,8 @@ export interface ClassGradebook {
 
 /** #42 body. */
 export interface CreateAssessmentRequest {
+  /** Required (C43). Not part of an update. */
+  classCourseId: Uuid;
   title: string;
   type: AssessmentType;
   termId: Uuid;
@@ -147,10 +151,10 @@ export interface CreatedAssessment {
 }
 
 /** #44 body: any of the fields. */
-export type UpdateAssessmentRequest = Partial<CreateAssessmentRequest>;
+export type UpdateAssessmentRequest = Partial<Omit<CreateAssessmentRequest, 'classCourseId'>>;
 
 /** #44 response: the id plus the fields that changed (spec example). */
-export type UpdatedAssessment = { id: Uuid } & Partial<CreateAssessmentRequest>;
+export type UpdatedAssessment = { id: Uuid } & UpdateAssessmentRequest;
 
 export interface AssessmentScore {
   studentId: Uuid;
@@ -160,21 +164,20 @@ export interface AssessmentScore {
   isAbsent: boolean;
   /** Assumed nullable: no comment. */
   feedback?: string | null;
+  /** Send it back on the next save (C43). A stale one = someone else edited: 409 `SCORE_CONFLICT`, refetch. */
+  editToken: string;
 }
 
 /** #43. The spec shows `{…, classAverage, gradedCount, totalStudents, scores}`; the "…" is assumed (ADR-039). */
 export interface AssessmentDetail {
   id: Uuid;
   title: string;
-  /** Assumed (…): the header subtitle and the edit sheet need them. */
-  classId: Uuid;
   termId: Uuid;
   type: AssessmentType;
   maxScore: number;
   weightPct: number;
   source: AssessmentSource;
   status: AssessmentStatus;
-  publishedAt?: IsoInstant | null;
   /** Raw points out of `maxScore` (prototype "14.3 /20"); null when nobody is marked. */
   classAverage?: number | null;
   gradedCount: number;
@@ -184,6 +187,8 @@ export interface AssessmentDetail {
 
 /** #46 body. Empty score = not marked; absent is not 0 (spec rule). */
 export interface SetScoreRequest {
+  /** The row's `editToken` from #43 (C43). */
+  editToken: string;
   score?: number | null;
   isAbsent: boolean;
   feedback?: string | null;
@@ -211,9 +216,10 @@ export interface ExportQuery {
   format: 'csv';
 }
 
-/** #48 (CHANGED): a pre-signed link, not streamed bytes. */
-export interface ExportLink {
-  url: string;
-  expiresAt: IsoInstant;
+/** #48 (C43): the response is the CSV file itself (`text/csv`), not a link. The app downloads it with the token and shares it. */
+export interface ExportedCsv {
+  /** The file name from `Content-Disposition`, else built from the title. */
   name: string;
+  /** The CSV text. */
+  text: string;
 }

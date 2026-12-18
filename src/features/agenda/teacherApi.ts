@@ -15,6 +15,8 @@ import { refreshAfterAction } from '../../api/refresh';
 import type {
   AddAgendaNoteRequest,
   AddAgendaNoteResponse,
+  CreateAgendaEntryRequest,
+  CreateAgendaEntryResponse,
   ClassAgendaWeek,
   RemindUnsignedRequest,
   RemindUnsignedResponse,
@@ -58,6 +60,21 @@ export function useClassAgenda(classId: string | undefined, day: string) {
 
 function refresh(client: ReturnType<typeof useQueryClient>) {
   return refreshAfterAction(client, qk.agenda.all, qk.lessonLog.all);
+}
+
+/** #63 (C43): lesson + homework + parent note + remark in ONE call. 201; idempotent (a retry replays). */
+export function useCreateAgendaEntry(classId: string) {
+  const client = useQueryClient();
+  const keyFor = useAttemptKey();
+  return useMutation<CreateAgendaEntryResponse, unknown, CreateAgendaEntryRequest>({
+    mutationFn: body =>
+      api.call(endpoints.agenda.createEntry, { path: { classId }, body, idempotencyKey: keyFor(body) }),
+    onSuccess: async () => {
+      await refresh(client);
+      await client.invalidateQueries({ queryKey: qk.homework.all });
+      await client.invalidateQueries({ queryKey: qk.conduct.all });
+    },
+  });
 }
 
 /** #75: 201. The "Add entry" sheet calls this only when the note is filled in. */

@@ -13,8 +13,13 @@ export interface TeacherClassesQuery {
   termId?: Uuid;
 }
 
+/** One row per class and subject (C43): a teacher can teach two subjects to one class. */
 export interface TeacherClassRow {
   classId: Uuid;
+  /** The course (class + subject). Gradebook, assessments and student notes need it (API-DRIFT §5 C43). */
+  classCourseId: Uuid;
+  /** OUR mocked addition (ADR-052, Q3): the backend does not send it yet. Homework creation needs it. */
+  subjectId?: Uuid;
   subjectCode: string;
   subjectName: string;
   /** Class name, e.g. "EB9 B". */
@@ -42,6 +47,8 @@ export interface TeacherClassesResponse {
 
 export interface ClassDetailQuery {
   date?: IsoDate;
+  /** Which of the teacher's courses in this class; optional (C43). */
+  classCourseId?: Uuid;
 }
 
 /** Assumed: `excused` as in the attendance module; null = roll call not taken yet. */
@@ -57,12 +64,8 @@ export interface RosterStudent {
 export interface ClassDetail {
   classId: Uuid;
   subjectName: string;
-  /** Assumed (the "…" in the spec): the code for the subject colour. */
-  subjectCode: string;
   group: string;
   room: string;
-  /** Assumed (the "…"): drives homeroom-only actions; never inferred on the phone. */
-  isHomeroom: boolean;
   stats: { classAvg: number | null; attendanceRate: number; assignmentsCount: number };
   students: RosterStudent[];
 }

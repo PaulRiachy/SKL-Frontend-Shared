@@ -116,6 +116,9 @@ function parse(entry: AnyEndpoint, url: string, res: TransportResponse, cached?:
   if (res.status < 200 || res.status >= 300) {
     throw fromResponse(res.status, res.text, res.headers);
   }
+  if (entry.text) {
+    return res.text;
+  }
   let data: unknown;
   if (res.text) {
     try {
@@ -146,7 +149,7 @@ async function execute(entry: AnyEndpoint, args: RuntimeArgs): Promise<unknown> 
   }
 
   const send = (token: string | null) => {
-    const headers: Record<string, string> = { Accept: 'application/json', ...args.headers };
+    const headers: Record<string, string> = { Accept: entry.text ? 'text/csv' : 'application/json', ...args.headers };
     const language = config.acceptLanguage();
     if (language) {
       headers['Accept-Language'] = language;

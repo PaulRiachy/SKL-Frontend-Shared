@@ -14,7 +14,7 @@ import type {
   ConductNote,
   ConductNoteType,
   ConductReplyResponse,
-  TeacherConductNote,
+  ConductCreateResponse,
 } from '../../api/types/conduct';
 
 /** #20: a student's conduct grade, term summary and notes (default: the active term). */
@@ -93,7 +93,7 @@ export function useConductForClass(classId?: string, termId?: string) {
 /** #71, teachers (#89): 422 field errors (type, category, text, studentId) land on the form; 403 for another class. */
 export function useCreateConductNote() {
   const client = useQueryClient();
-  return useMutation<TeacherConductNote, unknown, ConductCreateRequest>({
+  return useMutation<ConductCreateResponse, unknown, ConductCreateRequest>({
     mutationFn: body => api.call(endpoints.conduct.create, { body }),
     // The student, parent, agenda and badge views of this child change too.
     onSuccess: () => refreshAfterAction(client, qk.conduct.all, qk.agenda.all, qk.config.badgesAll()),

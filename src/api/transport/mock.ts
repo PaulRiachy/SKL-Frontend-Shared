@@ -118,14 +118,15 @@ export const mockTransport: Transport = async (req): Promise<TransportResponse> 
   }
 
   const hasBody = result.body !== undefined;
+  const asText = req.endpoint.text && typeof result.body === 'string';
   const status = result.status ?? (hasBody ? 200 : 204);
   return {
     status,
     headers: {
-      ...(hasBody ? { 'content-type': 'application/json' } : {}),
+      ...(hasBody ? { 'content-type': asText ? 'text/csv; charset=utf-8' : 'application/json' } : {}),
       ...lowerKeys(result.headers ?? {}),
     },
-    text: hasBody ? JSON.stringify(result.body, options.omitNulls ? dropNull : undefined) : '',
+    text: asText ? (result.body as string) : hasBody ? JSON.stringify(result.body, options.omitNulls ? dropNull : undefined) : '',
   };
 };
 
