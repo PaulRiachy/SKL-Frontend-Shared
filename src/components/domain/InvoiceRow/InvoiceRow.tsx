@@ -1,7 +1,8 @@
 // Blueprint C64 InvoiceRow. Fees (#30), prototype `.list-item` S:1999 / P:3136: a category icon (green once
 // paid), the title, "2026–2027 · Due 15 Dec", and at the end the amount (tabular) over Paid / Unpaid.
-// Variants: unpaid · paid (pressable: opens the receipt) · with a selection box (parent, #30: pay a selection).
-// Title and detail are server labels. Read as one element.
+// Variants: unpaid · part paid (the rest is due) · overdue · paid · with a selection box (parent, #30: pay a selection).
+// Title is a server label. There is no receipt button: the backend has no way to open an old receipt (ADR-054).
+// Read as one element.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -20,9 +21,9 @@ import { usePressFeedback } from '../../primitives/usePressFeedback';
 
 const CATEGORY_ICON: Record<FeeCategory, IconName> = {
   tuition: 'graduation-cap',
-  bus: 'bus',
   books: 'book-open',
-  activities: 'palette',
+  exam: 'file-text',
+  activity: 'palette',
   other: 'wallet',
 };
 
@@ -31,27 +32,30 @@ export interface InvoiceRowProps {
   /** With `onToggle`: the selection box (parent checkout). */
   selected?: boolean;
   onToggle?: (next: boolean) => void;
-  /** Paid rows: open the receipt. Ignored when `onToggle` is given. */
-  onPress?: () => void;
   divider?: boolean;
   testID?: string;
 }
 
-export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider = false, testID = 'invoiceRow' }: InvoiceRowProps) {
+export function InvoiceRow({ fee, selected = false, onToggle, divider = false, testID = 'invoiceRow' }: InvoiceRowProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
   const large = useLargeText();
   const paid = fee.status === 'paid';
-  const when =
-    paid && fee.paidOn
-      ? t('fees.paidOn', { date: formatDay(fee.paidOn, language, 'short') })
-      : t('fees.dueOn', { date: formatDay(fee.dueDate, language, 'short') });
-  const meta = [fee.detail && language === 'ar' ? isoRanges(fee.detail) : fee.detail, when].filter(Boolean).join(' · ');
-  const amount = formatUSD(fee.amount, language);
-  const status = t(paid ? 'fees.paid' : 'fees.unpaid');
-  const label = [fee.title, meta, amount, status].join(', ');
+  // What is left to pay; a paid fee shows what it cost.
+  const shown = paid ? fee.amountUsd : fee.remainingAmountUsd;
+  const amount = formatUSD(shown, language);
+  const part = fee.paidAmountUsd > 0 && !paid
+    ? t('fees.partOf', { paid: formatUSD(fee.paidAmountUsd, language), total: formatUSD(fee.amountUsd, language) })
+    : undefined;
+  const year = fee.academicYearCode && language === 'ar' ? isoRanges(fee.academicYearCode) : fee.academicYearCode;
+  const meta = [year, paid ? undefined : t('fees.dueOn', { date: formatDay(fee.dueDate, language, 'short') }), part]
+    .filter(Boolean)
+    .join(' · ');
+  const statusKey = fee.status === 'paid' ? 'paid' : fee.isOverdue && fee.status !== 'overdue' ? 'overdue' : fee.status;
+  const status = t(`fees.${statusKey}`);
+  const label = [fee.title, meta, amount, status].filter(Boolean).join(', ');
   const box = theme.layout.checkbox;
 
   const price = (
@@ -59,7 +63,7 @@ export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider =
       <Text variant="body" weight={800} tabular testID={`${testID}.amount`}>
         {amount}
       </Text>
-      <StatusBadge label={status} tone={statusTone(fee.status)} size="S" testID={`${testID}.status`} />
+      <StatusBadge label={status} tone={statusTone(statusKey)} size="S" testID={`${testID}.status`} />
     </View>
   );
 
@@ -109,7 +113,6 @@ export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider =
         {large ? price : null}
       </View>
       {large ? null : price}
-      {onPress && !onToggle ? <Icon name="chevron-right" size={theme.layout.iconButtonIcon} color="textMuted" /> : null}
     </>
   );
   const frame = [
@@ -122,7 +125,7 @@ export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider =
     divider ? { borderBottomWidth: theme.layout.hairline, borderBottomColor: theme.colors.border } : null,
   ];
 
-  if (!onToggle && !onPress) {
+  if (!onToggle) {
     return (
       <View testID={testID} accessible accessibilityLabel={label} style={frame}>
         {body}
@@ -132,17 +135,12 @@ export function InvoiceRow({ fee, selected = false, onToggle, onPress, divider =
   return (
     <Pressable
       testID={testID}
-      accessibilityRole={onToggle ? 'checkbox' : 'button'}
-      accessibilityState={onToggle ? { checked: selected } : undefined}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected }}
       accessibilityLabel={label}
-      accessibilityHint={onToggle ? undefined : t('fees.openReceipt')}
       onPress={() => {
-        if (onToggle) {
-          haptics.light();
-          onToggle(!selected);
-          return;
-        }
-        onPress?.();
+        haptics.light();
+        onToggle(!selected);
       }}
       style={({ pressed }) => [frame, pressFeedback(pressed)]}
     >

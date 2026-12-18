@@ -106,14 +106,12 @@ describe('#30 fees, #32 receipt', () => {
       expect.arrayContaining(['Outstanding balance', '2 items to pay', 'Next due 30 Nov · USD', '$1,770']),
     );
     expect(textsOf('fees.managed')).toContain('Fees are managed by a parent account');
-    expect(textsOf('fees.row.fee-1')).toEqual(expect.arrayContaining(['School bus — 1st term', '$320', 'Unpaid']));
+    // Part paid at the office: the rest ($320 of $440) is what is due.
+    expect(textsOf('fees.row.fee-1')).toEqual(expect.arrayContaining(['School bus — 1st term', '$320', 'Part paid']));
     expect(allTexts().some(s => /\bpay now\b|checkout/i.test(s))).toBe(false);
-
-    await press('fees.row.fee-2');
-    await waitFor(() => expect(has('receipt.details')).toBe(true));
-    expect(textsOf('receipt.details')).toEqual(expect.arrayContaining(['Amount', '$1,450', 'Paid', 'Card']));
-    await press('receipt.download');
-    await waitFor(() => expect(openURL).toHaveBeenCalledWith(expect.stringContaining('AlArz_Receipt_ARZ-FO-1074.pdf')));
+    // History rows are not buttons: the backend has no way to reopen an old receipt (ADR-054).
+    expect(all('fees.row.fee-2').some(n => typeof n.props.onPress === 'function')).toBe(false);
+    expect(has('receipt.details')).toBe(false);
   });
 
   it('empty scenario', async () => {

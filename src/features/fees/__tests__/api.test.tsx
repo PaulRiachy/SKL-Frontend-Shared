@@ -17,33 +17,40 @@ describe('useStudentFees', () => {
   it('student: totals, unpaid first by due date then payments newest first, no saved cards', async () => {
     await signInAs(DEMO_LOGINS.student);
     const { data } = await fees('stu-1041');
-    expect(data).toMatchObject({ currency: 'USD', outstanding: 1770, outstandingCount: 2, nextDue: '2026-11-30', savedCards: null });
+    expect(data).toMatchObject({ currency: 'USD', outstanding: 1770, outstandingCount: 2, nextDue: '2026-11-30' });
+    expect(data).not.toHaveProperty('savedCards');
     expect(data!.items.map(i => i.feeId)).toEqual(['fee-1', 'fee-0', 'fee-2', 'fee-3']);
+    // Part paid at the office: 120 of 440, so the rest (320) is what a payment settles.
     expect(data!.items[0]).toEqual({
       feeId: 'fee-1',
-      category: 'bus',
+      category: 'other',
       title: 'School bus — 1st term',
-      detail: 'Bus 7 · Achrafieh – Sassine – Badaro',
-      amount: 320,
+      academicYearCode: '2026-2027',
+      amountUsd: 440,
+      paidAmountUsd: 120,
+      remainingAmountUsd: 320,
       dueDate: '2026-11-30',
-      status: 'unpaid',
-      paidOn: null,
-      receiptId: null,
-      method: null,
+      status: 'partial',
+      isOverdue: false,
     });
+    expect(data!.items[2]).toMatchObject({ feeId: 'fee-2', status: 'paid', paidAmountUsd: 1450, remainingAmountUsd: 0 });
+    // No receipt, date or method any more: the backend does not send them (ADR-054).
+    expect(data!.items[2]).not.toHaveProperty('receiptId');
   });
 
   it('parent: the same list with the saved cards', async () => {
     await signInAs(DEMO_LOGINS.parent);
     const { data } = await fees('stu-3188');
-    expect(data).toMatchObject({ outstanding: 1160, savedCards: [{ last4: '4242' }] });
+    expect(data).toMatchObject({ outstanding: 1160, savedCards: [{ last4: '4242', expMonth: 8, expYear: 2028, cardholderName: 'Fadi Haddad' }] });
+    // Maya's art fee is past its date (the mock clock is 16 Nov).
+    expect(data!.items.find(i => i.feeId === 'fee-5')).toMatchObject({ status: 'overdue', isOverdue: true });
   });
 
   it("403 NOT_LINKED for someone else's fees; empty scenario", async () => {
     await signInAs(DEMO_LOGINS.student);
     expect((await fees('stu-3188')).error).toMatchObject({ status: 403, code: 'NOT_LINKED' });
     setMockScenario('empty');
-    expect((await fees('stu-1041')).data).toMatchObject({ outstanding: 0, outstandingCount: 0, nextDue: null, items: [] });
+    expect((await fees('stu-1041')).data).toMatchObject({ outstanding: 0, outstandingCount: 0, items: [] });
   });
 });
 

@@ -1,7 +1,9 @@
 // Registrar document requests (parent-app.html `DOC_TYPES` / `docReqs` @1774, extracted in C27). The spec gives each type
 // an English title and, for the school certificate, its official Arabic one (spec #101 example). No French title.
-import type { DocumentRequestStatus, DocumentType, DocumentTypeInfo } from '../../api/types/documentRequests';
+import type { DeliveryMethod, DocumentRequestStatus, DocumentType, DocumentTypeInfo } from '../../api/types/documentRequests';
 import type { Locale } from '../../api/types/common';
+
+type Tr = Record<Locale, string>;
 
 export const PICKUP_HOURS: Record<Locale, string> = {
   en: 'Mon–Fri 07:30–14:00',
@@ -15,12 +17,28 @@ export const PROCESSING_NOTE: Record<Locale, string> = {
   ar: 'تجهز معظم المستندات خلال 3 أيام عمل. يُرجى إحضار الهوية عند الاستلام.',
 };
 
-export const DOCUMENT_TYPES: DocumentTypeInfo[] = [
-  { type: 'schoolCertificate', titleEn: 'School certificate', titleAr: 'إفادة مدرسية', feePerCopy: 0 },
-  { type: 'transcript', titleEn: 'Transcript of marks', titleAr: null, feePerCopy: 5 },
-  { type: 'embassyLetter', titleEn: 'Enrolment letter for embassy', titleAr: null, feePerCopy: 0 },
-  { type: 'transferCertificate', titleEn: 'Transfer certificate', titleAr: null, feePerCopy: 5 },
-];
+const LABELS: Record<DocumentType, Tr> = {
+  cert: { en: 'School certificate', fr: 'Certificat de scolarité', ar: 'إفادة مدرسية' },
+  transcript: { en: 'Transcript of marks', fr: 'Relevé de notes', ar: 'كشف علامات' },
+  embassy: { en: 'Enrolment letter for embassy', fr: 'Lettre d’inscription pour l’ambassade', ar: 'رسالة تسجيل للسفارة' },
+  transfer: { en: 'Transfer certificate', fr: 'Certificat de transfert', ar: 'شهادة انتقال' },
+};
+
+const FEES: Record<DocumentType, number> = { cert: 0, transcript: 5, embassy: 0, transfer: 5 };
+const DAYS: Record<DocumentType, number> = { cert: 2, transcript: 3, embassy: 3, transfer: 5 };
+
+export const labelOf = (type: DocumentType, locale: Locale) => LABELS[type][locale];
+
+/** The types as the server lists them: labels in the request language. */
+export const documentTypesFor = (locale: Locale): DocumentTypeInfo[] =>
+  (Object.keys(LABELS) as DocumentType[]).map(type => ({
+    type,
+    label: LABELS[type][locale],
+    feePerCopyUsd: FEES[type],
+    estimatedDays: DAYS[type],
+  }));
+
+export const feePerCopyOf = (type: DocumentType) => FEES[type];
 
 export interface SeedDocumentRequest {
   requestId: string;
@@ -28,8 +46,8 @@ export interface SeedDocumentRequest {
   type: DocumentType;
   language: Locale;
   copies: number;
+  deliveryMethod: DeliveryMethod;
   purpose: string | null;
-  feePerCopy: number;
   status: DocumentRequestStatus;
   requestedDate: string;
 }
@@ -38,22 +56,22 @@ export const DOCUMENT_REQUESTS: SeedDocumentRequest[] = [
   {
     requestId: 'doc-002',
     studentId: 'stu-3188',
-    type: 'schoolCertificate',
+    type: 'cert',
     language: 'ar',
     copies: 1,
+    deliveryMethod: 'pickup',
     purpose: 'Ministry of Social Affairs file',
-    feePerCopy: 0,
     status: 'submitted',
     requestedDate: '2026-11-12',
   },
   {
     requestId: 'doc-001',
     studentId: 'stu-1041',
-    type: 'embassyLetter',
+    type: 'embassy',
     language: 'fr',
     copies: 2,
+    deliveryMethod: 'both',
     purpose: 'Visa application — French embassy',
-    feePerCopy: 0,
     status: 'ready',
     requestedDate: '2026-11-03',
   },

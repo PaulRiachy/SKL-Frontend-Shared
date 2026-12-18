@@ -41,10 +41,24 @@ describe('useStudentMeetings', () => {
       end: '18:00',
       slotMinutes: 10,
       location: 'Main building',
+      mode: 'both',
       isBookingOpen: true,
+      bookingOpensAt: '2026-11-02T06:00:00Z',
+      bookingClosesAt: '2026-11-18T13:00:00Z',
     });
     expect(data).toMatchObject({ bookedCount: 1, totalTeachers: 8 });
-    expect(data.myBookings).toEqual([{ bookingId: 'bkg-401', slotTime: '15:20', teacherId: 'u-301', teacherName: 'Ms. Khoury' }]);
+    expect(data.myBookings).toEqual([
+      {
+        bookingId: 'bkg-401',
+        slotTime: '15:20',
+        slotEndTime: '15:30',
+        teacherId: 'u-301',
+        teacherName: 'Ms. Khoury',
+        studentId: OMAR,
+        mode: 'in_person',
+        status: 'booked',
+      },
+    ]);
     expect(data.teachers[0]).toMatchObject({ teacherId: 'u-301', name: 'Ms. Khoury', subject: 'Mathematics', currentBooking: { bookingId: 'bkg-401', slotTime: '15:20' } });
     expect(data.teachers[1].currentBooking).toBeNull();
     expect(data.teachers[0].slots).toHaveLength(18);
@@ -87,14 +101,14 @@ describe('meetings.book and meetings.cancel', () => {
     expect(await booked(OMAR)).toEqual([`Ms. Khoury · ${time}`]);
     expect(await homeRow(OMAR)).toMatchObject({ title: 'Meeting booked · Ms. Khoury', detail: `Wed 18 Nov · ${time}` });
     // The same slot again (a lost answer, retried) changes nothing.
-    expect(await book('u-301', time)).toMatchObject({ bookingId: 'bkg-401', wasRescheduled: false, previousSlotTime: null });
+    expect(await book('u-301', time)).toMatchObject({ bookingId: 'bkg-401', wasRescheduled: false });
   });
 
   it("a new booking for Maya shows on her Home and blocks Omar's time", async () => {
     await signInAs(DEMO_LOGINS.parent);
     expect(await homeRow(MAYA)).toMatchObject({ title: 'Book parent–teacher meetings', detail: 'Wed 18 Nov · 15:00–18:00' });
     const [time] = await free('u-309', MAYA);
-    expect(await book('u-309', time, MAYA)).toMatchObject({ wasRescheduled: false, previousSlotTime: null });
+    expect(await book('u-309', time, MAYA)).toMatchObject({ wasRescheduled: false });
     expect(await homeRow(MAYA)).toMatchObject({ title: 'Meeting booked · Ms. Nassif' });
     expect(await slot('u-303', time)).toBe('clash');
     expect(await booked()).toHaveLength(2);

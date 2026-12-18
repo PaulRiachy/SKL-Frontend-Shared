@@ -1,35 +1,41 @@
-// §6q Document requests (docs/reference/spec-parent-services.md #101 #102, spec-screens.md #46 #47). Parents only.
-import type { IsoDate, Locale, Uuid } from './common';
+// §6q Document requests (APIs_INFO/ParentServices.md, GET/POST /document-requests; spec screens #46 #47). Parents only.
+import type { IsoInstant, Locale, Uuid } from './common';
 
-export type DocumentType = 'schoolCertificate' | 'transcript' | 'embassyLetter' | 'transferCertificate';
+/** The backend's short names. */
+export type DocumentType = 'cert' | 'transcript' | 'embassy' | 'transfer';
 export type DocumentRequestStatus = 'submitted' | 'ready' | 'collected';
+/** Pick it up at the office, get the PDF in the app, or both (the default). */
+export type DeliveryMethod = 'pickup' | 'pdf' | 'both';
 
 /** The server takes 1 to 10 copies (400 otherwise). */
 export const MAX_DOCUMENT_COPIES = 10;
 
 export interface DocumentTypeInfo {
   type: DocumentType;
-  titleEn: string;
-  /** null in the spec's transcript example (it leaves it out). */
-  titleAr?: string | null;
-  /** Not in the spec: asked for in ADR-035. Until then French uses the app's own text. */
-  titleFr?: string | null;
+  /** Server label, already in the request language. */
+  label: string;
   /** USD, 0 = free. Paid at pickup. */
-  feePerCopy: number;
+  feePerCopyUsd: number;
+  estimatedDays?: number | null;
 }
 
 export interface DocumentRequest {
-  requestId: Uuid;
+  id: Uuid;
   studentId: Uuid;
   studentName: string;
-  className: string;
   type: DocumentType;
+  /** Server label of the type. */
+  typeLabel: string;
   language: Locale;
   copies: number;
+  deliveryMethod: DeliveryMethod;
   purpose?: string | null;
-  feePerCopy: number;
+  feeUsd: number;
   status: DocumentRequestStatus;
-  requestedDate: IsoDate;
+  /** The PDF can be downloaded (needs the direct API: not available in live builds, ADR-054). */
+  hasReadyPdf: boolean;
+  requestedAt: IsoInstant;
+  updatedAt?: IsoInstant | null;
 }
 
 /** All the parent's children in one list. */
@@ -41,17 +47,21 @@ export interface DocumentRequests {
   requests: DocumentRequest[];
 }
 
-/** #102. The server sets the fee. */
 export interface CreateDocumentRequest {
   studentId: Uuid;
   type: DocumentType;
-  language: Locale;
+  language?: Locale;
   purpose?: string;
-  copies: number;
+  copies?: number;
+  deliveryMethod?: DeliveryMethod;
 }
 
-export interface CreateDocumentResponse {
-  requestId: Uuid;
-  status: DocumentRequestStatus;
-  feePerCopy: number;
+/** The request that was created. */
+export type CreateDocumentResponse = DocumentRequest;
+
+/** GET /document-requests/{id}/download. Direct API only: mock builds have it, live builds don't (ADR-054). */
+export interface DocumentDownload {
+  url: string;
+  expiresAt: IsoInstant;
+  name: string;
 }

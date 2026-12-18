@@ -1,6 +1,7 @@
 // Parent–teacher meetings (parent-app.html `bookings` / `slotTaken` @1610, extracted in C27): one event, Omar's booking
 // with Ms. Khoury at 15:20 (spec #98 example, `bkg-401`).
 import type { Locale } from '../../api/types/common';
+import type { BookingMode, MeetingMode } from '../../api/types/meetings';
 
 type Tr = Record<Locale, string>;
 
@@ -12,7 +13,10 @@ export interface SeedMeetingEvent {
   end: string;
   slotMinutes: number;
   location: Tr;
+  mode: MeetingMode;
   isBookingOpen: boolean;
+  bookingOpensAt: string;
+  bookingClosesAt: string;
 }
 
 /** One booking per teacher and child. Both parents of the child see it. */
@@ -22,6 +26,8 @@ export interface SeedMeetingBooking {
   teacherId: string;
   studentId: string;
   slotTime: string;
+  mode?: BookingMode;
+  parentNote?: string;
 }
 
 export const MEETING_EVENT: SeedMeetingEvent = {
@@ -36,7 +42,11 @@ export const MEETING_EVENT: SeedMeetingEvent = {
   end: '18:00',
   slotMinutes: 10,
   location: { en: 'Main building', fr: 'Bâtiment principal', ar: 'المبنى الرئيسي' },
+  mode: 'both',
   isBookingOpen: true,
+  // The window closes when the first slot starts (15:00 Beirut, UTC+2).
+  bookingOpensAt: '2026-11-02T06:00:00Z',
+  bookingClosesAt: '2026-11-18T13:00:00Z',
 };
 
 export const MEETING_BOOKINGS: SeedMeetingBooking[] = [

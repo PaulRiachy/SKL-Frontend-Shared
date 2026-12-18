@@ -34,7 +34,7 @@ it('student: the parent-only sections are null', async () => {
     authorizedPickups: null,
     medicalUpdateRequest: null,
   });
-  expect(data!.contacts[0]).toEqual({ name: expect.any(String), relationship: 'Father', phone: '+9613445908' });
+  expect(data!.contacts[0]).toEqual({ fullName: expect.any(String), relationship: 'Father', phone: '+9613445908' });
 });
 
 it('parent: health, emergency contacts and pickups', async () => {
@@ -62,7 +62,7 @@ describe('#104 medical update request', () => {
     await signInAs(DEMO_LOGINS.parent);
     expect(await review()).toEqual({ requestId: expect.stringMatching(/^med-/), status: 'submitted' });
     const { data } = await profile('stu-1041');
-    expect(data!.medicalUpdateRequest).toMatchObject({ status: 'submitted', requestedAt: '2026-11-16T07:41:00.000Z' });
+    expect(data!.medicalUpdateRequest).toEqual({ requestId: expect.stringMatching(/^med-/), status: 'submitted' });
     await expect(review()).rejects.toMatchObject({ status: 409, code: 'MEDICAL_REVIEW_OPEN' });
     // Per child: Maya can still ask.
     await expect(review('stu-3188')).resolves.toMatchObject({ status: 'submitted' });

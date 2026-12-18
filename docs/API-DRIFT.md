@@ -63,9 +63,9 @@ No card works on these 6. The screens, types and mocks stay in the code, so they
 | `GET /swap-requests/{id}` | One swap | C44 |
 | `POST /swap-requests/{id}/colleague-decision` | Accept or refuse a colleague's request `{approved, revision}` | C44 |
 | `POST /swap-requests/{id}/cancel` | Cancel my request | C44 |
-| `GET /me/cards` | Saved cards. **Direct API only, no gateway route** (the same cards come in `GET /students/{id}/fees`) | C42, after Q6 |
-| `DELETE /me/cards/{id}` | Remove a card. **Direct API only** | C42, after Q6 |
-| `GET /document-requests/{id}/download` | Ready document PDF. **Direct API only** | C42, after Q6 |
+| `GET /me/cards` | Saved cards. **Direct API only, no gateway route** (the same cards come in `GET /students/{id}/fees`) | C42 ✅ (registry entry `available: false`, mock only) |
+| `DELETE /me/cards/{id}` | Remove a card. **Direct API only** | C42 ✅ (registry entry `available: false`, mock only) |
+| `GET /document-requests/{id}/download` | Ready document PDF. **Direct API only** | C42 ✅ (registry entry `available: false`, mock only) |
 
 ## 4. Rules that cut across modules (C40)
 | Topic | We assumed | Backend | Change |
@@ -108,7 +108,7 @@ No card works on these 6. The screens, types and mocks stay in the code, so they
 | `reportCards.*` | New `version`, `coordinatorApproved`, `acknowledgedBy/At`. An acknowledgement is per version. Nested list fields: **verify** |
 | `exams.timetable` | Drop `subjectCode`; the rest matches |
 
-### C42: parent services and finance
+### C42: parent services and finance ✅ done 2026-12-18 (ADR-059)
 | Endpoint | Change |
 |---|---|
 | `fees.forStudent` | `amount` → `amountUsd`, plus `paidAmountUsd`, `remainingAmountUsd`, `isOverdue`. Status `unpaid, partial, paid, overdue`. Category `tuition, books, exam, activity, other`. **Drop `detail`, `paidOn`, `receiptId`, `method`**: payment history has no way to open an old receipt (Q7) |

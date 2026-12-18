@@ -16,6 +16,8 @@ export interface PermissionSlip {
   /** The last day to answer (422 afterwards). */
   deadline: IsoDate;
   status: SlipStatus;
+  /** True once the deadline has passed: the slip can't be answered any more (PAST_DEADLINE). */
+  isPastDeadline?: boolean;
   /** Answered slips. Assumed to be filled in for declined ones too. */
   signedAt?: IsoInstant | null;
   signedBy?: string | null;
@@ -31,12 +33,13 @@ export interface StudentSlips {
 
 /** #97. Declining sends the decision alone. The spec has no signature image here (ADR-034). */
 export type SlipResponseRequest =
-  | { decision: 'signed'; signerName: string; confirmedConsent: true }
+  | { decision: 'signed'; signerName: string; confirmedConsent: true; emergencyPhone?: string; parentNote?: string }
   | { decision: 'declined' };
 
 export interface CreatedFee {
   feeId: Uuid;
-  amount: number;
+  title?: string | null;
+  amountUsd: number;
   dueDate: IsoDate;
   status: FeeStatus;
 }
@@ -44,7 +47,8 @@ export interface CreatedFee {
 export interface SlipResponseResult {
   status: SlipDecision;
   signedAt?: IsoInstant | null;
-  /** null for a free or declined slip. */
+  signedBy?: string | null;
+  /** Omitted for a free or declined slip. */
   createdFee?: CreatedFee | null;
 }
 

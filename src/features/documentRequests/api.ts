@@ -6,7 +6,7 @@ import { endpoints } from '../../api/endpoints';
 import { isOutcomeUnknown } from '../../api/errors';
 import { qk } from '../../api/queryKeys';
 import type { Locale } from '../../api/types/common';
-import type { CreateDocumentRequest, CreateDocumentResponse } from '../../api/types/documentRequests';
+import type { CreateDocumentRequest, CreateDocumentResponse, DocumentDownload } from '../../api/types/documentRequests';
 
 /** #46: all the parent's children in one list. Pickup hours and the note come translated by the server. */
 export function useDocumentRequests(locale: Locale) {
@@ -36,5 +36,16 @@ export function useCreateDocumentRequest(callbacks: CreateDocumentCallbacks = {}
       callbacks.onError?.(e);
       return isOutcomeUnknown(e) ? refresh() : undefined;
     },
+  });
+}
+
+/**
+ * GET /document-requests/{id}/download: a short-lived link to the ready PDF, fetched on tap. Direct API only (no gateway
+ * route), so screens show the button only when `useFeatureAvailable(endpoints.documentRequests.download)` (ADR-054).
+ */
+export function useDocumentDownload() {
+  return useMutation<DocumentDownload, unknown, string>({
+    networkMode: 'always',
+    mutationFn: requestId => api.call(endpoints.documentRequests.download, { path: { requestId } }),
   });
 }

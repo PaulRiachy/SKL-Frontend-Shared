@@ -124,6 +124,10 @@ export function registerMeetingsHandlers(): void {
             slotTime: b.slotTime,
             teacherId: b.teacherId,
             teacherName: staffShortName(b.teacherId),
+            studentId: b.studentId,
+            slotEndTime: clock(minutes(b.slotTime) + event.slotMinutes),
+            mode: b.mode ?? (event.mode === 'online' ? 'online' : 'in_person'),
+            status: 'booked',
           })),
           teachers,
         },
@@ -138,7 +142,7 @@ export function registerMeetingsHandlers(): void {
         if (!user.roles.includes('parent')) {
           return problem(403, 'FORBIDDEN', 'Parents only');
         }
-        const { meetingEventId, teacherId, studentId, slotTime } = req.body ?? {};
+        const { meetingEventId, teacherId, studentId, slotTime, mode, parentNote } = req.body ?? {};
         const access = accessStudent(user, studentId);
         if (!access.ok) {
           return access.error;
@@ -154,6 +158,15 @@ export function registerMeetingsHandlers(): void {
         if (!slotTime || index < 0) {
           return problem(400, 'INVALID_FIELDS', 'slotTime must be one of the event’s slots');
         }
+        if (parentNote != null && String(parentNote).length > 500) {
+          return problem(400, 'INVALID_FIELDS', 'parentNote must not exceed 500 characters', { parentNote: ['Too long'] });
+        }
+        if (mode != null && mode !== 'in_person' && mode !== 'online') {
+          return problem(400, 'INVALID_FIELDS', 'mode must be in_person or online', { mode: ['Unknown mode'] });
+        }
+        if (mode != null && db.meetingEvent.mode !== 'both' && db.meetingEvent.mode !== mode) {
+          return problem(400, 'INVALID_FIELDS', `This meeting event only supports '${db.meetingEvent.mode}' bookings.`, { mode: ['Not offered'] });
+        }
         if (!db.meetingEvent.isBookingOpen || hasStarted()) {
           return problem(409, 'BOOKING_CLOSED', 'Booking is closed');
         }
@@ -167,14 +180,17 @@ export function registerMeetingsHandlers(): void {
           const previousSlotTime = current.slotTime;
           const wasRescheduled = previousSlotTime !== slotTime;
           current.slotTime = slotTime;
+          if (mode) {
+            current.mode = mode;
+          }
           return {
             status: 201,
-            body: { bookingId: current.bookingId, slotTime, slotEndTime, wasRescheduled, previousSlotTime: wasRescheduled ? previousSlotTime : null },
+            body: { bookingId: current.bookingId, slotTime, slotEndTime, wasRescheduled, ...(wasRescheduled ? { previousSlotTime } : {}) },
           };
         }
         const bookingId = nextId('bkg');
-        db.meetingBookings.push({ bookingId, eventId: db.meetingEvent.id, teacherId, studentId: student.id, slotTime });
-        return { status: 201, body: { bookingId, slotTime, slotEndTime, wasRescheduled: false, previousSlotTime: null } };
+        db.meetingBookings.push({ bookingId, eventId: db.meetingEvent.id, teacherId, studentId: student.id, slotTime, ...(mode ? { mode } : {}), ...(parentNote ? { parentNote: String(parentNote) } : {}) });
+        return { status: 201, body: { bookingId, slotTime, slotEndTime, wasRescheduled: false } };
       }),
     { onErrorScenario: () => problem(409, 'SLOT_TAKEN_OR_CLASH', 'This slot is taken or clashes with another meeting') },
   );

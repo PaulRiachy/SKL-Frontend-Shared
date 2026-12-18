@@ -72,7 +72,7 @@ export const STUDENT_STATS: Record<string, StudentStats> = {
       { type: 'agendaSigned', title: 'Agenda signed · Wed 11 Nov', at: '2026-11-11T18:00:00Z' },
       { type: 'grade', title: 'Mathematics · Test — Decimals · 34/40', at: '2026-11-10T10:15:00Z' },
     ],
-    feesSummary: { totalDue: 1160, nextDueDate: '2026-11-30' },
+    feesSummary: { totalDue: 1160, nextDueDate: '2026-11-10' },
   },
 };
 

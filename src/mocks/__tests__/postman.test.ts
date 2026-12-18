@@ -19,7 +19,7 @@ it('is a v2.1 collection with one folder per module and every registry entry onc
   expect(collection.info.schema).toBe(POSTMAN_SCHEMA);
   expect(collection.item.map(f => f.name)).toEqual(Object.keys(endpoints));
   const names = collection.item.flatMap(f => f.item.map(i => i.name));
-  expect(names).toHaveLength(114);
+  expect(names).toHaveLength(117);
   expect(new Set(names).size).toBe(names.length);
   expect(names.sort()).toEqual([...allIds].sort());
 });
@@ -37,7 +37,7 @@ it('mocked entries carry a saved example and a status test', () => {
   expect(out.mocked).toEqual(
     expect.arrayContaining(['auth.login', 'config.cms', 'config.badges', 'home.student', 'home.teacher', 'help.get', 'files.upload', 'files.get']),
   );
-  expect(out.mocked).toHaveLength(114); // C37: +14 (exams 7, invigilation 4, reports 2, help +1). auth 7, config 7, home 2, timetable 1, calendar 1, exams 1, attendance 4, agenda 5, lessonLog 2, homework 10, grades 2, reportCards 7, notifications 3, help 1, files 2, materials 7 (C35: +5 teacher), library 1, conduct 5 (C36: +2 teacher), announcements 2 (C36: +1), messaging 4, fees 4, slips 2, meetings 3, documentRequests 2, profiles 4, teacherClasses 2, gradebook 8
+  expect(out.mocked).toHaveLength(117); // C37: +14 (exams 7, invigilation 4, reports 2, help +1). auth 7, config 7, home 2, timetable 1, calendar 1, exams 1, attendance 4, agenda 5, lessonLog 2, homework 10, grades 2, reportCards 7, notifications 3, help 1, files 2, materials 7 (C35: +5 teacher), library 1, conduct 5 (C36: +2 teacher), announcements 2 (C36: +1), messaging 4, fees 6 (C42: +cards, deleteCard), slips 2, meetings 3, documentRequests 3 (C42: +download), profiles 4, teacherClasses 2, gradebook 8
   const item = (id: string) => out.collection.item.flatMap(f => f.item).find(i => i.name === id)!;
   const login = item('auth.login');
   expect(login.request.auth).toEqual({ type: 'noauth' });

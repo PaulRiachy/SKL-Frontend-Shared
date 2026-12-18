@@ -352,7 +352,7 @@ backend's real shapes. No server is needed.
 - **Also:** open the teacher's homework attachments and the student's handed-in files in the viewer (open since C16).
 - **Done when:** the Student app and the parent variants run on the new shapes; their Jest suites pass and the changed flows pass in Detox.
 
-### C42: Contract, parent services and finance `[ ]`
+### C42: Contract, parent services and finance `[x]`
 - **Drift:** §5 "C42". Fees, cards, payments, slips, meetings, document requests, child profile.
 - **Also:** partial and overdue fees, meeting mode and booking window, document delivery method. Delete card and document download stay in mock builds and are marked not available in live (ADR-054).
 - **Payment history:** in live, History lists paid fees without a receipt button, and a receipt opens only right after paying (ADR-054). Card payment stays mocked.

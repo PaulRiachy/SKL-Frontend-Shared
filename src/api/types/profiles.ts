@@ -1,10 +1,10 @@
 // §6r Student profile (docs/reference/spec-profiles.md #103, spec-screens.md #33 #40).
 // The parent-only actions: #104 medical update request, #105/#106 authorised pickups (C28, ADR-036).
-import type { IsoDate, IsoInstant } from './common';
+import type { IsoDate } from './common';
 
-/** The spec elides this shape ("contacts": [ … ]): name, relationship and phone are our assumption (ADR-029). */
+/** `contacts[]` and `emergencyContacts[]`: `fullName`, relationship and phone (C42; was `name`). */
 export interface ProfileContact {
-  name: string;
+  fullName: string;
   /** Server label: "Father". */
   relationship: string;
   /** E.164. */
@@ -28,11 +28,10 @@ export interface AuthorizedPickup {
 /** Our assumption (ADR-036): `submitted` until the nurse picks it up in the CMS; closed requests are not returned. */
 export type MedicalUpdateStatus = 'submitted' | 'inReview';
 
-/** An open request waiting for the nurse (#104). Fields follow the #104 response plus `requestedAt` (ADR-036). */
+/** An open request waiting for the nurse (#104). The backend sends no date (C42). */
 export interface MedicalUpdateRequest {
   requestId: string;
   status: MedicalUpdateStatus;
-  requestedAt: IsoInstant;
 }
 
 /** POST /students/{studentId}/medical-update-requests (#104). 409 MEDICAL_REVIEW_OPEN when one is open. */

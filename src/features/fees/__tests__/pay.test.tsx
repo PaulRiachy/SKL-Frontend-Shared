@@ -40,8 +40,9 @@ describe('fees.pay', () => {
       receiptEmailSentTo: DEMO_LOGINS.parent,
     });
     const fees = await api.call(endpoints.fees.forStudent, OMAR);
-    expect(fees).toMatchObject({ outstanding: 0, outstandingCount: 0, nextDue: null });
-    expect(fees.items.find(f => f.feeId === 'fee-1')).toMatchObject({ status: 'paid', paidOn: '2026-11-16', receiptId: 'rcpt-1112', method: 'card' });
+    expect(fees).toMatchObject({ outstanding: 0, outstandingCount: 0 });
+    expect(fees).not.toHaveProperty('nextDue');
+    expect(fees.items.find(f => f.feeId === 'fee-1')).toMatchObject({ status: 'paid', paidAmountUsd: 440, remainingAmountUsd: 0, isOverdue: false });
     const home = await api.call(endpoints.home.student, OMAR);
     expect(home.feesSummary).toEqual({ totalDue: 0, nextDueDate: null });
     expect(home.recentActivity?.[0]).toMatchObject({ type: 'payment' });
@@ -56,6 +57,17 @@ describe('fees.pay', () => {
     const first = await pay(body, 'k-1');
     await expect(pay(body, 'k-1')).resolves.toEqual(first);
     await expect(pay(body, 'k-2')).rejects.toMatchObject({ status: 409, code: 'ALREADY_PAID' });
+  });
+
+  it('a key used for another request is refused', async () => {
+    await signInAs(DEMO_LOGINS.parent);
+    await pay({ feeIds: ['fee-1'], savedCardId: 'card-4242' }, 'k-1');
+    await expect(pay({ feeIds: ['fee-0'], savedCardId: 'card-4242' }, 'k-1')).rejects.toMatchObject({ status: 409, code: 'IDEMPOTENCY_KEY_REUSED' });
+  });
+
+  it('a part paid fee settles what is left', async () => {
+    await signInAs(DEMO_LOGINS.parent);
+    expect((await pay({ feeIds: ['fee-1'], savedCardId: 'card-4242' })).amount).toBe(320);
   });
 
   it("refuses a student, another child's fee, an unknown card and an empty list", async () => {
@@ -73,8 +85,8 @@ describe('useSaveCard', () => {
     await signInAs(DEMO_LOGINS.parent);
     const call = jest.spyOn(api, 'call');
     const h = await renderHook(() => useSaveCard());
-    const { data } = await settle(() => h.current().save({ number: TEST_CARDS.declined, expiry: '03/29', cvc: '987' }));
-    expect(data).toMatchObject({ brand: 'visa', last4: '0002' });
+    const { data } = await settle(() => h.current().save({ number: TEST_CARDS.declined, expiry: '03/29', cvc: '987' }, { cardholderName: 'Fadi Haddad', setAsDefault: true }));
+    expect(data).toMatchObject({ brand: 'visa', last4: '0002', cardholderName: 'Fadi Haddad', isDefault: true });
     const sent = JSON.stringify(call.mock.calls.map(c => c[1]));
     expect(sent).toContain('tok_mock_visa_0002_202903');
     expect(sent).not.toMatch(/4000|987/);
@@ -82,7 +94,23 @@ describe('useSaveCard', () => {
     expect(JSON.stringify(h.client.getMutationCache().getAll().map(m => ({ ...m.state, submittedAt: 0 })))).not.toMatch(/4000|987/);
     const fees = await api.call(endpoints.fees.forStudent, OMAR);
     expect(fees.savedCards).toHaveLength(2);
-    expect(fees.savedCards?.[1]).toMatchObject({ last4: '0002', expiryMonth: 3, expiryYear: 2029, isDefault: false });
+    expect(fees.savedCards?.[1]).toMatchObject({ last4: '0002', expMonth: 3, expYear: 2029, isDefault: true });
+    // setAsDefault moved the default to the new card.
+    expect(fees.savedCards?.[0].isDefault).toBe(false);
+  });
+});
+
+describe('saving a card (contract rules)', () => {
+  const save = (number: string) => {
+    const h = renderHook(() => useSaveCard());
+    return h.then(r => settle(() => r.current().save({ number, expiry: '03/29', cvc: '123' })));
+  };
+
+  it('Visa and Mastercard only; the same card twice is 409', async () => {
+    await signInAs(DEMO_LOGINS.parent);
+    expect((await save('3782 822463 10005')).error).toMatchObject({ status: 400, code: 'UNSUPPORTED_CARD_BRAND' });
+    expect((await save('4242 4242 4242 4242')).error).toMatchObject({ status: 409, code: 'CARD_ALREADY_SAVED' });
+    expect((await save('5555 5555 5555 4444')).data).toMatchObject({ brand: 'mastercard', last4: '4444', isDefault: false });
   });
 });
 
@@ -144,7 +172,7 @@ describe('usePayFees', () => {
 
   it('another card after an unknown outcome: asks the server first and does not pay a paid fee', async () => {
     await signInAs(DEMO_LOGINS.parent);
-    db.savedCards['u-201'].push({ savedCardId: 'card-2', brand: 'visa', last4: '1111', expiryMonth: 1, expiryYear: 2030, isDefault: false });
+    db.savedCards['u-201'].push({ savedCardId: 'card-2', brand: 'visa', last4: '1111', expMonth: 1, expYear: 2030, cardholderName: 'Fadi Haddad', isDefault: false });
     const spy = failPayments({ error: timeout, after: true });
     const h = await renderHook(() => usePayFees('stu-1041'));
     await settle(() => h.current().mutateAsync(body));
@@ -156,7 +184,7 @@ describe('usePayFees', () => {
 
   it('takes a new key after a declined card', async () => {
     await signInAs(DEMO_LOGINS.parent);
-    db.savedCards['u-201'].push({ savedCardId: 'card-bad', brand: 'visa', last4: '0002', expiryMonth: 1, expiryYear: 2030, isDefault: false });
+    db.savedCards['u-201'].push({ savedCardId: 'card-bad', brand: 'visa', last4: '0002', expMonth: 1, expYear: 2030, cardholderName: 'Fadi Haddad', isDefault: false });
     const spy = jest.spyOn(api, 'call');
     const h = await renderHook(() => usePayFees('stu-1041'));
     const bad = { feeIds: ['fee-1'], savedCardId: 'card-bad' };
@@ -171,6 +199,6 @@ describe('usePayFees', () => {
 
 it('an expired saved card is declined', async () => {
   await signInAs(DEMO_LOGINS.parent);
-  Object.assign(db.savedCards['u-201'][0], { expiryMonth: 10, expiryYear: 2026 });
+  Object.assign(db.savedCards['u-201'][0], { expMonth: 10, expYear: 2026 });
   await expect(pay({ feeIds: ['fee-1'], savedCardId: 'card-4242' })).rejects.toMatchObject({ status: 402 });
 });

@@ -3,12 +3,13 @@
 // card, 409 when a fee is already paid.
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
-import type { PaymentResult, ReceiptLink, SaveCardResponse, StudentFees } from '../../api/types/fees';
+import type { FeeItem, PaymentResult, ReceiptLink, SaveCardResponse, SavedCard, StudentFees } from '../../api/types/fees';
 import type { FeesSummary } from '../../api/types/home';
 import { isExpired } from '../../utils/card';
 import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, nextId } from '../db';
+import type { SeedFee } from '../seed/fees';
 import { listOrEmpty } from '../scenarios';
 import { accessStudent, localeOf } from './access';
 import { beirutDate } from './home';
@@ -23,10 +24,32 @@ const DECLINED_LAST4 = '0002';
 export function feesSummaryOf(studentId: string): FeesSummary {
   const unpaid = db.fees.filter(f => f.studentId === studentId && f.status === 'unpaid');
   return {
-    totalDue: unpaid.reduce((sum, f) => sum + f.amount, 0),
+    totalDue: unpaid.reduce((sum, f) => sum + remainingOf(f), 0),
     nextDueDate: unpaid.map(f => f.dueDate).sort()[0] ?? null,
   };
 }
+
+const remainingOf = (f: SeedFee) => f.amount - f.paidAmount;
+
+/** partial: something was paid; overdue: due date passed. Both are the server's words (C42). */
+function wireOf(f: SeedFee, locale: 'en' | 'fr' | 'ar'): FeeItem {
+  const overdue = f.status === 'unpaid' && f.dueDate < beirutDate();
+  return {
+    feeId: f.feeId,
+    category: f.category,
+    title: f.title[locale],
+    academicYearCode: '2026-2027',
+    amountUsd: f.amount,
+    paidAmountUsd: f.paidAmount,
+    remainingAmountUsd: remainingOf(f),
+    dueDate: f.dueDate,
+    status: f.status === 'paid' ? 'paid' : f.paidAmount > 0 ? 'partial' : overdue ? 'overdue' : 'unpaid',
+    isOverdue: overdue,
+  };
+}
+
+/** Which payment a key belonged to: the same key with another request is IDEMPOTENCY_KEY_REUSED. */
+const keyPrints = new Map<string, string>();
 
 const referenceOf = (receiptId: string) => receiptId.replace('rcpt-', 'ARZ-FO-');
 
@@ -50,28 +73,45 @@ export function registerFeesHandlers(): void {
       const unpaid = rows.filter(f => f.status === 'unpaid').sort((a, b) => a.dueDate.localeCompare(b.dueDate));
       const paid = rows.filter(f => f.status === 'paid').sort((a, b) => (b.paidOn ?? '').localeCompare(a.paidOn ?? ''));
       const forParent = user.roles.includes('parent') && user.studentId !== access.student.id;
+      // Omitted when empty, like the backend ("Omitted if null"): tests catch a `=== null` check.
+      const nextDue = unpaid[0]?.dueDate;
+      const cards = forParent ? (db.savedCards[user.id] ?? []) : undefined;
       return {
         body: {
           currency: 'USD',
-          outstanding: unpaid.reduce((sum, f) => sum + f.amount, 0),
+          outstanding: unpaid.reduce((sum, f) => sum + remainingOf(f), 0),
           outstandingCount: unpaid.length,
-          nextDue: unpaid[0]?.dueDate ?? null,
+          ...(nextDue ? { nextDue } : {}),
           // Unpaid first (the next due on top), then the payments, newest first.
-          items: [...unpaid, ...paid].map(f => ({
-            feeId: f.feeId,
-            category: f.category,
-            title: f.title[locale],
-            detail: f.detail[locale],
-            amount: f.amount,
-            dueDate: f.dueDate,
-            status: f.status,
-            paidOn: f.paidOn,
-            receiptId: f.receiptId,
-            method: f.method,
-          })),
-          savedCards: forParent ? (db.savedCards[user.id] ?? []) : null,
+          items: [...unpaid, ...paid].map(f => wireOf(f, locale)),
+          ...(cards ? { savedCards: cards } : {}),
         },
       };
+    }),
+  );
+
+  // Direct API only (ADR-054): mock builds answer, live builds never call them.
+  registerMockHandler(endpoints.fees.cards, req =>
+    withCaller<SavedCard[]>(req, user =>
+      user.roles.includes('parent') ? { body: db.savedCards[user.id] ?? [] } : problem(403, 'FORBIDDEN', 'Parents only'),
+    ),
+  );
+
+  registerMockHandler(endpoints.fees.deleteCard, req =>
+    withCaller<void>(req, user => {
+      if (!user.roles.includes('parent')) {
+        return problem(403, 'FORBIDDEN', 'Parents only');
+      }
+      const cards = db.savedCards[user.id] ?? [];
+      const i = cards.findIndex(c => c.savedCardId === String(req.path.savedCardId ?? ''));
+      if (i < 0) {
+        return problem(404, 'NOT_FOUND', 'Unknown card');
+      }
+      const [gone] = cards.splice(i, 1);
+      if (gone?.isDefault && cards[0]) {
+        cards[0].isDefault = true;
+      }
+      return { status: 204, body: undefined };
     }),
   );
 
@@ -85,16 +125,28 @@ export function registerFeesHandlers(): void {
         return problem(400, 'INVALID_FIELDS', 'gatewayToken is not valid', { gatewayToken: ['Unknown token'] });
       }
       const [, brand, last4, year, month] = token;
-      const cards = (db.savedCards[user.id] ??= []);
-      const expiry = { expiryMonth: Number(month), expiryYear: Number(year) };
-      let card = cards.find(c => c.brand === brand && c.last4 === last4);
-      if (card) {
-        Object.assign(card, expiry);
-      } else {
-        card = { savedCardId: nextId('card'), brand, last4, ...expiry, isDefault: cards.length === 0 };
-        cards.push(card);
+      if (brand !== 'visa' && brand !== 'mastercard') {
+        return problem(400, 'UNSUPPORTED_CARD_BRAND', 'Only Visa and Mastercard saved cards are supported.');
       }
-      return { status: 201, body: { savedCardId: card.savedCardId, brand, last4 } };
+      const cards = (db.savedCards[user.id] ??= []);
+      if (cards.some(c => c.brand === brand && c.last4 === last4)) {
+        return problem(409, 'CARD_ALREADY_SAVED', 'This card is already saved to your account.');
+      }
+      const makeDefault = req.body?.setAsDefault === true || cards.length === 0;
+      if (makeDefault) {
+        cards.forEach(c => (c.isDefault = false));
+      }
+      const card = {
+        savedCardId: nextId('card'),
+        brand,
+        last4,
+        expMonth: Number(month),
+        expYear: Number(year),
+        cardholderName: String(req.body?.cardholderName ?? '').trim() || user.fullName,
+        isDefault: makeDefault,
+      };
+      cards.push(card);
+      return { status: 201, body: card };
     }),
   );
 
@@ -111,7 +163,14 @@ export function registerFeesHandlers(): void {
         }
         const { student } = access;
         const key = req.headers['idempotency-key'];
+        if (!key || key.length > 128) {
+          return problem(400, 'IDEMPOTENCY_KEY_REQUIRED', 'Idempotency-Key header is required and must be 1 to 128 characters.');
+        }
         const scope = key ? `${user.id}|POST|/students/${student.id}/payments|${key}` : undefined;
+        const print = JSON.stringify([req.body?.savedCardId, ...[...(Array.isArray(req.body?.feeIds) ? req.body.feeIds : [])].map(String).sort()]);
+        if (scope && keyPrints.has(scope) && keyPrints.get(scope) !== print) {
+          return problem(409, 'IDEMPOTENCY_KEY_REUSED', 'Idempotency-Key was already used with a different payment request.');
+        }
         const replay = scope ? db.idempotency[scope] : undefined;
         if (replay) {
           return { status: replay.status, body: replay.body as PaymentResult };
@@ -125,15 +184,16 @@ export function registerFeesHandlers(): void {
         if (fees.some(f => f.status === 'paid')) {
           return problem(409, 'ALREADY_PAID', 'One of these fees is already paid');
         }
-        if (card.last4 === DECLINED_LAST4 || isExpired(card.expiryMonth, card.expiryYear, beirutDate())) {
+        if (card.last4 === DECLINED_LAST4 || isExpired(card.expMonth, card.expYear, beirutDate())) {
           return problem(402, 'PAYMENT_DECLINED', 'The bank declined the card');
         }
+        const paidBefore = new Map(fees.map(f => [f.feeId, f.paidAmount]));
         const receiptId = nextReceiptId();
         const paidAt = mockClock.now().toISOString();
         for (const f of fees) {
-          Object.assign(f, { status: 'paid', paidOn: beirutDate(), receiptId, method: 'card' });
+          Object.assign(f, { status: 'paid', paidAmount: f.amount, paidOn: beirutDate(), receiptId, method: 'card' });
         }
-        const amount = fees.reduce((sum, f) => sum + f.amount, 0);
+        const amount = fees.reduce((sum, f) => sum + (f.amount - paidBefore.get(f.feeId)!), 0);
         db.studentStats[student.id]?.recentActivity.unshift({
           type: 'payment',
           title: `Payment received · $${amount.toLocaleString('en-US')}`,
@@ -149,6 +209,7 @@ export function registerFeesHandlers(): void {
         };
         if (scope) {
           db.idempotency[scope] = { status: 201, body };
+          keyPrints.set(scope, print);
         }
         return { status: 201, body };
       }),

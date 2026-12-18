@@ -20,6 +20,8 @@ export const statusToneMap = {
   absent: 'danger',
   excused: 'info',
   unpaid: 'warning',
+  partial: 'info',
+  overdue: 'danger',
   paid: 'success',
 } as const satisfies Record<string, StatusTone>;
 

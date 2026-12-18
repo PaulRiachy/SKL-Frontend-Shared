@@ -27,7 +27,7 @@
           "  url: pm.variables.replaceIn('{{baseUrl}}/auth/login'),",
           "  method: 'POST',",
           "  header: { 'Content-Type': 'application/json' },",
-          "  body: { mode: 'raw', raw: JSON.stringify({ email: pm.variables.get('demoEmail'), password: pm.variables.get('demoPassword'), device: { pushToken: '', platform: 'android', locale: 'en' } }) },",
+          "  body: { mode: 'raw', raw: JSON.stringify({ email: pm.variables.get('demoEmail'), password: pm.variables.get('demoPassword'), device: { pushToken: 'postman-' + pm.variables.get('demoEmail'), platform: 'android', locale: 'en' } }) },",
           "}, (err, res) => {",
           "  if (err || res.code !== 200) { console.warn('SKL login failed', err || res.code); return; }",
           "  const json = res.json();",
@@ -87,7 +87,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\",\n  \"device\": {\n    \"pushToken\": \"\",\n    \"platform\": \"android\",\n    \"locale\": \"en\"\n  }\n}",
+              "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\",\n  \"device\": {\n    \"pushToken\": \"postman-{{demoEmail}}\",\n    \"platform\": \"android\",\n    \"locale\": \"en\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -130,7 +130,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\",\n  \"device\": {\n    \"pushToken\": \"\",\n    \"platform\": \"android\",\n    \"locale\": \"en\"\n  }\n}",
+                  "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\",\n  \"device\": {\n    \"pushToken\": \"postman-{{demoEmail}}\",\n    \"platform\": \"android\",\n    \"locale\": \"en\"\n  }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -732,7 +732,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pushToken\": \"fcm-token\",\n  \"platform\": \"android\",\n  \"locale\": \"en\"\n}",
+              "raw": "{\n  \"pushToken\": \"postman-{{demoEmail}}\",\n  \"platform\": \"android\",\n  \"locale\": \"en\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -772,7 +772,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"pushToken\": \"fcm-token\",\n  \"platform\": \"android\",\n  \"locale\": \"en\"\n}",
+                  "raw": "{\n  \"pushToken\": \"postman-{{demoEmail}}\",\n  \"platform\": \"android\",\n  \"locale\": \"en\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -885,7 +885,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"cmsVersion\": 42,\n  \"direction\": \"ltr\",\n  \"academicConfig\": {\n    \"academicYear\": \"2026-2027\",\n    \"activeTermId\": \"term-1\",\n    \"terms\": [\n      {\n        \"termId\": \"term-1\",\n        \"number\": 1,\n        \"label\": \"1st term\",\n        \"startDate\": \"2026-09-14\",\n        \"endDate\": \"2026-12-18\",\n        \"gradesDueAt\": \"2026-12-04T13:00:00Z\",\n        \"reportCardReleaseAt\": \"2026-12-11\",\n        \"isLocked\": false\n      },\n      {\n        \"termId\": \"term-2\",\n        \"number\": 2,\n        \"label\": \"2nd term\",\n        \"startDate\": \"2027-01-05\",\n        \"endDate\": \"2027-03-26\",\n        \"gradesDueAt\": \"2027-03-19T13:00:00Z\",\n        \"reportCardReleaseAt\": \"2027-04-02\",\n        \"isLocked\": false\n      },\n      {\n        \"termId\": \"term-3\",\n        \"number\": 3,\n        \"label\": \"3rd term\",\n        \"startDate\": \"2027-04-12\",\n        \"endDate\": \"2027-06-11\",\n        \"gradesDueAt\": \"2027-06-04T13:00:00Z\",\n        \"reportCardReleaseAt\": \"2027-06-18\",\n        \"isLocked\": false\n      }\n    ]\n  },\n  \"settings\": {\n    \"rankVisibleToStudents\": false\n  },\n  \"theme\": {\n    \"accent\": \"#E8663D\"\n  },\n  \"labels\": {},\n  \"quickAccess\": {\n    \"columns\": 4,\n    \"rowsPerPage\": 2,\n    \"alignment\": \"start\",\n    \"items\": [\n      {\n        \"key\": \"children\",\n        \"icon\": \"baby\",\n        \"label\": \"Children\",\n        \"sortOrder\": 1,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"agenda\",\n        \"icon\": \"notebook-tabs\",\n        \"label\": \"Agenda\",\n        \"sortOrder\": 2,\n        \"isEnabled\": true,\n        \"badgeKey\": \"agendaUnsigned\"\n      },\n      {\n        \"key\": \"reportCards\",\n        \"icon\": \"file-text\",\n        \"label\": \"Report cards\",\n        \"sortOrder\": 3,\n        \"isEnabled\": true,\n        \"badgeKey\": \"unackedReportCards\"\n      },\n      {\n        \"key\": \"homework\",\n        \"icon\": \"book\",\n        \"label\": \"Homework\",\n        \"sortOrder\": 4,\n        \"isEnabled\": true,\n        \"badgeKey\": \"missingHomework\"\n      },\n      {\n        \"key\": \"examTimetable\",\n        \"icon\": \"clipboard-list\",\n        \"label\": \"Exams\",\n        \"sortOrder\": 5,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"materials\",\n        \"icon\": \"book-open\",\n        \"label\": \"Class materials\",\n        \"sortOrder\": 6,\n        \"isEnabled\": true,\n        \"badgeKey\": \"newMaterials\"\n      },\n      {\n        \"key\": \"messages\",\n        \"icon\": \"message-circle\",\n        \"label\": \"Messages\",\n        \"sortOrder\": 7,\n        \"isEnabled\": true,\n        \"badgeKey\": \"messages\"\n      },\n      {\n        \"key\": \"meetings\",\n        \"icon\": \"users\",\n        \"label\": \"Meetings\",\n        \"sortOrder\": 8,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"slips\",\n        \"icon\": \"file-signature\",\n        \"label\": \"Slips\",\n        \"sortOrder\": 9,\n        \"isEnabled\": true,\n        \"badgeKey\": \"pendingSlips\"\n      },\n      {\n        \"key\": \"timetable\",\n        \"icon\": \"calendar-days\",\n        \"label\": \"Timetable\",\n        \"sortOrder\": 10,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"conduct\",\n        \"icon\": \"star\",\n        \"label\": \"Conduct\",\n        \"sortOrder\": 11,\n        \"isEnabled\": true,\n        \"badgeKey\": \"unackedConductNotes\"\n      },\n      {\n        \"key\": \"fees\",\n        \"icon\": \"wallet\",\n        \"label\": \"Fees\",\n        \"sortOrder\": 12,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"documents\",\n        \"icon\": \"file-badge\",\n        \"label\": \"Documents\",\n        \"sortOrder\": 13,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"calendar\",\n        \"icon\": \"calendar\",\n        \"label\": \"Calendar\",\n        \"sortOrder\": 14,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"attendance\",\n        \"icon\": \"circle-check\",\n        \"label\": \"Attendance\",\n        \"sortOrder\": 15,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      }\n    ]\n  },\n  \"sidebar\": [\n    {\n      \"key\": \"main\",\n      \"label\": null,\n      \"items\": [\n        {\n          \"key\": \"home\",\n          \"icon\": \"house\",\n          \"label\": \"Home\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        }\n      ]\n    },\n    {\n      \"key\": \"academics\",\n      \"label\": \"Academics\",\n      \"items\": [\n        {\n          \"key\": \"agenda\",\n          \"icon\": \"notebook-tabs\",\n          \"label\": \"Agenda\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": \"agendaUnsigned\"\n        },\n        {\n          \"key\": \"attendance\",\n          \"icon\": \"circle-check\",\n          \"label\": \"Attendance\",\n          \"sortOrder\": 2,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"grades\",\n          \"icon\": \"chart-column\",\n          \"label\": \"Grades\",\n          \"sortOrder\": 3,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"materials\",\n          \"icon\": \"book-open\",\n          \"label\": \"Class materials\",\n          \"sortOrder\": 4,\n          \"isEnabled\": true,\n          \"badgeKey\": \"newMaterials\"\n        },\n        {\n          \"key\": \"reportCards\",\n          \"icon\": \"file-text\",\n          \"label\": \"Report cards\",\n          \"sortOrder\": 5,\n          \"isEnabled\": true,\n          \"badgeKey\": \"unackedReportCards\"\n        },\n        {\n          \"key\": \"homework\",\n          \"icon\": \"book\",\n          \"label\": \"Homework\",\n          \"sortOrder\": 6,\n          \"isEnabled\": true,\n          \"badgeKey\": \"missingHomework\"\n        },\n        {\n          \"key\": \"examTimetable\",\n          \"icon\": \"clipboard-list\",\n          \"label\": \"Exam timetable\",\n          \"sortOrder\": 7,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"timetable\",\n          \"icon\": \"calendar-days\",\n          \"label\": \"Timetable\",\n          \"sortOrder\": 8,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"conduct\",\n          \"icon\": \"star\",\n          \"label\": \"Conduct notes\",\n          \"sortOrder\": 9,\n          \"isEnabled\": true,\n          \"badgeKey\": \"unackedConductNotes\"\n        }\n      ]\n    },\n    {\n      \"key\": \"communication\",\n      \"label\": \"Communication\",\n      \"items\": [\n        {\n          \"key\": \"messages\",\n          \"icon\": \"message-circle\",\n          \"label\": \"Messages\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": \"messages\"\n        },\n        {\n          \"key\": \"notifications\",\n          \"icon\": \"bell\",\n          \"label\": \"Notifications\",\n          \"sortOrder\": 2,\n          \"isEnabled\": true,\n          \"badgeKey\": \"notifications\"\n        },\n        {\n          \"key\": \"news\",\n          \"icon\": \"newspaper\",\n          \"label\": \"School news\",\n          \"sortOrder\": 3,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"meetings\",\n          \"icon\": \"users\",\n          \"label\": \"Parent–teacher meetings\",\n          \"sortOrder\": 4,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        }\n      ]\n    },\n    {\n      \"key\": \"schoolLife\",\n      \"label\": \"School life\",\n      \"items\": [\n        {\n          \"key\": \"calendar\",\n          \"icon\": \"calendar\",\n          \"label\": \"Calendar\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"slips\",\n          \"icon\": \"file-signature\",\n          \"label\": \"Permission slips\",\n          \"sortOrder\": 2,\n          \"isEnabled\": true,\n          \"badgeKey\": \"pendingSlips\"\n        },\n        {\n          \"key\": \"fees\",\n          \"icon\": \"wallet\",\n          \"label\": \"Fees & payments\",\n          \"sortOrder\": 3,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"documents\",\n          \"icon\": \"file-badge\",\n          \"label\": \"Document requests\",\n          \"sortOrder\": 4,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        }\n      ]\n    },\n    {\n      \"key\": \"account\",\n      \"label\": \"Account\",\n      \"items\": [\n        {\n          \"key\": \"profile\",\n          \"icon\": \"user\",\n          \"label\": \"My profile\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"children\",\n          \"icon\": \"baby\",\n          \"label\": \"My children\",\n          \"sortOrder\": 2,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"childProfile\",\n          \"icon\": \"id-card\",\n          \"label\": \"Child profile\",\n          \"sortOrder\": 3,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"settings\",\n          \"icon\": \"settings\",\n          \"label\": \"Settings\",\n          \"sortOrder\": 4,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"help\",\n          \"icon\": \"circle-help\",\n          \"label\": \"Help & support\",\n          \"sortOrder\": 5,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        }\n      ]\n    }\n  ],\n  \"links\": {\n    \"privacyPolicy\": \"https://alarz.edu.lb/privacy\"\n  }\n}"
+              "body": "{\n  \"cmsVersion\": 42,\n  \"direction\": \"ltr\",\n  \"academicConfig\": {\n    \"academicYear\": \"2026-2027\",\n    \"activeTermId\": \"term-1\",\n    \"terms\": [\n      {\n        \"termId\": \"term-1\",\n        \"number\": 1,\n        \"label\": \"1st term\",\n        \"startDate\": \"2026-09-14\",\n        \"endDate\": \"2026-12-18\",\n        \"gradesDueAt\": \"2026-12-04T13:00:00Z\",\n        \"reportCardReleaseAt\": \"2026-12-11\",\n        \"isLocked\": false\n      },\n      {\n        \"termId\": \"term-2\",\n        \"number\": 2,\n        \"label\": \"2nd term\",\n        \"startDate\": \"2027-01-05\",\n        \"endDate\": \"2027-03-26\",\n        \"gradesDueAt\": \"2027-03-19T13:00:00Z\",\n        \"reportCardReleaseAt\": \"2027-04-02\",\n        \"isLocked\": false\n      },\n      {\n        \"termId\": \"term-3\",\n        \"number\": 3,\n        \"label\": \"3rd term\",\n        \"startDate\": \"2027-04-12\",\n        \"endDate\": \"2027-06-11\",\n        \"gradesDueAt\": \"2027-06-04T13:00:00Z\",\n        \"reportCardReleaseAt\": \"2027-06-18\",\n        \"isLocked\": false\n      }\n    ],\n    \"defaultDayStart\": \"07:40\",\n    \"defaultDayEnd\": \"15:00\",\n    \"bellSchedules\": [\n      {\n        \"gradeLevels\": [\n          \"EB9\"\n        ],\n        \"dayStart\": \"07:40\",\n        \"dayEnd\": \"15:00\",\n        \"breaks\": [\n          {\n            \"label\": \"Break\",\n            \"start\": \"10:00\",\n            \"end\": \"10:20\"\n          }\n        ]\n      }\n    ]\n  },\n  \"settings\": {\n    \"rankVisibleToStudents\": false\n  },\n  \"theme\": {\n    \"accentColor\": \"#E8663D\"\n  },\n  \"school\": {\n    \"name\": \"Al-Arz School\",\n    \"nameAr\": \"مدرسة الأرز\"\n  },\n  \"labels\": {},\n  \"quickAccess\": {\n    \"columns\": 4,\n    \"rowsPerPage\": 2,\n    \"alignment\": \"start\",\n    \"items\": [\n      {\n        \"key\": \"children\",\n        \"icon\": \"baby\",\n        \"label\": \"Children\",\n        \"sortOrder\": 1,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"agenda\",\n        \"icon\": \"notebook-tabs\",\n        \"label\": \"Agenda\",\n        \"sortOrder\": 2,\n        \"isEnabled\": true,\n        \"badgeKey\": \"agendaUnsigned\"\n      },\n      {\n        \"key\": \"reportCards\",\n        \"icon\": \"file-text\",\n        \"label\": \"Report cards\",\n        \"sortOrder\": 3,\n        \"isEnabled\": true,\n        \"badgeKey\": \"unackedReportCards\"\n      },\n      {\n        \"key\": \"homework\",\n        \"icon\": \"book\",\n        \"label\": \"Homework\",\n        \"sortOrder\": 4,\n        \"isEnabled\": true,\n        \"badgeKey\": \"missingHomework\"\n      },\n      {\n        \"key\": \"examTimetable\",\n        \"icon\": \"clipboard-list\",\n        \"label\": \"Exams\",\n        \"sortOrder\": 5,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"materials\",\n        \"icon\": \"book-open\",\n        \"label\": \"Class materials\",\n        \"sortOrder\": 6,\n        \"isEnabled\": true,\n        \"badgeKey\": \"newMaterials\"\n      },\n      {\n        \"key\": \"messages\",\n        \"icon\": \"message-circle\",\n        \"label\": \"Messages\",\n        \"sortOrder\": 7,\n        \"isEnabled\": true,\n        \"badgeKey\": \"messages\"\n      },\n      {\n        \"key\": \"meetings\",\n        \"icon\": \"users\",\n        \"label\": \"Meetings\",\n        \"sortOrder\": 8,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"slips\",\n        \"icon\": \"file-signature\",\n        \"label\": \"Slips\",\n        \"sortOrder\": 9,\n        \"isEnabled\": true,\n        \"badgeKey\": \"pendingSlips\"\n      },\n      {\n        \"key\": \"timetable\",\n        \"icon\": \"calendar-days\",\n        \"label\": \"Timetable\",\n        \"sortOrder\": 10,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"conduct\",\n        \"icon\": \"star\",\n        \"label\": \"Conduct\",\n        \"sortOrder\": 11,\n        \"isEnabled\": true,\n        \"badgeKey\": \"unackedConductNotes\"\n      },\n      {\n        \"key\": \"fees\",\n        \"icon\": \"wallet\",\n        \"label\": \"Fees\",\n        \"sortOrder\": 12,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"documents\",\n        \"icon\": \"file-badge\",\n        \"label\": \"Documents\",\n        \"sortOrder\": 13,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"calendar\",\n        \"icon\": \"calendar\",\n        \"label\": \"Calendar\",\n        \"sortOrder\": 14,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      },\n      {\n        \"key\": \"attendance\",\n        \"icon\": \"circle-check\",\n        \"label\": \"Attendance\",\n        \"sortOrder\": 15,\n        \"isEnabled\": true,\n        \"badgeKey\": null\n      }\n    ]\n  },\n  \"sidebar\": [\n    {\n      \"key\": \"main\",\n      \"label\": null,\n      \"items\": [\n        {\n          \"key\": \"home\",\n          \"icon\": \"house\",\n          \"label\": \"Home\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        }\n      ]\n    },\n    {\n      \"key\": \"academics\",\n      \"label\": \"Academics\",\n      \"items\": [\n        {\n          \"key\": \"agenda\",\n          \"icon\": \"notebook-tabs\",\n          \"label\": \"Agenda\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": \"agendaUnsigned\"\n        },\n        {\n          \"key\": \"attendance\",\n          \"icon\": \"circle-check\",\n          \"label\": \"Attendance\",\n          \"sortOrder\": 2,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"grades\",\n          \"icon\": \"chart-column\",\n          \"label\": \"Grades\",\n          \"sortOrder\": 3,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"materials\",\n          \"icon\": \"book-open\",\n          \"label\": \"Class materials\",\n          \"sortOrder\": 4,\n          \"isEnabled\": true,\n          \"badgeKey\": \"newMaterials\"\n        },\n        {\n          \"key\": \"reportCards\",\n          \"icon\": \"file-text\",\n          \"label\": \"Report cards\",\n          \"sortOrder\": 5,\n          \"isEnabled\": true,\n          \"badgeKey\": \"unackedReportCards\"\n        },\n        {\n          \"key\": \"homework\",\n          \"icon\": \"book\",\n          \"label\": \"Homework\",\n          \"sortOrder\": 6,\n          \"isEnabled\": true,\n          \"badgeKey\": \"missingHomework\"\n        },\n        {\n          \"key\": \"examTimetable\",\n          \"icon\": \"clipboard-list\",\n          \"label\": \"Exam timetable\",\n          \"sortOrder\": 7,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"timetable\",\n          \"icon\": \"calendar-days\",\n          \"label\": \"Timetable\",\n          \"sortOrder\": 8,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"conduct\",\n          \"icon\": \"star\",\n          \"label\": \"Conduct notes\",\n          \"sortOrder\": 9,\n          \"isEnabled\": true,\n          \"badgeKey\": \"unackedConductNotes\"\n        }\n      ]\n    },\n    {\n      \"key\": \"communication\",\n      \"label\": \"Communication\",\n      \"items\": [\n        {\n          \"key\": \"messages\",\n          \"icon\": \"message-circle\",\n          \"label\": \"Messages\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": \"messages\"\n        },\n        {\n          \"key\": \"notifications\",\n          \"icon\": \"bell\",\n          \"label\": \"Notifications\",\n          \"sortOrder\": 2,\n          \"isEnabled\": true,\n          \"badgeKey\": \"notifications\"\n        },\n        {\n          \"key\": \"news\",\n          \"icon\": \"newspaper\",\n          \"label\": \"School news\",\n          \"sortOrder\": 3,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"meetings\",\n          \"icon\": \"users\",\n          \"label\": \"Parent–teacher meetings\",\n          \"sortOrder\": 4,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        }\n      ]\n    },\n    {\n      \"key\": \"schoolLife\",\n      \"label\": \"School life\",\n      \"items\": [\n        {\n          \"key\": \"calendar\",\n          \"icon\": \"calendar\",\n          \"label\": \"Calendar\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"slips\",\n          \"icon\": \"file-signature\",\n          \"label\": \"Permission slips\",\n          \"sortOrder\": 2,\n          \"isEnabled\": true,\n          \"badgeKey\": \"pendingSlips\"\n        },\n        {\n          \"key\": \"fees\",\n          \"icon\": \"wallet\",\n          \"label\": \"Fees & payments\",\n          \"sortOrder\": 3,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"documents\",\n          \"icon\": \"file-badge\",\n          \"label\": \"Document requests\",\n          \"sortOrder\": 4,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        }\n      ]\n    },\n    {\n      \"key\": \"account\",\n      \"label\": \"Account\",\n      \"items\": [\n        {\n          \"key\": \"profile\",\n          \"icon\": \"user\",\n          \"label\": \"My profile\",\n          \"sortOrder\": 1,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"children\",\n          \"icon\": \"baby\",\n          \"label\": \"My children\",\n          \"sortOrder\": 2,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"childProfile\",\n          \"icon\": \"id-card\",\n          \"label\": \"Child profile\",\n          \"sortOrder\": 3,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"settings\",\n          \"icon\": \"settings\",\n          \"label\": \"Settings\",\n          \"sortOrder\": 4,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        },\n        {\n          \"key\": \"help\",\n          \"icon\": \"circle-help\",\n          \"label\": \"Help & support\",\n          \"sortOrder\": 5,\n          \"isEnabled\": true,\n          \"badgeKey\": null\n        }\n      ]\n    }\n  ],\n  \"links\": {\n    \"privacyPolicy\": \"https://alarz.edu.lb/privacy\"\n  }\n}"
             }
           ],
           "event": [
@@ -897,7 +897,95 @@
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
                   "pm.test('has the required keys', () => {",
                   "  const json = pm.response.json();",
-                  "  [\"cmsVersion\",\"direction\",\"academicConfig\",\"settings\",\"theme\",\"labels\",\"quickAccess\",\"sidebar\",\"links\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "  [\"cmsVersion\",\"direction\",\"academicConfig\",\"settings\",\"theme\",\"school\",\"labels\",\"quickAccess\",\"sidebar\",\"links\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "config.cmsPublic",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms/config/public",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms",
+                "config",
+                "public"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "GET /cms/config/public"
+          },
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cms/config/public",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cms",
+                    "config",
+                    "public"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"school\": {\n    \"name\": \"Al-Arz School\",\n    \"nameAr\": \"مدرسة الأرز\"\n  },\n  \"languages\": [\n    \"en\",\n    \"ar\",\n    \"fr\"\n  ],\n  \"theme\": {\n    \"accentColor\": \"#0F9D8F\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"school\",\"languages\",\"theme\"].forEach(k => pm.expect(json).to.have.property(k));",
                   "});"
                 ]
               }
@@ -1940,7 +2028,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"id\": \"ann-31\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Radicals quiz results are in 📊\",\n      \"body\": \"Class average 14.3/20. Corrections due Monday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-16T07:21:00Z\"\n    },\n    {\n      \"id\": \"ann-30\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": \"School\",\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Independence Day ceremony — Friday 20 November 🇱🇧\",\n      \"body\": \"Flag raising and the national anthem at 8:00 in the playground. Full school uniform please.\",\n      \"attachments\": [],\n      \"cta\": {\n        \"label\": \"Open calendar\",\n        \"targetScreen\": \"calendar\"\n      },\n      \"status\": \"published\",\n      \"at\": \"2026-11-15T09:00:00Z\"\n    },\n    {\n      \"id\": \"ann-29\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": {\n        \"label\": \"Weather\",\n        \"tone\": \"warning\"\n      },\n      \"isHighlighted\": true,\n      \"title\": \"Storm alert ⛈️\",\n      \"body\": \"If the Ministry closes schools due to the storm, Thursday’s classes move online. Check the app by 6:30am.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-14T15:30:00Z\"\n    },\n    {\n      \"id\": \"ann-28\",\n      \"by\": {\n        \"name\": \"Dr. Rahal\",\n        \"detail\": \"Life & Earth Sciences\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Lab safety reminder 🧪\",\n      \"body\": \"Bring your lab coats for Wednesday’s practical.\",\n      \"attachments\": [\n        {\n          \"fileId\": \"fil-ann-28a\",\n          \"name\": \"Lab safety rules.pdf\",\n          \"contentType\": \"application/pdf\"\n        },\n        {\n          \"fileId\": \"fil-ann-28b\",\n          \"name\": \"Lab layout.png\",\n          \"contentType\": \"image/png\"\n        }\n      ],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-13T11:00:00Z\"\n    },\n    {\n      \"id\": \"ann-27\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": \"Exams\",\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"1st term exam timetable published\",\n      \"body\": \"Exams run from 25 November to 4 December. Check your seat number in the app.\",\n      \"attachments\": [\n        {\n          \"fileId\": \"fil-ann-27\",\n          \"name\": \"Exam timetable EB9.pdf\",\n          \"contentType\": \"application/pdf\"\n        }\n      ],\n      \"cta\": {\n        \"label\": \"Exam timetable\",\n        \"targetScreen\": \"examTimetable\"\n      },\n      \"status\": \"published\",\n      \"at\": \"2026-11-11T08:00:00Z\"\n    },\n    {\n      \"id\": \"ann-01\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Parent–teacher meetings\",\n      \"body\": \"Book a slot with your teachers from the app before 30 November.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-10T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-02\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Library opening hours\",\n      \"body\": \"The library is open until 16:00 on weekdays from this week.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-09T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-03\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Football tournament\",\n      \"body\": \"Inter-class football tournament on Saturday. Sign up with Mr. Aoun.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-08T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-04\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Photo day\",\n      \"body\": \"Class photos are taken on Tuesday morning. Full uniform please.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-07T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-05\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Geometry homework reminder\",\n      \"body\": \"Exercises 4 to 9 page 112, due Thursday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-06T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-06\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Book fair\",\n      \"body\": \"The book fair runs all week in the main hall.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-05T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-07\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Science club\",\n      \"body\": \"The science club meets on Wednesdays at 14:30 in Lab 2.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-04T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-08\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Bus route change\",\n      \"body\": \"Route 3 leaves 10 minutes earlier from Monday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-03T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-09\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Arabic poetry contest\",\n      \"body\": \"Submit your poem to your Arabic teacher before Friday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-02T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-10\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Health check\",\n      \"body\": \"The school nurse runs eye checks for EB9 this week.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-11-01T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-11\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Charity drive\",\n      \"body\": \"Bring warm clothes for the winter charity drive.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-31T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-12\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Maths olympiad\",\n      \"body\": \"Selection test for the maths olympiad on 2 December.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-30T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-13\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Canteen menu\",\n      \"body\": \"The new canteen menu is posted on the board.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-29T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-14\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Field trip forms\",\n      \"body\": \"Return the signed field trip forms by Wednesday.\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-28T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-15\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"badge\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Welcome back\",\n      \"body\": \"Welcome to the 2026–2027 school year!\",\n      \"attachments\": [],\n      \"cta\": null,\n      \"status\": \"published\",\n      \"at\": \"2026-10-27T08:00:00.000Z\"\n    }\n  ],\n  \"total\": 23\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"ann-31\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Radicals quiz results are in 📊\",\n      \"body\": \"Class average 14.3/20. Corrections due Monday.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-16T07:21:00Z\"\n    },\n    {\n      \"id\": \"ann-30\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": \"School\",\n      \"isHighlighted\": false,\n      \"title\": \"Independence Day ceremony — Friday 20 November 🇱🇧\",\n      \"body\": \"Flag raising and the national anthem at 8:00 in the playground. Full school uniform please.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-15T09:00:00Z\"\n    },\n    {\n      \"id\": \"ann-29\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": \"Weather\",\n      \"isHighlighted\": true,\n      \"title\": \"Storm alert ⛈️\",\n      \"body\": \"If the Ministry closes schools due to the storm, Thursday’s classes move online. Check the app by 6:30am.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-14T15:30:00Z\"\n    },\n    {\n      \"id\": \"ann-28\",\n      \"by\": {\n        \"name\": \"Dr. Rahal\",\n        \"detail\": \"Life & Earth Sciences\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Lab safety reminder 🧪\",\n      \"body\": \"Bring your lab coats for Wednesday’s practical.\",\n      \"attachments\": [\n        {\n          \"fileId\": \"fil-ann-28a\",\n          \"name\": \"Lab safety rules.pdf\",\n          \"contentType\": \"application/pdf\"\n        },\n        {\n          \"fileId\": \"fil-ann-28b\",\n          \"name\": \"Lab layout.png\",\n          \"contentType\": \"image/png\"\n        }\n      ],\n      \"status\": \"published\",\n      \"at\": \"2026-11-13T11:00:00Z\"\n    },\n    {\n      \"id\": \"ann-27\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": \"Exams\",\n      \"isHighlighted\": false,\n      \"title\": \"1st term exam timetable published\",\n      \"body\": \"Exams run from 25 November to 4 December. Check your seat number in the app.\",\n      \"attachments\": [\n        {\n          \"fileId\": \"fil-ann-27\",\n          \"name\": \"Exam timetable EB9.pdf\",\n          \"contentType\": \"application/pdf\"\n        }\n      ],\n      \"status\": \"published\",\n      \"at\": \"2026-11-11T08:00:00Z\"\n    },\n    {\n      \"id\": \"ann-01\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Parent–teacher meetings\",\n      \"body\": \"Book a slot with your teachers from the app before 30 November.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-10T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-02\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Library opening hours\",\n      \"body\": \"The library is open until 16:00 on weekdays from this week.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-09T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-03\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Football tournament\",\n      \"body\": \"Inter-class football tournament on Saturday. Sign up with Mr. Aoun.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-08T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-04\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Photo day\",\n      \"body\": \"Class photos are taken on Tuesday morning. Full uniform please.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-07T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-05\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Geometry homework reminder\",\n      \"body\": \"Exercises 4 to 9 page 112, due Thursday.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-06T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-06\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Book fair\",\n      \"body\": \"The book fair runs all week in the main hall.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-05T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-07\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Science club\",\n      \"body\": \"The science club meets on Wednesdays at 14:30 in Lab 2.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-04T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-08\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Bus route change\",\n      \"body\": \"Route 3 leaves 10 minutes earlier from Monday.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-03T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-09\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Arabic poetry contest\",\n      \"body\": \"Submit your poem to your Arabic teacher before Friday.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-02T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-10\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Health check\",\n      \"body\": \"The school nurse runs eye checks for EB9 this week.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-11-01T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-11\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Charity drive\",\n      \"body\": \"Bring warm clothes for the winter charity drive.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-10-31T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-12\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Maths olympiad\",\n      \"body\": \"Selection test for the maths olympiad on 2 December.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-10-30T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-13\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Canteen menu\",\n      \"body\": \"The new canteen menu is posted on the board.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-10-29T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-14\",\n      \"by\": {\n        \"name\": \"Ms. Khoury\",\n        \"detail\": \"Maths EB9 B\"\n      },\n      \"scope\": \"class\",\n      \"audienceLabel\": \"EB9 B\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Field trip forms\",\n      \"body\": \"Return the signed field trip forms by Wednesday.\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-10-28T08:00:00.000Z\"\n    },\n    {\n      \"id\": \"ann-15\",\n      \"by\": {\n        \"name\": \"Al-Arz Administration\",\n        \"detail\": \"\"\n      },\n      \"scope\": \"school\",\n      \"audienceLabel\": \"Whole school\",\n      \"tag\": null,\n      \"isHighlighted\": false,\n      \"title\": \"Welcome back\",\n      \"body\": \"Welcome to the 2026–2027 school year!\",\n      \"attachments\": [],\n      \"status\": \"published\",\n      \"at\": \"2026-10-27T08:00:00.000Z\"\n    }\n  ],\n  \"total\": 23\n}"
             }
           ],
           "event": [
@@ -2394,7 +2482,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"items\": [\n    {\n      \"conversationId\": \"cnv-95\",\n      \"with\": {\n        \"userId\": \"u-301\",\n        \"name\": \"Ms. Khoury\",\n        \"role\": \"teacher\",\n        \"detail\": \"Mathematics\",\n        \"subjectCode\": \"M\"\n      },\n      \"about\": {\n        \"studentId\": \"stu-1041\",\n        \"name\": \"Omar Haddad\",\n        \"className\": \"EB9 B\"\n      },\n      \"last\": {\n        \"text\": \"Very well! He scored 18/20 on the radicals quiz.\",\n        \"at\": \"2026-11-13T09:02:00Z\",\n        \"isMine\": false\n      },\n      \"unread\": 1\n    }\n  ],\n  \"canStart\": [\n    {\n      \"userId\": \"u-302\",\n      \"name\": \"Mr. Itani\",\n      \"subject\": \"Arabic\",\n      \"subjectCode\": \"Ar\"\n    },\n    {\n      \"userId\": \"u-303\",\n      \"name\": \"Mr. Daccache\",\n      \"subject\": \"French\",\n      \"subjectCode\": \"Fr\"\n    },\n    {\n      \"userId\": \"u-304\",\n      \"name\": \"Ms. Zein\",\n      \"subject\": \"English\",\n      \"subjectCode\": \"En\"\n    },\n    {\n      \"userId\": \"u-305\",\n      \"name\": \"Mr. Aoun\",\n      \"subject\": \"Physics & Chemistry\",\n      \"subjectCode\": \"Ph\"\n    },\n    {\n      \"userId\": \"u-306\",\n      \"name\": \"Dr. Rahal\",\n      \"subject\": \"Life & Earth Sciences\",\n      \"subjectCode\": \"Bi\"\n    },\n    {\n      \"userId\": \"u-307\",\n      \"name\": \"Ms. Salameh\",\n      \"subject\": \"History, Geography & Civics\",\n      \"subjectCode\": \"Hi\"\n    },\n    {\n      \"userId\": \"u-308\",\n      \"name\": \"Mr. Nehme\",\n      \"subject\": \"Physical Education\",\n      \"subjectCode\": \"PE\"\n    }\n  ],\n  \"total\": 1\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"conversationId\": \"cnv-95\",\n      \"with\": {\n        \"userId\": \"u-301\",\n        \"name\": \"Ms. Khoury\",\n        \"role\": \"teacher\",\n        \"detail\": \"Mathematics\"\n      },\n      \"about\": {\n        \"studentId\": \"stu-1041\",\n        \"name\": \"Omar Haddad\",\n        \"className\": \"EB9 B\"\n      },\n      \"last\": {\n        \"text\": \"Very well! He scored 18/20 on the radicals quiz.\",\n        \"at\": \"2026-11-13T09:02:00Z\",\n        \"isMine\": false\n      },\n      \"unread\": 1\n    }\n  ],\n  \"canStart\": [\n    {\n      \"userId\": \"u-302\",\n      \"name\": \"Mr. Itani\",\n      \"subject\": \"Arabic\",\n      \"subjectCode\": \"Ar\"\n    },\n    {\n      \"userId\": \"u-303\",\n      \"name\": \"Mr. Daccache\",\n      \"subject\": \"French\",\n      \"subjectCode\": \"Fr\"\n    },\n    {\n      \"userId\": \"u-304\",\n      \"name\": \"Ms. Zein\",\n      \"subject\": \"English\",\n      \"subjectCode\": \"En\"\n    },\n    {\n      \"userId\": \"u-305\",\n      \"name\": \"Mr. Aoun\",\n      \"subject\": \"Physics & Chemistry\",\n      \"subjectCode\": \"Ph\"\n    },\n    {\n      \"userId\": \"u-306\",\n      \"name\": \"Dr. Rahal\",\n      \"subject\": \"Life & Earth Sciences\",\n      \"subjectCode\": \"Bi\"\n    },\n    {\n      \"userId\": \"u-307\",\n      \"name\": \"Ms. Salameh\",\n      \"subject\": \"History, Geography & Civics\",\n      \"subjectCode\": \"Hi\"\n    },\n    {\n      \"userId\": \"u-308\",\n      \"name\": \"Mr. Nehme\",\n      \"subject\": \"Physical Education\",\n      \"subjectCode\": \"PE\"\n    }\n  ],\n  \"total\": 1\n}"
             }
           ],
           "event": [
@@ -2472,7 +2560,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxs818gp\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"INVALID_FIELDS\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxtdku1z\"\n}"
             }
           ],
           "event": [
@@ -2588,7 +2676,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxs818gs\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxtdku27\"\n}"
             }
           ],
           "event": [
@@ -2678,7 +2766,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxs818gu\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxtdku2c\"\n}"
             }
           ],
           "event": [
@@ -2970,7 +3058,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"counts\": {\n    \"todo\": 2,\n    \"missing\": 1,\n    \"submitted\": 0,\n    \"marked\": 3\n  },\n  \"items\": [\n    {\n      \"homeworkId\": \"hw-366\",\n      \"title\": \"Map exercise — Lebanon's regions\",\n      \"subject\": \"History, Geography & Civics\",\n      \"subjectCode\": \"Hi\",\n      \"teacher\": \"Ms. Salameh\",\n      \"teacherUserId\": \"u-307\",\n      \"dueAt\": \"2026-11-10T05:40:00Z\",\n      \"status\": \"missing\",\n      \"submittedAt\": null,\n      \"late\": null,\n      \"score\": null,\n      \"maxScore\": null,\n      \"feedback\": null,\n      \"feedbackBy\": null,\n      \"reminderSentAt\": \"2026-11-11T15:00:00Z\",\n      \"redo\": null\n    },\n    {\n      \"homeworkId\": \"hw-371\",\n      \"title\": \"Exercises p.84 — Radicals\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-12T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-12T05:10:00Z\",\n      \"late\": false,\n      \"score\": 9,\n      \"maxScore\": 10,\n      \"feedback\": \"Very clean work. Check exercise 7 — simplify the final radical.\",\n      \"feedbackBy\": \"Ms. Khoury\",\n      \"reminderSentAt\": null,\n      \"redo\": null\n    },\n    {\n      \"homeworkId\": \"hw-369\",\n      \"title\": \"Lab report — Density\",\n      \"subject\": \"Physics & Chemistry\",\n      \"subjectCode\": \"Ph\",\n      \"teacher\": \"Mr. Aoun\",\n      \"teacherUserId\": \"u-305\",\n      \"dueAt\": \"2026-11-12T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-12T05:30:00Z\",\n      \"late\": false,\n      \"score\": 17,\n      \"maxScore\": 20,\n      \"feedback\": \"Good method; units missing in Q3.\",\n      \"feedbackBy\": \"Mr. Aoun\",\n      \"reminderSentAt\": null,\n      \"redo\": null\n    },\n    {\n      \"homeworkId\": \"hw-368\",\n      \"title\": \"Résumé — Le Petit Prince ch.1–5\",\n      \"subject\": \"French\",\n      \"subjectCode\": \"Fr\",\n      \"teacher\": \"Mr. Daccache\",\n      \"teacherUserId\": \"u-303\",\n      \"dueAt\": \"2026-11-13T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-14T16:20:00Z\",\n      \"late\": true,\n      \"score\": 14,\n      \"maxScore\": 20,\n      \"feedback\": \"Bon travail, mais attention aux accords.\",\n      \"feedbackBy\": \"Mr. Daccache\",\n      \"reminderSentAt\": null,\n      \"redo\": null\n    },\n    {\n      \"homeworkId\": \"hw-412\",\n      \"title\": \"Thales' theorem worksheet\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-18T05:40:00Z\",\n      \"status\": \"todo\",\n      \"submittedAt\": null,\n      \"late\": null,\n      \"score\": null,\n      \"maxScore\": null,\n      \"feedback\": null,\n      \"feedbackBy\": null,\n      \"reminderSentAt\": null,\n      \"redo\": {\n        \"reason\": \"Only problems 1–3 were in the photo. Please hand in all six problems.\",\n        \"at\": \"2026-11-14T09:15:00Z\"\n      }\n    },\n    {\n      \"homeworkId\": \"hw-418\",\n      \"title\": \"Factorisation problems\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-23T05:40:00Z\",\n      \"status\": \"todo\",\n      \"submittedAt\": null,\n      \"late\": null,\n      \"score\": null,\n      \"maxScore\": null,\n      \"feedback\": null,\n      \"feedbackBy\": null,\n      \"reminderSentAt\": null,\n      \"redo\": null\n    }\n  ]\n}"
+              "body": "{\n  \"counts\": {\n    \"todo\": 2,\n    \"missing\": 1,\n    \"submitted\": 0,\n    \"marked\": 3\n  },\n  \"items\": [\n    {\n      \"homeworkId\": \"hw-366\",\n      \"title\": \"Map exercise — Lebanon's regions\",\n      \"subject\": \"History, Geography & Civics\",\n      \"teacher\": \"Ms. Salameh\",\n      \"teacherUserId\": \"u-307\",\n      \"dueAt\": \"2026-11-10T05:40:00Z\",\n      \"status\": \"missing\",\n      \"submittedAt\": null,\n      \"late\": null,\n      \"score\": null,\n      \"maxScore\": null,\n      \"feedback\": null,\n      \"feedbackBy\": null,\n      \"reminderSentAt\": \"2026-11-11T15:00:00Z\",\n      \"redo\": null\n    },\n    {\n      \"homeworkId\": \"hw-371\",\n      \"title\": \"Exercises p.84 — Radicals\",\n      \"subject\": \"Mathematics\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-12T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-12T05:10:00Z\",\n      \"late\": false,\n      \"score\": 9,\n      \"maxScore\": 10,\n      \"feedback\": \"Very clean work. Check exercise 7 — simplify the final radical.\",\n      \"feedbackBy\": \"Ms. Khoury\",\n      \"reminderSentAt\": null,\n      \"redo\": null\n    },\n    {\n      \"homeworkId\": \"hw-369\",\n      \"title\": \"Lab report — Density\",\n      \"subject\": \"Physics & Chemistry\",\n      \"teacher\": \"Mr. Aoun\",\n      \"teacherUserId\": \"u-305\",\n      \"dueAt\": \"2026-11-12T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-12T05:30:00Z\",\n      \"late\": false,\n      \"score\": 17,\n      \"maxScore\": 20,\n      \"feedback\": \"Good method; units missing in Q3.\",\n      \"feedbackBy\": \"Mr. Aoun\",\n      \"reminderSentAt\": null,\n      \"redo\": null\n    },\n    {\n      \"homeworkId\": \"hw-368\",\n      \"title\": \"Résumé — Le Petit Prince ch.1–5\",\n      \"subject\": \"French\",\n      \"teacher\": \"Mr. Daccache\",\n      \"teacherUserId\": \"u-303\",\n      \"dueAt\": \"2026-11-13T05:40:00Z\",\n      \"status\": \"marked\",\n      \"submittedAt\": \"2026-11-14T16:20:00Z\",\n      \"late\": true,\n      \"score\": 14,\n      \"maxScore\": 20,\n      \"feedback\": \"Bon travail, mais attention aux accords.\",\n      \"feedbackBy\": \"Mr. Daccache\",\n      \"reminderSentAt\": null,\n      \"redo\": null\n    },\n    {\n      \"homeworkId\": \"hw-412\",\n      \"title\": \"Thales' theorem worksheet\",\n      \"subject\": \"Mathematics\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-18T05:40:00Z\",\n      \"status\": \"todo\",\n      \"submittedAt\": null,\n      \"late\": null,\n      \"score\": null,\n      \"maxScore\": null,\n      \"feedback\": null,\n      \"feedbackBy\": null,\n      \"reminderSentAt\": null,\n      \"redo\": {\n        \"reason\": \"Only problems 1–3 were in the photo. Please hand in all six problems.\",\n        \"at\": \"2026-11-14T09:15:00Z\"\n      }\n    },\n    {\n      \"homeworkId\": \"hw-418\",\n      \"title\": \"Factorisation problems\",\n      \"subject\": \"Mathematics\",\n      \"teacher\": \"Ms. Khoury\",\n      \"teacherUserId\": \"u-301\",\n      \"dueAt\": \"2026-11-23T05:40:00Z\",\n      \"status\": \"todo\",\n      \"submittedAt\": null,\n      \"late\": null,\n      \"score\": null,\n      \"maxScore\": null,\n      \"feedback\": null,\n      \"feedbackBy\": null,\n      \"reminderSentAt\": null,\n      \"redo\": null\n    }\n  ]\n}"
             }
           ],
           "event": [
@@ -3062,7 +3150,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": \"hw-371\",\n  \"title\": \"Exercises p.84 — Radicals\",\n  \"subject\": \"Mathematics\",\n  \"subjectCode\": \"M\",\n  \"teacher\": \"Ms. Khoury\",\n  \"teacherUserId\": \"u-301\",\n  \"dueAt\": \"2026-11-12T05:40:00Z\",\n  \"status\": \"marked\",\n  \"reminderSentAt\": null,\n  \"instructions\": \"Exercises 1–12 p.84 (CRDP textbook): simplify and rationalise the expressions. Show your working.\",\n  \"submission\": {\n    \"submissionId\": \"sub-371-1041\",\n    \"submittedAt\": \"2026-11-12T05:10:00Z\",\n    \"late\": false,\n    \"files\": [\n      {\n        \"fileId\": \"fil-hw371\",\n        \"name\": \"omar_haddad_exercises_p84.jpg\",\n        \"contentType\": \"image/jpeg\"\n      }\n    ]\n  },\n  \"mark\": 9,\n  \"maxScore\": 10,\n  \"feedback\": \"Very clean work. Check exercise 7 — simplify the final radical.\",\n  \"feedbackBy\": \"Ms. Khoury\",\n  \"redo\": null\n}"
+              "body": "{\n  \"homeworkId\": \"hw-371\",\n  \"title\": \"Exercises p.84 — Radicals\",\n  \"subject\": \"Mathematics\",\n  \"teacher\": \"Ms. Khoury\",\n  \"teacherUserId\": \"u-301\",\n  \"dueDate\": \"2026-11-12\",\n  \"dueAt\": \"2026-11-12T05:40:00Z\",\n  \"status\": \"marked\",\n  \"instructions\": \"Exercises 1–12 p.84 (CRDP textbook): simplify and rationalise the expressions. Show your working.\",\n  \"maxMark\": 10,\n  \"attachments\": [],\n  \"submission\": {\n    \"submissionId\": \"sub-371-1041\",\n    \"submittedAt\": \"2026-11-12T05:10:00Z\",\n    \"late\": false,\n    \"score\": 9,\n    \"feedback\": \"Very clean work. Check exercise 7 — simplify the final radical.\",\n    \"files\": [\n      {\n        \"fileId\": \"fil-hw371\",\n        \"name\": \"omar_haddad_exercises_p84.jpg\",\n        \"contentType\": \"image/jpeg\"\n      }\n    ]\n  }\n}"
             }
           ],
           "event": [
@@ -3074,7 +3162,7 @@
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
                   "pm.test('has the required keys', () => {",
                   "  const json = pm.response.json();",
-                  "  [\"id\",\"title\",\"subject\",\"subjectCode\",\"teacher\",\"teacherUserId\",\"dueAt\",\"status\",\"reminderSentAt\",\"instructions\",\"submission\",\"mark\",\"maxScore\",\"feedback\",\"feedbackBy\",\"redo\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "  [\"homeworkId\",\"title\",\"subject\",\"teacher\",\"teacherUserId\",\"dueDate\",\"dueAt\",\"status\",\"instructions\",\"maxMark\",\"attachments\",\"submission\"].forEach(k => pm.expect(json).to.have.property(k));",
                   "});"
                 ]
               }
@@ -3259,6 +3347,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
               }
             ],
             "url": {
@@ -3298,6 +3390,10 @@
                   {
                     "key": "Content-Type",
                     "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
                   }
                 ],
                 "url": {
@@ -3418,7 +3514,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxs818hn\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxtdku3d\"\n}"
             }
           ],
           "event": [
@@ -3916,7 +4012,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"generalAverage\": 15.6,\n  \"mention\": \"veryGood\",\n  \"deltaFromLastTerm\": 0.9,\n  \"trend\": [\n    {\n      \"term\": \"EB8 T1\",\n      \"average\": 13.6\n    },\n    {\n      \"term\": \"EB8 T2\",\n      \"average\": 14.2\n    },\n    {\n      \"term\": \"EB8 T3\",\n      \"average\": 14.7\n    }\n  ],\n  \"subjects\": [\n    {\n      \"subjectId\": \"sub-m\",\n      \"name\": \"Mathematics\",\n      \"code\": \"M\",\n      \"teacher\": \"Ms. Dana Khoury\",\n      \"average\": 17.9,\n      \"mention\": \"excellent\",\n      \"marks\": 3,\n      \"coefficient\": 4\n    },\n    {\n      \"subjectId\": \"sub-ar\",\n      \"name\": \"Arabic\",\n      \"code\": \"Ar\",\n      \"teacher\": \"Mr. Bilal Itani\",\n      \"average\": 14.3,\n      \"mention\": \"veryGood\",\n      \"marks\": 2,\n      \"coefficient\": 4\n    },\n    {\n      \"subjectId\": \"sub-fr\",\n      \"name\": \"French\",\n      \"code\": \"Fr\",\n      \"teacher\": \"Mr. Sami Daccache\",\n      \"average\": 14,\n      \"mention\": \"veryGood\",\n      \"marks\": 2,\n      \"coefficient\": 4\n    },\n    {\n      \"subjectId\": \"sub-en\",\n      \"name\": \"English\",\n      \"code\": \"En\",\n      \"teacher\": \"Ms. Lara Zein\",\n      \"average\": 16.4,\n      \"mention\": \"excellent\",\n      \"marks\": 2,\n      \"coefficient\": 3\n    },\n    {\n      \"subjectId\": \"sub-ph\",\n      \"name\": \"Physics & Chemistry\",\n      \"code\": \"Ph\",\n      \"teacher\": \"Mr. Karim Aoun\",\n      \"average\": 16,\n      \"mention\": \"excellent\",\n      \"marks\": 2,\n      \"coefficient\": 3\n    },\n    {\n      \"subjectId\": \"sub-bi\",\n      \"name\": \"Life & Earth Sciences\",\n      \"code\": \"Bi\",\n      \"teacher\": \"Dr. Hana Rahal\",\n      \"average\": 16.6,\n      \"mention\": \"excellent\",\n      \"marks\": 2,\n      \"coefficient\": 3\n    },\n    {\n      \"subjectId\": \"sub-hi\",\n      \"name\": \"History, Geography & Civics\",\n      \"code\": \"Hi\",\n      \"teacher\": \"Ms. Rita Salameh\",\n      \"average\": 14,\n      \"mention\": \"veryGood\",\n      \"marks\": 2,\n      \"coefficient\": 2\n    },\n    {\n      \"subjectId\": \"sub-pe\",\n      \"name\": \"Physical Education\",\n      \"code\": \"PE\",\n      \"teacher\": \"Mr. Georges Nehme\",\n      \"average\": 16,\n      \"mention\": \"excellent\",\n      \"marks\": 1,\n      \"coefficient\": 0\n    }\n  ],\n  \"rank\": 4,\n  \"classSize\": 28\n}"
+              "body": "{\n  \"generalAverage\": 15.6,\n  \"mention\": \"Very good\",\n  \"calculationStatus\": \"ready\",\n  \"deltaFromLastTerm\": 0.9,\n  \"trend\": [\n    {\n      \"term\": \"EB8 T1\",\n      \"average\": 13.6\n    },\n    {\n      \"term\": \"EB8 T2\",\n      \"average\": 14.2\n    },\n    {\n      \"term\": \"EB8 T3\",\n      \"average\": 14.7\n    }\n  ],\n  \"subjects\": [\n    {\n      \"subjectId\": \"sub-m\",\n      \"name\": \"Mathematics\",\n      \"code\": \"M\",\n      \"teacher\": \"Ms. Dana Khoury\",\n      \"average\": 17.9,\n      \"mention\": \"Excellent\",\n      \"marks\": 3,\n      \"coefficient\": 4\n    },\n    {\n      \"subjectId\": \"sub-ar\",\n      \"name\": \"Arabic\",\n      \"code\": \"Ar\",\n      \"teacher\": \"Mr. Bilal Itani\",\n      \"average\": 14.3,\n      \"mention\": \"Very good\",\n      \"marks\": 2,\n      \"coefficient\": 4\n    },\n    {\n      \"subjectId\": \"sub-fr\",\n      \"name\": \"French\",\n      \"code\": \"Fr\",\n      \"teacher\": \"Mr. Sami Daccache\",\n      \"average\": 14,\n      \"mention\": \"Very good\",\n      \"marks\": 2,\n      \"coefficient\": 4\n    },\n    {\n      \"subjectId\": \"sub-en\",\n      \"name\": \"English\",\n      \"code\": \"En\",\n      \"teacher\": \"Ms. Lara Zein\",\n      \"average\": 16.4,\n      \"mention\": \"Excellent\",\n      \"marks\": 2,\n      \"coefficient\": 3\n    },\n    {\n      \"subjectId\": \"sub-ph\",\n      \"name\": \"Physics & Chemistry\",\n      \"code\": \"Ph\",\n      \"teacher\": \"Mr. Karim Aoun\",\n      \"average\": 16,\n      \"mention\": \"Excellent\",\n      \"marks\": 2,\n      \"coefficient\": 3\n    },\n    {\n      \"subjectId\": \"sub-bi\",\n      \"name\": \"Life & Earth Sciences\",\n      \"code\": \"Bi\",\n      \"teacher\": \"Dr. Hana Rahal\",\n      \"average\": 16.6,\n      \"mention\": \"Excellent\",\n      \"marks\": 2,\n      \"coefficient\": 3\n    },\n    {\n      \"subjectId\": \"sub-hi\",\n      \"name\": \"History, Geography & Civics\",\n      \"code\": \"Hi\",\n      \"teacher\": \"Ms. Rita Salameh\",\n      \"average\": 14,\n      \"mention\": \"Very good\",\n      \"marks\": 2,\n      \"coefficient\": 2\n    },\n    {\n      \"subjectId\": \"sub-pe\",\n      \"name\": \"Physical Education\",\n      \"code\": \"PE\",\n      \"teacher\": \"Mr. Georges Nehme\",\n      \"average\": 16,\n      \"mention\": \"Excellent\",\n      \"marks\": 1,\n      \"coefficient\": 0\n    }\n  ],\n  \"rank\": 4,\n  \"classSize\": 28\n}"
             }
           ],
           "event": [
@@ -3928,7 +4024,7 @@
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
                   "pm.test('has the required keys', () => {",
                   "  const json = pm.response.json();",
-                  "  [\"generalAverage\",\"mention\",\"deltaFromLastTerm\",\"trend\",\"subjects\",\"rank\",\"classSize\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "  [\"generalAverage\",\"mention\",\"calculationStatus\",\"deltaFromLastTerm\",\"trend\",\"subjects\",\"rank\",\"classSize\"].forEach(k => pm.expect(json).to.have.property(k));",
                   "});"
                 ]
               }
@@ -4012,7 +4108,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxs818i8\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxtdku49\"\n}"
             }
           ],
           "event": [
@@ -4111,7 +4207,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ib\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku4d\"\n}"
             }
           ],
           "event": [
@@ -4193,7 +4289,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ie\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku4i\"\n}"
             }
           ],
           "event": [
@@ -4273,7 +4369,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ih\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku4m\"\n}"
             }
           ],
           "event": [
@@ -4353,7 +4449,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818il\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku4r\"\n}"
             }
           ],
           "event": [
@@ -4433,7 +4529,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818io\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku4v\"\n}"
             }
           ],
           "event": [
@@ -4517,7 +4613,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818is\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku50\"\n}"
             }
           ],
           "event": [
@@ -4599,7 +4695,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818iv\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku58\"\n}"
             }
           ],
           "event": [
@@ -4695,7 +4791,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818iy\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku5d\"\n}"
             }
           ],
           "event": [
@@ -4782,7 +4878,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"current\": {\n    \"termId\": \"term-1\",\n    \"term\": \"1st term 2026–2027\",\n    \"locked\": true,\n    \"releaseOn\": \"2026-12-11\"\n  },\n  \"items\": [\n    {\n      \"reportCardId\": \"rc-1041-eb8-t3\",\n      \"term\": \"3rd term\",\n      \"year\": \"2025–2026\",\n      \"class\": \"EB8 B\",\n      \"average\": 14.7,\n      \"mention\": \"veryGood\",\n      \"conduct\": \"veryGood\",\n      \"rank\": 6,\n      \"classSize\": 27,\n      \"acknowledged\": false,\n      \"acknowledgedBy\": null,\n      \"acknowledgedAt\": null\n    },\n    {\n      \"reportCardId\": \"rc-1041-eb8-t2\",\n      \"term\": \"2nd term\",\n      \"year\": \"2025–2026\",\n      \"class\": \"EB8 B\",\n      \"average\": 14.2,\n      \"mention\": \"veryGood\",\n      \"conduct\": \"good\",\n      \"rank\": 7,\n      \"classSize\": 27,\n      \"acknowledged\": true,\n      \"acknowledgedBy\": \"Fadi Haddad\",\n      \"acknowledgedAt\": \"2026-04-08T17:20:00Z\"\n    },\n    {\n      \"reportCardId\": \"rc-1041-eb8-t1\",\n      \"term\": \"1st term\",\n      \"year\": \"2025–2026\",\n      \"class\": \"EB8 B\",\n      \"average\": 13.6,\n      \"mention\": \"good\",\n      \"conduct\": \"good\",\n      \"rank\": 9,\n      \"classSize\": 27,\n      \"acknowledged\": true,\n      \"acknowledgedBy\": \"Rania Haddad\",\n      \"acknowledgedAt\": \"2025-12-20T09:05:00Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"current\": {\n    \"termId\": \"term-1\",\n    \"term\": \"1st term 2026–2027\",\n    \"locked\": true,\n    \"releaseOn\": \"2026-12-11\"\n  },\n  \"items\": [\n    {\n      \"reportCardId\": \"rc-1041-eb8-t3\",\n      \"term\": \"3rd term\",\n      \"year\": \"2025–2026\",\n      \"class\": \"EB8 B\",\n      \"average\": 14.7,\n      \"mention\": \"Very good\",\n      \"conduct\": \"Very good\",\n      \"rank\": 6,\n      \"classSize\": 27,\n      \"acknowledged\": false,\n      \"acknowledgedBy\": null,\n      \"acknowledgedAt\": null\n    },\n    {\n      \"reportCardId\": \"rc-1041-eb8-t2\",\n      \"term\": \"2nd term\",\n      \"year\": \"2025–2026\",\n      \"class\": \"EB8 B\",\n      \"average\": 14.2,\n      \"mention\": \"Very good\",\n      \"conduct\": \"Good\",\n      \"rank\": 7,\n      \"classSize\": 27,\n      \"acknowledged\": true,\n      \"acknowledgedBy\": \"Fadi Haddad\",\n      \"acknowledgedAt\": \"2026-04-08T17:20:00Z\"\n    },\n    {\n      \"reportCardId\": \"rc-1041-eb8-t1\",\n      \"term\": \"1st term\",\n      \"year\": \"2025–2026\",\n      \"class\": \"EB8 B\",\n      \"average\": 13.6,\n      \"mention\": \"Good\",\n      \"conduct\": \"Good\",\n      \"rank\": 9,\n      \"classSize\": 27,\n      \"acknowledged\": true,\n      \"acknowledgedBy\": \"Rania Haddad\",\n      \"acknowledgedAt\": \"2025-12-20T09:05:00Z\"\n    }\n  ]\n}"
             }
           ],
           "event": [
@@ -4862,7 +4958,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxs818j8\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxtdku5o\"\n}"
             }
           ],
           "event": [
@@ -4944,7 +5040,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxs818jb\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxtdku5s\"\n}"
             }
           ],
           "event": [
@@ -5146,7 +5242,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818jh\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku61\"\n}"
             }
           ],
           "event": [
@@ -5228,7 +5324,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxs818jk\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxtdku65\"\n}"
             }
           ],
           "event": [
@@ -5310,7 +5406,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxs818jn\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxtdku69\"\n}"
             }
           ],
           "event": [
@@ -5413,7 +5509,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"session\": \"1st term exams\",\n  \"from\": \"2026-11-26\",\n  \"to\": \"2026-12-04\",\n  \"nextExam\": {\n    \"subject\": \"French\",\n    \"date\": \"2026-11-26\"\n  },\n  \"items\": [\n    {\n      \"examSessionItemId\": \"ex-freb9\",\n      \"subject\": \"French\",\n      \"subjectCode\": \"Fr\",\n      \"date\": \"2026-11-26\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Compréhension de texte, grammaire et production écrite.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-areb9\",\n      \"subject\": \"Arabic\",\n      \"subjectCode\": \"Ar\",\n      \"date\": \"2026-11-27\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Text analysis (تحليل نص), grammar (قواعد) and composition (تعبير).\"\n    },\n    {\n      \"examSessionItemId\": \"ex-meb9\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"date\": \"2026-11-30\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Real numbers & radicals, factorisation and identities, Thales’ theorem. Bring your geometry set and calculator.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-bieb9\",\n      \"subject\": \"Life & Earth Sciences\",\n      \"subjectCode\": \"Bi\",\n      \"date\": \"2026-12-01\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"The cell, human immunity and the nervous system.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-pheb9\",\n      \"subject\": \"Physics & Chemistry\",\n      \"subjectCode\": \"Ph\",\n      \"date\": \"2026-12-02\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Electric circuits, density and states of matter. Formula sheet provided.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-eneb9\",\n      \"subject\": \"English\",\n      \"subjectCode\": \"En\",\n      \"date\": \"2026-12-03\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Reading comprehension + essay. Set text: The Prophet by Khalil Gibran.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-hieb9\",\n      \"subject\": \"History, Geography & Civics\",\n      \"subjectCode\": \"Hi\",\n      \"date\": \"2026-12-04\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Lebanon under the Mandate and independence (1943), geography of Lebanon, state institutions.\"\n    }\n  ],\n  \"completed\": [\n    {\n      \"name\": \"Mathematics — Test 1\",\n      \"date\": \"2026-10-23\",\n      \"result\": \"35/40\",\n      \"outOf20\": 17.5,\n      \"subjectCode\": \"M\"\n    },\n    {\n      \"name\": \"French — Production écrite\",\n      \"date\": \"2026-10-22\",\n      \"result\": \"29/40\",\n      \"outOf20\": 14.5,\n      \"subjectCode\": \"Fr\"\n    }\n  ],\n  \"rules\": [\n    {\n      \"title\": \"Arrive by 07:40 and wait outside Hall A\",\n      \"description\": null\n    },\n    {\n      \"title\": \"Bring your student ID card\",\n      \"description\": null\n    },\n    {\n      \"title\": \"No phones — hand them in at the door\",\n      \"description\": null\n    },\n    {\n      \"title\": \"Write in blue pen only\",\n      \"description\": null\n    },\n    {\n      \"title\": \"Calculators only for Maths and Physics (non-programmable)\",\n      \"description\": null\n    },\n    {\n      \"title\": \"Exam days end at 12:00 · regular classes resume Mon 7 Dec\",\n      \"description\": null\n    }\n  ],\n  \"official\": [\n    {\n      \"name\": \"Brevet mock exam (blanc)\",\n      \"month\": \"2027-03\"\n    },\n    {\n      \"name\": \"Official Brevet exams (MEHE)\",\n      \"month\": \"2027-06\"\n    }\n  ],\n  \"note\": null\n}"
+              "body": "{\n  \"session\": \"1st term exams\",\n  \"from\": \"2026-11-26\",\n  \"to\": \"2026-12-04\",\n  \"nextExam\": {\n    \"subject\": \"French\",\n    \"date\": \"2026-11-26\"\n  },\n  \"items\": [\n    {\n      \"examSessionItemId\": \"ex-freb9\",\n      \"subject\": \"French\",\n      \"date\": \"2026-11-26\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Compréhension de texte, grammaire et production écrite.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-areb9\",\n      \"subject\": \"Arabic\",\n      \"date\": \"2026-11-27\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Text analysis (تحليل نص), grammar (قواعد) and composition (تعبير).\"\n    },\n    {\n      \"examSessionItemId\": \"ex-meb9\",\n      \"subject\": \"Mathematics\",\n      \"date\": \"2026-11-30\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Real numbers & radicals, factorisation and identities, Thales’ theorem. Bring your geometry set and calculator.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-bieb9\",\n      \"subject\": \"Life & Earth Sciences\",\n      \"date\": \"2026-12-01\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"The cell, human immunity and the nervous system.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-pheb9\",\n      \"subject\": \"Physics & Chemistry\",\n      \"date\": \"2026-12-02\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Electric circuits, density and states of matter. Formula sheet provided.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-eneb9\",\n      \"subject\": \"English\",\n      \"date\": \"2026-12-03\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Reading comprehension + essay. Set text: The Prophet by Khalil Gibran.\"\n    },\n    {\n      \"examSessionItemId\": \"ex-hieb9\",\n      \"subject\": \"History, Geography & Civics\",\n      \"date\": \"2026-12-04\",\n      \"start\": \"08:00\",\n      \"end\": \"09:30\",\n      \"room\": \"Hall A\",\n      \"seat\": \"B-14\",\n      \"syllabus\": \"Lebanon under the Mandate and independence (1943), geography of Lebanon, state institutions.\"\n    }\n  ],\n  \"completed\": [\n    {\n      \"name\": \"Mathematics — Test 1\",\n      \"date\": \"2026-10-23\",\n      \"result\": \"35/40\",\n      \"outOf20\": 17.5\n    },\n    {\n      \"name\": \"French — Production écrite\",\n      \"date\": \"2026-10-22\",\n      \"result\": \"29/40\",\n      \"outOf20\": 14.5\n    }\n  ],\n  \"rules\": [\n    {\n      \"title\": \"Arrive by 07:40 and wait outside Hall A\",\n      \"description\": null\n    },\n    {\n      \"title\": \"Bring your student ID card\",\n      \"description\": null\n    },\n    {\n      \"title\": \"No phones — hand them in at the door\",\n      \"description\": null\n    },\n    {\n      \"title\": \"Write in blue pen only\",\n      \"description\": null\n    },\n    {\n      \"title\": \"Calculators only for Maths and Physics (non-programmable)\",\n      \"description\": null\n    },\n    {\n      \"title\": \"Exam days end at 12:00 · regular classes resume Mon 7 Dec\",\n      \"description\": null\n    }\n  ],\n  \"official\": [\n    {\n      \"name\": \"Brevet mock exam (blanc)\",\n      \"month\": \"2027-03\"\n    },\n    {\n      \"name\": \"Official Brevet exams (MEHE)\",\n      \"month\": \"2027-06\"\n    }\n  ],\n  \"note\": null\n}"
             }
           ],
           "event": [
@@ -6436,7 +6532,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 422,\n  \"code\": \"VALIDATION\",\n  \"title\": \"Check the form\",\n  \"errors\": {\n    \"replacementTeacherId\": [\n      \"Pick a colleague\"\n    ]\n  },\n  \"traceId\": \"mock-mxs818kp\"\n}"
+              "body": "{\n  \"status\": 422,\n  \"code\": \"INVALID_FIELDS\",\n  \"title\": \"Check the form\",\n  \"errors\": {\n    \"replacementTeacherId\": [\n      \"Pick a colleague\"\n    ]\n  },\n  \"traceId\": \"mock-mxtdku7t\"\n}"
             }
           ],
           "event": [
@@ -6637,7 +6733,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818kv\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku86\"\n}"
             }
           ],
           "event": [
@@ -6739,7 +6835,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ky\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdku8a\"\n}"
             }
           ],
           "event": [
@@ -6847,7 +6943,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"excuseStatus\": \"submitted\"\n}"
+              "body": "{\n  \"attendanceRecordId\": \"att-8841\",\n  \"excuseStatus\": \"submitted\"\n}"
             }
           ],
           "event": [
@@ -6859,7 +6955,7 @@
                   "pm.test('status is 200', () => pm.response.to.have.status(200));",
                   "pm.test('has the required keys', () => {",
                   "  const json = pm.response.json();",
-                  "  [\"excuseStatus\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "  [\"attendanceRecordId\",\"excuseStatus\"].forEach(k => pm.expect(json).to.have.property(k));",
                   "});"
                 ]
               }
@@ -6946,7 +7042,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"unsignedDates\": [\n    \"2026-11-13\"\n  ],\n  \"days\": [\n    {\n      \"date\": \"2026-11-16\",\n      \"status\": \"unsigned\",\n      \"periods\": [\n        {\n          \"period\": 1,\n          \"subject\": \"Arabic\",\n          \"subjectCode\": \"Ar\",\n          \"teacher\": \"Mr. Itani\",\n          \"topic\": \"القواعد: التمييز\",\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": null\n        },\n        {\n          \"period\": 2,\n          \"subject\": \"Mathematics\",\n          \"subjectCode\": \"M\",\n          \"teacher\": \"Ms. Khoury\",\n          \"topic\": \"Ch.4 Thales’ theorem — converse\",\n          \"lessonId\": \"les-82\",\n          \"materials\": 2,\n          \"laterToday\": null\n        },\n        {\n          \"period\": 3,\n          \"subject\": \"English\",\n          \"subjectCode\": \"En\",\n          \"teacher\": \"Ms. Zein\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        },\n        {\n          \"period\": 4,\n          \"subject\": \"Life & Earth Sciences\",\n          \"subjectCode\": \"Bi\",\n          \"teacher\": \"Dr. Rahal\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        },\n        {\n          \"period\": 5,\n          \"subject\": \"French\",\n          \"subjectCode\": \"Fr\",\n          \"teacher\": \"Mr. Daccache\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        },\n        {\n          \"period\": 6,\n          \"subject\": \"History, Geography & Civics\",\n          \"subjectCode\": \"Hi\",\n          \"teacher\": \"Ms. Salameh\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        },\n        {\n          \"period\": 7,\n          \"subject\": \"Physical Education\",\n          \"subjectCode\": \"PE\",\n          \"teacher\": \"Mr. Nehme\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        }\n      ],\n      \"homeworkGiven\": [\n        {\n          \"homeworkId\": \"hw-418\",\n          \"title\": \"Factorisation problems\",\n          \"due\": \"2026-11-23\",\n          \"status\": \"todo\",\n          \"late\": null,\n          \"subject\": \"Mathematics\",\n          \"subjectCode\": \"M\"\n        }\n      ],\n      \"homeworkDue\": [],\n      \"notes\": [\n        \"1st term exams start Thu 26 Nov — timetable in the app\"\n      ],\n      \"remarks\": [],\n      \"signature\": null\n    },\n    {\n      \"date\": \"2026-11-17\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [],\n      \"remarks\": [],\n      \"signature\": null\n    },\n    {\n      \"date\": \"2026-11-18\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [\n        {\n          \"homeworkId\": \"hw-412\",\n          \"title\": \"Thales' theorem worksheet\",\n          \"due\": \"2026-11-18\",\n          \"status\": \"todo\",\n          \"late\": null,\n          \"subject\": \"Mathematics\",\n          \"subjectCode\": \"M\"\n        }\n      ],\n      \"notes\": [\n        \"Parent–teacher meetings today, 15:00–18:00\"\n      ],\n      \"remarks\": [],\n      \"signature\": null\n    },\n    {\n      \"date\": \"2026-11-19\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [],\n      \"remarks\": [],\n      \"signature\": null\n    },\n    {\n      \"date\": \"2026-11-20\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [\n        \"Independence Day ceremony — full school uniform\"\n      ],\n      \"remarks\": [],\n      \"signature\": null\n    }\n  ]\n}"
+              "body": "{\n  \"unsignedDates\": [\n    \"2026-11-13\"\n  ],\n  \"days\": [\n    {\n      \"date\": \"2026-11-16\",\n      \"status\": \"unsigned\",\n      \"periods\": [\n        {\n          \"period\": 1,\n          \"subject\": \"Arabic\",\n          \"teacher\": \"Mr. Itani\",\n          \"topic\": \"القواعد: التمييز\",\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": null\n        },\n        {\n          \"period\": 2,\n          \"subject\": \"Mathematics\",\n          \"teacher\": \"Ms. Khoury\",\n          \"topic\": \"Ch.4 Thales’ theorem — converse\",\n          \"lessonId\": \"les-82\",\n          \"materials\": 2,\n          \"laterToday\": null\n        },\n        {\n          \"period\": 3,\n          \"subject\": \"English\",\n          \"teacher\": \"Ms. Zein\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        },\n        {\n          \"period\": 4,\n          \"subject\": \"Life & Earth Sciences\",\n          \"teacher\": \"Dr. Rahal\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        },\n        {\n          \"period\": 5,\n          \"subject\": \"French\",\n          \"teacher\": \"Mr. Daccache\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        },\n        {\n          \"period\": 6,\n          \"subject\": \"History, Geography & Civics\",\n          \"teacher\": \"Ms. Salameh\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        },\n        {\n          \"period\": 7,\n          \"subject\": \"Physical Education\",\n          \"teacher\": \"Mr. Nehme\",\n          \"topic\": null,\n          \"lessonId\": null,\n          \"materials\": null,\n          \"laterToday\": true\n        }\n      ],\n      \"homeworkGiven\": [\n        {\n          \"homeworkId\": \"hw-418\",\n          \"title\": \"Factorisation problems\",\n          \"due\": \"2026-11-23\",\n          \"status\": \"todo\"\n        }\n      ],\n      \"homeworkDue\": [],\n      \"notes\": [\n        \"1st term exams start Thu 26 Nov — timetable in the app\"\n      ],\n      \"remarks\": [],\n      \"signature\": null\n    },\n    {\n      \"date\": \"2026-11-17\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [],\n      \"remarks\": [],\n      \"signature\": null\n    },\n    {\n      \"date\": \"2026-11-18\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [\n        {\n          \"homeworkId\": \"hw-412\",\n          \"title\": \"Thales' theorem worksheet\",\n          \"due\": \"2026-11-18\",\n          \"status\": \"todo\"\n        }\n      ],\n      \"notes\": [\n        \"Parent–teacher meetings today, 15:00–18:00\"\n      ],\n      \"remarks\": [],\n      \"signature\": null\n    },\n    {\n      \"date\": \"2026-11-19\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [],\n      \"remarks\": [],\n      \"signature\": null\n    },\n    {\n      \"date\": \"2026-11-20\",\n      \"status\": \"upcoming\",\n      \"periods\": [],\n      \"homeworkGiven\": [],\n      \"homeworkDue\": [],\n      \"notes\": [\n        \"Independence Day ceremony — full school uniform\"\n      ],\n      \"remarks\": [],\n      \"signature\": null\n    }\n  ]\n}"
             }
           ],
           "event": [
@@ -7193,6 +7289,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
               }
             ],
             "url": {
@@ -7235,6 +7335,10 @@
                   {
                     "key": "Content-Type",
                     "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}"
                   }
                 ],
                 "url": {
@@ -7718,7 +7822,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxs818m7\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"INVALID_FIELDS\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxtdkua3\"\n}"
             }
           ],
           "event": [
@@ -7800,7 +7904,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxs818m9\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxtdkua7\"\n}"
             }
           ],
           "event": [
@@ -7882,7 +7986,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818mc\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdkuab\"\n}"
             }
           ],
           "event": [
@@ -7960,7 +8064,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818mf\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdkuaf\"\n}"
             }
           ],
           "event": [
@@ -8040,7 +8144,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxs818ml\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxtdkuaj\"\n}"
             }
           ],
           "event": [
@@ -8120,7 +8224,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxs818mo\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxtdkuan\"\n}"
             }
           ],
           "event": [
@@ -8202,7 +8306,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxs818mr\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxtdkuas\"\n}"
             }
           ],
           "event": [
@@ -8289,7 +8393,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxs818mu\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxtdkuaw\"\n}"
             }
           ],
           "event": [
@@ -8866,7 +8970,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"currency\": \"USD\",\n  \"outstanding\": 1770,\n  \"outstandingCount\": 2,\n  \"nextDue\": \"2026-11-30\",\n  \"items\": [\n    {\n      \"feeId\": \"fee-1\",\n      \"category\": \"bus\",\n      \"title\": \"School bus — 1st term\",\n      \"detail\": \"Bus 7 · Achrafieh – Sassine – Badaro\",\n      \"amount\": 320,\n      \"dueDate\": \"2026-11-30\",\n      \"status\": \"unpaid\",\n      \"paidOn\": null,\n      \"receiptId\": null,\n      \"method\": null\n    },\n    {\n      \"feeId\": \"fee-0\",\n      \"category\": \"tuition\",\n      \"title\": \"Tuition — 2nd instalment\",\n      \"detail\": \"2026–2027\",\n      \"amount\": 1450,\n      \"dueDate\": \"2026-12-15\",\n      \"status\": \"unpaid\",\n      \"paidOn\": null,\n      \"receiptId\": null,\n      \"method\": null\n    },\n    {\n      \"feeId\": \"fee-2\",\n      \"category\": \"tuition\",\n      \"title\": \"Tuition — 1st instalment\",\n      \"detail\": \"2026–2027\",\n      \"amount\": 1450,\n      \"dueDate\": \"2026-10-15\",\n      \"status\": \"paid\",\n      \"paidOn\": \"2026-10-05\",\n      \"receiptId\": \"rcpt-1074\",\n      \"method\": \"card\"\n    },\n    {\n      \"feeId\": \"fee-3\",\n      \"category\": \"books\",\n      \"title\": \"Books & uniform\",\n      \"detail\": \"EB9 book list\",\n      \"amount\": 380,\n      \"dueDate\": \"2026-09-15\",\n      \"status\": \"paid\",\n      \"paidOn\": \"2026-09-14\",\n      \"receiptId\": \"rcpt-1111\",\n      \"method\": \"cash\"\n    }\n  ],\n  \"savedCards\": [\n    {\n      \"savedCardId\": \"card-4242\",\n      \"brand\": \"visa\",\n      \"last4\": \"4242\",\n      \"expiryMonth\": 8,\n      \"expiryYear\": 2028,\n      \"isDefault\": true\n    }\n  ]\n}"
+              "body": "{\n  \"currency\": \"USD\",\n  \"outstanding\": 1770,\n  \"outstandingCount\": 2,\n  \"nextDue\": \"2026-11-30\",\n  \"items\": [\n    {\n      \"feeId\": \"fee-1\",\n      \"category\": \"other\",\n      \"title\": \"School bus — 1st term\",\n      \"academicYearCode\": \"2026-2027\",\n      \"amountUsd\": 440,\n      \"paidAmountUsd\": 120,\n      \"remainingAmountUsd\": 320,\n      \"dueDate\": \"2026-11-30\",\n      \"status\": \"partial\",\n      \"isOverdue\": false\n    },\n    {\n      \"feeId\": \"fee-0\",\n      \"category\": \"tuition\",\n      \"title\": \"Tuition — 2nd instalment\",\n      \"academicYearCode\": \"2026-2027\",\n      \"amountUsd\": 1450,\n      \"paidAmountUsd\": 0,\n      \"remainingAmountUsd\": 1450,\n      \"dueDate\": \"2026-12-15\",\n      \"status\": \"unpaid\",\n      \"isOverdue\": false\n    },\n    {\n      \"feeId\": \"fee-2\",\n      \"category\": \"tuition\",\n      \"title\": \"Tuition — 1st instalment\",\n      \"academicYearCode\": \"2026-2027\",\n      \"amountUsd\": 1450,\n      \"paidAmountUsd\": 1450,\n      \"remainingAmountUsd\": 0,\n      \"dueDate\": \"2026-10-15\",\n      \"status\": \"paid\",\n      \"isOverdue\": false\n    },\n    {\n      \"feeId\": \"fee-3\",\n      \"category\": \"books\",\n      \"title\": \"Books & uniform\",\n      \"academicYearCode\": \"2026-2027\",\n      \"amountUsd\": 380,\n      \"paidAmountUsd\": 380,\n      \"remainingAmountUsd\": 0,\n      \"dueDate\": \"2026-09-15\",\n      \"status\": \"paid\",\n      \"isOverdue\": false\n    }\n  ],\n  \"savedCards\": [\n    {\n      \"savedCardId\": \"card-4242\",\n      \"brand\": \"visa\",\n      \"last4\": \"4242\",\n      \"expMonth\": 8,\n      \"expYear\": 2028,\n      \"cardholderName\": \"Fadi Haddad\",\n      \"isDefault\": true\n    }\n  ]\n}"
             }
           ],
           "event": [
@@ -8972,7 +9076,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"savedCardId\": \"card-0003\",\n  \"brand\": \"mastercard\",\n  \"last4\": \"5511\"\n}"
+              "body": "{\n  \"savedCardId\": \"card-0003\",\n  \"brand\": \"mastercard\",\n  \"last4\": \"5511\",\n  \"expMonth\": 3,\n  \"expYear\": 2029,\n  \"cardholderName\": \"Fadi Haddad\",\n  \"isDefault\": false\n}"
             }
           ],
           "event": [
@@ -8984,7 +9088,166 @@
                   "pm.test('status is 201', () => pm.response.to.have.status(201));",
                   "pm.test('has the required keys', () => {",
                   "  const json = pm.response.json();",
-                  "  [\"savedCardId\",\"brand\",\"last4\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "  [\"savedCardId\",\"brand\",\"last4\",\"expMonth\",\"expYear\",\"cardholderName\",\"isDefault\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "fees.cards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/cards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "cards"
+              ]
+            },
+            "description": "GET /me/cards"
+          },
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/me/cards",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "me",
+                    "cards"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"savedCardId\": \"card-4242\",\n    \"brand\": \"visa\",\n    \"last4\": \"4242\",\n    \"expMonth\": 8,\n    \"expYear\": 2028,\n    \"cardholderName\": \"Fadi Haddad\",\n    \"isDefault\": true\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "fees.deleteCard",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/cards/{{savedCardId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "cards",
+                "{{savedCardId}}"
+              ]
+            },
+            "description": "DELETE /me/cards/{savedCardId}"
+          },
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/me/cards/{{savedCardId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "me",
+                    "cards",
+                    "{{savedCardId}}"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown card\",\n  \"traceId\": \"mock-mxtdkuc3\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
                   "});"
                 ]
               }
@@ -9037,7 +9300,7 @@
           },
           "response": [
             {
-              "name": "201 (mock fixture)",
+              "name": "400 (mock fixture)",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -9079,8 +9342,8 @@
                   }
                 }
               },
-              "status": "Created",
-              "code": 201,
+              "status": "400",
+              "code": 400,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -9088,7 +9351,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"receiptId\": \"rcpt-1112\",\n  \"referenceCode\": \"ARZ-FO-1112\",\n  \"amount\": 1770,\n  \"status\": \"paid\",\n  \"paidAt\": \"2026-11-16T07:41:00.000Z\",\n  \"receiptEmailSentTo\": \"haddad.family@gmail.com\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"IDEMPOTENCY_KEY_REQUIRED\",\n  \"title\": \"Idempotency-Key header is required and must be 1 to 128 characters.\",\n  \"traceId\": \"mock-mxtdkuc7\"\n}"
             }
           ],
           "event": [
@@ -9097,10 +9360,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('status is 400', () => pm.response.to.have.status(400));",
                   "pm.test('has the required keys', () => {",
                   "  const json = pm.response.json();",
-                  "  [\"receiptId\",\"referenceCode\",\"amount\",\"status\",\"paidAt\",\"receiptEmailSentTo\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
                   "});"
                 ]
               }
@@ -9170,7 +9433,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxs818nr\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxtdkucb\"\n}"
             }
           ],
           "event": [
@@ -9257,7 +9520,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"pendingCount\": 2,\n  \"items\": [\n    {\n      \"slipId\": \"slip-s2\",\n      \"title\": \"Photo & media consent 2026–2027\",\n      \"eventWindow\": \"Whole school year\",\n      \"details\": \"Allow the school to publish photos and videos of your child from school events on the Al-Arz website and social media pages.\",\n      \"fee\": null,\n      \"deadline\": \"2026-11-30\",\n      \"status\": \"pending\",\n      \"signedAt\": null,\n      \"signedBy\": null,\n      \"feeId\": null\n    },\n    {\n      \"slipId\": \"slip-s1\",\n      \"title\": \"EB9 field trip — National Museum of Beirut\",\n      \"eventWindow\": \"Wed 9 Dec · 08:30–13:30\",\n      \"details\": \"Guided visit of the museum's archaeology collection with Ms. Salameh. Departure by school bus at 08:30, back at school by 13:30. Bring a packed lunch and water.\",\n      \"fee\": 15,\n      \"deadline\": \"2026-12-04\",\n      \"status\": \"pending\",\n      \"signedAt\": null,\n      \"signedBy\": null,\n      \"feeId\": null\n    }\n  ]\n}"
+              "body": "{\n  \"pendingCount\": 2,\n  \"items\": [\n    {\n      \"slipId\": \"slip-s2\",\n      \"title\": \"Photo & media consent 2026–2027\",\n      \"eventWindow\": \"Whole school year\",\n      \"details\": \"Allow the school to publish photos and videos of your child from school events on the Al-Arz website and social media pages.\",\n      \"deadline\": \"2026-11-30\",\n      \"status\": \"pending\",\n      \"isPastDeadline\": false\n    },\n    {\n      \"slipId\": \"slip-s1\",\n      \"title\": \"EB9 field trip — National Museum of Beirut\",\n      \"eventWindow\": \"Wed 9 Dec · 08:30–13:30\",\n      \"details\": \"Guided visit of the museum's archaeology collection with Ms. Salameh. Departure by school bus at 08:30, back at school by 13:30. Bring a packed lunch and water.\",\n      \"fee\": 15,\n      \"deadline\": \"2026-12-04\",\n      \"status\": \"pending\",\n      \"isPastDeadline\": false\n    }\n  ]\n}"
             }
           ],
           "event": [
@@ -9377,7 +9640,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxs818ny\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxtdkuck\"\n}"
             }
           ],
           "event": [
@@ -9464,7 +9727,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"meetingEvent\": {\n    \"id\": \"mtg-t1\",\n    \"title\": \"Term 1 Parent–Teacher Meetings\",\n    \"date\": \"2026-11-18\",\n    \"start\": \"15:00\",\n    \"end\": \"18:00\",\n    \"slotMinutes\": 10,\n    \"location\": \"Main building\",\n    \"isBookingOpen\": true\n  },\n  \"bookedCount\": 1,\n  \"totalTeachers\": 8,\n  \"myBookings\": [\n    {\n      \"bookingId\": \"bkg-401\",\n      \"slotTime\": \"15:20\",\n      \"teacherId\": \"u-301\",\n      \"teacherName\": \"Ms. Khoury\"\n    }\n  ],\n  \"teachers\": [\n    {\n      \"teacherId\": \"u-301\",\n      \"name\": \"Ms. Khoury\",\n      \"subject\": \"Mathematics\",\n      \"subjectCode\": \"M\",\n      \"currentBooking\": {\n        \"bookingId\": \"bkg-401\",\n        \"slotTime\": \"15:20\"\n      },\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"mine\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-302\",\n      \"name\": \"Mr. Itani\",\n      \"subject\": \"Arabic\",\n      \"subjectCode\": \"Ar\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-303\",\n      \"name\": \"Mr. Daccache\",\n      \"subject\": \"French\",\n      \"subjectCode\": \"Fr\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-304\",\n      \"name\": \"Ms. Zein\",\n      \"subject\": \"English\",\n      \"subjectCode\": \"En\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"taken\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-305\",\n      \"name\": \"Mr. Aoun\",\n      \"subject\": \"Physics & Chemistry\",\n      \"subjectCode\": \"Ph\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-306\",\n      \"name\": \"Dr. Rahal\",\n      \"subject\": \"Life & Earth Sciences\",\n      \"subjectCode\": \"Bi\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-307\",\n      \"name\": \"Ms. Salameh\",\n      \"subject\": \"History, Geography & Civics\",\n      \"subjectCode\": \"Hi\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-308\",\n      \"name\": \"Mr. Nehme\",\n      \"subject\": \"Physical Education\",\n      \"subjectCode\": \"PE\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"taken\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"meetingEvent\": {\n    \"id\": \"mtg-t1\",\n    \"title\": \"Term 1 Parent–Teacher Meetings\",\n    \"date\": \"2026-11-18\",\n    \"start\": \"15:00\",\n    \"end\": \"18:00\",\n    \"slotMinutes\": 10,\n    \"location\": \"Main building\",\n    \"mode\": \"both\",\n    \"isBookingOpen\": true,\n    \"bookingOpensAt\": \"2026-11-02T06:00:00Z\",\n    \"bookingClosesAt\": \"2026-11-18T13:00:00Z\"\n  },\n  \"bookedCount\": 1,\n  \"totalTeachers\": 8,\n  \"myBookings\": [\n    {\n      \"bookingId\": \"bkg-401\",\n      \"slotTime\": \"15:20\",\n      \"teacherId\": \"u-301\",\n      \"teacherName\": \"Ms. Khoury\",\n      \"studentId\": \"stu-1041\",\n      \"slotEndTime\": \"15:30\",\n      \"mode\": \"in_person\",\n      \"status\": \"booked\"\n    }\n  ],\n  \"teachers\": [\n    {\n      \"teacherId\": \"u-301\",\n      \"name\": \"Ms. Khoury\",\n      \"subject\": \"Mathematics\",\n      \"currentBooking\": {\n        \"bookingId\": \"bkg-401\",\n        \"slotTime\": \"15:20\"\n      },\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"mine\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-302\",\n      \"name\": \"Mr. Itani\",\n      \"subject\": \"Arabic\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-303\",\n      \"name\": \"Mr. Daccache\",\n      \"subject\": \"French\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-304\",\n      \"name\": \"Ms. Zein\",\n      \"subject\": \"English\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"taken\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-305\",\n      \"name\": \"Mr. Aoun\",\n      \"subject\": \"Physics & Chemistry\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-306\",\n      \"name\": \"Dr. Rahal\",\n      \"subject\": \"Life & Earth Sciences\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-307\",\n      \"name\": \"Ms. Salameh\",\n      \"subject\": \"History, Geography & Civics\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"available\"\n        }\n      ]\n    },\n    {\n      \"teacherId\": \"u-308\",\n      \"name\": \"Mr. Nehme\",\n      \"subject\": \"Physical Education\",\n      \"currentBooking\": null,\n      \"slots\": [\n        {\n          \"time\": \"15:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:20\",\n          \"status\": \"clash\"\n        },\n        {\n          \"time\": \"15:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"15:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"16:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"16:50\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:00\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:10\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:20\",\n          \"status\": \"taken\"\n        },\n        {\n          \"time\": \"17:30\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:40\",\n          \"status\": \"available\"\n        },\n        {\n          \"time\": \"17:50\",\n          \"status\": \"taken\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ],
           "event": [
@@ -9544,7 +9807,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxs818o4\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxtdkucz\"\n}"
             }
           ],
           "event": [
@@ -9626,7 +9889,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxs818o7\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxtdkud3\"\n}"
             }
           ],
           "event": [
@@ -9709,7 +9972,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"pickupHours\": \"Mon–Fri 07:30–14:00\",\n  \"processingNote\": \"Most documents are ready within 3 working days. Bring your ID when collecting.\",\n  \"documentTypes\": [\n    {\n      \"type\": \"schoolCertificate\",\n      \"titleEn\": \"School certificate\",\n      \"titleAr\": \"إفادة مدرسية\",\n      \"feePerCopy\": 0\n    },\n    {\n      \"type\": \"transcript\",\n      \"titleEn\": \"Transcript of marks\",\n      \"titleAr\": null,\n      \"feePerCopy\": 5\n    },\n    {\n      \"type\": \"embassyLetter\",\n      \"titleEn\": \"Enrolment letter for embassy\",\n      \"titleAr\": null,\n      \"feePerCopy\": 0\n    },\n    {\n      \"type\": \"transferCertificate\",\n      \"titleEn\": \"Transfer certificate\",\n      \"titleAr\": null,\n      \"feePerCopy\": 5\n    }\n  ],\n  \"requests\": [\n    {\n      \"requestId\": \"doc-002\",\n      \"studentId\": \"stu-3188\",\n      \"type\": \"schoolCertificate\",\n      \"language\": \"ar\",\n      \"copies\": 1,\n      \"purpose\": \"Ministry of Social Affairs file\",\n      \"feePerCopy\": 0,\n      \"status\": \"submitted\",\n      \"requestedDate\": \"2026-11-12\",\n      \"studentName\": \"Maya Haddad\",\n      \"className\": \"EB6 A\"\n    },\n    {\n      \"requestId\": \"doc-001\",\n      \"studentId\": \"stu-1041\",\n      \"type\": \"embassyLetter\",\n      \"language\": \"fr\",\n      \"copies\": 2,\n      \"purpose\": \"Visa application — French embassy\",\n      \"feePerCopy\": 0,\n      \"status\": \"ready\",\n      \"requestedDate\": \"2026-11-03\",\n      \"studentName\": \"Omar Haddad\",\n      \"className\": \"EB9 B\"\n    }\n  ]\n}"
+              "body": "{\n  \"pickupHours\": \"Mon–Fri 07:30–14:00\",\n  \"processingNote\": \"Most documents are ready within 3 working days. Bring your ID when collecting.\",\n  \"documentTypes\": [\n    {\n      \"type\": \"cert\",\n      \"label\": \"School certificate\",\n      \"feePerCopyUsd\": 0,\n      \"estimatedDays\": 2\n    },\n    {\n      \"type\": \"transcript\",\n      \"label\": \"Transcript of marks\",\n      \"feePerCopyUsd\": 5,\n      \"estimatedDays\": 3\n    },\n    {\n      \"type\": \"embassy\",\n      \"label\": \"Enrolment letter for embassy\",\n      \"feePerCopyUsd\": 0,\n      \"estimatedDays\": 3\n    },\n    {\n      \"type\": \"transfer\",\n      \"label\": \"Transfer certificate\",\n      \"feePerCopyUsd\": 5,\n      \"estimatedDays\": 5\n    }\n  ],\n  \"requests\": [\n    {\n      \"id\": \"doc-002\",\n      \"studentId\": \"stu-3188\",\n      \"studentName\": \"Maya Haddad\",\n      \"type\": \"cert\",\n      \"typeLabel\": \"School certificate\",\n      \"language\": \"ar\",\n      \"copies\": 1,\n      \"deliveryMethod\": \"pickup\",\n      \"purpose\": \"Ministry of Social Affairs file\",\n      \"feeUsd\": 0,\n      \"status\": \"submitted\",\n      \"hasReadyPdf\": false,\n      \"requestedAt\": \"2026-11-12T09:00:00Z\",\n      \"updatedAt\": \"2026-11-12T09:00:00Z\"\n    },\n    {\n      \"id\": \"doc-001\",\n      \"studentId\": \"stu-1041\",\n      \"studentName\": \"Omar Haddad\",\n      \"type\": \"embassy\",\n      \"typeLabel\": \"Enrolment letter for embassy\",\n      \"language\": \"fr\",\n      \"copies\": 2,\n      \"deliveryMethod\": \"both\",\n      \"purpose\": \"Visa application — French embassy\",\n      \"feeUsd\": 0,\n      \"status\": \"ready\",\n      \"hasReadyPdf\": true,\n      \"requestedAt\": \"2026-11-03T09:00:00Z\",\n      \"updatedAt\": \"2026-11-03T09:00:00Z\"\n    }\n  ]\n}"
             }
           ],
           "event": [
@@ -9787,7 +10050,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxs818od\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxtdkudb\"\n}"
             }
           ],
           "event": [
@@ -9797,6 +10060,88 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "documentRequests.download",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/document-requests/{{requestId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "document-requests",
+                "{{requestId}}",
+                "download"
+              ]
+            },
+            "description": "GET /document-requests/{requestId}/download"
+          },
+          "response": [
+            {
+              "name": "404 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/document-requests/{{requestId}}/download",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "document-requests",
+                    "{{requestId}}",
+                    "download"
+                  ]
+                }
+              },
+              "status": "404",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown document request\",\n  \"traceId\": \"mock-mxtdkudg\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));",
                   "pm.test('has the required keys', () => {",
                   "  const json = pm.response.json();",
                   "  [\"status\",\"code\",\"title\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
@@ -9874,7 +10219,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"fullName\": \"Omar Haddad\",\n  \"studentNo\": \"ARZ-S-1041\",\n  \"class\": \"EB9 B · Brevet class\",\n  \"homeroom\": \"Ms. Khoury\",\n  \"termAverage\": 15.6,\n  \"attendanceRate\": 97,\n  \"officialExam\": \"Brevet · June 2027\",\n  \"email\": \"o.haddad@alarz.edu.lb\",\n  \"phone\": \"+96170204041\",\n  \"contacts\": [\n    {\n      \"name\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"name\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"address\": \"Achrafieh, Beirut\",\n  \"health\": {\n    \"dateOfBirth\": \"2012-03-14\",\n    \"bloodType\": \"O+\",\n    \"allergies\": [],\n    \"medicalNotes\": \"Mild asthma — inhaler kept at the nurse's office.\"\n  },\n  \"emergencyContacts\": [\n    {\n      \"name\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"name\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"authorizedPickups\": [\n    {\n      \"pickupId\": \"pk-1\",\n      \"fullName\": \"Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    },\n    {\n      \"pickupId\": \"pk-2\",\n      \"fullName\": \"Georges Haddad\",\n      \"relationship\": \"Grandfather\",\n      \"phone\": \"+96171330912\"\n    }\n  ],\n  \"medicalUpdateRequest\": null\n}"
+              "body": "{\n  \"fullName\": \"Omar Haddad\",\n  \"studentNo\": \"ARZ-S-1041\",\n  \"class\": \"EB9 B · Brevet class\",\n  \"homeroom\": \"Ms. Khoury\",\n  \"termAverage\": 15.6,\n  \"attendanceRate\": 97,\n  \"officialExam\": \"Brevet · June 2027\",\n  \"email\": \"o.haddad@alarz.edu.lb\",\n  \"phone\": \"+96170204041\",\n  \"contacts\": [\n    {\n      \"fullName\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"fullName\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"address\": \"Achrafieh, Beirut\",\n  \"health\": {\n    \"dateOfBirth\": \"2012-03-14\",\n    \"bloodType\": \"O+\",\n    \"allergies\": [],\n    \"medicalNotes\": \"Mild asthma — inhaler kept at the nurse's office.\"\n  },\n  \"emergencyContacts\": [\n    {\n      \"fullName\": \"Mr. Fadi Haddad\",\n      \"relationship\": \"Father\",\n      \"phone\": \"+9613445908\"\n    },\n    {\n      \"fullName\": \"Mrs. Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    }\n  ],\n  \"authorizedPickups\": [\n    {\n      \"pickupId\": \"pk-1\",\n      \"fullName\": \"Rania Haddad\",\n      \"relationship\": \"Mother\",\n      \"phone\": \"+9613552781\"\n    },\n    {\n      \"pickupId\": \"pk-2\",\n      \"fullName\": \"Georges Haddad\",\n      \"relationship\": \"Grandfather\",\n      \"phone\": \"+96171330912\"\n    }\n  ],\n  \"medicalUpdateRequest\": null\n}"
             }
           ],
           "event": [
@@ -10274,7 +10619,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ow\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdkue2\"\n}"
             }
           ],
           "event": [
@@ -10366,7 +10711,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818oz\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxtdkue6\"\n}"
             }
           ],
           "event": [

@@ -10,7 +10,7 @@ import { newIdempotencyKey } from '../../api/idempotency';
 import { qk } from '../../api/queryKeys';
 import { refreshAfterAction } from '../../api/refresh';
 import type { Locale } from '../../api/types/common';
-import type { FeeItem, PayFeesRequest, PaymentResult, ReceiptLink, SaveCardResponse } from '../../api/types/fees';
+import { isFeeOpen, type FeeItem, type PayFeesRequest, type PaymentResult, type ReceiptLink, type SaveCardResponse } from '../../api/types/fees';
 import { tokenizeCard, type CardDetails } from '../../services/cardGateway';
 
 /** #30. Titles come translated by the server (Accept-Language), so the key carries the locale. */
@@ -30,13 +30,18 @@ export function useReceipt() {
   });
 }
 
+export interface SaveCardOptions {
+  cardholderName?: string;
+  setAsDefault?: boolean;
+}
+
 /**
  * #93: the gateway turns the card into a token, and only the token is sent. The card details are not mutation
  * variables, because TanStack would keep those in its cache.
  */
 export function useSaveCard() {
   const client = useQueryClient();
-  const details = useRef<CardDetails | null>(null);
+  const details = useRef<(CardDetails & SaveCardOptions) | null>(null);
   const mutation = useMutation<SaveCardResponse, unknown, void>({
     gcTime: 0,
     mutationFn: async () => {
@@ -45,21 +50,22 @@ export function useSaveCard() {
       if (!card) {
         throw new Error('No card');
       }
-      return api.call(endpoints.fees.saveCard, { body: { gatewayToken: await tokenizeCard(card) } });
+      const { cardholderName, setAsDefault } = card;
+      return api.call(endpoints.fees.saveCard, { body: { gatewayToken: await tokenizeCard(card), cardholderName, setAsDefault } });
     },
     // The new card must be in `savedCards` before the form closes, so this one is awaited.
     onSuccess: () => client.invalidateQueries({ queryKey: qk.fees.all }),
   });
   return {
     isPending: mutation.isPending,
-    save: (card: CardDetails) => {
-      details.current = card;
+    save: (card: CardDetails, options: SaveCardOptions = {}) => {
+      details.current = { ...card, ...options };
       return mutation.mutateAsync();
     },
   };
 }
 
-export const feesTotal = (fees: readonly FeeItem[]) => fees.reduce((sum, f) => sum + f.amount, 0);
+export const feesTotal = (fees: readonly FeeItem[]) => fees.reduce((sum, f) => sum + f.remainingAmountUsd, 0);
 
 interface PayAttempt {
   studentId: string;
@@ -114,7 +120,7 @@ export function usePayFees(studentId: string, callbacks: PayFeesCallbacks = {}) 
       if (!attempt) {
         if ([...attempts.values()].some(a => a.unknown && overlaps(a, studentId, feeIds))) {
           const now = await api.call(endpoints.fees.forStudent, { path: { studentId } });
-          if (now.items.some(f => f.status === 'paid' && feeIds.includes(f.feeId))) {
+          if (now.items.some(f => !isFeeOpen(f) && feeIds.includes(f.feeId))) {
             throw new AppError({ kind: 'http', status: 409, code: 'ALREADY_PAID' });
           }
         }
@@ -147,5 +153,14 @@ export function usePayFees(studentId: string, callbacks: PayFeesCallbacks = {}) 
       // Already paid, or maybe paid: show what the server has.
       return unknown || isAlreadyPaid(e) ? refresh() : undefined;
     },
+  });
+}
+
+/** DELETE /me/cards/{id}: direct API only, so live builds never show the button (`useFeatureAvailable`, ADR-054). */
+export function useDeleteCard() {
+  const client = useQueryClient();
+  return useMutation<void, unknown, string>({
+    mutationFn: savedCardId => api.call(endpoints.fees.deleteCard, { path: { savedCardId } }),
+    onSuccess: () => client.invalidateQueries({ queryKey: qk.fees.all }),
   });
 }

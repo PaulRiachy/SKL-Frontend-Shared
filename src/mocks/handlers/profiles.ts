@@ -11,7 +11,6 @@ import {
   type StudentProfile,
 } from '../../api/types/profiles';
 import { withCaller } from '../auth';
-import { mockClock } from '../clock';
 import { normalizePhone } from '../../utils/phone';
 import { db, find, nextId } from '../db';
 import { listOrEmpty } from '../scenarios';
@@ -38,7 +37,7 @@ export function registerProfilesHandlers(): void {
           .filter(l => l.studentId === s.id)
           .flatMap(l => {
             const g = find.user(l.parentUserId);
-            return g ? [{ name: g.displayName, relationship: RELATIONSHIP[l.relationship][locale], phone: g.phone }] : [];
+            return g ? [{ fullName: g.displayName, relationship: RELATIONSHIP[l.relationship][locale], phone: g.phone }] : [];
           }),
       );
       return {
@@ -80,7 +79,7 @@ export function registerProfilesHandlers(): void {
         return problem(409, 'MEDICAL_REVIEW_OPEN', 'A review request is already open');
       }
       const requestId = nextId('med');
-      db.medicalUpdates[id] = { requestId, status: 'submitted', requestedAt: mockClock.now().toISOString() };
+      db.medicalUpdates[id] = { requestId, status: 'submitted' };
       return { status: 201, body: { requestId, status: 'submitted' } };
     }),
   );

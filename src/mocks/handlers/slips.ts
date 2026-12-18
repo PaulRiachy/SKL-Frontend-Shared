@@ -43,12 +43,14 @@ export function registerSlipsHandlers(): void {
             title: s.title[locale],
             eventWindow: s.eventWindow[locale],
             details: s.details[locale],
-            fee: s.fee,
+            // Left out when empty, like the backend ("Omitted if null").
+            ...(s.fee != null ? { fee: s.fee } : {}),
             deadline: s.deadline,
             status: s.status,
-            signedAt: s.signedAt,
-            signedBy: s.signedBy,
-            feeId: s.feeId,
+            isPastDeadline: s.deadline < beirutDate(),
+            ...(s.signedAt ? { signedAt: s.signedAt } : {}),
+            ...(s.signedBy ? { signedBy: s.signedBy } : {}),
+            ...(s.feeId ? { feeId: s.feeId } : {}),
           })),
         },
       };
@@ -87,25 +89,26 @@ export function registerSlipsHandlers(): void {
         slip.status = body.decision;
         slip.signedAt = mockClock.now().toISOString();
         slip.signedBy = signer || user.fullName;
-        let createdFee: SlipResponseResult['createdFee'] = null;
+        let createdFee: SlipResponseResult['createdFee'];
         if (body.decision === 'signed' && slip.fee) {
           slip.feeId = nextId('fee-trip');
           db.fees.push({
             feeId: slip.feeId,
             studentId: slip.studentId,
-            category: 'activities',
+            category: 'activity',
             title: slip.feeTitle ?? slip.title,
             detail: { en: 'Trip fee', fr: 'Frais de sortie', ar: 'رسم الرحلة' },
             amount: slip.fee,
+            paidAmount: 0,
             dueDate: slip.deadline,
             status: 'unpaid',
             paidOn: null,
             receiptId: null,
             method: null,
           });
-          createdFee = { feeId: slip.feeId, amount: slip.fee, dueDate: slip.deadline, status: 'unpaid' };
+          createdFee = { feeId: slip.feeId, title: (slip.feeTitle ?? slip.title)[localeOf(req.headers)], amountUsd: slip.fee, dueDate: slip.deadline, status: 'unpaid' };
         }
-        return { body: { status: body.decision, signedAt: slip.signedAt, createdFee } };
+        return { body: { status: body.decision, signedAt: slip.signedAt, signedBy: slip.signedBy, ...(createdFee ? { createdFee } : {}) } };
       }),
     { onErrorScenario: () => problem(409, 'ALREADY_ANSWERED', 'This slip is already answered') },
   );

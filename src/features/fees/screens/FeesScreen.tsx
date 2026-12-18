@@ -1,11 +1,12 @@
 // #30 Fees (spec-screens #30–#32, prototypes S `fees` @1990, P `fees` @2883). The balance hero (the server's totals),
-// then the unpaid and the paid items (a tap on a paid one opens the receipt). The list arrives ordered.
+// then the open and the paid items (no receipt button in History: the backend has no way to reopen one, ADR-054).
+// The list arrives ordered.
 // Students read only: a callout instead of a Pay button ("managed by a parent", spec rule), both lists under each other.
 // With a `Checkout` (the Parent app, C26): "Pay all" in the hero, Outstanding / History tabs, boxes to pay a selection.
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { FeeItem, SavedCard, StudentFees } from '../../../api/types/fees';
+import { isFeeOpen, type FeeItem, type SavedCard, type StudentFees } from '../../../api/types/fees';
 import { HeroCard } from '../../../components/data-display/HeroCard';
 import { SectionHeader } from '../../../components/data-display/SectionHeader';
 import { InvoiceRow } from '../../../components/domain/InvoiceRow';
@@ -24,7 +25,6 @@ import { formatDay } from '../../../utils/dates';
 import { formatUSD } from '../../../utils/format';
 import { useCmsConfig } from '../../config/api';
 import { useStudentHome } from '../../home/api';
-import { ReceiptSheet } from '../components/ReceiptSheet';
 import { feesTotal, useStudentFees } from '../api';
 
 type Tab = 'due' | 'paid';
@@ -56,12 +56,11 @@ export function FeesScreen({ Checkout }: FeesScreenProps) {
   const className = scope.className ?? home.data?.student.class;
   const year = useCmsConfig(role, language).data?.academicConfig.academicYear?.replace('-', '–');
   const ltr = (s: string | undefined) => (s && language === 'ar' ? isoLTR(s) : s);
-  const [receipt, setReceipt] = useState<FeeItem | null>(null);
   const canPay = !!Checkout;
   const [tab, setTab] = useState<Tab>('due');
   const [selected, setSelected] = useState<string[]>([]);
   const [checkout, setCheckout] = useState<FeeItem[] | null>(null);
-  const unpaid = fees.data?.items.filter(f => f.status === 'unpaid') ?? [];
+  const unpaid = fees.data?.items.filter(isFeeOpen) ?? [];
   // A fee that was paid meanwhile drops out of the selection.
   const chosen = canPay ? unpaid.filter(f => selected.includes(f.feeId)) : [];
   const toggle = (feeId: string, next: boolean) =>
@@ -76,8 +75,7 @@ export function FeesScreen({ Checkout }: FeesScreenProps) {
             fee={fee}
             divider={i < items.length - 1}
             selected={selected.includes(fee.feeId)}
-            onToggle={canPay && fee.status === 'unpaid' ? next => toggle(fee.feeId, next) : undefined}
-            onPress={fee.receiptId ? () => setReceipt(fee) : undefined}
+            onToggle={canPay && isFeeOpen(fee) ? next => toggle(fee.feeId, next) : undefined}
             testID={`fees.row.${fee.feeId}`}
           />
         ))}
@@ -171,7 +169,6 @@ export function FeesScreen({ Checkout }: FeesScreenProps) {
           </View>
         )}
       </Screen>
-      <ReceiptSheet fee={receipt} onClose={() => setReceipt(null)} />
       {Checkout ? (
         <Checkout
           fees={checkout}

@@ -32,10 +32,10 @@ import type {
   UpdateProfileResponse,
 } from './types/config';
 import type { FileLink, UploadFileRequest, UploadFileResponse } from './types/files';
-import type { PayFeesRequest, PaymentResult, ReceiptLink, SaveCardRequest, SaveCardResponse, StudentFees } from './types/fees';
+import type { PayFeesRequest, PaymentResult, ReceiptLink, SaveCardRequest, SaveCardResponse, SavedCard, StudentFees } from './types/fees';
 import type { SlipResponseQuery, SlipResponseRequest, SlipResponseResult, StudentSlips } from './types/slips';
 import type { BookMeetingRequest, BookMeetingResponse, StudentMeetings } from './types/meetings';
-import type { CreateDocumentRequest, CreateDocumentResponse, DocumentRequests } from './types/documentRequests';
+import type { CreateDocumentRequest, CreateDocumentResponse, DocumentDownload, DocumentRequests } from './types/documentRequests';
 import type { HelpContent, SupportRequestBody, SupportRequestResponse } from './types/help';
 import type {
   AddPickupRequest,
@@ -472,6 +472,10 @@ export const endpoints = defineRegistry({
     forStudent: def<NoBody, StudentFees>()({ method: 'GET', path: '/students/{studentId}/fees', live: false }),
     // #93 P NEW · 201 (the gateway's token only, never the card number)
     saveCard: def<SaveCardRequest, SaveCardResponse>()({ method: 'POST', path: '/me/cards', live: false }),
+    // GET /me/cards: direct API only, no gateway route (API-DRIFT §3, ADR-054). The cards also come in #92 `savedCards`.
+    cards: def<NoBody, SavedCard[]>()({ method: 'GET', path: '/me/cards', live: false, available: false }),
+    // DELETE /me/cards/{id}: direct API only (ADR-054). Mock builds can remove a card; live builds hide the button.
+    deleteCard: def<NoBody, void>()({ method: 'DELETE', path: '/me/cards/{savedCardId}', live: false, available: false }),
     // #94 P CHANGED · 201 · 402 declined · 409 already paid
     pay: def<PayFeesRequest, PaymentResult>()({ method: 'POST', path: '/students/{studentId}/payments', live: false, idempotent: true }),
     // #95 SP CHANGED (short-lived PDF link)
@@ -502,6 +506,8 @@ export const endpoints = defineRegistry({
     list: def<NoBody, DocumentRequests>()({ method: 'GET', path: '/document-requests', live: false }),
     // #102 P · 201 · 400 type, language or copies (1–10)
     create: def<CreateDocumentRequest, CreateDocumentResponse>()({ method: 'POST', path: '/document-requests', live: false }),
+    // Ready PDF: direct API only, no gateway route (API-DRIFT §3, ADR-054). 409 DOCUMENT_NOT_READY
+    download: def<NoBody, DocumentDownload>()({ method: 'GET', path: '/document-requests/{requestId}/download', live: false, available: false }),
   },
 
   // §6r

@@ -181,7 +181,6 @@ export { useAddPickup, useRemovePickup, useRequestMedicalUpdate, useStudentProfi
 export { HelpScreen } from './features/help/screens/HelpScreen';
 export { FeesScreen } from './features/fees/screens/FeesScreen';
 export type { FeesCheckoutProps, FeesScreenProps } from './features/fees/screens/FeesScreen';
-export { ReceiptSheet } from './features/fees/components/ReceiptSheet';
 export { useStudentFees, useReceipt } from './features/fees/api';
 export { canUseBiometrics, isBiometricUnlockOn } from './services/biometrics';
 export type { BiometricResult, BiometricPromptText } from './services/biometrics';

@@ -22,7 +22,7 @@ const pendingBadge = async () => {
 };
 
 describe('useStudentSlips', () => {
-  it('pending slips first by deadline; empty values are null', async () => {
+  it('pending slips first by deadline; empty values are left out', async () => {
     await signInAs(DEMO_LOGINS.parent);
     const h = await renderHook(() => useStudentSlips('stu-1041', 'en'));
     await waitFor(() => expect(h.current().isSuccess).toBe(true));
@@ -37,9 +37,7 @@ describe('useStudentSlips', () => {
       fee: 15,
       deadline: '2026-12-04',
       status: 'pending',
-      signedAt: null,
-      signedBy: null,
-      feeId: null,
+      isPastDeadline: false,
     });
     expect((await list('stu-3188')).items.map(s => s.status)).toEqual(['pending', 'signed']);
   });
@@ -62,11 +60,12 @@ describe('slips.respond', () => {
     expect(res).toEqual({
       status: 'signed',
       signedAt: expect.any(String),
-      createdFee: { feeId: expect.any(String), amount: 15, dueDate: '2026-12-04', status: 'unpaid' },
+      signedBy: 'Fadi Haddad',
+      createdFee: { feeId: expect.any(String), title: 'National Museum of Beirut', amountUsd: 15, dueDate: '2026-12-04', status: 'unpaid' },
     });
     const fees = await api.call(endpoints.fees.forStudent, { path: { studentId: 'stu-1041' } });
     expect(fees).toMatchObject({ outstanding: 1785, outstandingCount: 3 });
-    expect(fees.items.find(f => f.feeId === res.createdFee?.feeId)).toMatchObject({ title: 'National Museum of Beirut', detail: 'Trip fee', amount: 15 });
+    expect(fees.items.find(f => f.feeId === res.createdFee?.feeId)).toMatchObject({ title: 'National Museum of Beirut', category: 'activity', amountUsd: 15, remainingAmountUsd: 15 });
     expect((await list()).items.find(s => s.slipId === 'slip-s1')).toMatchObject({ status: 'signed', signedBy: 'Fadi Haddad', feeId: res.createdFee?.feeId });
     expect(await pendingBadge()).toBe(1);
     const home = await api.call(endpoints.home.student, { path: { studentId: 'stu-1041' } });
@@ -75,8 +74,9 @@ describe('slips.respond', () => {
 
   it('a free slip and a declined one create no fee', async () => {
     await signInAs(DEMO_LOGINS.parent);
-    expect((await answer('slip-s2', SIGN)).createdFee).toBeNull();
-    expect(await answer('slip-s1', { decision: 'declined' })).toMatchObject({ status: 'declined', createdFee: null });
+    expect(await answer('slip-s2', SIGN)).not.toHaveProperty('createdFee');
+    expect(await answer('slip-s1', { decision: 'declined' })).toMatchObject({ status: 'declined' });
+    expect(await list()).toBeDefined();;
     expect((await api.call(endpoints.fees.forStudent, { path: { studentId: 'stu-1041' } })).outstanding).toBe(1770);
     const home = await api.call(endpoints.home.student, { path: { studentId: 'stu-1041' } });
     expect(home.forChild?.some(i => i.type === 'permissionSlip')).toBe(false);

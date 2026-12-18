@@ -113,7 +113,7 @@ describe('fees seed (C21) agrees with the home summary', () => {
   it.each(Object.keys(STUDENT_STATS).filter(id => FEES.some(f => f.studentId === id)))('%s', id => {
     const unpaid = FEES.filter(f => f.studentId === id && f.status === 'unpaid');
     expect({
-      totalDue: unpaid.reduce((sum, f) => sum + f.amount, 0),
+      totalDue: unpaid.reduce((sum, f) => sum + (f.amount - f.paidAmount), 0),
       nextDueDate: unpaid.map(f => f.dueDate).sort()[0] ?? null,
     }).toEqual(STUDENT_STATS[id].feesSummary);
   });

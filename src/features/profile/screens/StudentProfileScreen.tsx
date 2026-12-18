@@ -108,7 +108,7 @@ function Details({ d }: { d: StudentProfile }) {
   }
 
   const contacts: KeyValueRow[] = d.contacts.flatMap((c, i) => [
-    { key: `contact.${i}`, label: c.relationship, value: c.name },
+    { key: `contact.${i}`, label: c.relationship, value: c.fullName },
     {
       key: `contact.${i}.phone`,
       label: t('profile.contactPhone', { relationship: c.relationship }),

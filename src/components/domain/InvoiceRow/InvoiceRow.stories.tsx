@@ -1,32 +1,32 @@
-// Blueprint C64 InvoiceRow: unpaid, paid (opens the receipt), selectable (parent checkout).
+// Blueprint C64 InvoiceRow: unpaid, part paid, overdue, paid (no receipt button), selectable (parent checkout).
 import type { Meta, StoryObj } from '@storybook/react-native';
 import type { FeeItem } from '../../../api/types/fees';
 import { InvoiceRow } from './InvoiceRow';
 
 const unpaid: FeeItem = {
   feeId: 'fee-1',
-  category: 'bus',
-  title: 'School bus — 1st term',
-  detail: 'Bus 7 · Achrafieh – Sassine – Badaro',
-  amount: 320,
+  category: 'books',
+  title: 'Books & uniform',
+  academicYearCode: '2026-2027',
+  amountUsd: 320,
+  paidAmountUsd: 0,
+  remainingAmountUsd: 320,
   dueDate: '2026-11-30',
   status: 'unpaid',
-  paidOn: null,
-  receiptId: null,
-  method: null,
+  isOverdue: false,
 };
 const paid: FeeItem = {
   ...unpaid,
   feeId: 'fee-2',
   category: 'tuition',
   title: 'Tuition — 1st instalment',
-  detail: '2026–2027',
-  amount: 1450,
+  amountUsd: 1450,
+  paidAmountUsd: 1450,
+  remainingAmountUsd: 0,
   status: 'paid',
-  paidOn: '2026-10-05',
-  receiptId: 'rcpt-1074',
-  method: 'card',
 };
+const partial: FeeItem = { ...unpaid, feeId: 'fee-3', amountUsd: 440, paidAmountUsd: 120, status: 'partial' };
+const overdue: FeeItem = { ...unpaid, feeId: 'fee-4', dueDate: '2026-11-01', status: 'overdue', isOverdue: true };
 
 const meta = {
   title: 'Domain/InvoiceRow',
@@ -38,5 +38,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Unpaid: Story = {};
-export const Paid: Story = { args: { fee: paid, onPress: () => {} } };
+export const Paid: Story = { args: { fee: paid } };
+export const PartPaid: Story = { args: { fee: partial } };
+export const Overdue: Story = { args: { fee: overdue } };
 export const Selected: Story = { args: { selected: true, onToggle: () => {} } };

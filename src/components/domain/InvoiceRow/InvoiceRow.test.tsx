@@ -1,4 +1,4 @@
-// Blueprint C64 InvoiceRow: unpaid is not pressable, paid opens the receipt, selection is a checkbox.
+// Blueprint C64 InvoiceRow: rows are not pressable (no receipt in History, ADR-054), selection is a checkbox.
 import React from 'react';
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { FeeItem } from '../../../api/types/fees';
@@ -9,30 +9,44 @@ const unpaid: FeeItem = {
   feeId: 'fee-0',
   category: 'tuition',
   title: 'Tuition — 2nd instalment',
-  detail: '2026–2027',
-  amount: 1450,
+  academicYearCode: '2026-2027',
+  amountUsd: 1450,
+  paidAmountUsd: 0,
+  remainingAmountUsd: 1450,
   dueDate: '2026-12-15',
   status: 'unpaid',
-  paidOn: null,
-  receiptId: null,
-  method: null,
+  isOverdue: false,
 };
 
 it('unpaid: due date, amount, not a button', async () => {
   await renderWithProviders(<InvoiceRow fee={unpaid} />);
-  expect(screen.getByText('2026–2027 · Due 15 Dec')).toBeOnTheScreen();
+  expect(screen.getByText('2026-2027 · Due 15 Dec')).toBeOnTheScreen();
   expect(screen.getByText('$1,450')).toBeOnTheScreen();
   expect(screen.getByText('Unpaid')).toBeOnTheScreen();
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-it('paid: opens the receipt', async () => {
-  const onPress = jest.fn();
+it('part paid: the rest is the amount, the paid part is in the line', async () => {
   await renderWithProviders(
-    <InvoiceRow fee={{ ...unpaid, status: 'paid', paidOn: '2026-10-05', receiptId: 'r' }} onPress={onPress} />,
+    <InvoiceRow fee={{ ...unpaid, amountUsd: 440, paidAmountUsd: 120, remainingAmountUsd: 320, status: 'partial' }} />,
   );
-  await fireEvent.press(screen.getByRole('button', { name: 'Tuition — 2nd instalment, 2026–2027 · Paid 5 Oct, $1,450, Paid' }));
-  expect(onPress).toHaveBeenCalled();
+  expect(screen.getByText('$320')).toBeOnTheScreen();
+  expect(screen.getByText('Part paid')).toBeOnTheScreen();
+  expect(screen.getByText('2026-2027 · Due 15 Dec · $120 of $440 paid')).toBeOnTheScreen();
+});
+
+it('overdue: its own badge', async () => {
+  await renderWithProviders(<InvoiceRow fee={{ ...unpaid, status: 'overdue', isOverdue: true }} />);
+  expect(screen.getByText('Overdue')).toBeOnTheScreen();
+});
+
+it('paid: shows what it cost and has no receipt button', async () => {
+  await renderWithProviders(
+    <InvoiceRow fee={{ ...unpaid, status: 'paid', paidAmountUsd: 1450, remainingAmountUsd: 0 }} />,
+  );
+  expect(screen.getByText('$1,450')).toBeOnTheScreen();
+  expect(screen.getByText('Paid')).toBeOnTheScreen();
+  expect(screen.queryByRole('button')).toBeNull();
 });
 
 it('selectable: a checkbox', async () => {
