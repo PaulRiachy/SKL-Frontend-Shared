@@ -22,18 +22,18 @@ export interface ReportCardSummary {
   average: number;
   mention: Mention;
   /** Omitted for students when the CMS setting is off. */
-  rank: number | null;
-  classSize: number | null;
+  rank?: number | null;
+  classSize?: number | null;
   conduct: Mention;
   /** Parents only. */
-  acknowledged: boolean | null;
-  acknowledgedBy: string | null;
-  acknowledgedAt: IsoInstant | null;
+  acknowledged?: boolean | null;
+  acknowledgedBy?: string | null;
+  acknowledgedAt?: IsoInstant | null;
 }
 
 export interface ReportCardList {
   /** The current term (locked until `releaseOn`); null between years. */
-  current: CurrentReportCardTerm | null;
+  current?: CurrentReportCardTerm | null;
   /** Released cards, newest first. */
   items: ReportCardSummary[];
 }
@@ -41,7 +41,7 @@ export interface ReportCardList {
 export interface ReportCardSubject {
   name: string;
   /** ADR-023 (our addition). */
-  code: string | null;
+  code?: string | null;
   teacher: string;
   mark: number;
   classAverage: number;
@@ -60,8 +60,8 @@ export interface ReportCard {
   version: number;
   subjects: ReportCardSubject[];
   generalAverage: number;
-  rank: number | null;
-  classSize: number | null;
+  rank?: number | null;
+  classSize?: number | null;
   mention: Mention;
   /** Server-formatted, e.g. "38 of 39 days · 1 excused". */
   attendance: string;
@@ -71,7 +71,7 @@ export interface ReportCard {
   coordinator: string;
   coordinatorApproved: boolean;
   /** Parents only. */
-  acknowledged: boolean | null;
+  acknowledged?: boolean | null;
   /** Teachers only (#50 "T" variant, ADR-040): the editable draft. Omitted for students and parents. */
   edit?: ReportCardEdit;
 }
@@ -109,10 +109,10 @@ export interface ClassReportCardRow {
   studentId: Uuid;
   fullName: string;
   /** Null before the first published mark. */
-  generalAvg: number | null;
-  rank: number | null;
-  classSize: number | null;
-  mention: Mention | null;
+  generalAvg?: number | null;
+  rank?: number | null;
+  classSize?: number | null;
+  mention?: Mention | null;
   status: ReportCardStatus;
 }
 
@@ -155,9 +155,9 @@ export interface ReportCardEdit {
   /** The caller's own subject comment ('' = not written yet). */
   subjectComment: string;
   homeroomComment: string;
-  conduct: Mention | null;
-  effort: Mention | null;
-  approvedBy: string | null;
+  conduct?: Mention | null;
+  effort?: Mention | null;
+  approvedBy?: string | null;
   /** Comments due / release (school dates). */
   commentsDueAt: IsoDate;
 }

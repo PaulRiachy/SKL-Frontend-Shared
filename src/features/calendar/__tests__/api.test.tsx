@@ -127,7 +127,7 @@ describe('GET /calendar range rules', () => {
     ['longer than 62 days', '2026-09-01', '2026-12-31'],
   ])('400 VALIDATION: %s', async (_label, from, to) => {
     await signInAs(DEMO_LOGINS.student);
-    await expect(call(from, to)).rejects.toMatchObject({ status: 400, code: 'VALIDATION' });
+    await expect(call(from, to)).rejects.toMatchObject({ status: 400, code: 'INVALID_FIELDS' });
   });
 
   it('a one-day range works', async () => {

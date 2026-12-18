@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { newIdempotencyKey, useIdempotencyKey } from '../idempotency';
+import { newIdempotencyKey, useAttemptKey, useIdempotencyKey } from '../idempotency';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -54,5 +54,21 @@ describe('useIdempotencyKey', () => {
     ReactTestRenderer.act(() => current?.rotate());
     expect(current?.key).not.toBe(first);
     expect(current?.key).toMatch(UUID_V4);
+  });
+});
+
+describe('useAttemptKey', () => {
+  it('keeps the key for the same body and changes it when the body changes', () => {
+    let keyFor!: (body: unknown) => string;
+    function Probe() {
+      keyFor = useAttemptKey();
+      return null;
+    }
+    ReactTestRenderer.act(() => {
+      ReactTestRenderer.create(<Probe />);
+    });
+    const a = keyFor({ title: 'x', due: '2026-12-20' });
+    expect(keyFor({ title: 'x', due: '2026-12-20' })).toBe(a);
+    expect(keyFor({ title: 'y', due: '2026-12-20' })).not.toBe(a);
   });
 });

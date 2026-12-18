@@ -134,7 +134,7 @@ export function registerLessonLogHandlers(): void {
       if (!ISO_DATE.test(from) || !ISO_DATE.test(to) || from > to) {
         return problem(
           400,
-          'VALIDATION',
+          'INVALID_FIELDS',
           'from and to must be dates, from ≤ to',
         );
       }
@@ -225,7 +225,7 @@ export function registerLessonLogHandlers(): void {
         !Number.isInteger(period) ||
         Object.keys(errors).length
       ) {
-        return problem(422, 'VALIDATION', 'Check the lesson', errors);
+        return problem(422, 'INVALID_FIELDS', 'Check the lesson', errors);
       }
       if (
         !ownSlot(user.id, classId, date, period) ||

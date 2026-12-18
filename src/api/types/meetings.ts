@@ -10,7 +10,7 @@ export interface MeetingEvent {
   end: IsoTime;
   slotMinutes: number;
   /** Server label ("Main building"). */
-  location: string | null;
+  location?: string | null;
   isBookingOpen: boolean;
 }
 
@@ -34,7 +34,7 @@ export interface MeetingTeacher {
   /** Assumed (ADR-035), for the avatar colour. Not in the spec example. */
   subjectCode?: string | null;
   /** This child's booking with the teacher. */
-  currentBooking: CurrentBooking | null;
+  currentBooking?: CurrentBooking | null;
   slots: MeetingSlot[];
 }
 
@@ -46,7 +46,7 @@ export interface MeetingBooking extends CurrentBooking {
 
 export interface StudentMeetings {
   /** null = no meetings planned (assumed, ADR-035). */
-  meetingEvent: MeetingEvent | null;
+  meetingEvent?: MeetingEvent | null;
   bookedCount: number;
   totalTeachers: number;
   myBookings: MeetingBooking[];
@@ -66,5 +66,5 @@ export interface BookMeetingResponse {
   slotTime: IsoTime;
   slotEndTime: IsoTime;
   wasRescheduled: boolean;
-  previousSlotTime: IsoTime | null;
+  previousSlotTime?: IsoTime | null;
 }

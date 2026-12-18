@@ -162,7 +162,7 @@ export function registerTeacherMaterialsHandlers(): void {
         errors.date = ['REQUIRED'];
       }
       if (Object.keys(errors).length) {
-        return problem(422, 'VALIDATION', 'Check the form', errors);
+        return problem(422, 'INVALID_FIELDS', 'Check the form', errors);
       }
       let lessonId: string | undefined;
       if (body.section === 'lesson') {
@@ -224,10 +224,10 @@ export function registerTeacherMaterialsHandlers(): void {
         errors.section = ['INVALID'];
       }
       if (body.title === undefined && body.section === undefined && body.hidden === undefined) {
-        return problem(400, 'VALIDATION', 'Nothing to change');
+        return problem(400, 'INVALID_FIELDS', 'Nothing to change');
       }
       if (Object.keys(errors).length) {
-        return problem(422, 'VALIDATION', 'Check the form', errors);
+        return problem(422, 'INVALID_FIELDS', 'Check the form', errors);
       }
       if (body.title !== undefined) {
         m.title = body.title.trim();

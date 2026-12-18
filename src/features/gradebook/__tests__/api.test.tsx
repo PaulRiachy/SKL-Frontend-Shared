@@ -139,7 +139,7 @@ describe('useSetScore', () => {
     await signInAs(DEMO_LOGINS.teacher);
     const detail = await settled(() => useAssessment(QUIZ));
     const h = await renderHook(() => useSetScore(QUIZ), detail.client);
-    let res = { updatedAssessmentAvg: null as number | null, updatedStudentTermAvg: null as number | null };
+    let res: { updatedAssessmentAvg?: number | null; updatedStudentTermAvg?: number | null } = {};
     await act(async () => {
       res = await h.current().mutateAsync({ studentId: OMAR, score: 17.5, isAbsent: false, feedback: '  Neat.  ' });
     });
@@ -173,7 +173,7 @@ describe('usePublishAssessment / useExportAssessment', () => {
     await signInAs(DEMO_LOGINS.teacher);
     const exam = await renderHook(() => usePublishAssessment(EXAM));
     await act(async () => {
-      await expect(exam.current().mutateAsync(true)).rejects.toMatchObject({ status: 422, code: 'NO_SCORES' });
+      await expect(exam.current().mutateAsync(true)).rejects.toMatchObject({ status: 422, code: 'ASSESSMENT_NO_SCORES' });
     });
     await api.call(endpoints.gradebook.setScore, { path: { id: EXAM, studentId: OMAR }, body: { score: 16, isAbsent: false, feedback: null } });
     const before = db.notifications.length;

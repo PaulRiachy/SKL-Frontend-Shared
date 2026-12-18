@@ -119,7 +119,7 @@ export function registerHomeworkHandlers(): void {
       // Students may omit studentId (themself); parents must pass the child. The teacher summary shape: C33.
       const studentId = req.query.studentId ? String(req.query.studentId) : user.studentId;
       if (!studentId) {
-        return problem(400, 'VALIDATION', 'studentId is required');
+        return problem(400, 'INVALID_FIELDS', 'studentId is required');
       }
       const access = accessStudent(user, studentId);
       if (!access.ok) {
@@ -181,12 +181,12 @@ export function registerHomeworkHandlers(): void {
         }
         const fileIds = Array.isArray(req.body?.fileIds) ? req.body.fileIds.map(String) : [];
         if (fileIds.length === 0) {
-          return problem(400, 'VALIDATION', 'Attach at least one file');
+          return problem(400, 'INVALID_FIELDS', 'Attach at least one file');
         }
         const rows = fileIds.map(id => db.files.find(f => f.fileId === id));
         // Only the caller's own, still unused submission uploads (a file is unused until a record references it).
         if (rows.some(r => !r || r.ownerId !== user.id || r.purpose !== 'submission' || r.studentIds)) {
-          return problem(400, 'VALIDATION', 'One of the files is not yours');
+          return problem(400, 'INVALID_FIELDS', 'One of the files is not yours');
         }
         const byStudent = (db.homeworkState[hw.homeworkId] ??= {});
         const current = byStudent[studentId];

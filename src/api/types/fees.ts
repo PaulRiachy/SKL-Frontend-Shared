@@ -15,15 +15,15 @@ export interface FeeItem {
   /** Server label: "Tuition — 2nd instalment". */
   title: string;
   /** Server label: "2026–2027", "EB9 book list". */
-  detail: string | null;
+  detail?: string | null;
   amount: number;
   dueDate: IsoDate;
   status: FeeStatus;
   /** Paid items only. */
-  paidOn: IsoDate | null;
+  paidOn?: IsoDate | null;
   /** Paid items with a receipt (#95). */
-  receiptId: Uuid | null;
-  method: PaymentMethod | null;
+  receiptId?: Uuid | null;
+  method?: PaymentMethod | null;
 }
 
 export interface SavedCard {
@@ -41,10 +41,10 @@ export interface StudentFees {
   outstanding: number;
   outstandingCount: number;
   /** null when nothing is due. */
-  nextDue: IsoDate | null;
+  nextDue?: IsoDate | null;
   items: FeeItem[];
   /** Parents only. */
-  savedCards: SavedCard[] | null;
+  savedCards?: SavedCard[] | null;
 }
 
 /** POST /me/cards, parents. The token comes from the gateway's SDK: card number and CVC never reach the API. */

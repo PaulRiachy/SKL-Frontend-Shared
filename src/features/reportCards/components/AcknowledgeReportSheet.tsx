@@ -59,7 +59,7 @@ function Form({ card, onClose }: { card: ReportCard; onClose: () => void }) {
     onError: e => {
       haptics.error();
       const signedMeanwhile = isAppError(e) && e.status === 409;
-      const message = t(signedMeanwhile ? 'errors.ALREADY_ACKNOWLEDGED' : errorMessageKey(e));
+      const message = t(signedMeanwhile ? 'errors.REPORT_CARD_ALREADY_ACKNOWLEDGED' : errorMessageKey(e));
       if (mounted.current && !signedMeanwhile) {
         setError(message);
         return;

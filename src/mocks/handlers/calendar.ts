@@ -77,7 +77,7 @@ export function registerCalendarHandlers(): void {
         }
       }
       if (Object.keys(fieldErrors).length) {
-        return problem(400, 'VALIDATION', 'Bad date range', fieldErrors);
+        return problem(400, 'INVALID_FIELDS', 'Bad date range', fieldErrors);
       }
 
       const studentId = req.query.studentId ? String(req.query.studentId) : undefined;
@@ -115,7 +115,7 @@ export function registerCalendarHandlers(): void {
       } else {
         const access = accessStudent(user, studentId);
         if (!access.ok) {
-          return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required');
+          return studentId ? access.error : problem(400, 'INVALID_FIELDS', 'studentId is required');
         }
         // Parents always get the child on rows that belong to a child (spec #07 example: meetingBooked
         // carries studentFirstName with studentId=stu-1041); students don't need it.

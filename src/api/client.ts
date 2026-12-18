@@ -7,12 +7,14 @@ import { endpoints } from './endpoints';
 import { abortError, AppError, fromResponse, isAbortError, isAppError } from './errors';
 import { createMemoryEtagStore } from './etagStore';
 import type { EtagEntry, EtagStore } from './etagStore';
+import { isEndpointAvailable, NOT_AVAILABLE } from './availability';
 import { newIdempotencyKey } from './idempotency';
 import { buildUrl } from './path';
 import { registerRefresher, withAuth } from './session';
 import { httpTransport } from './transport/http';
 import { mockTransport } from './transport/mock';
 import type { Transport, TransportRequest, TransportResponse } from './transport/types';
+import type { TokenPair } from './types/auth';
 import { apiMode } from '../utils/env';
 import { currentLanguage } from '../i18n';
 
@@ -63,6 +65,8 @@ interface RuntimeArgs {
   signal?: AbortSignal;
   timeoutMs?: number;
   idempotencyKey?: string;
+  /** Extra headers (Refresh-Attempt-Id). Internal: not part of the typed call arguments. */
+  headers?: Record<string, string>;
 }
 
 /**
@@ -128,6 +132,9 @@ function parse(entry: AnyEndpoint, url: string, res: TransportResponse, cached?:
 }
 
 async function execute(entry: AnyEndpoint, args: RuntimeArgs): Promise<unknown> {
+  if (!isEndpointAvailable(entry)) {
+    throw new AppError({ kind: 'unknown', code: NOT_AVAILABLE });
+  }
   const url = buildUrl(entry.path, args.path, args.query);
   const transport = config.transports[transportKind(entry)];
   const cached = entry.etag ? config.etagStore.get(url) : undefined;
@@ -139,7 +146,7 @@ async function execute(entry: AnyEndpoint, args: RuntimeArgs): Promise<unknown> 
   }
 
   const send = (token: string | null) => {
-    const headers: Record<string, string> = { Accept: 'application/json' };
+    const headers: Record<string, string> = { Accept: 'application/json', ...args.headers };
     const language = config.acceptLanguage();
     if (language) {
       headers['Accept-Language'] = language;
@@ -205,9 +212,11 @@ export const api = {
 
 // The shared refresh goes through the same pipeline (auth: false, so it never recurses) with its
 // own timeout and no caller signal: one caller cancelling must never cancel everyone's refresh.
-registerRefresher(refreshToken =>
-  api.call(endpoints.auth.refresh, {
-    body: { refreshToken },
-    timeoutMs: config.refreshTimeoutMs,
-  }),
+registerRefresher(
+  (refreshToken, attemptId) =>
+    execute(endpoints.auth.refresh, {
+      body: { refreshToken },
+      timeoutMs: config.refreshTimeoutMs,
+      headers: { 'Refresh-Attempt-Id': attemptId },
+    }) as Promise<TokenPair>,
 );

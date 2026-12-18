@@ -179,7 +179,7 @@ export function registerMaterialsHandlers(): void {
       }
       const view = req.query.view as MaterialsView | undefined;
       if (!view || !VIEWS.includes(view)) {
-        return problem(400, 'VALIDATION', 'view must be lessons, revision or textbooks');
+        return problem(400, 'INVALID_FIELDS', 'view must be lessons, revision or textbooks');
       }
       const subjectId = req.query.subjectId ? String(req.query.subjectId) : undefined;
       const code = subjectId ? db.subjects.find(s => subjectIdOf(s.code) === subjectId)?.code ?? '__none__' : undefined;

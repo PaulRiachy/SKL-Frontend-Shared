@@ -13,19 +13,58 @@ export interface CmsConfigQuery {
 
 export interface AcademicTerm {
   termId: string;
-  number: number;
+  /** 1–3. The backend does not send it: derive it from the position when missing. */
+  number?: number;
   label: string;
   startDate: IsoDate;
   endDate: IsoDate;
-  gradesDueAt: IsoInstant;
-  reportCardReleaseAt: IsoDate;
+  gradesDueAt?: IsoInstant;
+  reportCardReleaseAt?: IsoDate;
   isLocked: boolean;
 }
 
+export interface BellBreak {
+  label: string;
+  /** "HH:mm". */
+  start: string;
+  end: string;
+}
+
+/** One school day's frame for some grade levels (the backend gives no period times: the timetable does). */
+export interface BellSchedule {
+  gradeLevels: string[];
+  dayStart: string;
+  dayEnd: string;
+  breaks: BellBreak[];
+}
+
+/** `GET /cms/config` academicConfig. Left out or empty until the school sets the year up (ADR-047). */
 export interface AcademicConfig {
-  academicYear: string;
-  activeTermId: string;
-  terms: AcademicTerm[];
+  academicYear?: string | null;
+  activeTermId?: string | null;
+  terms?: AcademicTerm[] | null;
+  defaultDayStart?: string | null;
+  defaultDayEnd?: string | null;
+  bellSchedules?: BellSchedule[] | null;
+}
+
+/** `GET /cms/config/public`, no token: what the sign-in screen may show. */
+export interface PublicConfig {
+  school?: SchoolInfo | null;
+  /** Locales the school offers. */
+  languages?: Locale[] | null;
+  theme?: CmsTheme | null;
+}
+
+export interface SchoolInfo {
+  name?: string | null;
+  nameAr?: string | null;
+  logoUrl?: string | null;
+}
+
+export interface CmsTheme {
+  accentToken?: 'blue' | 'violet' | 'green' | 'teal' | null;
+  accentColor?: string | null;
 }
 
 /** Which counter of GET /badges a tile or drawer item shows. */
@@ -45,6 +84,56 @@ export interface CmsNavItem {
   badgeKey: BadgeKey | null;
 }
 
+/**
+ * What the backend sends for an item (inner shape unverified, Q4): `id`/`order` where we wrote `key`/`sortOrder`,
+ * and any field may be left out. `normalizeCmsConfig` turns it into a `CmsNavItem`.
+ */
+export interface CmsNavItemWire {
+  id?: string | null;
+  key?: string | null;
+  icon?: string | null;
+  label?: string | null;
+  order?: number | null;
+  sortOrder?: number | null;
+  isEnabled?: boolean | null;
+  badgeKey?: BadgeKey | null;
+}
+
+export interface SidebarGroupWire {
+  id?: string | null;
+  key?: string | null;
+  label?: string | null;
+  order?: number | null;
+  items?: CmsNavItemWire[] | null;
+}
+
+export interface QuickAccessWire {
+  columns?: number | null;
+  rowsPerPage?: number | null;
+  alignment?: 'start' | 'center' | null;
+  items?: CmsNavItemWire[] | null;
+}
+
+/** `GET /cms/config` as the backend sends it. Every section may be `{}` or `[]`. */
+export interface CmsConfigWire {
+  cmsVersion?: number | null;
+  direction?: 'ltr' | 'rtl' | null;
+  academicConfig?: AcademicConfig | null;
+  settings?: Record<string, unknown> | null;
+  theme?: CmsTheme | null;
+  school?: SchoolInfo | null;
+  labels?: Record<string, string> | null;
+  /** Server-side UI strings, icon names and section copy: free JSON. */
+  ui?: Record<string, unknown> | null;
+  icons?: Record<string, unknown> | null;
+  sections?: Record<string, unknown> | null;
+  help?: Record<string, unknown> | null;
+  quickAccess?: QuickAccessWire | null;
+  /** A flat list of items or a list of groups. */
+  sidebar?: (SidebarGroupWire | CmsNavItemWire)[] | null;
+  links?: { privacyPolicy?: string | null } | null;
+}
+
 export interface QuickAccessConfig {
   columns: number;
   rowsPerPage: number;
@@ -59,17 +148,19 @@ export interface SidebarGroup {
   items: CmsNavItem[];
 }
 
+/** The config the app uses: `normalizeCmsConfig(wire)`. Navigation is never empty (built-in fallback). */
 export interface CmsConfig {
   cmsVersion: number;
   direction: 'ltr' | 'rtl';
   academicConfig: AcademicConfig;
-  settings: { rankVisibleToStudents: boolean };
-  theme: { accent: string };
+  settings: { rankVisibleToStudents?: boolean } & Record<string, unknown>;
+  theme: CmsTheme;
+  school: SchoolInfo;
   /** Server-side label overrides, key → text in the requested locale. */
   labels: Record<string, string>;
   quickAccess: QuickAccessConfig;
   sidebar: SidebarGroup[];
-  links: { privacyPolicy: string };
+  links: { privacyPolicy?: string };
 }
 
 // ---- GET /badges?studentId= (#9) ----------------------------------------------------------------
@@ -172,14 +263,17 @@ export interface TeacherNotify {
 
 export type NotifyKey = keyof StudentNotify | keyof ParentNotify | keyof TeacherNotify;
 
+/** The keys the server sends (any string: the account decides, and a key it does not allow is refused). */
+export type NotifyMap = Partial<Record<NotifyKey, boolean>> & Record<string, boolean | undefined>;
+
 export interface Preferences {
-  /** The keys depend on the role (see the Notify interfaces). */
-  notify: Partial<Record<NotifyKey, boolean>>;
+  /** The keys depend on the account (see the Notify interfaces). Render what comes, never a fixed list. */
+  notify: NotifyMap;
 }
 
 /** Merge patch: `{notify: {grades: false}}`. A key the role doesn't have gets 400. */
 export interface UpdatePreferencesRequest {
-  notify: Partial<Record<NotifyKey, boolean>>;
+  notify: NotifyMap;
 }
 
 // ---- GET /me/children (#14) ---------------------------------------------------------------------

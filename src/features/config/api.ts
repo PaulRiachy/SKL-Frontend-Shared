@@ -6,6 +6,7 @@ import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 import type { Locale } from '../../api/types/common';
 import type {
+  CmsConfigWire,
   NotifyKey,
   Preferences,
   Profile,
@@ -13,6 +14,7 @@ import type {
   UpdateProfileRequest,
 } from '../../api/types/config';
 import type { Role } from '../../theme/roleThemes';
+import { normalizeCmsConfig } from './normalize';
 
 /**
  * Labels, drawer, quick access, terms. ETag-backed: a 304 returns the cached body. Reloaded per locale.
@@ -25,6 +27,7 @@ export function useCmsConfig(role: Role, locale: Locale) {
     queryFn: ({ signal }) => api.call(endpoints.config.cms, { query: { role, locale }, signal }),
     initialData: () => api.cached(endpoints.config.cms, { query: { role, locale } }),
     initialDataUpdatedAt: 0,
+    select: (wire: CmsConfigWire) => normalizeCmsConfig(wire, role, locale),
     staleTime: 60 * 60_000,
   });
 }
@@ -137,4 +140,28 @@ export function useChildren(opts: { enabled?: boolean } = {}) {
     queryFn: ({ signal }) => api.call(endpoints.config.children, { signal }),
     enabled: opts.enabled ?? true,
   });
+}
+
+/** School name, logo and languages before sign-in (no token). Reloaded rarely: it hardly ever changes. */
+export function usePublicConfig() {
+  return useQuery({
+    queryKey: qk.config.cmsPublic(),
+    queryFn: ({ signal }) => api.call(endpoints.config.cmsPublic, { signal }),
+    staleTime: 24 * 60 * 60_000,
+  });
+}
+
+/**
+ * The bell schedule of a grade level, or the default day frame. The backend sends the day's start and end
+ * and the breaks only: lesson times come with the timetable.
+ */
+export function useBellSchedule(role: Role, locale: Locale, gradeLevel?: string | null) {
+  const academic = useCmsConfig(role, locale).data?.academicConfig;
+  const match = gradeLevel ? academic?.bellSchedules?.find(b => b.gradeLevels.includes(gradeLevel)) : undefined;
+  if (match) {
+    return match;
+  }
+  return academic?.defaultDayStart && academic.defaultDayEnd
+    ? { gradeLevels: [], dayStart: academic.defaultDayStart, dayEnd: academic.defaultDayEnd, breaks: [] }
+    : undefined;
 }

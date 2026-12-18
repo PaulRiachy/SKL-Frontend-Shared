@@ -72,17 +72,17 @@ export function registerSlipsHandlers(): void {
         }
         const body = req.body;
         if (body?.decision !== 'signed' && body?.decision !== 'declined') {
-          return problem(400, 'VALIDATION', 'decision must be signed or declined');
+          return problem(400, 'INVALID_FIELDS', 'decision must be signed or declined');
         }
         const signer = body.decision === 'signed' && typeof body.signerName === 'string' ? body.signerName.trim() : '';
         if (body.decision === 'signed' && (!signer || body.confirmedConsent !== true)) {
-          return problem(400, 'VALIDATION', 'signerName and confirmedConsent are required to sign');
+          return problem(400, 'INVALID_FIELDS', 'signerName and confirmedConsent are required to sign');
         }
         if (slip.status !== 'pending') {
-          return problem(409, 'SLIP_ALREADY_ANSWERED', 'This slip is already answered');
+          return problem(409, 'ALREADY_ANSWERED', 'This slip is already answered');
         }
         if (slip.deadline < beirutDate()) {
-          return problem(422, 'SLIP_DEADLINE_PASSED', 'The deadline has passed');
+          return problem(422, 'PAST_DEADLINE', 'The deadline has passed');
         }
         slip.status = body.decision;
         slip.signedAt = mockClock.now().toISOString();
@@ -107,6 +107,6 @@ export function registerSlipsHandlers(): void {
         }
         return { body: { status: body.decision, signedAt: slip.signedAt, createdFee } };
       }),
-    { onErrorScenario: () => problem(409, 'SLIP_ALREADY_ANSWERED', 'This slip is already answered') },
+    { onErrorScenario: () => problem(409, 'ALREADY_ANSWERED', 'This slip is already answered') },
   );
 }

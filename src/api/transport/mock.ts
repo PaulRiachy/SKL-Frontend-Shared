@@ -32,6 +32,12 @@ export interface MockOptions {
   errorsExemptModules: readonly string[];
   /** Defaults to MOCK_SCENARIO from the env file. */
   scenario: () => MockScenario;
+  /**
+   * Leave out object keys whose value is `null`, as the backend does for many fields ("Omitted if null",
+   * ADR-047). Off by default (our suites assert the null shapes); `omitNulls.test.ts` and the contract runs switch it on.
+   * Array items stay as they are.
+   */
+  omitNulls: boolean;
 }
 
 const defaults: MockOptions = {
@@ -39,6 +45,7 @@ const defaults: MockOptions = {
   slowLatencyMs: [2000, 4000],
   errorsExemptModules: ['auth', 'files'],
   scenario: envMockScenario,
+  omitNulls: false,
 };
 let options: MockOptions = { ...defaults };
 
@@ -118,9 +125,14 @@ export const mockTransport: Transport = async (req): Promise<TransportResponse> 
       ...(hasBody ? { 'content-type': 'application/json' } : {}),
       ...lowerKeys(result.headers ?? {}),
     },
-    text: hasBody ? JSON.stringify(result.body) : '',
+    text: hasBody ? JSON.stringify(result.body, options.omitNulls ? dropNull : undefined) : '',
   };
 };
+
+function dropNull(key: string, value: unknown): unknown {
+  // The root and array items (key is an index) are kept: only object members vanish.
+  return value === null && key !== '' && !/^\d+$/.test(key) ? undefined : value;
+}
 
 function lowerKeys(h: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};

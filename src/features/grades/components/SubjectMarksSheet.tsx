@@ -68,7 +68,7 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
   const { language } = useLanguage();
   const large = useLargeText();
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
-  const avg = data.average === null ? undefined : formatAverage(data.average, language);
+  const avg = data.average == null ? undefined : formatAverage(data.average, language);
 
   return (
     <View style={{ gap: theme.space[4] }}>
@@ -99,7 +99,7 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
                 {t('grades.outOf20Short')}
               </Text>
             </Text>
-            {data.mention && data.average !== null ? (
+            {data.mention && data.average != null ? (
               <StatusBadge label={t(mentionKey(data.mention))} tone={toneFor20(data.average)} size="S" testID="subjectSheet.mention" />
             ) : null}
           </View>

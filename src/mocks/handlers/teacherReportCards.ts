@@ -297,7 +297,7 @@ export function registerTeacherReportCardsHandlers(): void {
         const { access, row } = found;
         const body = req.body;
         if (!body || typeof body !== 'object') {
-          return problem(400, 'VALIDATION', 'A body is required');
+          return problem(400, 'INVALID_FIELDS', 'A body is required');
         }
         if (body.subjectId !== access.subjectCode) {
           return problem(403, 'CLASS_NOT_ASSIGNED', 'That is not your subject in this class');
@@ -323,7 +323,7 @@ export function registerTeacherReportCardsHandlers(): void {
           }
         }
         if (Object.keys(errors).length) {
-          return problem(400, 'VALIDATION', 'Check the comments', errors);
+          return problem(400, 'INVALID_FIELDS', 'Check the comments', errors);
         }
         if (body.subjectComment !== undefined) {
           row.subjectComments[access.subjectCode] = body.subjectComment.trim();

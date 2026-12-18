@@ -40,7 +40,7 @@ export function initialsOf(name: string): string {
 
 export interface ChatAvatarProps {
   name: string;
-  subjectCode: string | null;
+  subjectCode?: string | null;
   size: number;
   /** On the accent header: a light disc with accent initials (prototype chat header). */
   onAccent?: boolean;

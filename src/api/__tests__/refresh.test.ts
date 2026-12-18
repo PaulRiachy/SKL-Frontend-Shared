@@ -256,3 +256,37 @@ it('at app start, concurrent calls share one bootstrap refresh', async () => {
   expect(srv.state.refreshCalls).toBe(1);
   expect(srv.calls.filter(c => c.endpoint.id === 'help.get')).toHaveLength(4); // no 401 round trips
 });
+
+describe('Refresh-Attempt-Id (C40)', () => {
+  it('sends one id on the refresh and reuses it for the retry after a 503 REFRESH_RETRY_UNAVAILABLE, without signing out', async () => {
+    let refreshes = 0;
+    const srv = server({
+      refreshFails: () => {
+        refreshes += 1;
+        return refreshes === 1 ? json(503, { code: 'REFRESH_RETRY_UNAVAILABLE' }) : (undefined as never);
+      },
+    });
+    configureApi({ transports: { http: srv.transport, mock: srv.transport } });
+    const store = storage(null);
+    await signIn('A0', 'r1');
+
+    await expect(api.call(endpoints.help.get)).resolves.toEqual({ ok: true, token: 'A2' });
+
+    const ids = srv.calls.filter(c => c.endpoint.id === 'auth.refresh').map(c => c.headers['Refresh-Attempt-Id']);
+    expect(ids).toHaveLength(2);
+    expect(ids[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(ids[1]).toBe(ids[0]);
+    expect(store.expired).toBe(0);
+  });
+
+  it('does not sign out when the 503 repeats: the request fails with the 503', async () => {
+    const srv = server({ refreshFails: () => json(503, { code: 'REFRESH_RETRY_UNAVAILABLE' }) });
+    configureApi({ transports: { http: srv.transport, mock: srv.transport } });
+    const store = storage(null);
+    await signIn('A0', 'r1');
+
+    await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ status: 503, code: 'REFRESH_RETRY_UNAVAILABLE' });
+    expect(store.expired).toBe(0);
+    expect(store.refreshToken).toBe('r1');
+  });
+});

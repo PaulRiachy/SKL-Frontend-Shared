@@ -12,15 +12,15 @@ export interface PermissionSlip {
   eventWindow: string;
   details: string;
   /** USD. null = free. */
-  fee: number | null;
+  fee?: number | null;
   /** The last day to answer (422 afterwards). */
   deadline: IsoDate;
   status: SlipStatus;
   /** Answered slips. Assumed to be filled in for declined ones too. */
-  signedAt: IsoInstant | null;
-  signedBy: string | null;
+  signedAt?: IsoInstant | null;
+  signedBy?: string | null;
   /** The fee item a signed paid slip created (#92). */
-  feeId: Uuid | null;
+  feeId?: Uuid | null;
 }
 
 export interface StudentSlips {
@@ -43,9 +43,9 @@ export interface CreatedFee {
 
 export interface SlipResponseResult {
   status: SlipDecision;
-  signedAt: IsoInstant | null;
+  signedAt?: IsoInstant | null;
   /** null for a free or declined slip. */
-  createdFee: CreatedFee | null;
+  createdFee?: CreatedFee | null;
 }
 
 export interface SlipResponseQuery {

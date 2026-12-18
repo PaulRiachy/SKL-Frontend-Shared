@@ -130,7 +130,7 @@ function nextAt(c: SeedConversation): string {
 function checkText(text: unknown): MockResult<never> | string {
   const t = typeof text === 'string' ? text.trim() : '';
   if (!t) {
-    return problem(400, 'VALIDATION', 'The message is empty', { text: ['Required'] });
+    return problem(400, 'INVALID_FIELDS', 'The message is empty', { text: ['Required'] });
   }
   if (t.length > MESSAGE_MAX_LENGTH) {
     return problem(400, 'MESSAGE_TOO_LONG', `At most ${MESSAGE_MAX_LENGTH} characters`, { text: ['Too long'] });
@@ -185,7 +185,7 @@ function counterpart(user: SeedUser, withUserId: string, studentId: string | und
   if (user.roles.includes('teacher') && !(studentId && user.roles.includes('parent') && accessStudent(user, studentId).ok)) {
     const student = studentId ? find.student(studentId) : undefined;
     if (!student) {
-      return { ok: false, error: problem(400, 'VALIDATION', 'studentId is required', { studentId: ['Required'] }) };
+      return { ok: false, error: problem(400, 'INVALID_FIELDS', 'studentId is required', { studentId: ['Required'] }) };
     }
     const subject = db.teachingAssignments.find(a => a.teacherId === user.id && a.classId === student.classId);
     const target = find.user(withUserId);
@@ -201,7 +201,7 @@ function counterpart(user: SeedUser, withUserId: string, studentId: string | und
   let student: SeedStudent | undefined;
   if (user.roles.includes('parent')) {
     if (!studentId) {
-      return { ok: false, error: problem(400, 'VALIDATION', 'studentId is required for parents', { studentId: ['Required'] }) };
+      return { ok: false, error: problem(400, 'INVALID_FIELDS', 'studentId is required for parents', { studentId: ['Required'] }) };
     }
     const access = accessStudent(user, studentId);
     if (!access.ok) {
@@ -267,7 +267,7 @@ export function registerMessagingHandlers(): void {
       const studentId = req.query.studentId ? String(req.query.studentId) : undefined;
       const page = intParam(req.query.page, 1);
       if (page === null) {
-        return problem(400, 'VALIDATION', 'page must be a positive integer', { page: ['Invalid'] });
+        return problem(400, 'INVALID_FIELDS', 'page must be a positive integer', { page: ['Invalid'] });
       }
       const asParent = user.roles.includes('parent') && (!user.roles.includes('teacher') || !!studentId);
       let threads: SeedConversation[];
@@ -275,7 +275,7 @@ export function registerMessagingHandlers(): void {
       if (asParent) {
         const access = accessStudent(user, studentId);
         if (!access.ok) {
-          return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required for parents');
+          return studentId ? access.error : problem(400, 'INVALID_FIELDS', 'studentId is required for parents');
         }
         threads = db.conversations.filter(c => c.memberUserId === user.id && c.studentId === access.student.id);
         canStart = contactsFor(access.student, threads);
@@ -334,7 +334,7 @@ export function registerMessagingHandlers(): void {
       }
       const limit = intParam(req.query.limit, DEFAULT_LIMIT);
       if (limit === null) {
-        return problem(400, 'VALIDATION', 'limit must be a positive integer', { limit: ['Invalid'] });
+        return problem(400, 'INVALID_FIELDS', 'limit must be a positive integer', { limit: ['Invalid'] });
       }
       const all = listOrEmpty(req, c.messages);
       const before = req.query.before ? String(req.query.before) : undefined;
@@ -346,7 +346,7 @@ export function registerMessagingHandlers(): void {
       if (before) {
         end = all.findIndex(m => m.id === before);
         if (end < 0) {
-          return problem(400, 'VALIDATION', 'Unknown cursor', { before: ['Invalid'] });
+          return problem(400, 'INVALID_FIELDS', 'Unknown cursor', { before: ['Invalid'] });
         }
       }
       const start = Math.max(0, end - Math.min(limit, MAX_LIMIT));

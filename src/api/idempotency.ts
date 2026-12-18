@@ -2,7 +2,7 @@
 // The key must stay the same for every attempt of ONE user action (re-tap, retry after an error),
 // so screens hold it with `useIdempotencyKey()` and pass it to the mutation. `api.call` generates one
 // only as a fallback, and always reuses it for its own 401 retry.
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 interface CryptoLike {
   randomUUID?: () => string;
@@ -45,4 +45,19 @@ export function useIdempotencyKey(): { key: string; rotate: () => void } {
   const [key, setKey] = useState(newIdempotencyKey);
   const rotate = useCallback(() => setKey(newIdempotencyKey()), []);
   return { key, rotate };
+}
+
+/**
+ * For a hook that sends a body built by a form: the same body gets the same key (a re-tap or a retry after an
+ * error is one action), a changed body gets a new one. Call `keyFor(body)` inside `mutationFn`.
+ */
+export function useAttemptKey(): (body: unknown) => string {
+  const last = useRef<{ print: string; key: string } | null>(null);
+  return useCallback((body: unknown) => {
+    const print = JSON.stringify(body);
+    if (last.current?.print !== print) {
+      last.current = { print, key: newIdempotencyKey() };
+    }
+    return last.current.key;
+  }, []);
 }

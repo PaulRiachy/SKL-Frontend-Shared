@@ -6,6 +6,7 @@
 // - `epoch` changes on sign-in, logout and expiry. A refresh that finishes in another epoch is dropped,
 //   so a logout during a refresh can't bring the session back.
 import { abortError, isAppError, sessionExpiredError } from './errors';
+import { newIdempotencyKey } from './idempotency';
 import type { TokenPair } from './types/auth';
 import type { TransportResponse } from './transport/types';
 
@@ -28,7 +29,7 @@ const noopHandlers: SessionHandlers = {
 };
 
 /** Calls `POST /auth/refresh` through the normal pipeline. Registered by client.ts (avoids a cycle). */
-type Refresher = (refreshToken: string) => Promise<TokenPair>;
+type Refresher = (refreshToken: string, attemptId: string) => Promise<TokenPair>;
 
 let handlers: SessionHandlers = noopHandlers;
 let refresher: Refresher | null = null;
@@ -92,15 +93,30 @@ function isRefreshRejected(e: unknown): boolean {
   return isAppError(e) && e.kind === 'http' && (e.status === 400 || e.status === 401 || e.status === 403);
 }
 
+/** 503 REFRESH_RETRY_UNAVAILABLE: the retry window could not answer. Not a rejected token: never sign out. */
+function isRetryUnavailable(e: unknown): boolean {
+  return isAppError(e) && e.status === 503 && e.code === 'REFRESH_RETRY_UNAVAILABLE';
+}
+
 async function doRefresh(startEpoch: number): Promise<string> {
   const refreshToken = await handlers.getRefreshToken();
   if (!refreshToken || !refresher) {
     await expireSession(startEpoch);
     throw sessionExpiredError();
   }
+  // One id for this refresh and its single retry: the backend then answers a repeated request
+  // with the same new pair for 60 s instead of treating the rotated token as stolen.
+  const attemptId = newIdempotencyKey();
   let pair: TokenPair;
   try {
-    pair = await refresher(refreshToken);
+    try {
+      pair = await refresher(refreshToken, attemptId);
+    } catch (first) {
+      if (!isRetryUnavailable(first)) {
+        throw first;
+      }
+      pair = await refresher(refreshToken, attemptId);
+    }
   } catch (e) {
     if (isRefreshRejected(e)) {
       await expireSession(startEpoch);

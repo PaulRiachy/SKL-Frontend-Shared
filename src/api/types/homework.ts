@@ -31,21 +31,21 @@ export interface StudentHomeworkItem {
   title: string;
   subject: string;
   /** ADR-022 (our addition, as on agenda rows, ADR-021): the CMS subject code for the avatar. */
-  subjectCode: string | null;
+  subjectCode?: string | null;
   teacher: string;
   teacherUserId: Uuid;
   dueAt: IsoInstant;
   status: HomeworkStatus;
-  submittedAt: IsoInstant | null;
+  submittedAt?: IsoInstant | null;
   /** Handed in after `dueAt`. */
-  late: boolean | null;
-  score: number | null;
-  maxScore: number | null;
-  feedback: string | null;
-  feedbackBy: string | null;
+  late?: boolean | null;
+  score?: number | null;
+  maxScore?: number | null;
+  feedback?: string | null;
+  feedbackBy?: string | null;
   /** The teacher sent a reminder ("Reminder sent to your parent"). */
-  reminderSentAt: IsoInstant | null;
-  redo: HomeworkRedo | null;
+  reminderSentAt?: IsoInstant | null;
+  redo?: HomeworkRedo | null;
 }
 
 /** #30 response. The whole term at once; the chips filter on the phone. */
@@ -78,24 +78,24 @@ export interface HomeworkDetail {
   id: Uuid;
   title: string;
   /** ADR-022 (our addition). */
-  subject: string | null;
+  subject?: string | null;
   /** ADR-022 (our addition). */
-  subjectCode: string | null;
+  subjectCode?: string | null;
   teacher: string;
   /** ADR-022 (our addition, as on #30 rows): "Message teacher" from the sheet (parents, C24). */
-  teacherUserId: Uuid | null;
+  teacherUserId?: Uuid | null;
   dueAt: IsoInstant;
   status: HomeworkStatus;
-  reminderSentAt: IsoInstant | null;
+  reminderSentAt?: IsoInstant | null;
   instructions: string;
-  submission: HomeworkSubmission | null;
-  mark: number | null;
+  submission?: HomeworkSubmission | null;
+  mark?: number | null;
   /** ADR-022 (our addition): the homework's max mark. */
-  maxScore: number | null;
-  feedback: string | null;
+  maxScore?: number | null;
+  feedback?: string | null;
   /** ADR-022 (our addition). */
-  feedbackBy: string | null;
-  redo: HomeworkRedo | null;
+  feedbackBy?: string | null;
+  redo?: HomeworkRedo | null;
 }
 
 /** #34 body. Send with an Idempotency-Key (one per hand-in). */
@@ -145,12 +145,12 @@ export type CreateHomeworkResponse = ClassHomeworkItem;
 export interface HomeworkStudentRow {
   studentId: Uuid;
   fullName: string;
-  submissionId: Uuid | null;
+  submissionId?: Uuid | null;
   status: HomeworkStatus;
   late: boolean;
-  mark: number | null;
+  mark?: number | null;
   /** The teacher sent a reminder. */
-  reminderSentAt: IsoInstant | null;
+  reminderSentAt?: IsoInstant | null;
 }
 
 /** #31 T response: the homework with the class counts and one row per student. */
@@ -188,14 +188,14 @@ export interface StudentSubmission {
   title: string;
   /** YYYY-MM-DD. */
   dueDate: string;
-  submissionId: Uuid | null;
+  submissionId?: Uuid | null;
   status: HomeworkStatus;
   late: boolean;
-  submittedAt: IsoInstant | null;
+  submittedAt?: IsoInstant | null;
   maxMark: number;
-  mark: number | null;
-  feedback: string | null;
-  reminderSentAt: IsoInstant | null;
+  mark?: number | null;
+  feedback?: string | null;
+  reminderSentAt?: IsoInstant | null;
   files: HomeworkSubmissionFile[];
   history: HomeworkHistoryEntry[];
 }

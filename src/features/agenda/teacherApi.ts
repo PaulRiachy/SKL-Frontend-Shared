@@ -7,6 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { useAttemptKey } from '../../api/idempotency';
 import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
@@ -62,9 +63,10 @@ function refresh(client: ReturnType<typeof useQueryClient>) {
 /** #75: 201. The "Add entry" sheet calls this only when the note is filled in. */
 export function useAddAgendaNote(classId: string) {
   const client = useQueryClient();
+  const keyFor = useAttemptKey();
   return useMutation<AddAgendaNoteResponse, unknown, AddAgendaNoteRequest>({
     mutationFn: body =>
-      api.call(endpoints.agenda.addNote, { path: { classId }, body }),
+      api.call(endpoints.agenda.addNote, { path: { classId }, body, idempotencyKey: keyFor(body) }),
     onSuccess: () => refresh(client),
   });
 }

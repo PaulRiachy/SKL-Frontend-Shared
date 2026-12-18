@@ -200,7 +200,7 @@ export function registerAgendaHandlers(): void {
       }
       const weekOf = String(req.query.weekOf ?? '');
       if (!isIsoDate(weekOf)) {
-        return problem(400, 'VALIDATION', 'weekOf must be a date', { weekOf: ['Use YYYY-MM-DD.'] });
+        return problem(400, 'INVALID_FIELDS', 'weekOf must be a date', { weekOf: ['Use YYYY-MM-DD.'] });
       }
       const now = mockClock.now();
       const today = beirutDate(now);
@@ -236,11 +236,11 @@ export function registerAgendaHandlers(): void {
         const dates = [...new Set(Array.isArray(req.body?.dates) ? req.body.dates.map(String) : [])].sort();
         const signer = typeof req.body?.signerName === 'string' ? req.body.signerName.trim() : '';
         if (dates.length === 0 || !dates.every(isIsoDate) || !signer || req.body?.confirmedRead !== true) {
-          return problem(400, 'VALIDATION', 'dates, signerName and confirmedRead are required');
+          return problem(400, 'INVALID_FIELDS', 'dates, signerName and confirmedRead are required');
         }
         const file = db.files.find(f => f.fileId === req.body?.signatureFileId);
         if (!file || file.ownerId !== user.id || file.purpose !== 'signature') {
-          return problem(400, 'VALIDATION', 'Upload the signature first', { signatureFileId: ['Unknown file'] });
+          return problem(400, 'INVALID_FIELDS', 'Upload the signature first', { signatureFileId: ['Unknown file'] });
         }
         const now = mockClock.now();
         const today = beirutDate(now);

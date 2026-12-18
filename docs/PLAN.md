@@ -337,7 +337,7 @@ backend's real shapes. No server is needed.
 
 > **Every card from here on:** also read its part of API-DRIFT §9, the backend's answers of 2026-12-18. They win over §5–§7. For anything marked **verify**, read the DTOs, validators and `GlobalExceptionMiddleware.cs` in `Frontend Repos/Apex-School-Backend/src` (ADR-055).
 
-### C40: Contract core `[ ]`
+### C40: Contract core `[x]`
 - **Drift:** §3 (public config), §4, §5 "C40", §6.
 - **Do:**
   - Accept missing and `null` values alike (ADR-047): types, `== null` checks, and mocks that leave empty keys out.

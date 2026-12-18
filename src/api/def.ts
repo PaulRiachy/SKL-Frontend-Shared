@@ -63,6 +63,11 @@ export interface EndpointFlags {
   multipart?: boolean;
   /** Sends If-None-Match and handles 304 (GET /cms/config). */
   etag?: boolean;
+  /**
+   * `false` = the backend has no such endpoint (ADR-049). Mock mode still answers; live and hybrid
+   * builds never send the request: `api.call` rejects with `NOT_AVAILABLE`. Default true.
+   */
+  available?: boolean;
 }
 
 export interface Endpoint<
@@ -84,6 +89,7 @@ export interface Endpoint<
   readonly idempotent: boolean;
   readonly multipart: boolean;
   readonly etag: boolean;
+  readonly available: boolean;
   readonly [TYPES]?: { req: Req; res: Res; query: Q };
 }
 
@@ -119,6 +125,7 @@ export function def<Req = Auto, Res = unknown, Q = Auto>() {
     idempotent: cfg.idempotent ?? false,
     multipart: cfg.multipart ?? false,
     etag: cfg.etag ?? false,
+    available: cfg.available ?? true,
   });
 }
 

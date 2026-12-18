@@ -33,7 +33,7 @@ function checkBody(user: SeedUser, duty: { coInvigilator: string | null } | null
   if (!colleague || colleague.id === user.id || colleague.displayName === duty?.coInvigilator) {
     errors.replacementTeacherId = ['Pick a colleague'];
   }
-  return Object.keys(errors).length > 0 ? problem(422, 'VALIDATION', 'Check the form', errors) : null;
+  return Object.keys(errors).length > 0 ? problem(422, 'INVALID_FIELDS', 'Check the form', errors) : null;
 }
 
 export function registerInvigilationHandlers(): void {

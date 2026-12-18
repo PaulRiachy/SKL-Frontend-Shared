@@ -9,19 +9,19 @@ export interface LessonLogQuery {
 }
 
 export interface LessonLogItem {
-  lessonId: Uuid | null;
+  lessonId?: Uuid | null;
   classId: Uuid;
   date: IsoDate;
   period: number;
-  chapter: string | null;
-  covered: string | null;
+  chapter?: string | null;
+  covered?: string | null;
   status: LessonLogStatus;
   reviewed: boolean;
   materialsCount: number;
   /** Our additions (ADR-042): the row shows the class and the subject chip without a second request. */
   group: string;
   subject: string;
-  subjectCode: string | null;
+  subjectCode?: string | null;
 }
 
 export interface LessonLogResponse {

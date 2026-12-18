@@ -150,10 +150,10 @@ export function registerMeetingsHandlers(): void {
         }
         const index = slotTimes().indexOf(String(slotTime));
         if (!teacherId || !db.teachingAssignments.some(a => a.classId === student.classId && a.teacherId === teacherId)) {
-          return problem(400, 'VALIDATION', 'teacherId must be one of the child’s teachers');
+          return problem(400, 'INVALID_FIELDS', 'teacherId must be one of the child’s teachers');
         }
         if (!slotTime || index < 0) {
-          return problem(400, 'VALIDATION', 'slotTime must be one of the event’s slots');
+          return problem(400, 'INVALID_FIELDS', 'slotTime must be one of the event’s slots');
         }
         if (!db.meetingEvent.isBookingOpen || hasStarted()) {
           return problem(409, 'BOOKING_CLOSED', 'Booking is closed');
@@ -192,11 +192,11 @@ export function registerMeetingsHandlers(): void {
           return problem(404, 'NOT_FOUND', 'Unknown booking');
         }
         if (hasStarted()) {
-          return problem(409, 'MEETINGS_STARTED', 'The meetings have started');
+          return problem(409, 'EVENT_STARTED', 'The meetings have started');
         }
         db.meetingBookings = db.meetingBookings.filter(b => b !== booking);
         return { status: 204, body: undefined };
       }),
-    { onErrorScenario: () => problem(409, 'MEETINGS_STARTED', 'The meetings have started') },
+    { onErrorScenario: () => problem(409, 'EVENT_STARTED', 'The meetings have started') },
   );
 }

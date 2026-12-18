@@ -3,7 +3,7 @@
 // - detail (#50) and pdf (#51): released snapshots only; before release 403 REPORT_CARD_LOCKED (no preview).
 // - Students lose rank/classSize when `rankVisibleToStudents` is off and get the `norank` PDF.
 // - `acknowledged*` are parents only. SLOW_PDF_CARDS answer 503 on their first PDF request (retry path).
-// - acknowledge (#52, parents): 409 ALREADY_ACKNOWLEDGED (our code, ADR-033), 422 REPORT_CARD_LOCKED before release.
+// - acknowledge (#52, parents): 409 REPORT_CARD_ALREADY_ACKNOWLEDGED (our code, ADR-033), 422 REPORT_CARD_LOCKED before release.
 // The teacher side (#53–#55, teacher detail/pdf) is C32: see teacherReportCards.ts (ADR-040).
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
@@ -187,17 +187,17 @@ export function registerReportCardsHandlers(): void {
         }
         const signer = typeof req.body?.signerName === 'string' ? req.body.signerName.trim() : '';
         if (!signer || req.body?.confirmedRead !== true) {
-          return problem(400, 'VALIDATION', 'signerName and confirmedRead are required');
+          return problem(400, 'INVALID_FIELDS', 'signerName and confirmedRead are required');
         }
         const { card } = found;
         if (card.acknowledgedBy) {
-          return problem(409, 'ALREADY_ACKNOWLEDGED', 'This report card is already acknowledged');
+          return problem(409, 'REPORT_CARD_ALREADY_ACKNOWLEDGED', 'This report card is already acknowledged');
         }
         const acknowledgedAt = mockClock.now().toISOString();
         card.acknowledgedBy = signer;
         card.acknowledgedAt = acknowledgedAt;
         return { body: { acknowledged: true, acknowledgedBy: signer, acknowledgedAt } };
       }),
-    { onErrorScenario: () => problem(409, 'ALREADY_ACKNOWLEDGED', 'This report card is already acknowledged') },
+    { onErrorScenario: () => problem(409, 'REPORT_CARD_ALREADY_ACKNOWLEDGED', 'This report card is already acknowledged') },
   );
 }

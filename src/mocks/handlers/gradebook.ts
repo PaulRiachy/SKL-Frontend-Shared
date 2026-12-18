@@ -8,7 +8,7 @@
 // Every change writes through: the class's full students get their `db.grades` subject rebuilt (so #14/#15
 // show it once published), and `db.classStats` (#107/#108 class average + published count) follows.
 // Error codes are ours (ADR-039): TERM_LOCKED, DUPLICATE_TITLE, WEIGHT_OVER_100, MAX_BELOW_SCORE, NOT_A_DRAFT,
-// SCORE_OUT_OF_RANGE, CONCURRENT_EDIT (errors scenario only), NO_SCORES, REPORT_CARDS_FINALISED (the mock uses the
+// SCORE_OUT_OF_RANGE, CONCURRENT_EDIT (errors scenario only), ASSESSMENT_NO_SCORES, REPORT_CARDS_FINALISED (the mock uses the
 // term lock as its stand-in for "report cards locked").
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler, type MockResult } from '../../api/transport/mockRegistry';
@@ -180,7 +180,7 @@ function invalidFields(body: Fields): MockResult<never> | null {
   if (body.termId !== undefined && !db.terms.some(t => t.termId === body.termId)) {
     errors.termId = ['Unknown term.'];
   }
-  return Object.keys(errors).length ? problem(400, 'VALIDATION', 'Check the fields', errors) : null;
+  return Object.keys(errors).length ? problem(400, 'INVALID_FIELDS', 'Check the fields', errors) : null;
 }
 
 function duplicateTitle(book: SeedGradebook, title: string, exceptId?: string): boolean {
@@ -303,7 +303,7 @@ export function registerGradebookHandlers(): void {
         }
         const body = (req.body ?? {}) as Fields;
         if (body.title === undefined || body.type === undefined || body.termId === undefined || body.maxScore === undefined || body.weightPct === undefined) {
-          return problem(400, 'VALIDATION', 'title, type, termId, maxScore and weightPct are required');
+          return problem(400, 'INVALID_FIELDS', 'title, type, termId, maxScore and weightPct are required');
         }
         const invalid = invalidFields(body);
         if (invalid) {
@@ -453,14 +453,14 @@ export function registerGradebookHandlers(): void {
         const isAbsent = body.isAbsent === true;
         const score = body.score === undefined || body.score === null ? null : body.score;
         if (score !== null && (typeof score !== 'number' || !Number.isFinite(score))) {
-          return problem(400, 'VALIDATION', 'score must be a number or null', { score: ['A number or null.'] });
+          return problem(400, 'INVALID_FIELDS', 'score must be a number or null', { score: ['A number or null.'] });
         }
         if (typeof score === 'number' && (score < 0 || score > a.maxScore)) {
           return problem(422, 'SCORE_OUT_OF_RANGE', `The score must be between 0 and ${a.maxScore}`);
         }
         const feedback = typeof body.feedback === 'string' && body.feedback.trim() ? body.feedback.trim() : null;
         if (feedback && feedback.length > SCORE_FEEDBACK_MAX) {
-          return problem(400, 'VALIDATION', 'Feedback too long', { feedback: [`At most ${SCORE_FEEDBACK_MAX} characters.`] });
+          return problem(400, 'INVALID_FIELDS', 'Feedback too long', { feedback: [`At most ${SCORE_FEEDBACK_MAX} characters.`] });
         }
         const rows = (book.scores[a.id] ??= {});
         if (score === null && !isAbsent && !feedback) {
@@ -495,13 +495,13 @@ export function registerGradebookHandlers(): void {
         const { book, assessment: a } = found;
         const body = (req.body ?? {}) as { publish?: unknown };
         if (typeof body.publish !== 'boolean') {
-          return problem(400, 'VALIDATION', 'publish must be true or false');
+          return problem(400, 'INVALID_FIELDS', 'publish must be true or false');
         }
         if (termLocked(book.termId)) {
           return problem(409, 'REPORT_CARDS_FINALISED', 'Report cards for this term are locked');
         }
         if (body.publish && !marked(book, a.id).length) {
-          return problem(422, 'NO_SCORES', 'Enter at least one score before publishing');
+          return problem(422, 'ASSESSMENT_NO_SCORES', 'Enter at least one score before publishing');
         }
         let notificationsQueued = 0;
         const wasPublished = a.status === 'published';
@@ -538,7 +538,7 @@ export function registerGradebookHandlers(): void {
         syncBook(book);
         return { body: { status: a.status, publishedAt: a.publishedAt, notificationsQueued } };
       }),
-    { onErrorScenario: () => problem(422, 'NO_SCORES', 'Enter at least one score before publishing') },
+    { onErrorScenario: () => problem(422, 'ASSESSMENT_NO_SCORES', 'Enter at least one score before publishing') },
   );
 
   // #48
@@ -549,7 +549,7 @@ export function registerGradebookHandlers(): void {
         return found.error;
       }
       if (req.query.format !== undefined && req.query.format !== 'csv') {
-        return problem(400, 'VALIDATION', 'format must be csv');
+        return problem(400, 'INVALID_FIELDS', 'format must be csv');
       }
       const cls = find.class(found.book.classId)?.name ?? found.book.classId;
       const name = `${cls}_${found.assessment.title}`.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '.csv';

@@ -44,15 +44,15 @@ export function StudentAverageRow({
   const { language } = useLanguage();
   const pressFeedback = usePressFeedback();
   const large = useLargeText();
-  const shown = average === null ? null : formatAverage(average, language);
+  const shown = average == null ? null : formatAverage(average, language);
   const mentionLabel = mention ? t(mentionKey(mention)) : undefined;
   const a11y = trailing
     ? [fullName, trailingLabel].filter(Boolean).join(', ')
-    : [fullName, shown === null ? t('grades.noMarkYet') : t('grades.outOf20Value', { value: shown }), mentionLabel].filter(Boolean).join(', ');
+    : [fullName, shown == null ? t('grades.noMarkYet') : t('grades.outOf20Value', { value: shown }), mentionLabel].filter(Boolean).join(', ');
 
   const end = trailing ?? (
     <View style={[large ? styles.under : styles.end, { gap: theme.space[1], columnGap: theme.space[2] }]}>
-      {shown === null ? (
+      {shown == null ? (
         <StatusBadge label="—" tone="neutral" size="S" testID={`${testID}.none`} />
       ) : (
         <>

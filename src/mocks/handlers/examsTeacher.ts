@@ -82,14 +82,14 @@ export function registerTeacherExamsHandlers(): void {
         errors.classId = ['Unknown class'];
       }
       if (Object.keys(errors).length > 0) {
-        return problem(422, 'VALIDATION', 'Check the form', errors);
+        return problem(422, 'INVALID_FIELDS', 'Check the form', errors);
       }
       if (!db.teachingAssignments.some(a => a.teacherId === user.id && a.classId === b.classId)) {
         return problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this class');
       }
       const files = (b.fileIds ?? []).map(fileId => db.files.find(f => f.fileId === fileId && f.ownerId === user.id));
       if (files.some(f => !f)) {
-        return problem(422, 'VALIDATION', 'Check the form', { fileIds: ['Unknown file'] });
+        return problem(422, 'INVALID_FIELDS', 'Check the form', { fileIds: ['Unknown file'] });
       }
       const exam: SeedTeacherExam = {
         id: nextId('texam'),
@@ -194,7 +194,7 @@ export function registerTeacherExamsHandlers(): void {
         errors.answerKeyFileId = ['Upload the answer key (PDF)'];
       }
       if (Object.keys(errors).length > 0) {
-        return problem(422, 'VALIDATION', 'Check the form', errors);
+        return problem(422, 'INVALID_FIELDS', 'Check the form', errors);
       }
       task.status = 'awaitingReview';
       return { status: 201, body: { status: 'awaitingReview' as const } };

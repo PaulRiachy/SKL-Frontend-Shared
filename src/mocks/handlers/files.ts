@@ -69,7 +69,7 @@ export function registerFilesHandlers(): void {
     withCaller(req, user => {
       const { file, purpose } = readUpload(req.body);
       if (!file || !purpose || !(PURPOSES as readonly string[]).includes(purpose)) {
-        return problem(400, 'VALIDATION', 'file and purpose are required');
+        return problem(400, 'INVALID_FIELDS', 'file and purpose are required');
       }
       const isVideo = file.type === 'video/mp4';
       if (!TYPES.includes(file.type) || (isVideo && purpose !== 'material')) {

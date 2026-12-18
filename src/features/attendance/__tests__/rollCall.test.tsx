@@ -96,7 +96,7 @@ describe('useSaveRollCall', () => {
     await expect(at(2, [...all('present').slice(0, 1), ...all('present').slice(0, 1)])).rejects.toMatchObject({ status: 400 });
   });
 
-  it('422 FUTURE_PERIOD before the bell; 400 for minutesLate on a present row', async () => {
+  it('422 ATTENDANCE_FUTURE_PERIOD before the bell; 400 for minutesLate on a present row', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const studentId = db.rosters['cls-eb9a'][0].studentId;
     await expect(
@@ -105,7 +105,7 @@ describe('useSaveRollCall', () => {
         query: { date: TODAY, period: 4 },
         body: { entries: [{ studentId, status: 'present' }] },
       }),
-    ).rejects.toMatchObject({ status: 422, code: 'FUTURE_PERIOD' });
+    ).rejects.toMatchObject({ status: 422, code: 'ATTENDANCE_FUTURE_PERIOD' });
     await expect(
       api.call(endpoints.attendance.saveRollCall, {
         path: { classId: 'cls-eb9a' },

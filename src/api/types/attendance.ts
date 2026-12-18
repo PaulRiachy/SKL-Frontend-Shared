@@ -18,14 +18,14 @@ export interface AttendanceAlert {
   status: AttendanceStatus;
   period: number;
   subject: string;
-  minutesLate: number | null;
+  minutesLate?: number | null;
   excuseStatus: ExcuseStatus;
 }
 
 export interface AttendanceDay {
   date: IsoDate;
   status: AttendanceStatus;
-  note: string | null;
+  note?: string | null;
 }
 
 export interface AttendanceSummary {
@@ -37,7 +37,7 @@ export interface AttendanceSummary {
   absent: number;
   excused: number;
   /** Parents only. */
-  pendingAlerts: AttendanceAlert[] | null;
+  pendingAlerts?: AttendanceAlert[] | null;
   /** Newest first. */
   days: AttendanceDay[];
 }
@@ -78,7 +78,7 @@ export interface RollCallEntry {
   fullName: string;
   rollNumber: number;
   /** null = not taken yet for this period. */
-  status: RollCallStatus | null;
+  status?: RollCallStatus | null;
   /** Only when status is `late` (ADR-038: the GET example has none; we read it back if sent). */
   minutesLate?: number | null;
 }

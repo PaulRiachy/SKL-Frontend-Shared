@@ -51,10 +51,10 @@ describe('useCmsConfig', () => {
       direction: 'ltr',
       academicConfig: { academicYear: '2026-2027', activeTermId: 'term-1' },
       settings: { rankVisibleToStudents: false },
-      theme: { accent: ROLE_ACCENT.student },
+      theme: { accentColor: ROLE_ACCENT.student },
       links: { privacyPolicy: expect.any(String) },
     });
-    expect(cms.academicConfig.terms[0]).toEqual({
+    expect(cms.academicConfig.terms![0]).toEqual({
       termId: 'term-1',
       number: 1,
       label: '1st term',
@@ -77,7 +77,7 @@ describe('useCmsConfig', () => {
     const p = await settled(() => useCmsConfig('parent', 'ar'));
     expect(p.current().data!.direction).toBe('rtl');
     expect(p.current().data!.sidebar[1].label).toBe('الدراسة');
-    expect(p.current().data!.academicConfig.terms[0].label).toBe('الفصل الأول');
+    expect(p.current().data!.academicConfig.terms![0].label).toBe('الفصل الأول');
     expect(p.current().data!.quickAccess.items).toHaveLength(15);
 
     const t = await settled(() => useCmsConfig('teacher', 'fr'));

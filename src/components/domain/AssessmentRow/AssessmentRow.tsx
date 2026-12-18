@@ -23,7 +23,7 @@ export interface AssessmentRowProps {
   weightPct: number;
   status: AssessmentStatus;
   /** Mean mark /20; null = nobody marked yet. */
-  avg: number | null;
+  avg?: number | null;
   onPress?: () => void;
   accessibilityHint?: string;
   testID?: string;
@@ -41,12 +41,12 @@ export function AssessmentRow({ title, type, maxScore, weightPct, status, avg, o
     weight: formatNumber(weightPct, language),
   });
   const statusLabel = t(status === 'published' ? 'gradebook.published' : 'gradebook.draft');
-  const shown = avg === null ? null : formatAverage(avg, language);
-  const a11y = [title, meta, shown === null ? t('gradebook.notGraded') : t('gradebook.averageValue', { value: shown }), statusLabel].join(', ');
+  const shown = avg == null ? null : formatAverage(avg, language);
+  const a11y = [title, meta, shown == null ? t('gradebook.notGraded') : t('gradebook.averageValue', { value: shown }), statusLabel].join(', ');
 
   const end = (
     <View style={[large ? styles.under : styles.end, { gap: theme.space[1], columnGap: theme.space[2] }]}>
-      {shown === null ? (
+      {shown == null ? (
         <Text variant="caption" color="textMuted" testID={`${testID}.notGraded`}>
           {t('gradebook.notGraded')}
         </Text>

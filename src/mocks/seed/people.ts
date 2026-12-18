@@ -9,7 +9,7 @@ export const DEMO_LOGINS = {
   teacher: 'd.khoury@alarz.edu.lb',
   /** 423 ACCOUNT_LOCKED. */
   locked: 'locked@alarz.edu.lb',
-  /** 403 ACCOUNT_DISABLED. */
+  /** 403 ACCOUNT_FORBIDDEN. */
   disabled: 'disabled@alarz.edu.lb',
 } as const;
 

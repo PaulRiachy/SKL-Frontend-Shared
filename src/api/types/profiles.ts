@@ -13,9 +13,9 @@ export interface ProfileContact {
 
 export interface StudentHealth {
   dateOfBirth: IsoDate;
-  bloodType: string | null;
+  bloodType?: string | null;
   allergies: string[];
-  medicalNotes: string | null;
+  medicalNotes?: string | null;
 }
 
 export interface AuthorizedPickup {
@@ -72,20 +72,20 @@ export interface StudentProfile {
   class: string;
   homeroom: string;
   /** null before the first published mark. */
-  termAverage: number | null;
+  termAverage?: number | null;
   attendanceRate: number;
   /** Server label: "Brevet · June 2027". null for classes without an official exam. */
-  officialExam: string | null;
+  officialExam?: string | null;
   email: string;
-  phone: string | null;
+  phone?: string | null;
   contacts: ProfileContact[];
-  address: string | null;
+  address?: string | null;
   /** Parents only. */
-  health: StudentHealth | null;
+  health?: StudentHealth | null;
   /** Parents only. */
-  emergencyContacts: ProfileContact[] | null;
+  emergencyContacts?: ProfileContact[] | null;
   /** Parents only. */
-  authorizedPickups: AuthorizedPickup[] | null;
+  authorizedPickups?: AuthorizedPickup[] | null;
   /** Parents only. */
-  medicalUpdateRequest: MedicalUpdateRequest | null;
+  medicalUpdateRequest?: MedicalUpdateRequest | null;
 }

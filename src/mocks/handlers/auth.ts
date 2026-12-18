@@ -55,7 +55,7 @@ function policyError() {
 export function registerAuthHandlers(): void {
   registerMockHandler(endpoints.auth.login, ({ body }) => {
     if (!body?.email || !body.password) {
-      return problem(400, 'VALIDATION', 'Email and password are required', {
+      return problem(400, 'INVALID_FIELDS', 'Email and password are required', {
         ...(body?.email ? {} : { email: ['Required.'] }),
         ...(body?.password ? {} : { password: ['Required.'] }),
       });
@@ -68,10 +68,10 @@ export function registerAuthHandlers(): void {
       return problem(423, 'ACCOUNT_LOCKED', 'Account locked');
     }
     if (user.status === 'disabled') {
-      return problem(403, 'ACCOUNT_DISABLED', 'Account disabled');
+      return problem(403, 'ACCOUNT_FORBIDDEN', 'Account disabled');
     }
     if (user.roles.length === 0) {
-      return problem(403, 'NO_ROLE', 'This account has no role');
+      return problem(403, 'ACCOUNT_FORBIDDEN', 'This account has no role');
     }
     if (body.device && tokenOfAnotherAccount(user.id, body.device)) {
       return deviceForbidden();
@@ -105,7 +105,7 @@ export function registerAuthHandlers(): void {
 
   registerMockHandler(endpoints.auth.forgotPassword, ({ body }) => {
     if (!body?.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
-      return problem(400, 'VALIDATION', 'A valid email is required', { email: ['Enter a valid email.'] });
+      return problem(400, 'INVALID_FIELDS', 'A valid email is required', { email: ['Enter a valid email.'] });
     }
     // The same answer for unknown emails (no account enumeration).
     return {
@@ -149,7 +149,7 @@ export function registerAuthHandlers(): void {
     withCaller(req, (user, familyId) => {
       const device = req.body;
       if (!device?.platform || !device.locale) {
-        return problem(400, 'VALIDATION', 'platform and locale are required');
+        return problem(400, 'INVALID_FIELDS', 'platform and locale are required');
       }
       if (tokenOfAnotherAccount(user.id, device)) {
         return deviceForbidden();

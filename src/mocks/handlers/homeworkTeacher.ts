@@ -149,7 +149,7 @@ export function registerTeacherHomeworkHandlers(): void {
         errors.maxMark = ['The mark must be between 1 and 100'];
       }
       if (Object.keys(errors).length) {
-        return problem(422, 'VALIDATION', 'Check the form', errors);
+        return problem(422, 'INVALID_FIELDS', 'Check the form', errors);
       }
       const hw: SeedHomework = {
         homeworkId: nextId('hw'),
@@ -249,7 +249,7 @@ export function registerTeacherHomeworkHandlers(): void {
         });
       }
       if (feedback.length > HOMEWORK_FEEDBACK_MAX) {
-        return problem(422, 'VALIDATION', 'Feedback is too long', { feedback: ['Max 500 characters'] });
+        return problem(422, 'INVALID_FIELDS', 'Feedback is too long', { feedback: ['Max 500 characters'] });
       }
       state.status = 'marked';
       state.score = Math.round(mark * 100) / 100;
@@ -268,7 +268,7 @@ export function registerTeacherHomeworkHandlers(): void {
       const { state } = found;
       const reason = String(req.body?.reason ?? '').trim();
       if (!reason || reason.length > HOMEWORK_FEEDBACK_MAX) {
-        return problem(422, 'VALIDATION', 'Say what to redo', { reason: ['A reason is required (max 500 characters)'] });
+        return problem(422, 'INVALID_FIELDS', 'Say what to redo', { reason: ['A reason is required (max 500 characters)'] });
       }
       const at = mockClock.now().toISOString();
       (state.archived ??= []).push({

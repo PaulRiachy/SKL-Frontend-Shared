@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isAppError } from '../../../api/errors';
+import { errorMessageKey, fieldErrors } from '../../../api/errors';
 import { validateUpload, type LocalFile } from '../../../api/files';
 import { ANNOUNCEMENT_BODY_MAX, ANNOUNCEMENT_MAX_FILES, ANNOUNCEMENT_TITLE_MAX } from '../../../api/types/announcements';
 import { AttachmentDropzone, type AttachmentSource } from '../../../components/inputs/AttachmentDropzone';
@@ -174,7 +174,7 @@ export function NewAnnouncementSheet({ visible, defaultClassId, onClose }: NewAn
         },
         onError: e => {
           haptics.error();
-          const fields = isAppError(e) && e.status === 422 ? e.errors : undefined;
+          const fields = fieldErrors(e);
           if (fields && (fields.title || fields.body || fields.audience || fields.scheduledAt || fields.attachmentFileIds)) {
             setErrors({
               title: fields.title ? t('announce.needTitle') : undefined,

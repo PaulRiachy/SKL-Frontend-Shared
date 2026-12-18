@@ -21,9 +21,9 @@ export interface ConductNote {
   date: IsoDate;
   parentNotified: boolean;
   /** Parents only. */
-  acknowledged: boolean | null;
+  acknowledged?: boolean | null;
   /** Parents only. */
-  replySent: boolean | null;
+  replySent?: boolean | null;
 }
 
 /** The whole term: chips filter on the phone. */

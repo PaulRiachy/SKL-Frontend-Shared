@@ -23,7 +23,7 @@ export interface HelpContent {
   school: HelpSchool;
   faqs: HelpFaq[];
   /** Teachers only (null for students and parents). */
-  supportCategories: SupportCategory[] | null;
+  supportCategories?: SupportCategory[] | null;
 }
 
 // #112 (C37): a teacher's support request. 429 when sent too often.

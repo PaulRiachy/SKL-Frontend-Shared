@@ -27,7 +27,7 @@ export interface ProgressRowProps {
   /** "3 marks", "Not counted"… */
   meta?: string;
   /** 0–20; null = no mark yet. */
-  value: number | null;
+  value?: number | null;
   mention?: Mention | null;
   /** Put `meta` under the title (a long meta would otherwise squeeze the title to "M…"). Default: beside it. */
   stackMeta?: boolean;
@@ -43,13 +43,13 @@ export function ProgressRow({ code, color, title, meta, value, mention, stackMet
   const pressFeedback = usePressFeedback();
   const large = useLargeText();
   const fill = subjectColor(code, color);
-  const shown = value === null ? '—' : formatAverage(value, language);
+  const shown = value == null ? '—' : formatAverage(value, language);
   const mentionLabel = mention ? t(mentionKey(mention)) : undefined;
-  const tone = value === null ? undefined : toneFor20(value);
+  const tone = value == null ? undefined : toneFor20(value);
   const a11y = [
     title,
     meta,
-    value === null ? t('grades.noMarkYet') : t('grades.outOf20Value', { value: shown }),
+    value == null ? t('grades.noMarkYet') : t('grades.outOf20Value', { value: shown }),
     mentionLabel,
   ]
     .filter(Boolean)
@@ -94,7 +94,7 @@ export function ProgressRow({ code, color, title, meta, value, mention, stackMet
             </Text>
           ) : null}
         </View>
-        <ProgressBar value={value === null ? 0 : value / MAX} rawColor={fill} />
+        <ProgressBar value={value == null ? 0 : value / MAX} rawColor={fill} />
         {large ? end : null}
       </View>
       {large ? null : end}

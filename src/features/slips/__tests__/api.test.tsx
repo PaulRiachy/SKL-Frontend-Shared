@@ -88,14 +88,14 @@ describe('slips.respond', () => {
     await expect(answer('slip-s1', { decision: 'signed', signerName: 'F' } as SlipResponseRequest)).rejects.toMatchObject({ status: 400 });
     await expect(answer('slip-s3', SIGN)).rejects.toMatchObject({ status: 404 });
     await answer('slip-s1', SIGN);
-    await expect(answer('slip-s1', { decision: 'declined' })).rejects.toMatchObject({ status: 409, code: 'SLIP_ALREADY_ANSWERED' });
+    await expect(answer('slip-s1', { decision: 'declined' })).rejects.toMatchObject({ status: 409, code: 'ALREADY_ANSWERED' });
     // The last day still counts.
     mockClock.set('2026-11-30T10:00:00Z');
     await signInAs(DEMO_LOGINS.parent);
     expect(await pendingBadge()).toBe(1);
     mockClock.set('2026-12-01T10:00:00Z');
     await signInAs(DEMO_LOGINS.parent);
-    await expect(answer('slip-s2', SIGN)).rejects.toMatchObject({ status: 422, code: 'SLIP_DEADLINE_PASSED' });
+    await expect(answer('slip-s2', SIGN)).rejects.toMatchObject({ status: 422, code: 'PAST_DEADLINE' });
     expect(await pendingBadge()).toBe(0);
   });
 

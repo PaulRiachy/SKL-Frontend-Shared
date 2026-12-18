@@ -49,7 +49,7 @@ describe('translation files', () => {
       'NOT_A_DRAFT',
       'SCORE_OUT_OF_RANGE',
       'CONCURRENT_EDIT',
-      'NO_SCORES',
+      'ASSESSMENT_NO_SCORES',
       'REPORT_CARDS_FINALISED',
     ];
     codes.forEach(code => expect(enKeys).toContain(`errors.${code}`));

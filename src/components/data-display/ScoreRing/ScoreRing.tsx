@@ -22,7 +22,7 @@ const MAX = 20;
 
 export interface ScoreRingProps {
   /** 0–20 as the API sends it; null = no published mark yet ("—", empty ring). */
-  value: number | null;
+  value?: number | null;
   mention?: Mention | null;
   rank?: number;
   classSize?: number;
@@ -45,15 +45,15 @@ export function ScoreRing({ value, mention, rank, classSize, title, chips, chips
   const stroke = theme.layout.scoreRing.stroke;
   const r = (box - stroke) / 2;
   const circumference = 2 * Math.PI * r;
-  const pct = value === null ? 0 : Math.max(0, Math.min(1, value / MAX));
-  const shown = value === null ? '—' : formatAverage(value, language);
+  const pct = value == null ? 0 : Math.max(0, Math.min(1, value / MAX));
+  const shown = value == null ? '—' : formatAverage(value, language);
   const heading = title ?? t('grades.generalAverage');
   const mentionLabel = mention ? t(mentionKey(mention)) : undefined;
   const hasRank = rank != null && classSize != null;
   const rankLabel = hasRank ? t('grades.rankOf', { rank, size: classSize }) : undefined;
 
   const a11y = [
-    value === null ? `${heading}: ${t('grades.noMarkYet')}` : t('grades.ringLabel', { title: heading, value: shown }),
+    value == null ? `${heading}: ${t('grades.noMarkYet')}` : t('grades.ringLabel', { title: heading, value: shown }),
     mentionLabel,
     rankLabel,
     chipsLabel,
@@ -101,7 +101,7 @@ export function ScoreRing({ value, mention, rank, classSize, title, chips, chips
           {heading}
         </Text>
         <View style={[styles.chips, { gap: theme.space[2] }]}>
-          {mention && value !== null ? (
+          {mention && value != null ? (
             <StatusBadge label={mentionLabel ?? ''} tone={toneFor20(value)} size="S" testID={`${testID}.mention`} />
           ) : null}
           {rankLabel ? <StatusBadge label={rankLabel} tone="info" size="S" testID={`${testID}.rank`} /> : null}

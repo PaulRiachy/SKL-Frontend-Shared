@@ -5,7 +5,7 @@
 // excuse (#71, parents): a reason, a note and/or a file. Sent again it replaces the last one, until the office has
 // reviewed it (409 EXCUSE_ALREADY_REVIEWED).
 // Roll call (#69 GET / #70 PUT, teachers, C30, ADR-038): one class, date and period (bell 1–7). 403
-// CLASS_NOT_ASSIGNED for a class the teacher doesn't teach; the PUT answers 422 FUTURE_PERIOD before the
+// CLASS_NOT_ASSIGNED for a class the teacher doesn't teach; the PUT answers 422 ATTENDANCE_FUTURE_PERIOD before the
 // period's bell. Not taken yet = every status null. A save sets today's roster status (#108), marks the
 // home slot done (#16) and, for a student newly late or absent, adds the parents' pending alert (#68) and
 // an `attendance` notification (spec: "Absent and late raise the parent alert").
@@ -62,7 +62,7 @@ function rollCallTarget(user: SeedUser, path: Record<string, unknown>, query: Re
   const date = String(query.date ?? '');
   const period = Number(query.period);
   if (!DATE.test(date) || !Number.isInteger(period) || !BELLS.some(b => b.period === period)) {
-    return { ok: false, error: problem(400, 'VALIDATION', 'date (YYYY-MM-DD) and period (a bell number) are required') };
+    return { ok: false, error: problem(400, 'INVALID_FIELDS', 'date (YYYY-MM-DD) and period (a bell number) are required') };
   }
   return { ok: true, classId, date, period, subject: find.subject(assignment.subjectCode)?.name ?? assignment.subjectCode };
 }
@@ -149,17 +149,17 @@ export function registerAttendanceHandlers(): void {
         const { reasonCode, fileId } = req.body ?? {};
         const note = typeof req.body?.note === 'string' ? req.body.note.trim() : '';
         if (reasonCode && !REASONS.includes(reasonCode)) {
-          return problem(400, 'VALIDATION', 'Unknown reason', { reasonCode: ['Unknown reason'] });
+          return problem(400, 'INVALID_FIELDS', 'Unknown reason', { reasonCode: ['Unknown reason'] });
         }
         if (!reasonCode && !note && !fileId) {
-          return problem(400, 'VALIDATION', 'Give a reason, a note or a file');
+          return problem(400, 'INVALID_FIELDS', 'Give a reason, a note or a file');
         }
         if (note.length > EXCUSE_NOTE_MAX) {
-          return problem(400, 'VALIDATION', 'The note is too long', { note: [`At most ${EXCUSE_NOTE_MAX} characters`] });
+          return problem(400, 'INVALID_FIELDS', 'The note is too long', { note: [`At most ${EXCUSE_NOTE_MAX} characters`] });
         }
         const file = fileId ? db.files.find(f => f.fileId === fileId) : undefined;
         if (fileId && (!file || file.ownerId !== user.id || file.purpose !== 'excuse')) {
-          return problem(400, 'VALIDATION', 'This file is not yours', { fileId: ['Unknown file'] });
+          return problem(400, 'INVALID_FIELDS', 'This file is not yours', { fileId: ['Unknown file'] });
         }
         if (found.alert.excuseStatus === 'accepted' || found.alert.excuseStatus === 'rejected') {
           return problem(409, 'EXCUSE_ALREADY_REVIEWED', 'The office has already reviewed this excuse');
@@ -205,23 +205,23 @@ export function registerAttendanceHandlers(): void {
           return target.error;
         }
         if (isFuture(target.date, target.period)) {
-          return problem(422, 'FUTURE_PERIOD', 'This period has not started yet');
+          return problem(422, 'ATTENDANCE_FUTURE_PERIOD', 'This period has not started yet');
         }
         const entries = Array.isArray(req.body?.entries) ? req.body.entries : [];
         const roster = db.rosters[target.classId] ?? [];
         const known = new Set(roster.map(s => s.studentId));
         if (new Set(entries.map(e => e.studentId)).size !== entries.length) {
-          return problem(400, 'VALIDATION', 'A student is listed twice', { entries: ['Duplicate studentId'] });
+          return problem(400, 'INVALID_FIELDS', 'A student is listed twice', { entries: ['Duplicate studentId'] });
         }
         for (const e of entries) {
           if (!known.has(e.studentId) || !ROLL_STATUSES.includes(e.status)) {
-            return problem(400, 'VALIDATION', 'Unknown student or status', { entries: ['Unknown student or status'] });
+            return problem(400, 'INVALID_FIELDS', 'Unknown student or status', { entries: ['Unknown student or status'] });
           }
           if (
             e.minutesLate !== undefined &&
             (e.status !== 'late' || !Number.isInteger(e.minutesLate) || e.minutesLate < MINUTES_LATE_MIN || e.minutesLate > MINUTES_LATE_MAX)
           ) {
-            return problem(400, 'VALIDATION', 'minutesLate is for late only, 1–60', { entries: ['minutesLate out of range'] });
+            return problem(400, 'INVALID_FIELDS', 'minutesLate is for late only, 1–60', { entries: ['minutesLate out of range'] });
           }
         }
         const key = rollKey(target.classId, target.date, target.period);
@@ -290,6 +290,6 @@ export function registerAttendanceHandlers(): void {
         }
         return { body: { saved: entries.length, alertsSent } };
       }),
-    { onErrorScenario: () => problem(422, 'FUTURE_PERIOD', 'This period has not started yet') },
+    { onErrorScenario: () => problem(422, 'ATTENDANCE_FUTURE_PERIOD', 'This period has not started yet') },
   );
 }

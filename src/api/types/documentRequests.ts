@@ -11,7 +11,7 @@ export interface DocumentTypeInfo {
   type: DocumentType;
   titleEn: string;
   /** null in the spec's transcript example (it leaves it out). */
-  titleAr: string | null;
+  titleAr?: string | null;
   /** Not in the spec: asked for in ADR-035. Until then French uses the app's own text. */
   titleFr?: string | null;
   /** USD, 0 = free. Paid at pickup. */
@@ -26,7 +26,7 @@ export interface DocumentRequest {
   type: DocumentType;
   language: Locale;
   copies: number;
-  purpose: string | null;
+  purpose?: string | null;
   feePerCopy: number;
   status: DocumentRequestStatus;
   requestedDate: IsoDate;
@@ -35,8 +35,8 @@ export interface DocumentRequest {
 /** All the parent's children in one list. */
 export interface DocumentRequests {
   /** Server labels: "Mon–Fri 07:30–14:00", "Most documents are ready within 3 working days…". */
-  pickupHours: string | null;
-  processingNote: string | null;
+  pickupHours?: string | null;
+  processingNote?: string | null;
   documentTypes: DocumentTypeInfo[];
   requests: DocumentRequest[];
 }

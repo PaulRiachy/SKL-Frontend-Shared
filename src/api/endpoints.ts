@@ -22,10 +22,11 @@ import type {
   Badges,
   BadgesQuery,
   ChildSummary,
-  CmsConfig,
   CmsConfigQuery,
+  CmsConfigWire,
   Preferences,
   Profile,
+  PublicConfig,
   UpdatePreferencesRequest,
   UpdateProfileRequest,
   UpdateProfileResponse,
@@ -198,7 +199,9 @@ export const endpoints = defineRegistry({
   // §6b
   config: {
     // #8 SPT
-    cms: def<NoBody, CmsConfig, CmsConfigQuery>()({ method: 'GET', path: '/cms/config?role=&locale=', live: false, etag: true }),
+    cms: def<NoBody, CmsConfigWire, CmsConfigQuery>()({ method: 'GET', path: '/cms/config?role=&locale=', live: false, etag: true }),
+    // No token: school name, logo and languages for the sign-in screen (C40)
+    cmsPublic: def<NoBody, PublicConfig>()({ method: 'GET', path: '/cms/config/public', live: false, auth: false }),
     // #9 SPT CHANGED
     badges: def<NoBody, Badges, BadgesQuery>()({ method: 'GET', path: '/badges?studentId=', live: false }),
     // #10 SPT
@@ -282,7 +285,7 @@ export const endpoints = defineRegistry({
     // #32 T · 403 CLASS_NOT_ASSIGNED
     forClass: def<NoBody, ClassHomeworkList>()({ method: 'GET', path: '/classes/{classId}/homework', live: false }),
     // #33 T · 201 · 422 field errors
-    create: def<CreateHomeworkRequest, CreateHomeworkResponse>()({ method: 'POST', path: '/homework', live: false }),
+    create: def<CreateHomeworkRequest, CreateHomeworkResponse>()({ method: 'POST', path: '/homework', live: false, idempotent: true }),
     // #34 S
     handIn: def<HandInRequest, HandInResponse>()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: false, idempotent: true }),
     // #35 T
@@ -317,7 +320,7 @@ export const endpoints = defineRegistry({
     deleteAssessment: def<NoBody, void>()({ method: 'DELETE', path: '/assessments/{id}', live: false }),
     // #46 T · 422 SCORE_OUT_OF_RANGE, 409 TERM_LOCKED / CONCURRENT_EDIT
     setScore: def<SetScoreRequest, SetScoreResponse>()({ method: 'PUT', path: '/assessments/{id}/scores/{studentId}', live: false }),
-    // #47 T · 422 NO_SCORES, 409 REPORT_CARDS_FINALISED
+    // #47 T · 422 ASSESSMENT_NO_SCORES, 409 REPORT_CARDS_FINALISED
     publish: def<PublishAssessmentRequest, PublishAssessmentResponse>()({ method: 'POST', path: '/assessments/{id}/publish', live: false }),
     // #48 T CHANGED · a pre-signed CSV link
     export: def<NoBody, ExportLink, ExportQuery>()({ method: 'GET', path: '/assessments/{id}/export?format=csv', live: false }),
@@ -408,7 +411,7 @@ export const endpoints = defineRegistry({
     // #74 T CHANGED · subject teachers see their subject only; `signatures` for the homeroom teacher
     forClass: def<NoBody, ClassAgendaWeek, AgendaQuery>()({ method: 'GET', path: '/classes/{classId}/agenda?weekOf=', live: false }),
     // #75 T NEW · 201; the Add entry sheet calls only the parts that are filled in
-    addNote: def<AddAgendaNoteRequest, AddAgendaNoteResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/notes', live: false }),
+    addNote: def<AddAgendaNoteRequest, AddAgendaNoteResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/notes', live: false, idempotent: true }),
     // #76 H · 202; past days only; 409 nothing to remind, 429
     remind: def<RemindUnsignedRequest, RemindUnsignedResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/reminders', live: false }),
   },

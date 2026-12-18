@@ -91,8 +91,8 @@ export function StudentHomeScreen() {
         data
           ? [
               {
-                value: data.termAverage === null ? '—' : formatAverage(data.termAverage, language),
-                unit: data.termAverage === null ? undefined : '/20',
+                value: data.termAverage == null ? '—' : formatAverage(data.termAverage, language),
+                unit: data.termAverage == null ? undefined : '/20',
                 label: t('home.kpi.average'),
                 onPress: knownKeys.has('grades') ? () => open('grades') : undefined,
               },
@@ -213,7 +213,7 @@ function HomeBody({ data, split, timetable, today, quick, onOpen, canOpen }: Hom
   const { t } = useTranslation();
   const { language } = useLanguage();
   const toModel = useHomeCardModel();
-  const models = data.cards.map(toModel).filter((m): m is NonNullable<typeof m> => m !== null && canOpen(m.target));
+  const models = data.cards.map(toModel).filter((m): m is NonNullable<typeof m> => m != null && canOpen(m.target));
   const current = split.now ?? split.next;
 
   const examDays = data.nextExam ? daysBetween(today, data.nextExam.date) : 0;

@@ -82,7 +82,7 @@ export function registerFeesHandlers(): void {
       }
       const token = MOCK_TOKEN.exec(String(req.body?.gatewayToken ?? ''));
       if (!token) {
-        return problem(400, 'VALIDATION', 'gatewayToken is not valid', { gatewayToken: ['Unknown token'] });
+        return problem(400, 'INVALID_FIELDS', 'gatewayToken is not valid', { gatewayToken: ['Unknown token'] });
       }
       const [, brand, last4, year, month] = token;
       const cards = (db.savedCards[user.id] ??= []);
@@ -120,7 +120,7 @@ export function registerFeesHandlers(): void {
         const fees = db.fees.filter(f => f.studentId === student.id && ids.includes(f.feeId));
         const card = db.savedCards[user.id]?.find(c => c.savedCardId === req.body?.savedCardId);
         if (ids.length === 0 || fees.length !== ids.length || !card) {
-          return problem(400, 'VALIDATION', 'feeIds and savedCardId are required');
+          return problem(400, 'INVALID_FIELDS', 'feeIds and savedCardId are required');
         }
         if (fees.some(f => f.status === 'paid')) {
           return problem(409, 'ALREADY_PAID', 'One of these fees is already paid');

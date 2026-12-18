@@ -65,7 +65,7 @@ export function registerNotificationsHandlers(): void {
       const page = intParam(req.query.page, 1);
       const pageSize = intParam(req.query.pageSize, DEFAULT_PAGE_SIZE);
       if (page === null || pageSize === null || pageSize > MAX_PAGE_SIZE) {
-        return problem(400, 'VALIDATION', 'page and pageSize must be positive integers (pageSize ≤ 100)');
+        return problem(400, 'INVALID_FIELDS', 'page and pageSize must be positive integers (pageSize ≤ 100)');
       }
       const rows = isEmpty(req) ? [] : rowsOf(user.id);
       const start = (page - 1) * pageSize;

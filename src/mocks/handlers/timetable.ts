@@ -84,7 +84,7 @@ export function registerTimetableHandlers(): void {
     withCaller<TimetableWeek>(req, user => {
       const weekOf = String(req.query.weekOf ?? '');
       if (!isMonday(weekOf)) {
-        return problem(400, 'VALIDATION', 'weekOf must be a Monday', { weekOf: ['Must be a Monday (YYYY-MM-DD).'] });
+        return problem(400, 'INVALID_FIELDS', 'weekOf must be a Monday', { weekOf: ['Must be a Monday (YYYY-MM-DD).'] });
       }
       const studentId = req.query.studentId ? String(req.query.studentId) : undefined;
       const asTeacher = user.roles.includes('teacher') && !studentId;
@@ -104,7 +104,7 @@ export function registerTimetableHandlers(): void {
       } else {
         const access = accessStudent(user, studentId);
         if (!access.ok) {
-          return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required');
+          return studentId ? access.error : problem(400, 'INVALID_FIELDS', 'studentId is required');
         }
         const classId = access.student.classId;
         lessonAt = (weekday, period) => {

@@ -111,7 +111,7 @@ export function registerHomeHandlers(): void {
       }
       const date = req.query.date ? String(req.query.date) : beirutDate();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        return problem(400, 'VALIDATION', 'date must be YYYY-MM-DD');
+        return problem(400, 'INVALID_FIELDS', 'date must be YYYY-MM-DD');
       }
       const stats = db.teacherStats[user.id];
       // The seeded slots are Monday's (16 Nov); weekends have no classes.

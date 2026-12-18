@@ -117,11 +117,22 @@ export function fromResponse(status: number, text: string, headers: Record<strin
   });
 }
 
+/**
+ * Per-field messages of a refused form: the backend sends them as 400 `INVALID_FIELDS` (most modules) or as 422
+ * (a few), both with `errors{ field: [message] }`. Undefined for any other error.
+ */
+export function fieldErrors(e: unknown): Record<string, string[]> | undefined {
+  if (!isAppError(e) || e.kind !== 'http' || !e.errors) {
+    return undefined;
+  }
+  return e.status === 400 || e.status === 422 ? e.errors : undefined;
+}
+
 /** Codes that have their own `errors.<CODE>` string in i18n/*.json (spec §3 + API-LAYER §3). */
 export const KNOWN_ERROR_CODES = [
   'NOT_LINKED',
   'CLASS_NOT_ASSIGNED',
-  'FUTURE_PERIOD',
+  'ATTENDANCE_FUTURE_PERIOD',
   // Teacher exams, invigilation (C37, ADR-045: our codes)
   'NOT_DRAFT',
   'NOT_PUBLISHED',
@@ -136,7 +147,7 @@ export const KNOWN_ERROR_CODES = [
   'NOT_A_DRAFT',
   'SCORE_OUT_OF_RANGE',
   'CONCURRENT_EDIT',
-  'NO_SCORES',
+  'ASSESSMENT_NO_SCORES',
   'REPORT_CARDS_FINALISED',
   // Report cards, teacher side (C32, ADR-040: our codes)
   'NOT_HOMEROOM',
@@ -161,8 +172,7 @@ export const KNOWN_ERROR_CODES = [
   // Auth (spec §6a, C08).
   'INVALID_CREDENTIALS',
   'ACCOUNT_LOCKED',
-  'ACCOUNT_DISABLED',
-  'NO_ROLE',
+  'ACCOUNT_FORBIDDEN',
   'WRONG_PASSWORD',
   'PASSWORD_POLICY',
   'INVALID_RESET_TOKEN',
@@ -178,14 +188,32 @@ export const KNOWN_ERROR_CODES = [
   // Paying and permission slips (C26; our codes, ADR-034).
   'PAYMENT_DECLINED',
   'ALREADY_PAID',
-  'SLIP_ALREADY_ANSWERED',
-  'SLIP_DEADLINE_PASSED',
+  'ALREADY_ANSWERED',
+  'PAST_DEADLINE',
   // Parent–teacher meetings (C27; our codes, ADR-035).
   'BOOKING_CLOSED',
-  'MEETINGS_STARTED',
+  'EVENT_STARTED',
   // Child profile (C28; our codes, ADR-036).
   'MEDICAL_REVIEW_OPEN',
   'PICKUP_DUPLICATE',
+  // Backend contract (C40, API-DRIFT §6)
+  'INVALID_SESSION',
+  'DEVICE_FORBIDDEN',
+  'REFRESH_RETRY_UNAVAILABLE',
+  'HOMEWORK_NOT_OPEN',
+  'STUDENT_NOT_ENROLLED',
+  'EXAM_FORBIDDEN',
+  'EXAM_INVALID',
+  'EXAM_TERM_NOT_FOUND',
+  'EXAM_CONFLICT',
+  'EXCUSE_INELIGIBLE',
+  'EXCUSE_FILE_INVALID',
+  'RECEIPT_UNAVAILABLE',
+  'DOCUMENT_NOT_READY',
+  'ACADEMIC_CONFIGURATION_UNAVAILABLE',
+  'INVALID_FIELDS',
+  'NOT_AVAILABLE',
+  'REPORT_CARD_ALREADY_ACKNOWLEDGED',
 ] as const;
 
 /**

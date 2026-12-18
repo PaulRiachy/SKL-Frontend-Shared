@@ -228,7 +228,7 @@ function SheetBody({
         <Text variant="bodySmall" color="textMuted" style={styles.grow}>
           {[d.subject, d.teacher].filter(Boolean).join(' · ')}
         </Text>
-        {d.status === 'marked' && d.mark !== null ? (
+        {d.status === 'marked' && d.mark != null ? (
           <View
             style={styles.end}
             accessible

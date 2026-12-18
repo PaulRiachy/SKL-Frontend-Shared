@@ -162,7 +162,7 @@ describe('useAcknowledgeReportCard (#52)', () => {
     expect((await list()).items.find(c => c.reportCardId === id)).toMatchObject({ acknowledged: true, acknowledgedBy: 'Fadi Haddad' });
     expect((await api.call(endpoints.reportCards.detail, { path: { reportCardId: id } })).acknowledged).toBe(true);
     expect(await badges(OMAR)).toMatchObject({ unackedReportCards: 0 });
-    expect((await run(h, 'Fadi Haddad')).error).toMatchObject({ status: 409, code: 'ALREADY_ACKNOWLEDGED' });
+    expect((await run(h, 'Fadi Haddad')).error).toMatchObject({ status: 409, code: 'REPORT_CARD_ALREADY_ACKNOWLEDGED' });
   });
 
   it('422 before release, 403 for a student', async () => {

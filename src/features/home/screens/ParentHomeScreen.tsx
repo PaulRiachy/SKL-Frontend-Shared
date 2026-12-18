@@ -217,8 +217,8 @@ function ParentHomeBody({ data, firstName, now, quick, canOpen, onOpen }: Parent
           />
           <KpiTile
             tone="surface"
-            value={average === null ? '—' : formatAverage(average, language)}
-            unit={average === null ? undefined : '/20'}
+            value={average == null ? '—' : formatAverage(average, language)}
+            unit={average == null ? undefined : '/20'}
             label={t('home.kpi.average')}
             onPress={canOpen('grades') ? () => onOpen('grades') : undefined}
             testID="home.kpi.average"

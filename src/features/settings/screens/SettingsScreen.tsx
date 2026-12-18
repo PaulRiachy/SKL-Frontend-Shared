@@ -8,7 +8,6 @@ import { AppState, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { errorMessageKey } from '../../../api/errors';
-import type { NotifyKey } from '../../../api/types/config';
 import { useAuth } from '../../../auth/AuthProvider';
 import { ListRow } from '../../../components/data-display/ListRow';
 import { SettingsGroup, type SettingsRow } from '../../../components/domain/SettingsGroup';
@@ -37,7 +36,7 @@ import { ChangePasswordSheet } from '../components/ChangePasswordSheet';
 import { PreferencesGroup } from '../components/PreferencesGroup';
 
 /** Row order of the prototypes; a role shows the keys its response has. */
-const NOTIFY_ROWS: readonly { key: NotifyKey; icon: IconName }[] = [
+const NOTIFY_ROWS: readonly { key: string; icon: IconName }[] = [
   { key: 'push', icon: 'bell' },
   { key: 'email', icon: 'mail' },
   { key: 'attendance', icon: 'user-check' },
@@ -48,6 +47,12 @@ const NOTIFY_ROWS: readonly { key: NotifyKey; icon: IconName }[] = [
   { key: 'announcements', icon: 'megaphone' },
   { key: 'messages', icon: 'message-circle' },
 ];
+
+/** `smsAlerts` → "Sms alerts". */
+function humanizeKey(key: string): string {
+  const spaced = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
 
 export function SettingsScreen() {
   const theme = useTheme();
@@ -164,8 +169,14 @@ function NotificationSwitches({ query }: { query: ReturnType<typeof usePreferenc
     }
     return showSkeleton ? <Skeleton variant="list" testID="settings.notifySkeleton" /> : null;
   }
-  const rows = NOTIFY_ROWS.filter(r => typeof notify[r.key] === 'boolean').map((r): SettingsRow => {
-    const label = t(`settings.notify.${r.key}`);
+  // The server decides which keys exist: the ones we know keep our order and icon, any other boolean key
+  // follows with a generic icon and its own name as the label (until a string is added for it).
+  const known = NOTIFY_ROWS.filter(r => typeof notify[r.key] === 'boolean');
+  const extra = Object.keys(notify)
+    .filter(k => typeof notify[k] === 'boolean' && !NOTIFY_ROWS.some(r => r.key === k))
+    .map(k => ({ key: k, icon: 'bell' as IconName }));
+  const rows = [...known, ...extra].map((r): SettingsRow => {
+    const label = t(`settings.notify.${r.key}`, { defaultValue: humanizeKey(r.key) });
     return {
       kind: 'toggle',
       key: r.key,

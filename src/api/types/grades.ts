@@ -22,25 +22,25 @@ export interface GradeSubject {
   subjectId: Uuid;
   name: string;
   /** Subject code for the chip colour ("M", "Ar"…). The spec example omits it on PE. */
-  code: string | null;
-  teacher: string | null;
+  code?: string | null;
+  teacher?: string | null;
   /** Null: no published mark yet (ADR-023). */
-  average: number | null;
-  mention: Mention | null;
+  average?: number | null;
+  mention?: Mention | null;
   /** Number of published marks. */
-  marks: number | null;
+  marks?: number | null;
   /** 0 = not counted in the general average (PE). */
   coefficient: number;
 }
 
 export interface StudentGrades {
   /** Coefficient-weighted; null before any published mark (ADR-023). */
-  generalAverage: number | null;
-  mention: Mention | null;
+  generalAverage?: number | null;
+  mention?: Mention | null;
   /** null for students when the CMS setting is off (ADR-027: the key is always sent). */
-  rank: number | null;
-  classSize: number | null;
-  deltaFromLastTerm: number | null;
+  rank?: number | null;
+  classSize?: number | null;
+  deltaFromLastTerm?: number | null;
   trend: TermAverage[];
   subjects: GradeSubject[];
 }
@@ -62,8 +62,8 @@ export interface PublishedAssessment {
 export interface SubjectGrades {
   subject: string;
   teacher: string;
-  average: number | null;
-  mention: Mention | null;
+  average?: number | null;
+  mention?: Mention | null;
   assessments: PublishedAssessment[];
 }
 
@@ -91,14 +91,14 @@ export interface GradebookAssessment {
   weightPct: number;
   status: AssessmentStatus;
   /** Mean mark out of 20 of the marked students; assumed null when nobody is marked. */
-  avg: number | null;
+  avg?: number | null;
   source: AssessmentSource;
 }
 
 export interface GradebookBreakdownItem {
   assessmentId: Uuid;
   /** Assumed: every assessment of the term is listed, drafts included; null = not marked. */
-  score: number | null;
+  score?: number | null;
   maxScore: number;
   /** Assumed (ADR-039): absent ≠ 0, so the sheet can say so. */
   isAbsent: boolean;
@@ -108,8 +108,8 @@ export interface GradebookStudent {
   studentId: Uuid;
   fullName: string;
   /** Published work only, out of 20; assumed null before any published mark (as ADR-023). */
-  termAvg: number | null;
-  mention: Mention | null;
+  termAvg?: number | null;
+  mention?: Mention | null;
   breakdown: GradebookBreakdownItem[];
 }
 
@@ -117,8 +117,8 @@ export interface GradebookStudent {
 export interface ClassGradebook {
   isTermLocked: boolean;
   /** Assumed null before any published mark. */
-  classAvg: number | null;
-  mention: Mention | null;
+  classAvg?: number | null;
+  mention?: Mention | null;
   publishedCount: number;
   totalCount: number;
   assessments: GradebookAssessment[];
@@ -149,10 +149,10 @@ export interface AssessmentScore {
   studentId: Uuid;
   fullName: string;
   /** null = not marked. */
-  score: number | null;
+  score?: number | null;
   isAbsent: boolean;
   /** Assumed nullable: no comment. */
-  feedback: string | null;
+  feedback?: string | null;
 }
 
 /** #43. The spec shows `{…, classAverage, gradedCount, totalStudents, scores}`; the "…" is assumed (ADR-039). */
@@ -167,9 +167,9 @@ export interface AssessmentDetail {
   weightPct: number;
   source: AssessmentSource;
   status: AssessmentStatus;
-  publishedAt: IsoInstant | null;
+  publishedAt?: IsoInstant | null;
   /** Raw points out of `maxScore` (prototype "14.3 /20"); null when nobody is marked. */
-  classAverage: number | null;
+  classAverage?: number | null;
   gradedCount: number;
   totalStudents: number;
   scores: AssessmentScore[];
@@ -177,16 +177,16 @@ export interface AssessmentDetail {
 
 /** #46 body. Empty score = not marked; absent is not 0 (spec rule). */
 export interface SetScoreRequest {
-  score: number | null;
+  score?: number | null;
   isAbsent: boolean;
-  feedback: string | null;
+  feedback?: string | null;
 }
 
 export interface SetScoreResponse {
   /** Raw points, as #43 `classAverage`; null when nobody is marked. */
-  updatedAssessmentAvg: number | null;
-  updatedStudentTermAvg: number | null;
-  mention: Mention | null;
+  updatedAssessmentAvg?: number | null;
+  updatedStudentTermAvg?: number | null;
+  mention?: Mention | null;
 }
 
 /** #47 body. */
@@ -196,7 +196,7 @@ export interface PublishAssessmentRequest {
 
 export interface PublishAssessmentResponse {
   status: AssessmentStatus;
-  publishedAt: IsoInstant | null;
+  publishedAt?: IsoInstant | null;
   notificationsQueued: number;
 }
 

@@ -22,14 +22,14 @@ export interface TeacherClassRow {
   gradeCode: string;
   room: string;
   /** Assumed nullable: a class with no lesson left this week. */
-  nextTime: IsoTime | null;
-  nextPeriod: string | null;
+  nextTime?: IsoTime | null;
+  nextPeriod?: string | null;
   studentsCount: number;
   isHomeroom: boolean;
   publishedAssessments: number;
   /** Assumed null before the first published mark (as ADR-023). */
-  classAvg: number | null;
-  mention: Mention | null;
+  classAvg?: number | null;
+  mention?: Mention | null;
 }
 
 export interface TeacherClassesResponse {
@@ -51,7 +51,7 @@ export interface RosterStudent {
   studentId: Uuid;
   fullName: string;
   rollNumber: number;
-  todayAttendance: RosterAttendance | null;
+  todayAttendance?: RosterAttendance | null;
 }
 
 export interface ClassDetail {

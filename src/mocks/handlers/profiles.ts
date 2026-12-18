@@ -73,7 +73,7 @@ export function registerProfilesHandlers(): void {
         return access.error;
       }
       if (req.body?.requestType !== 'profileReview') {
-        return problem(400, 'VALIDATION', 'Bad request type', { requestType: ['Must be profileReview.'] });
+        return problem(400, 'INVALID_FIELDS', 'Bad request type', { requestType: ['Must be profileReview.'] });
       }
       const id = access.student.id;
       if (db.medicalUpdates[id]) {
@@ -108,7 +108,7 @@ export function registerProfilesHandlers(): void {
         fieldErrors.phone = ['Must be a phone number in international format.'];
       }
       if (!phone || Object.keys(fieldErrors).length) {
-        return problem(400, 'VALIDATION', 'Bad pickup', fieldErrors);
+        return problem(400, 'INVALID_FIELDS', 'Bad pickup', fieldErrors);
       }
       const extra = db.studentProfiles[access.student.id];
       if (!extra) {

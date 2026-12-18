@@ -91,7 +91,7 @@ export interface SaveRollCallVars {
 }
 
 /**
- * #70, teachers: save (or update) one period's roll call. 422 FUTURE_PERIOD before the bell. Refreshes the
+ * #70, teachers: save (or update) one period's roll call. 422 ATTENDANCE_FUTURE_PERIOD before the bell. Refreshes the
  * roll call, the class rosters (#107/#108 today's status), Home (#16 "attendance done") and the badges.
  */
 export function useSaveRollCall() {

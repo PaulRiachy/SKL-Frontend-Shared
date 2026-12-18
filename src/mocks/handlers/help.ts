@@ -42,7 +42,7 @@ export function registerHelpHandlers(): void {
         errors.text = [`Describe the issue (max ${SUPPORT_TEXT_MAX})`];
       }
       if (Object.keys(errors).length > 0) {
-        return problem(422, 'VALIDATION', 'Check the form', errors);
+        return problem(422, 'INVALID_FIELDS', 'Check the form', errors);
       }
       const now = Date.now();
       const recent = (db.supportLog[user.id] ?? []).filter(t => now - t < 3_600_000);

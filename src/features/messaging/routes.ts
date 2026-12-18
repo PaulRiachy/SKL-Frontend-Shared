@@ -6,7 +6,7 @@ export interface ChatContact {
   name: string;
   /** Subject or class line under the name. */
   detail: string;
-  subjectCode: string | null;
+  subjectCode?: string | null;
 }
 
 /** Params of #08 (the `messages` root): opens the chat with this teacher, an existing thread or a new one (C24). */

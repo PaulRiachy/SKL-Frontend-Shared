@@ -74,7 +74,7 @@ export function registerTeacherClassesHandlers(): void {
       } else if (all.some(c => c.gradeCode === filter) || db.classes.some(c => c.grade === filter)) {
         classes = all.filter(c => c.gradeCode === filter);
       } else {
-        return problem(400, 'VALIDATION', 'filter must be today, all or a grade code');
+        return problem(400, 'INVALID_FIELDS', 'filter must be today, all or a grade code');
       }
       const body: TeacherClassesResponse = {
         termLabel: `${term.label} ${db.school.academicYear}`,
@@ -101,7 +101,7 @@ export function registerTeacherClassesHandlers(): void {
       }
       const date = req.query.date ? String(req.query.date) : beirutDate();
       if (!DATE.test(date)) {
-        return problem(400, 'VALIDATION', 'date must be YYYY-MM-DD');
+        return problem(400, 'INVALID_FIELDS', 'date must be YYYY-MM-DD');
       }
       // The seeded statuses are today's; another day (or a weekend) has no attendance yet.
       const today = date === beirutDate() && isWeekday(date);

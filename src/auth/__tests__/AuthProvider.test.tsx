@@ -137,7 +137,7 @@ describe('sign-in', () => {
 
   it.each([
     [DEMO_LOGINS.locked, 'errors.ACCOUNT_LOCKED'],
-    [DEMO_LOGINS.disabled, 'errors.ACCOUNT_DISABLED'],
+    [DEMO_LOGINS.disabled, 'errors.ACCOUNT_FORBIDDEN'],
   ])('%s gets its own message', async (email, key) => {
     const m = await mountAuth();
     await waitFor(() => expect(m.auth().state.status).toBe('signedOut'));

@@ -232,7 +232,7 @@ function Body({ rc }: { rc: ReportCard }) {
       <Card testID="reportCard.summary">
         <ScoreRing testID="reportCard.ring" size="S" value={rc.generalAverage} mention={rc.mention} rank={rc.rank ?? undefined} classSize={rc.classSize ?? undefined} />
         {/* Parents only (null for students). */}
-        {rc.acknowledged === null ? null : (
+        {rc.acknowledged == null ? null : (
           <View style={[styles.row, { marginTop: theme.space[3] }]}>
             <StatusBadge
               label={t(rc.acknowledged ? 'reportCards.acknowledged' : 'reportCards.toAcknowledge')}
@@ -283,7 +283,7 @@ function Body({ rc }: { rc: ReportCard }) {
             </Text>
           </View>
           {/* Parents only: the parent's signature cell (prototype P @2747). */}
-          {rc.acknowledged === null ? null : (
+          {rc.acknowledged == null ? null : (
             <View style={large ? null : styles.flex} accessible testID="reportCard.parentSignature">
               <Text variant="bodySmall" weight={700}>
                 {/* The #50 detail has no signer name or date (only the #49 list rows do): confirm with the backend. */}
@@ -314,7 +314,7 @@ function Body({ rc }: { rc: ReportCard }) {
           {t('reportCards.detail.version', { version: rc.version })}
         </Text>
       ) : null}
-      {rc.acknowledged === null ? null : <AcknowledgeReportSheet visible={signing} card={rc} onClose={() => setSigning(false)} />}
+      {rc.acknowledged == null ? null : <AcknowledgeReportSheet visible={signing} card={rc} onClose={() => setSigning(false)} />}
     </View>
   );
 }

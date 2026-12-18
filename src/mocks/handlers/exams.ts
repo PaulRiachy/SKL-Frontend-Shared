@@ -48,7 +48,7 @@ export function registerExamsHandlers(): void {
 
       const access = accessStudentOrTeacher(user, studentId);
       if (!access.ok) {
-        return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required');
+        return studentId ? access.error : problem(400, 'INVALID_FIELDS', 'studentId is required');
       }
       if (!term) {
         return problem(404, 'NOT_FOUND', 'Unknown term');

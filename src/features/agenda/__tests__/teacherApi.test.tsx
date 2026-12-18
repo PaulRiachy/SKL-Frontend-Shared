@@ -97,7 +97,7 @@ describe('teacher agenda', () => {
         body: { date: '2026-11-17', text: ' ', notifyParents: false },
       }),
     );
-    expect([e.status, e.code]).toEqual([422, 'VALIDATION']);
+    expect([e.status, e.code]).toEqual([422, 'INVALID_FIELDS']);
   });
 
   it('#76 reminds the unsigned parents of a past day (202), homeroom only, past days only, 429 after three', async () => {
@@ -218,7 +218,7 @@ describe('lesson log', () => {
         body: { chapter: '', covered: '' },
       }),
     );
-    expect([empty.status, empty.code]).toEqual([422, 'VALIDATION']);
+    expect([empty.status, empty.code]).toEqual([422, 'INVALID_FIELDS']);
     expect(empty.errors).toHaveProperty('chapter');
     const later = await failure(
       api.call(endpoints.lessonLog.save, {

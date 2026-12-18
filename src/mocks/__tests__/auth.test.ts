@@ -42,15 +42,15 @@ describe('POST /auth/login', () => {
     ['a short password', DEMO_LOGINS.student, '12345', 401, 'INVALID_CREDENTIALS'],
     ['an unknown email', 'nobody@alarz.edu.lb', 'secret123', 401, 'INVALID_CREDENTIALS'],
     ['a locked account', DEMO_LOGINS.locked, 'secret123', 423, 'ACCOUNT_LOCKED'],
-    ['a disabled account', DEMO_LOGINS.disabled, 'secret123', 403, 'ACCOUNT_DISABLED'],
-    ['a missing password', DEMO_LOGINS.student, '', 400, 'VALIDATION'],
+    ['a disabled account', DEMO_LOGINS.disabled, 'secret123', 403, 'ACCOUNT_FORBIDDEN'],
+    ['a missing password', DEMO_LOGINS.student, '', 400, 'INVALID_FIELDS'],
   ])('refuses %s', async (_label, email, password, status, code) => {
     await expect(login(email, password)).rejects.toMatchObject({ kind: 'http', status, code });
   });
 
   it('refuses an account with no role (403)', async () => {
     db.users.find(u => u.id === 'u-1041')!.roles = [];
-    await expect(login(DEMO_LOGINS.student)).rejects.toMatchObject({ status: 403, code: 'NO_ROLE' });
+    await expect(login(DEMO_LOGINS.student)).rejects.toMatchObject({ status: 403, code: 'ACCOUNT_FORBIDDEN' });
   });
 });
 

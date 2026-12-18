@@ -13,7 +13,7 @@ export interface ConversationParty {
   /** Server label: the teacher's subject ("Mathematics"), or a student's/parent's class line. */
   detail: string;
   /** Teachers: the subject code that colours the avatar (not in the spec example: ours, ADR-028). null otherwise. */
-  subjectCode: string | null;
+  subjectCode?: string | null;
 }
 
 /** The student a thread is about. Teachers and parents get it; students get it too (themselves). */
@@ -21,7 +21,7 @@ export interface ConversationAbout {
   studentId: Uuid;
   name: string;
   /** Not in the #08 example: null when the server leaves it out (ADR-028). */
-  className: string | null;
+  className?: string | null;
 }
 
 export interface ConversationLast {
@@ -33,9 +33,9 @@ export interface ConversationLast {
 export interface ConversationSummary {
   conversationId: Uuid;
   with: ConversationParty;
-  about: ConversationAbout | null;
+  about?: ConversationAbout | null;
   /** null only for a thread with no messages yet (ADR-028). */
-  last: ConversationLast | null;
+  last?: ConversationLast | null;
   unread: number;
 }
 
@@ -46,7 +46,7 @@ export interface StartableContact {
   /** Server label ("Arabic"). */
   subject: string;
   /** Colours the avatar (ours, ADR-028). */
-  subjectCode: string | null;
+  subjectCode?: string | null;
 }
 
 /** GET /conversations?studentId=&page= */
@@ -95,7 +95,7 @@ export interface MessagesPage {
   /** Oldest first within the page. */
   items: ChatMessage[];
   /** Cursor for older messages: null at the start of the thread. */
-  nextBefore: string | null;
+  nextBefore?: string | null;
 }
 
 export interface MessagesQuery {

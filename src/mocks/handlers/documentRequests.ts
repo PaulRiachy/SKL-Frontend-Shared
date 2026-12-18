@@ -58,7 +58,7 @@ export function registerDocumentRequestsHandlers(): void {
         fieldErrors.copies = [`Must be between 1 and ${MAX_DOCUMENT_COPIES}.`];
       }
       if (!body || !info || Object.keys(fieldErrors).length) {
-        return problem(400, 'VALIDATION', 'Bad document request', fieldErrors);
+        return problem(400, 'INVALID_FIELDS', 'Bad document request', fieldErrors);
       }
       const requestId = nextId('doc');
       db.documentRequests.unshift({

@@ -15,14 +15,14 @@ export interface AgendaPeriod {
   period: number;
   subject: string;
   /** ADR-021 (our addition): the CMS subject code for the chip. */
-  subjectCode: string | null;
+  subjectCode?: string | null;
   teacher: string;
-  topic: string | null;
-  lessonId: Uuid | null;
+  topic?: string | null;
+  lessonId?: Uuid | null;
   /** Number of class materials on this lesson. */
-  materials: number | null;
+  materials?: number | null;
   /** Today only: the period has not ended yet (shown as a "Later today" chip). */
-  laterToday: boolean | null;
+  laterToday?: boolean | null;
 }
 
 export type AgendaHomeworkStatus = 'todo' | 'missing' | 'submitted' | 'marked';
@@ -34,11 +34,11 @@ export interface AgendaHomework {
   due: IsoDate;
   status: AgendaHomeworkStatus;
   /** Handed in after the due time (spec #30 `late`). */
-  late: boolean | null;
+  late?: boolean | null;
   /** ADR-021 (our addition). */
-  subject: string | null;
+  subject?: string | null;
   /** ADR-021 (our addition). */
-  subjectCode: string | null;
+  subjectCode?: string | null;
 }
 
 export type AgendaRemarkType = 'positive' | 'concern';
@@ -55,7 +55,7 @@ export interface AgendaSignature {
   /** Open with GET /files/{fileId}. */
   imageFileId: Uuid;
   /** Parents only. */
-  note: string | null;
+  note?: string | null;
 }
 
 export interface AgendaDay {
@@ -66,7 +66,7 @@ export interface AgendaDay {
   homeworkDue: AgendaHomework[];
   notes: string[];
   remarks: AgendaRemark[];
-  signature: AgendaSignature | null;
+  signature?: AgendaSignature | null;
 }
 
 export interface AgendaWeek {
@@ -99,14 +99,14 @@ export type ClassEntryStatus = 'logged' | 'notLogged';
 export interface ClassAgendaEntry {
   period: number;
   /** Our additions (ADR-042): the lesson id, who teaches it, whether it is the caller's, and "Later today". */
-  lessonId: Uuid | null;
+  lessonId?: Uuid | null;
   teacher: string;
   mine: boolean;
-  laterToday: boolean | null;
+  laterToday?: boolean | null;
   subject: string;
   /** ADR-021 (our addition): the CMS subject code for the chip. */
-  subjectCode: string | null;
-  topic: string | null;
+  subjectCode?: string | null;
+  topic?: string | null;
   status: ClassEntryStatus;
 }
 
@@ -116,7 +116,7 @@ export interface ClassAgendaHomework {
   due: IsoDate;
   /** Our additions, like AgendaHomework.subject: the day it was given, to split "Given" from "Due". */
   givenOn: IsoDate;
-  subject: string | null;
+  subject?: string | null;
 }
 
 /** Our addition (ADR-042): a remark names the student. */
@@ -128,11 +128,11 @@ export interface ClassSignatureItem {
   studentId: Uuid;
   studentName: string;
   signed: boolean;
-  signedAt: IsoInstant | null;
+  signedAt?: IsoInstant | null;
   /** The parent's note to the teacher. */
-  note: string | null;
+  note?: string | null;
   /** Open with GET /files/{fileId}. */
-  imageFileId: Uuid | null;
+  imageFileId?: Uuid | null;
 }
 
 export interface ClassSignatures {
@@ -149,7 +149,7 @@ export interface ClassAgendaDay {
   notes: string[];
   remarks: ClassAgendaRemark[];
   /** Homeroom teachers only, and only for days that are not upcoming; null otherwise (the key is always there). */
-  signatures: ClassSignatures | null;
+  signatures?: ClassSignatures | null;
 }
 
 export interface ClassAgendaWeek {

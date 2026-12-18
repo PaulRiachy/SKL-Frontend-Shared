@@ -17,17 +17,17 @@ export interface TimetableLesson {
   subject: string;
   code: string;
   /** Students and parents. */
-  teacher: string | null;
+  teacher?: string | null;
   /** Teachers get the class instead of the teacher. */
-  className: string | null;
-  room: string | null;
-  online: boolean | null;
-  joinUrl: string | null;
+  className?: string | null;
+  room?: string | null;
+  online?: boolean | null;
+  joinUrl?: string | null;
 }
 
 export interface TimetableBreak {
   type: 'break';
-  label: string | null;
+  label?: string | null;
   start: IsoTime;
   end: IsoTime;
 }

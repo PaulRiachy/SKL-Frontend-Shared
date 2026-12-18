@@ -1,7 +1,7 @@
 // §6b Config, badges and me handlers (spec-config-me.md #8–#14).
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
-import type { AcademicTerm, Badges, CmsConfig, ParentBadges, Preferences, ProfileChild } from '../../api/types/config';
+import type { AcademicTerm, Badges, CmsConfigWire, ParentBadges, Preferences, ProfileChild, PublicConfig } from '../../api/types/config';
 import type { Locale } from '../../api/types/common';
 import type { Role } from '../../theme/roleThemes';
 import { normalizePhone } from '../../utils/phone';
@@ -26,14 +26,22 @@ const TERM_LABELS: Record<Locale, string[]> = {
   ar: ['الفصل الأول', 'الفصل الثاني', 'الفصل الثالث'],
 };
 
-function cmsConfig(role: Role, locale: Locale): CmsConfig {
+function cmsConfig(role: Role, locale: Locale): CmsConfigWire {
   const terms: AcademicTerm[] = db.terms.map(t => ({ ...t, label: TERM_LABELS[locale][t.number - 1] ?? t.label }));
   return {
     cmsVersion: CMS_VERSION,
     direction: locale === 'ar' ? 'rtl' : 'ltr',
-    academicConfig: { academicYear: db.school.academicYear, activeTermId: db.school.activeTermId, terms },
+    academicConfig: {
+      academicYear: db.school.academicYear,
+      activeTermId: db.school.activeTermId,
+      terms,
+      defaultDayStart: '07:40',
+      defaultDayEnd: '15:00',
+      bellSchedules: [{ gradeLevels: ['EB9'], dayStart: '07:40', dayEnd: '15:00', breaks: [{ label: 'Break', start: '10:00', end: '10:20' }] }],
+    },
     settings: { rankVisibleToStudents: db.school.rankVisibleToStudents },
-    theme: { accent: ROLE_ACCENT[role] },
+    theme: { accentColor: ROLE_ACCENT[role] },
+    school: { name: db.school.name, nameAr: db.school.nameAr },
     labels: {},
     quickAccess: quickAccessFor(role, locale),
     sidebar: sidebarFor(role, locale),
@@ -42,12 +50,21 @@ function cmsConfig(role: Role, locale: Locale): CmsConfig {
 }
 
 export function registerConfigHandlers(): void {
+  registerMockHandler(endpoints.config.cmsPublic, () => {
+    const body: PublicConfig = {
+      school: { name: db.school.name, nameAr: db.school.nameAr },
+      languages: ['en', 'ar', 'fr'],
+      theme: { accentColor: ROLE_ACCENT.student },
+    };
+    return { body };
+  });
+
   registerMockHandler(endpoints.config.cms, req =>
     withCaller(req, user => {
       const role = req.query.role ?? user.roles[0];
       const locale = req.query.locale ?? 'en';
       if (!(ROLES as readonly unknown[]).includes(role) || !isLocale(locale)) {
-        return problem(400, 'VALIDATION', 'Unknown role or locale');
+        return problem(400, 'INVALID_FIELDS', 'Unknown role or locale');
       }
       if (req.headers['if-none-match'] === CMS_ETAG) {
         return { status: 304, headers: { etag: CMS_ETAG } };
@@ -66,7 +83,7 @@ export function registerConfigHandlers(): void {
       if (user.roles.includes('parent')) {
         const access = accessStudent(user, studentId);
         if (!access.ok) {
-          return studentId ? access.error : problem(400, 'VALIDATION', 'studentId is required for parents');
+          return studentId ? access.error : problem(400, 'INVALID_FIELDS', 'studentId is required for parents');
         }
         return { body: parentBadgesOf(user, access.student) };
       }
@@ -121,7 +138,7 @@ export function registerConfigHandlers(): void {
         }
         const phone = typeof body.phone === 'string' ? normalizePhone(body.phone) : null;
         if (!phone) {
-          return problem(400, 'VALIDATION', 'Invalid phone number', { phone: ['Use the international format, e.g. +961 70 123 456.'] });
+          return problem(400, 'INVALID_FIELDS', 'Invalid phone number', { phone: ['Use the international format, e.g. +961 70 123 456.'] });
         }
         user.phone = phone;
         return { body: { fullName: user.fullName, email: user.email, phone: user.phone } };
@@ -139,19 +156,19 @@ export function registerConfigHandlers(): void {
       withCaller(req, user => {
         const patch = req.body?.notify;
         if (!patch || typeof patch !== 'object') {
-          return problem(400, 'VALIDATION', 'notify is required');
+          return problem(400, 'INVALID_FIELDS', 'notify is required');
         }
         const allowed = notifyKeysFor(user.roles);
         const bad = Object.entries(patch).filter(([k, v]) => !allowed.includes(k) || typeof v !== 'boolean');
         if (bad.length > 0) {
-          return problem(400, 'VALIDATION', 'Key not allowed for this role', {
+          return problem(400, 'INVALID_FIELDS', 'Key not allowed for this role', {
             notify: bad.map(([k]) => `${k} is not a preference of this account.`),
           });
         }
         db.preferences[user.id] = { ...db.preferences[user.id], ...patch };
         return { body: { notify: { ...db.preferences[user.id] } } };
       }),
-    { onErrorScenario: () => problem(400, 'VALIDATION', 'Key not allowed for this role') },
+    { onErrorScenario: () => problem(400, 'INVALID_FIELDS', 'Key not allowed for this role') },
   );
 
   registerMockHandler(endpoints.config.children, req =>

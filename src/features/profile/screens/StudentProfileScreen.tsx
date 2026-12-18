@@ -88,11 +88,11 @@ function Details({ d }: { d: StudentProfile }) {
   const { user } = useAuth();
   const role = useRole();
   const academic = useCmsConfig(role, language).data?.academicConfig;
-  const term = academic?.terms.find(x => x.termId === academic.activeTermId)?.label;
+  const term = academic?.terms?.find(x => x.termId === academic.activeTermId)?.label;
   // The hero has the short class ("EB9 B"); `d.class` is the long server label ("EB9 B · Brevet class").
   const shortClass = useStudentHome(user?.studentId).data?.student.class ?? d.class;
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
-  const average = d.termAverage === null ? null : ltr(`${formatAverage(d.termAverage, language)}/20`);
+  const average = d.termAverage == null ? null : ltr(`${formatAverage(d.termAverage, language)}/20`);
 
   const personal: KeyValueRow[] = [
     { key: 'class', label: t('profile.class'), value: d.class },

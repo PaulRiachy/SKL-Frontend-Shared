@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isAppError } from '../../../api/errors';
+import { errorMessageKey, fieldErrors } from '../../../api/errors';
 import { SUPPORT_SUBJECT_MAX, SUPPORT_TEXT_MAX, type SupportCategory } from '../../../api/types/help';
 import { SelectField } from '../../../components/inputs/SelectField';
 import { BottomSheet } from '../../../components/overlays/BottomSheet';
@@ -65,7 +65,7 @@ export function ContactSupportSheet({ visible, categories, onClose }: ContactSup
         },
         onError: e => {
           haptics.error();
-          const fields = isAppError(e) && e.status === 422 ? e.errors : undefined;
+          const fields = fieldErrors(e);
           if (fields && (fields.subject || fields.text)) {
             setErrors({
               subject: fields.subject ? t('helpSupport.needSubject') : undefined,

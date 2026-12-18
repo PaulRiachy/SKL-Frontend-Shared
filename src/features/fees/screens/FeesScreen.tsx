@@ -54,7 +54,7 @@ export function FeesScreen({ Checkout }: FeesScreenProps) {
   // "Omar Haddad · EB9 B · 2026–2027": the class comes with the (cached) home response.
   const home = useStudentHome(role === 'student' ? scope.studentId : undefined);
   const className = scope.className ?? home.data?.student.class;
-  const year = useCmsConfig(role, language).data?.academicConfig.academicYear.replace('-', '–');
+  const year = useCmsConfig(role, language).data?.academicConfig.academicYear?.replace('-', '–');
   const ltr = (s: string | undefined) => (s && language === 'ar' ? isoLTR(s) : s);
   const [receipt, setReceipt] = useState<FeeItem | null>(null);
   const canPay = !!Checkout;

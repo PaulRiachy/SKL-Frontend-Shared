@@ -115,7 +115,7 @@ export function useSetScore(assessmentId: string) {
           ...old,
           scores,
           classAverage: res.updatedAssessmentAvg,
-          gradedCount: scores.filter(s => !s.isAbsent && s.score !== null).length,
+          gradedCount: scores.filter(s => !s.isAbsent && s.score != null).length,
         };
       });
       return refreshGradebook(client);
@@ -124,7 +124,7 @@ export function useSetScore(assessmentId: string) {
   });
 }
 
-/** #47: publish (true) or move back to draft (false). 422 NO_SCORES, 409 REPORT_CARDS_FINALISED. */
+/** #47: publish (true) or move back to draft (false). 422 ASSESSMENT_NO_SCORES, 409 REPORT_CARDS_FINALISED. */
 export function usePublishAssessment(id: string) {
   const client = useQueryClient();
   return useMutation<PublishAssessmentResponse, unknown, boolean>({

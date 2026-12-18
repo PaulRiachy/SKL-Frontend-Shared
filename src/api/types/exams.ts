@@ -21,7 +21,7 @@ export interface ExamItem {
   examSessionItemId: Uuid;
   subject: string;
   /** ADR-021 (our addition). */
-  subjectCode: string | null;
+  subjectCode?: string | null;
   date: IsoDate;
   start: IsoTime;
   end: IsoTime;
@@ -37,12 +37,12 @@ export interface CompletedExam {
   result: string;
   outOf20: number;
   /** ADR-021 (our addition). */
-  subjectCode: string | null;
+  subjectCode?: string | null;
 }
 
 export interface ExamRule {
   title: string;
-  description: string | null;
+  description?: string | null;
 }
 
 export interface OfficialExam {
@@ -55,12 +55,12 @@ export interface StudentExamTimetable {
   session: string;
   from: IsoDate;
   to: IsoDate;
-  nextExam: NextExam | null;
+  nextExam?: NextExam | null;
   items: ExamItem[];
   completed: CompletedExam[];
   rules: ExamRule[];
   official: OfficialExam[];
-  note: string | null;
+  note?: string | null;
 }
 
 export interface TeacherExamItem {
@@ -98,7 +98,7 @@ export interface PaperTask {
   dueDate: IsoDate;
   status: PaperStatus;
   /** Null until someone reviews it. */
-  reviewer: string | null;
+  reviewer?: string | null;
 }
 
 export interface SwapRequest {
@@ -119,8 +119,8 @@ export interface InvigilationDuty {
   end: IsoTime;
   exam: string;
   room: string;
-  coInvigilator: string | null;
-  swap: SwapRequest | null;
+  coInvigilator?: string | null;
+  swap?: SwapRequest | null;
 }
 
 export interface InvigilationsResponse {
@@ -168,7 +168,7 @@ export interface TeacherExamSummary {
   type: TeacherExamType;
   questionCount: number;
   status: TeacherExamStatus;
-  date: IsoDate | null;
+  date?: IsoDate | null;
 }
 
 export interface TeacherExamsResponse {
@@ -219,7 +219,7 @@ export interface SubmissionAnswer {
   questionId: Uuid;
   answer: string;
   maxScore: number;
-  score: number | null;
+  score?: number | null;
 }
 
 export interface ExamSubmission {

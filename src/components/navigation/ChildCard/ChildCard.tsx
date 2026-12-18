@@ -39,8 +39,8 @@ export function ChildCard({ child, selected = false, onPress, testID }: ChildCar
   const number = t('home.child.number', { number: language === 'ar' ? isoLTR(child.studentNumber) : child.studentNumber });
   const attendance = child.attendanceToday;
   const attendanceLabel = attendance ? t(`common.attendance.${attendance}`) : t('home.child.noAttendance');
-  const mark = child.termAverage === null ? null : `${formatAverage(child.termAverage, language)}/20`;
-  const average = mark === null ? null : t('home.child.average', { value: language === 'ar' ? isoLTR(mark) : mark });
+  const mark = child.termAverage == null ? null : `${formatAverage(child.termAverage, language)}/20`;
+  const average = mark == null ? null : t('home.child.average', { value: language === 'ar' ? isoLTR(mark) : mark });
   const a11yLabel = [child.fullName, child.className, number, attendanceLabel, average].filter(Boolean).join(', ');
 
   const selectedLabel = (

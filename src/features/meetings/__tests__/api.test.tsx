@@ -131,7 +131,7 @@ describe('meetings.book and meetings.cancel', () => {
     mockClock.set('2026-11-18T13:00:00Z');
     await signInAs(DEMO_LOGINS.parent);
     expect((await list()).meetingEvent?.isBookingOpen).toBe(false);
-    await expect(cancel('bkg-401')).rejects.toMatchObject({ status: 409, code: 'MEETINGS_STARTED' });
+    await expect(cancel('bkg-401')).rejects.toMatchObject({ status: 409, code: 'EVENT_STARTED' });
     // Home keeps the booking until the event is over.
     expect(await homeRow(OMAR)).toBeDefined();
     expect(await homeRow(MAYA)).toBeUndefined();

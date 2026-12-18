@@ -10,18 +10,18 @@ export type MaterialCategory = 'lesson' | 'pastPaper' | 'summary' | 'studyResour
 /** One material. `fileId` for files, `url` for links (the #27 example omits fields a link has no use for). */
 export interface MaterialItem {
   materialId: Uuid;
-  fileId: Uuid | null;
+  fileId?: Uuid | null;
   title: string;
   kind: MaterialKind;
   /** The #27 example's link item omits it. */
-  category: MaterialCategory | null;
+  category?: MaterialCategory | null;
   /** Omitted for links in the #27 example. */
-  contentType: string | null;
-  sizeBytes: number | null;
-  pages: number | null;
-  durationSec: number | null;
+  contentType?: string | null;
+  sizeBytes?: number | null;
+  pages?: number | null;
+  durationSec?: number | null;
   /** Links only. */
-  url: string | null;
+  url?: string | null;
   /** Per viewer: a parent's views are separate from the student's. */
   isNew: boolean;
 }
@@ -46,7 +46,7 @@ export interface MaterialLessonGroup {
   period: number;
   subject: string;
   /** ADR-024: optional subject code for the SubjectAvatar (as in agenda/homework, ADR-021). */
-  subjectCode: string | null;
+  subjectCode?: string | null;
   teacher: string;
   lesson: string;
   /** The student was absent from this lesson. */
@@ -58,7 +58,7 @@ export interface MaterialLessonGroup {
 export interface MaterialSubjectGroup {
   subjectId: Uuid;
   subject: string;
-  subjectCode: string | null;
+  subjectCode?: string | null;
   items: MaterialItem[];
 }
 
@@ -70,12 +70,12 @@ export interface MaterialSubjectGroup {
  * - textbooks: `items`
  */
 export interface MaterialsResponse {
-  missed: MissedLessons[] | null;
-  availableSubjects: AvailableSubject[] | null;
-  groups: MaterialLessonGroup[] | null;
-  nextBefore: IsoDate | null;
-  subjects: MaterialSubjectGroup[] | null;
-  items: MaterialItem[] | null;
+  missed?: MissedLessons[] | null;
+  availableSubjects?: AvailableSubject[] | null;
+  groups?: MaterialLessonGroup[] | null;
+  nextBefore?: IsoDate | null;
+  subjects?: MaterialSubjectGroup[] | null;
+  items?: MaterialItem[] | null;
 }
 
 export interface MaterialsQuery extends CursorQuery {
@@ -95,13 +95,13 @@ export interface ClassMaterial {
   kind: MaterialKind;
   section: MaterialSection;
   /** Lesson materials only. */
-  lessonId: Uuid | null;
+  lessonId?: Uuid | null;
   /** The lesson's date and period (lesson materials; null for revision and textbooks). */
-  date: IsoDate | null;
-  period: number | null;
+  date?: IsoDate | null;
+  period?: number | null;
   /** Files carry a `fileId`, links a `url`. */
-  fileId: Uuid | null;
-  url: string | null;
+  fileId?: Uuid | null;
+  url?: string | null;
   /** Hidden from students and parents. */
   hidden: boolean;
   seenCount: number;
@@ -145,7 +145,7 @@ export interface MaterialViewStudent {
   name: string;
   seen: boolean;
   /** ISO instant of the first view; null when not seen. */
-  firstSeenAt: string | null;
+  firstSeenAt?: string | null;
 }
 
 /** GET /materials/{materialId}/views: only student views count (a teacher preview is not sent). */

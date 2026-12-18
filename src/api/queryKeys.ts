@@ -41,6 +41,7 @@ export const qk = {
     ...roots.config,
     /** Per role and locale; the ETag store keeps the 304 path cheap. */
     cms: (role: Role, locale: string) => keyFor(endpoints.config.cms, { query: { role, locale } }),
+    cmsPublic: () => keyFor(endpoints.config.cmsPublic),
     /** Students and teachers: no studentId. Parents: one key per child. */
     badges: (studentId?: string) => keyFor(endpoints.config.badges, { query: { studentId } }),
     /** Prefix of every badges query (any studentId): invalidate after reading notifications. */

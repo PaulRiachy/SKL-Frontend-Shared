@@ -7,6 +7,7 @@
 //   home/badge queries are refetched.
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAttemptKey } from '../../api/idempotency';
 import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
 import { isAppError } from '../../api/errors';
@@ -160,8 +161,9 @@ export function useStudentSubmission(homeworkId: string | undefined, studentId: 
 /** #33: 201, 422 field errors (title, dueDate, maxMark). */
 export function useCreateHomework() {
   const client = useQueryClient();
+  const keyFor = useAttemptKey();
   return useMutation<CreateHomeworkResponse, unknown, CreateHomeworkRequest>({
-    mutationFn: body => api.call(endpoints.homework.create, { body }),
+    mutationFn: body => api.call(endpoints.homework.create, { body, idempotencyKey: keyFor(body) }),
     onSuccess: () => refreshHomework(client),
   });
 }

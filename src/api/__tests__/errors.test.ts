@@ -1,4 +1,4 @@
-import { abortError, AppError, errorMessageKey, fromResponse, isAbortError, isAppError } from '../errors';
+import { abortError, AppError, errorMessageKey, fieldErrors, fromResponse, isAbortError, isAppError } from '../errors';
 import en from '../../i18n/en.json';
 
 describe('fromResponse (ProblemDetails → AppError)', () => {
@@ -77,5 +77,24 @@ describe('abort errors', () => {
     const e = abortError();
     expect(isAbortError(e)).toBe(true);
     expect(isAppError(e)).toBe(false);
+  });
+});
+
+describe('fieldErrors (C40)', () => {
+  const fields = { phone: ['Use +961'] };
+  it('reads the field errors of a 400 INVALID_FIELDS and of a 422', () => {
+    expect(fieldErrors(new AppError({ kind: 'http', status: 400, code: 'INVALID_FIELDS', errors: fields }))).toEqual(fields);
+    expect(fieldErrors(new AppError({ kind: 'http', status: 422, errors: fields }))).toEqual(fields);
+  });
+  it('is undefined for any other error', () => {
+    expect(fieldErrors(new AppError({ kind: 'http', status: 500, errors: fields }))).toBeUndefined();
+    expect(fieldErrors(new AppError({ kind: 'http', status: 400 }))).toBeUndefined();
+    expect(fieldErrors(new Error('x'))).toBeUndefined();
+  });
+  it('INVALID_FIELDS and the new codes have their own message', () => {
+    expect(errorMessageKey(new AppError({ kind: 'http', status: 400, code: 'INVALID_FIELDS' }))).toBe('errors.INVALID_FIELDS');
+    expect(errorMessageKey(new AppError({ kind: 'http', status: 503, code: 'ACADEMIC_CONFIGURATION_UNAVAILABLE' }))).toBe(
+      'errors.ACADEMIC_CONFIGURATION_UNAVAILABLE',
+    );
   });
 });

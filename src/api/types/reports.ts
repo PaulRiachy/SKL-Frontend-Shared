@@ -25,8 +25,8 @@ export interface StudentPerformance {
   studentId: Uuid;
   fullName: string;
   /** Out of 20; null before the first published mark. */
-  average: number | null;
-  mention: string | null;
+  average?: number | null;
+  mention?: string | null;
   rank: number;
 }
 

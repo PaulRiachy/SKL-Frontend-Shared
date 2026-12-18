@@ -17,18 +17,18 @@ import { toneFor20 } from '../ExamRow';
 
 export interface ScorePillProps {
   /** Raw points; null = not marked. */
-  score: number | null;
+  score?: number | null;
   maxScore: number;
   isAbsent?: boolean;
   testID?: string;
 }
 
 /** What a screen reader says for a score (the row reads it). */
-export function scoreLabel(t: TFunction, language: Language, score: number | null, maxScore: number, isAbsent = false): string {
+export function scoreLabel(t: TFunction, language: Language, score: number | null | undefined, maxScore: number, isAbsent = false): string {
   if (isAbsent) {
     return t('gradebook.absent');
   }
-  if (score === null) {
+  if (score == null) {
     return t('gradebook.notMarked');
   }
   return t('gradebook.scoreOutOf', { score: formatNumber(score, language), max: formatNumber(maxScore, language) });
@@ -38,9 +38,9 @@ export function ScorePill({ score, maxScore, isAbsent = false, testID = 'scorePi
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const tone = isAbsent || score === null || maxScore <= 0 ? null : toneFor20((score / maxScore) * 20);
+  const tone = isAbsent || score == null || maxScore <= 0 ? null : toneFor20((score / maxScore) * 20);
   const colors = tone ? toneColors[tone] : { bg: 'neutralSoft' as const, fg: isAbsent ? ('neutralOn' as const) : ('textMuted' as const) };
-  const label = isAbsent ? t('gradebook.absentShort') : score === null ? '–' : formatNumber(score, language);
+  const label = isAbsent ? t('gradebook.absentShort') : score == null ? '–' : formatNumber(score, language);
 
   return (
     <View

@@ -30,6 +30,7 @@ export {
 export type { AppErrorKind, ErrorStateCopy } from './errors';
 export { configureSession, setSession, endSession, getAccessToken } from './session';
 export type { SessionHandlers } from './session';
+export { isEndpointAvailable, NOT_AVAILABLE, useFeatureAvailable } from './availability';
 export { newIdempotencyKey, useIdempotencyKey } from './idempotency';
 export { createMemoryEtagStore } from './etagStore';
 export type { EtagStore, EtagEntry } from './etagStore';

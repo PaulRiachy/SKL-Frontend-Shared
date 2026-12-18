@@ -227,7 +227,7 @@ export function registerTeacherAgendaHandlers(): void {
       }
       const weekOf = String(req.query.weekOf ?? '');
       if (!ISO_DATE.test(weekOf)) {
-        return problem(400, 'VALIDATION', 'weekOf must be a date', {
+        return problem(400, 'INVALID_FIELDS', 'weekOf must be a date', {
           weekOf: ['Use YYYY-MM-DD.'],
         });
       }
@@ -273,7 +273,7 @@ export function registerTeacherAgendaHandlers(): void {
       const text =
         typeof req.body?.text === 'string' ? req.body.text.trim() : '';
       if (!ISO_DATE.test(date) || !text || text.length > AGENDA_NOTE_MAX) {
-        return problem(422, 'VALIDATION', 'Check the note', {
+        return problem(422, 'INVALID_FIELDS', 'Check the note', {
           text: ['Write a note (up to 500 characters).'],
         });
       }
@@ -303,7 +303,7 @@ export function registerTeacherAgendaHandlers(): void {
       if (!ISO_DATE.test(date) || date >= today || isoWeekday(date) > 5) {
         return problem(
           422,
-          'VALIDATION',
+          'INVALID_FIELDS',
           'Reminders are for past school days',
           { date: ['Pick a past school day.'] },
         );

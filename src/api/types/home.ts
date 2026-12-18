@@ -25,9 +25,9 @@ export type StudentHomeCard =
 
 export interface StudentHome {
   student: HomeStudent;
-  termAverage: number | null;
+  termAverage?: number | null;
   homeworkDue: number;
-  nextExam: HomeNextExam | null;
+  nextExam?: HomeNextExam | null;
   cards: StudentHomeCard[];
 }
 
@@ -44,9 +44,9 @@ export type ForChildType =
 export interface ForChildItem {
   type: ForChildType;
   title: string;
-  detail: string | null;
-  count: number | null;
-  date: IsoDate | null;
+  detail?: string | null;
+  count?: number | null;
+  date?: IsoDate | null;
 }
 
 /** Assumed fields: `{type, title, at}`. */
@@ -58,7 +58,7 @@ export interface RecentActivityItem {
 
 export interface FeesSummary {
   totalDue: number;
-  nextDueDate: IsoDate | null;
+  nextDueDate?: IsoDate | null;
 }
 
 /** What a parent receives: the student shape plus these keys (null for students, ADR-027). */

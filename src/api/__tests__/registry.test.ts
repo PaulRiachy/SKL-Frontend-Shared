@@ -6,8 +6,8 @@ const all: AnyEndpoint[] = Object.values(endpoints).flatMap(m => Object.values(m
 const byId = (id: string) => all.find(e => e.id === id);
 
 describe('endpoint registry', () => {
-  it('registers all 112 endpoints of spec §6a–6t, plus homework.teacherDetail (ADR-041)', () => {
-    expect(all).toHaveLength(113);
+  it('registers all 113 endpoints of spec §6a–6t, plus homework.teacherDetail (ADR-041)', () => {
+    expect(all).toHaveLength(114);
   });
 
   it('stamps id, module and name', () => {
@@ -45,7 +45,7 @@ describe('endpoint registry', () => {
   it('sets the flags where the spec says', () => {
     const ids = (pred: (e: AnyEndpoint) => boolean) => all.filter(pred).map(e => e.id).sort();
     // conduct.reply: row #91 doesn't list the header, spec §1.2 asks for it on message sends (ADR-033).
-    expect(ids(e => e.idempotent)).toEqual(['agenda.sign', 'conduct.reply', 'fees.pay', 'homework.handIn', 'messaging.send']);
+    expect(ids(e => e.idempotent)).toEqual(['agenda.addNote', 'agenda.sign', 'conduct.reply', 'fees.pay', 'homework.create', 'homework.handIn', 'messaging.send']);
     expect(ids(e => e.multipart)).toEqual(['files.upload']);
     expect(ids(e => e.etag)).toEqual(['config.cms']);
     expect(ids(e => !e.auth)).toEqual([
@@ -53,6 +53,7 @@ describe('endpoint registry', () => {
       'auth.login',
       'auth.refresh',
       'auth.resetPassword',
+      'config.cmsPublic',
     ]);
   });
 

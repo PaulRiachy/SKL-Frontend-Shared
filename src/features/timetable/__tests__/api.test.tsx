@@ -56,7 +56,7 @@ describe('useTimetableWeek', () => {
   it('400 when weekOf is not a Monday', async () => {
     await signInAs(DEMO_LOGINS.student);
     const h = await settled(() => useTimetableWeek('stu-1041', '2026-11-17'));
-    expect(h.current().error).toMatchObject({ status: 400, code: 'VALIDATION' });
+    expect(h.current().error).toMatchObject({ status: 400, code: 'INVALID_FIELDS' });
   });
 
   it('403 NOT_LINKED for another student', async () => {

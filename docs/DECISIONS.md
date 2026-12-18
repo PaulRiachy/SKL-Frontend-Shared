@@ -894,3 +894,12 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Why.** The code has the exact field names, null rules and error codes. Running it is only useful once the apps match the contract.
 
 **Limits.** The signed release (C55) still needs a real HTTPS address. Pushes from the local server need the backend team's Firebase service key.
+
+## ADR-056: Empty values are missing or `null`; the mock can omit them (C40, 2026-12-18)
+**Decision.** Response types write `field?: T | null`; code checks `== null` (never `=== null`) on API data. `mockTransport` has an `omitNulls` option (off by default, because our suites assert the null shapes); `mocks/__tests__/omitNulls.test.ts` turns it on. A whole run with it on showed no crash in any screen test.
+**Why.** The backend leaves many null fields out and sends others as `null` (ADR-047). Both must work.
+**How to apply.** New response fields: `?: T | null`. A new screen test that cares about this: `configureMock({ omitNulls: true })`.
+
+## ADR-057: `available: false` marks an endpoint the backend does not have (C40, 2026-12-18)
+**Decision.** `def(...)({ ..., available: false })`. In live and hybrid builds `api.call` rejects with `AppError{code:'NOT_AVAILABLE'}` and sends nothing; mock builds still answer (ADR-049). Screens ask `useFeatureAvailable(entry)`. C40 adds only the flag; C45 switches the 13 entries off and fixes the screens.
+**Also in C40.** `GET /cms/config` is normalised in `features/config/normalize.ts` (`id`/`order` or `key`/`sortOrder`; empty navigation falls back to the built-in menu of the role). Exam codes `NOT_DRAFT`, `SWAP_PENDING`, `SWAP_CLOSED` are not yet renamed to `EXAM_CONFLICT`: C44 does it with the swap rework. The backend sends no period times (only day start/end and breaks), so the timetable keeps its own P1–P7 labels.

@@ -69,7 +69,7 @@ export function GradesScreen() {
                 testID="grades.chart"
                 points={[
                   ...g.trend.map(p => ({ label: p.term, value: p.average })),
-                  ...(g.generalAverage === null ? [] : [{ label: t('grades.thisTerm'), value: g.generalAverage }]),
+                  ...(g.generalAverage == null ? [] : [{ label: t('grades.thisTerm'), value: g.generalAverage }]),
                 ]}
                 delta={g.deltaFromLastTerm}
               />
