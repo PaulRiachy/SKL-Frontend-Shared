@@ -35,7 +35,7 @@ import type { PayFeesRequest, PaymentResult, ReceiptLink, SaveCardRequest, SaveC
 import type { SlipResponseQuery, SlipResponseRequest, SlipResponseResult, StudentSlips } from './types/slips';
 import type { BookMeetingRequest, BookMeetingResponse, StudentMeetings } from './types/meetings';
 import type { CreateDocumentRequest, CreateDocumentResponse, DocumentRequests } from './types/documentRequests';
-import type { HelpContent } from './types/help';
+import type { HelpContent, SupportRequestBody, SupportRequestResponse } from './types/help';
 import type {
   AddPickupRequest,
   MedicalUpdateCreated,
@@ -96,7 +96,26 @@ import type {
   SaveRollCallRequest,
   SaveRollCallResponse,
 } from './types/attendance';
-import type { ExamTimetable, ExamTimetableQuery } from './types/exams';
+import type {
+  AutoGradeResponse,
+  CreateExamRequest,
+  ExamSubmissionsResponse,
+  ExamTimetable,
+  ExamTimetableQuery,
+  InvigilationsQuery,
+  InvigilationsResponse,
+  PublishExamResponse,
+  SwapCandidatesResponse,
+  SwapRequest,
+  SwapRequestBody,
+  TeacherExamDetail,
+  TeacherExamSummary,
+  TeacherExamsQuery,
+  TeacherExamsResponse,
+  UploadPaperRequest,
+  UploadPaperResponse,
+} from './types/exams';
+import type { ReportExport, ReportsQuery, TeacherReports } from './types/reports';
 import type {
   ClassHomeworkList,
   CreateHomeworkRequest,
@@ -335,32 +354,32 @@ export const endpoints = defineRegistry({
   exams: {
     // #56 SPT CHANGED · S/P session shape, T item list; Add to calendar / Remind me are local
     timetable: def<NoBody, ExamTimetable, ExamTimetableQuery>()({ method: 'GET', path: '/exam-timetable?studentId=&termId=', live: false }),
-    // #58 T(author) CHANGED · TODO types: C37
-    uploadPaper: def()({ method: 'POST', path: '/exam-timetable/{itemId}/paper', live: false }),
-    // #62 T · TODO types: C37
-    list: def()({ method: 'GET', path: '/exams?termId=', live: false }),
-    // #63 T · TODO types: C37
-    create: def()({ method: 'POST', path: '/exams', live: false }),
-    // #64 T · TODO types: C37
-    detail: def()({ method: 'GET', path: '/exams/{id}', live: false }),
-    // #65 T · TODO types: C37
-    publish: def<NoBody>()({ method: 'POST', path: '/exams/{id}/publish', live: false }),
-    // #66 T · TODO types: C37
-    autoGrade: def<NoBody>()({ method: 'POST', path: '/exams/{id}/auto-grade', live: false }),
-    // #67 T · TODO types: C37
-    submissions: def()({ method: 'GET', path: '/exams/{id}/submissions', live: false }),
+    // #58 T(author) CHANGED · 409 already submitted
+    uploadPaper: def<UploadPaperRequest, UploadPaperResponse>()({ method: 'POST', path: '/exam-timetable/{itemId}/paper', live: false }),
+    // #62 T
+    list: def<NoBody, TeacherExamsResponse, TeacherExamsQuery>()({ method: 'GET', path: '/exams?termId=', live: false }),
+    // #63 T · 201 draft · 422 field errors · 403 CLASS_NOT_ASSIGNED
+    create: def<CreateExamRequest, TeacherExamSummary>()({ method: 'POST', path: '/exams', live: false }),
+    // #64 T
+    detail: def<NoBody, TeacherExamDetail>()({ method: 'GET', path: '/exams/{id}', live: false }),
+    // #65 T · 409 not draft · 422 missing questions or answer key
+    publish: def<NoBody, PublishExamResponse>()({ method: 'POST', path: '/exams/{id}/publish', live: false }),
+    // #66 T · MCQ only · O-1
+    autoGrade: def<NoBody, AutoGradeResponse>()({ method: 'POST', path: '/exams/{id}/auto-grade', live: false }),
+    // #67 T · O-1
+    submissions: def<NoBody, ExamSubmissionsResponse>()({ method: 'GET', path: '/exams/{id}/submissions', live: false }),
   },
 
   // §6k
   invigilation: {
-    // #57 T · TODO types: C37
-    mine: def()({ method: 'GET', path: '/teachers/me/invigilations?termId=', live: false }),
-    // #59 T · TODO types: C37
-    swapCandidates: def()({ method: 'GET', path: '/invigilations/{dutyId}/swap-candidates', live: false }),
-    // #60 T · TODO types: C37
-    requestSwap: def()({ method: 'POST', path: '/invigilations/{dutyId}/swap-requests', live: false }),
-    // #61 T(owner) · TODO types: C37
-    updateSwap: def()({ method: 'PUT', path: '/swap-requests/{id}', live: false }),
+    // #57 T
+    mine: def<NoBody, InvigilationsResponse, InvigilationsQuery>()({ method: 'GET', path: '/teachers/me/invigilations?termId=', live: false }),
+    // #59 T
+    swapCandidates: def<NoBody, SwapCandidatesResponse>()({ method: 'GET', path: '/invigilations/{dutyId}/swap-candidates', live: false }),
+    // #60 T · 201 pending
+    requestSwap: def<SwapRequestBody, SwapRequest>()({ method: 'POST', path: '/invigilations/{dutyId}/swap-requests', live: false }),
+    // #61 T(owner) · pending only
+    updateSwap: def<SwapRequestBody, SwapRequest>()({ method: 'PUT', path: '/swap-requests/{id}', live: false }),
   },
 
   // §6l
@@ -504,18 +523,18 @@ export const endpoints = defineRegistry({
 
   // §6s
   reports: {
-    // #109 T · TODO types: C37
-    teacher: def()({ method: 'GET', path: '/teachers/me/reports?termId=&classId=', live: false }),
-    // #110 T CHANGED · TODO types: C37
-    export: def()({ method: 'GET', path: '/teachers/me/reports/export?termId=&classId=', live: false }),
+    // #109 T
+    teacher: def<NoBody, TeacherReports, ReportsQuery>()({ method: 'GET', path: '/teachers/me/reports?termId=&classId=', live: false }),
+    // #110 T CHANGED
+    export: def<NoBody, ReportExport, ReportsQuery>()({ method: 'GET', path: '/teachers/me/reports/export?termId=&classId=', live: false }),
   },
 
   // §6t
   help: {
     // #111 SPT CHANGED (Accept-Language)
     get: def<NoBody, HelpContent>()({ method: 'GET', path: '/help', live: false }),
-    // #112 T · TODO types: C37
-    contactSupport: def()({ method: 'POST', path: '/support-requests', live: false }),
+    // #112 T · 429
+    contactSupport: def<SupportRequestBody, SupportRequestResponse>()({ method: 'POST', path: '/support-requests', live: false }),
   },
 });
 

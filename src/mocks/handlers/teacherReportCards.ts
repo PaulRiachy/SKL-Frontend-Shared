@@ -88,7 +88,7 @@ function resolveCard(reportCardId: string): { classId: string; studentId: string
 }
 
 /** Roster rows with the average, rank and class size (rank 1 = best; ties share the better rank). */
-function ranked(classId: string) {
+export function ranked(classId: string) {
   const rows = (db.rosters[classId] ?? []).map(r => ({ ...r, avg: seedAverage(classId, r.studentId, r.fullName) }));
   return rows.map(r => ({
     ...r,

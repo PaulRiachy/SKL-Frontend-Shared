@@ -28,7 +28,8 @@ assertType<Equal<ReqOf<typeof getNoQuery>, NoBody>>();
 assertType<Equal<ResOf<typeof endpoints.files.get>, FileLink>>();
 assertType<Equal<ResOf<typeof endpoints.auth.login>, LoginResponse>>();
 assertType<Equal<ResOf<typeof endpoints.auth.logout>, void>>();
-assertType<Equal<ResOf<typeof endpoints.reports.teacher>, unknown>>(); // an entry still untyped (C37 types it: pick another)
+export const untypedRes = def()({ method: 'GET', path: '/y', live: false });
+assertType<Equal<ResOf<typeof untypedRes>, unknown>>(); // an entry without types
 assertType<Equal<ResOf<typeof endpoints.notifications.markAllRead>, void>>();
 assertType<Equal<CallArgs<typeof endpoints.help.get>, CallArgs<typeof endpoints.help.get>>>();
 

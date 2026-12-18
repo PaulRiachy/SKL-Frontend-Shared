@@ -1,8 +1,8 @@
 // #37 Help & support (spec-screens #37; the student prototype only has a stub, so the layout is the parent's
 // `help` @2859): the school card (cedar tile, name, location · office hours, phone, email, Call / Email), then
 // "Frequently asked". Call and Email open the phone's own apps (spec #111). The prototype's "Message" button
-// goes to the Administration, which is not a teacher: left out (ADR-029). Contact support (teachers, #38): C37.
-import React from 'react';
+// goes to the Administration, which is not a teacher: left out (ADR-029). Teachers also get "Contact support" (#38, C37) when #111 sends `supportCategories`.
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { HelpContent } from '../../../api/types/help';
@@ -20,6 +20,7 @@ import { openExternal } from '../../../services/openExternal';
 import { useTheme } from '../../../theme';
 import { formatPhone } from '../../../utils/phone';
 import { useHelp } from '../api';
+import { ContactSupportSheet } from '../components/ContactSupportSheet';
 import { FaqRow } from '../components/FaqRow';
 
 export function HelpScreen() {
@@ -39,6 +40,7 @@ function Body({ d }: { d: HelpContent }) {
   const { language } = useLanguage();
   const toast = useToast();
   const large = useLargeText();
+  const [contacting, setContacting] = useState(false);
   const { school } = d;
   const faqs = [...d.faqs].sort((a, b) => a.sortOrder - b.sortOrder);
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
@@ -124,6 +126,20 @@ function Body({ d }: { d: HelpContent }) {
           </View>
         </View>
       </Card>
+
+      {d.supportCategories && d.supportCategories.length > 0 ? (
+        <>
+          <Button
+            label={t('helpSupport.contact')}
+            icon="message-square-text"
+            variant="outline"
+            accessibilityHint={t('helpSupport.contactHint')}
+            onPress={() => setContacting(true)}
+            testID="help.contactSupport"
+          />
+          <ContactSupportSheet visible={contacting} categories={d.supportCategories} onClose={() => setContacting(false)} />
+        </>
+      ) : null}
 
       <View>
         <SectionHeader title={t('help.faqs')} testID="help.faqsHeader" />

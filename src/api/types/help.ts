@@ -25,3 +25,18 @@ export interface HelpContent {
   /** Teachers only (null for students and parents). */
   supportCategories: SupportCategory[] | null;
 }
+
+// #112 (C37): a teacher's support request. 429 when sent too often.
+export const SUPPORT_SUBJECT_MAX = 120;
+export const SUPPORT_TEXT_MAX = 2000;
+
+export interface SupportRequestBody {
+  category: SupportCategory;
+  subject: string;
+  text: string;
+}
+
+export interface SupportRequestResponse {
+  id: string;
+  status: 'open';
+}

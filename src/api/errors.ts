@@ -122,6 +122,13 @@ export const KNOWN_ERROR_CODES = [
   'NOT_LINKED',
   'CLASS_NOT_ASSIGNED',
   'FUTURE_PERIOD',
+  // Teacher exams, invigilation (C37, ADR-045: our codes)
+  'NOT_DRAFT',
+  'NOT_PUBLISHED',
+  'NOT_MCQ',
+  'EXAM_INCOMPLETE',
+  'SWAP_PENDING',
+  'SWAP_CLOSED',
   // Gradebook (C31, ADR-039: our codes)
   'DUPLICATE_TITLE',
   'WEIGHT_OVER_100',

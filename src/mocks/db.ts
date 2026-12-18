@@ -22,6 +22,7 @@ import { AGENDA_NOTES, AGENDA_SIGNATURES, signatureFileId } from './seed/agenda'
 import { ATTENDANCE } from './seed/attendance';
 import { SIGNATURE_PNGS } from './seed/signatures';
 import { HOMEWORK, HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
+import { DUTIES, PAPER_TASKS, SWAPS, TEACHER_EXAMS } from './seed/examsTeacher';
 import { LESSONS, MATERIALS, seededMaterialViews } from './seed/materials';
 import { BOARD_PNGS } from './seed/materialBoards';
 import { LIBRARY_BOOKS } from './seed/library';
@@ -265,6 +266,13 @@ export function buildDb() {
     messageSendLog: {} as Record<string, number[]>,
     /** The newest generated message time (keeps mock sends in order under the pinned clock). */
     lastMessageAt: null as string | null,
+    /** Teacher exams, paper tasks, invigilation duties and swap requests (C37). */
+    teacherExams: clone(TEACHER_EXAMS),
+    paperTasks: clone(PAPER_TASKS),
+    duties: clone(DUTIES),
+    swaps: clone(SWAPS),
+    /** userId → wall-clock times of recent support requests (429 above 3 per hour, #112). */
+    supportLog: {} as Record<string, number[]>,
     /** Counter for generated ids (tokens, files). */
     seq: 0,
   };

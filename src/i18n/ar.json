@@ -93,6 +93,12 @@
     "RATE_LIMITED": "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.",
     "NOT_LINKED": "هذا التلميذ غير مرتبط بحسابك.",
     "CLASS_NOT_ASSIGNED": "أنت لا تدرّس هذا الصف.",
+    "NOT_DRAFT": "لا يمكن نشر إلا الامتحان المسودة.",
+    "NOT_PUBLISHED": "انشر الامتحان قبل تصحيحه.",
+    "NOT_MCQ": "لا يمكن التصحيح التلقائي إلا لامتحانات الاختيار من متعدد.",
+    "EXAM_INCOMPLETE": "أرفق ورقة الامتحان ومفتاح الإجابة قبل النشر.",
+    "SWAP_PENDING": "يوجد طلب تبديل مفتوح لهذه المراقبة.",
+    "SWAP_CLOSED": "لم يعد بالإمكان تعديل طلب التبديل هذا.",
     "TERM_LOCKED": "هذا الفصل مقفل. لم يعد التعديل ممكنًا.",
     "REPORT_CARD_LOCKED": "هذه الشهادة مقفلة.",
     "ALREADY_SUBMITTED": "تم الإرسال مسبقًا.",
@@ -2122,5 +2128,182 @@
       "notYours": "اختر درسًا تعطيه في ذلك اليوم والحصة.",
       "periodOption": "ح{{period}}"
     }
+  },
+  "examsT": {
+    "title": "الامتحانات",
+    "subtitle": "أنشئ امتحانات الصفوف وصحّحها",
+    "create": "إنشاء امتحان",
+    "emptyTitle": "لا توجد امتحانات",
+    "emptyBody": "أنشئ أول امتحان لأحد صفوفك.",
+    "noDate": "لم يُحدَّد موعد بعد",
+    "questionsCount_zero": "لا أسئلة",
+    "questionsCount_one": "سؤال واحد",
+    "questionsCount_two": "سؤالان",
+    "questionsCount_few": "{{count}} أسئلة",
+    "questionsCount_many": "{{count}} سؤالًا",
+    "questionsCount_other": "{{count}} سؤال",
+    "type": {
+      "mcq": "اختيار من متعدد",
+      "essay": "مقالي",
+      "mixed": "مختلط"
+    },
+    "status": {
+      "draft": "مسودة",
+      "published": "منشور",
+      "graded": "مُصحَّح"
+    },
+    "sheet": {
+      "title": "إنشاء امتحان",
+      "titleLabel": "العنوان",
+      "titlePlaceholder": "مثال: امتحان البريفيه التجريبي",
+      "classLabel": "الصف",
+      "typeLabel": "نوع الأسئلة",
+      "questionsLabel": "عدد الأسئلة",
+      "dateLabel": "التاريخ (اختياري)",
+      "paperLabel": "ورقة الامتحان (اختياري)",
+      "paperPrompt": "أرفق ورقة الامتحان (PDF)",
+      "keyLabel": "مفتاح الإجابة (اختياري)",
+      "keyPrompt": "أرفق مفتاح الإجابة (PDF)",
+      "info": "تُصحَّح أسئلة الاختيار من متعدد تلقائيًا، أما الأسئلة المقالية فتُصحَّح يدويًا.",
+      "submit": "إنشاء كمسودة",
+      "needTitle": "أدخل عنوان الامتحان",
+      "needQuestions": "أدخل من 1 إلى 200 سؤال",
+      "needClass": "اختر صفًا",
+      "created": "تم إنشاء الامتحان (مسودة)"
+    },
+    "detail": {
+      "subtitle": "{{group}} · {{type}} · {{questions}}",
+      "format": "الصيغة",
+      "grading": "التصحيح",
+      "statusLabel": "الحالة",
+      "date": "التاريخ",
+      "documents": "المستندات",
+      "noDocuments": "لم يُرفق أي مستند بعد",
+      "answerKey": "مفتاح الإجابة",
+      "attached": "مرفق",
+      "missing": "غير موجود",
+      "publish": "نشر لصف {{group}}",
+      "published": "تم نشر الامتحان لصف {{group}}",
+      "gradeSubmissions": "تصحيح التسليمات",
+      "viewResults": "عرض النتائج في سجل العلامات",
+      "missingTitle": "الامتحان غير موجود",
+      "missingBody": "ارجع واختر امتحانًا من القائمة.",
+      "gradingMode": {
+        "auto": "تلقائي",
+        "manual": "يدوي",
+        "autoAndManual": "تلقائي + يدوي"
+      }
+    },
+    "grading": {
+      "title": "التصحيح",
+      "notReadyTitle": "غير جاهز بعد",
+      "notReadyBody": "ستظهر إجابات الطلاب هنا عندما تُجرى الامتحانات داخل التطبيق. إلى ذلك الحين، أدخل العلامات في سجل العلامات.",
+      "openGradebook": "فتح سجل العلامات",
+      "autoGrade": "تصحيح تلقائي الآن",
+      "autoGraded": "تم التصحيح تلقائيًا ✓",
+      "alreadyGraded": "تم تصحيح هذا الامتحان مسبقًا."
+    }
+  },
+  "invig": {
+    "title": "جدول الامتحانات",
+    "tabsLabel": "أقسام جدول الامتحانات",
+    "tabs": {
+      "schedule": "جدول الامتحانات",
+      "mine": "مراقباتي"
+    },
+    "emptyTitle": "لا توجد امتحانات مجدولة",
+    "emptyBody": "ستظهر امتحانات صفوفك هنا عندما تنشر المدرسة الجدول.",
+    "youInvigilate": "أنت مراقب",
+    "noDuties": "لا توجد مراقبات",
+    "noDutiesBody": "ستظهر هنا المراقبات التي تسندها المدرسة إليك.",
+    "paper": {
+      "dueLine": "تُسلَّم إلى {{reviewer}} قبل {{date}}",
+      "reviewLine": "بانتظار مراجعة {{reviewer}}",
+      "upload": "رفع الورقة ومفتاح الإجابة",
+      "status": {
+        "toUpload": "لم تُرفع",
+        "awaitingReview": "قيد المراجعة",
+        "approved": "معتمدة"
+      }
+    },
+    "duty": {
+      "co": "المراقب المشارك",
+      "none": "لا أحد",
+      "addToCalendar": "إضافة إلى التقويم",
+      "requestSwap": "طلب تبديل",
+      "editSwap": "تعديل التبديل",
+      "added": "تمت الإضافة إلى التقويم",
+      "swapPending": "تبديل مع {{name}} · بانتظار الموافقة",
+      "swapApproved": "تمت الموافقة على التبديل مع {{name}}",
+      "swapDeclined": "رُفض التبديل مع {{name}}"
+    },
+    "upload": {
+      "title": "رفع ورقة الامتحان",
+      "paperLabel": "ورقة الامتحان (PDF)",
+      "paperPrompt": "أرفق ورقة الامتحان",
+      "keyLabel": "مفتاح الإجابة (PDF)",
+      "keyPrompt": "أرفق مفتاح الإجابة",
+      "needPaper": "أرفق ورقة الامتحان",
+      "needKey": "أرفق مفتاح الإجابة",
+      "info": "ستُرسل ورقتك إلى {{reviewer}} للمراجعة.",
+      "submit": "إرسال للمراجعة",
+      "sent": "أُرسلت ورقة الامتحان إلى {{reviewer}} ✓"
+    },
+    "swap": {
+      "title": "طلب تبديل",
+      "editTitle": "تعديل طلب التبديل",
+      "with": "التبديل مع",
+      "reasonLabel": "السبب",
+      "reasonPlaceholder": "مثال: موعد طبي في ذلك الصباح",
+      "info": "يجب أن يوافق زميلك والمنسّقة الأكاديمية على التبديل.",
+      "submit": "إرسال الطلب",
+      "save": "حفظ التغييرات",
+      "needColleague": "اختر زميلًا",
+      "needReason": "اذكر سبب طلب التبديل",
+      "noCandidates": "لا يوجد زميل متاح لهذه المراقبة.",
+      "sent": "أُرسل طلب التبديل إلى {{name}}",
+      "updated": "تم تحديث طلب التبديل"
+    }
+  },
+  "reportsT": {
+    "title": "التقارير",
+    "subtitle": "حضور صفوفك ونتائجها",
+    "emptyTitle": "لا يوجد تقرير بعد",
+    "emptyBody": "تظهر التقارير عندما تدرّس صفًا فيه طلاب.",
+    "attendance": "الحضور حسب الصف",
+    "distribution": "توزيع العلامات",
+    "performance": "أداء الطلاب · {{group}}",
+    "allClasses": "كل الصفوف",
+    "classFilter": "عرض تقرير",
+    "export": "تصدير التقرير",
+    "exported": "التقرير جاهز (PDF)",
+    "studentsCount_zero": "لا طلاب",
+    "studentsCount_one": "طالب واحد",
+    "studentsCount_two": "طالبان",
+    "studentsCount_few": "{{count}} طلاب",
+    "studentsCount_many": "{{count}} طالبًا",
+    "studentsCount_other": "{{count}} طالب",
+    "rank": "المرتبة {{rank}}",
+    "noAverage": "لا علامات بعد",
+    "noStudents": "لا يملك أي طالب علامة منشورة بعد."
+  },
+  "helpSupport": {
+    "contact": "التواصل مع الدعم",
+    "contactHint": "أبلغ عن مشكلة أو اسأل فريق الدعم",
+    "title": "التواصل مع الدعم",
+    "categoryLabel": "الموضوع",
+    "subjectLabel": "العنوان",
+    "subjectPlaceholder": "مثال: لا يُحفظ تسجيل الحضور",
+    "textLabel": "ماذا حدث؟",
+    "textPlaceholder": "صف المشكلة وما كنت تفعله.",
+    "category": {
+      "account": "حسابي",
+      "technical": "مشكلة تقنية",
+      "other": "أمر آخر"
+    },
+    "needSubject": "أدخل عنوانًا",
+    "needText": "صف المشكلة",
+    "submit": "إرسال الطلب",
+    "sent": "أُرسل الطلب. سيردّ فريق الدعم عبر البريد الإلكتروني."
   }
 }

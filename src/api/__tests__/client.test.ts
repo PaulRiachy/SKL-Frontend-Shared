@@ -209,12 +209,14 @@ describe('mock transport (dispatch only in C06)', () => {
 
   it('dispatches to the registered handler with the unserialised parts', async () => {
     const seen: unknown[] = [];
-    registerMockHandler(endpoints.reports.teacher, req => {
+    // A local untyped entry: every registry entry is typed now (C37).
+    const untyped = def()({ method: 'GET', path: '/x-untyped?termId=&classId=', live: false });
+    registerMockHandler(untyped, req => {
       seen.push(req.path, req.query);
       return { body: [{ id: 'h1', note: undefined }] };
     });
     await expect(
-      api.call(endpoints.reports.teacher, { query: { classId: 'c1', termId: 't1' } }),
+      api.call(untyped, { query: { classId: 'c1', termId: 't1' } }),
     ).resolves.toEqual([{ id: 'h1' }]); // undefined fields are omitted, like on the wire
     expect(seen).toEqual([{}, { classId: 'c1', termId: 't1' }]);
   });

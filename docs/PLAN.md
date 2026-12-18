@@ -302,7 +302,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
 - **Screens:** #70 Conduct notes (teacher), #71 New conduct note, #10 School news ("Sent by me" uses `mine=true`), #11 New announcement.
 - **Endpoints:** conduct-notes list and create (`notifyParent` defaults by type), announcements list and create (audience, attachments, scheduledAt) (§6o, §6e).
 
-### C37: Exams, invigilation, reports and support `[ ]`
+### C37: Exams, invigilation, reports and support `[x]`
 - **Screens:**
   - #19 Exam timetable (teacher variant), #72 My invigilation, #73 Upload exam paper, #74 Swap request
   - #75 Exams, #76 Create exam, #77 Exam detail and publish, #78 Exam grading (shows "not ready", open item O-1)

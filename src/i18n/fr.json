@@ -93,6 +93,12 @@
     "RATE_LIMITED": "Trop de tentatives. Patientez un instant puis réessayez.",
     "NOT_LINKED": "Cet élève n'est pas lié à votre compte.",
     "CLASS_NOT_ASSIGNED": "Vous n'enseignez pas dans cette classe.",
+    "NOT_DRAFT": "Seul un brouillon peut être publié.",
+    "NOT_PUBLISHED": "Publiez l'examen avant de le corriger.",
+    "NOT_MCQ": "Seuls les QCM peuvent être corrigés automatiquement.",
+    "EXAM_INCOMPLETE": "Joignez le sujet et le corrigé avant de publier.",
+    "SWAP_PENDING": "Une demande d'échange est déjà ouverte pour cette surveillance.",
+    "SWAP_CLOSED": "Cette demande d'échange ne peut plus être modifiée.",
     "TERM_LOCKED": "Ce trimestre est verrouillé. Les modifications ne sont plus possibles.",
     "REPORT_CARD_LOCKED": "Ce bulletin est verrouillé.",
     "ALREADY_SUBMITTED": "Déjà envoyé.",
@@ -1984,5 +1990,174 @@
       "notYours": "Choisissez un cours que vous donnez ce jour-là, à cette période.",
       "periodOption": "P{{period}}"
     }
+  },
+  "examsT": {
+    "title": "Examens",
+    "subtitle": "Créez et corrigez les examens de vos classes",
+    "create": "Créer un examen",
+    "emptyTitle": "Aucun examen",
+    "emptyBody": "Créez votre premier examen pour l'une de vos classes.",
+    "noDate": "Pas encore de date",
+    "questionsCount_one": "{{count}} question",
+    "questionsCount_other": "{{count}} questions",
+    "type": {
+      "mcq": "QCM",
+      "essay": "Rédaction",
+      "mixed": "Mixte"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "published": "Publié",
+      "graded": "Corrigé"
+    },
+    "sheet": {
+      "title": "Créer un examen",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "ex. Brevet blanc",
+      "classLabel": "Classe",
+      "typeLabel": "Type de questions",
+      "questionsLabel": "Nombre de questions",
+      "dateLabel": "Date (facultatif)",
+      "paperLabel": "Sujet d'examen (facultatif)",
+      "paperPrompt": "Joindre le sujet (PDF)",
+      "keyLabel": "Corrigé (facultatif)",
+      "keyPrompt": "Joindre le corrigé (PDF)",
+      "info": "Les QCM sont corrigés automatiquement ; les questions rédigées sont corrigées à la main.",
+      "submit": "Créer en brouillon",
+      "needTitle": "Saisissez un titre pour l'examen",
+      "needQuestions": "Saisissez de 1 à 200 questions",
+      "needClass": "Choisissez une classe",
+      "created": "Examen créé (brouillon)"
+    },
+    "detail": {
+      "subtitle": "{{group}} · {{type}} · {{questions}}",
+      "format": "Format",
+      "grading": "Correction",
+      "statusLabel": "Statut",
+      "date": "Date",
+      "documents": "Documents",
+      "noDocuments": "Aucun document joint pour l'instant",
+      "answerKey": "Corrigé",
+      "attached": "Joint",
+      "missing": "Manquant",
+      "publish": "Publier pour {{group}}",
+      "published": "Examen publié pour {{group}}",
+      "gradeSubmissions": "Corriger les copies",
+      "viewResults": "Voir les résultats dans le carnet de notes",
+      "missingTitle": "Examen introuvable",
+      "missingBody": "Revenez en arrière et choisissez un examen dans la liste.",
+      "gradingMode": {
+        "auto": "Automatique",
+        "manual": "Manuelle",
+        "autoAndManual": "Automatique + manuelle"
+      }
+    },
+    "grading": {
+      "title": "Correction",
+      "notReadyTitle": "Pas encore prêt",
+      "notReadyBody": "Les réponses des élèves apparaîtront ici lorsque les examens se passeront dans l'application. D'ici là, saisissez les notes dans le carnet de notes.",
+      "openGradebook": "Ouvrir le carnet de notes",
+      "autoGrade": "Corriger automatiquement",
+      "autoGraded": "Corrigé automatiquement ✓",
+      "alreadyGraded": "Cet examen est déjà corrigé."
+    }
+  },
+  "invig": {
+    "title": "Calendrier des examens",
+    "tabsLabel": "Sections du calendrier des examens",
+    "tabs": {
+      "schedule": "Calendrier",
+      "mine": "Mes surveillances"
+    },
+    "emptyTitle": "Aucun examen prévu",
+    "emptyBody": "Les examens de vos classes apparaîtront ici dès que l'école publiera le calendrier.",
+    "youInvigilate": "Vous surveillez",
+    "noDuties": "Aucune surveillance",
+    "noDutiesBody": "Les surveillances que l'école vous attribue apparaîtront ici.",
+    "paper": {
+      "dueLine": "À remettre à {{reviewer}} avant le {{date}}",
+      "reviewLine": "En attente de relecture par {{reviewer}}",
+      "upload": "Envoyer le sujet et le corrigé",
+      "status": {
+        "toUpload": "Non envoyé",
+        "awaitingReview": "En relecture",
+        "approved": "Approuvé"
+      }
+    },
+    "duty": {
+      "co": "Co-surveillant",
+      "none": "Aucun",
+      "addToCalendar": "Ajouter au calendrier",
+      "requestSwap": "Demander un échange",
+      "editSwap": "Modifier l'échange",
+      "added": "Ajouté au calendrier",
+      "swapPending": "Échange avec {{name}} · en attente d'approbation",
+      "swapApproved": "Échange avec {{name}} approuvé",
+      "swapDeclined": "Échange avec {{name}} refusé"
+    },
+    "upload": {
+      "title": "Envoyer le sujet d'examen",
+      "paperLabel": "Sujet d'examen (PDF)",
+      "paperPrompt": "Joindre le sujet",
+      "keyLabel": "Corrigé (PDF)",
+      "keyPrompt": "Joindre le corrigé",
+      "needPaper": "Joignez le sujet d'examen",
+      "needKey": "Joignez le corrigé",
+      "info": "Votre sujet est transmis à {{reviewer}} pour relecture.",
+      "submit": "Envoyer pour relecture",
+      "sent": "Sujet envoyé à {{reviewer}} ✓"
+    },
+    "swap": {
+      "title": "Demander un échange",
+      "editTitle": "Modifier la demande d'échange",
+      "with": "Échanger avec",
+      "reasonLabel": "Motif",
+      "reasonPlaceholder": "ex. Rendez-vous médical ce matin-là",
+      "info": "Votre collègue et la coordinatrice pédagogique doivent tous deux approuver l'échange.",
+      "submit": "Envoyer la demande",
+      "save": "Enregistrer",
+      "needColleague": "Choisissez un collègue",
+      "needReason": "Indiquez pourquoi vous avez besoin d'un échange",
+      "noCandidates": "Aucun collègue n'est disponible pour cette surveillance.",
+      "sent": "Demande d'échange envoyée à {{name}}",
+      "updated": "Demande d'échange mise à jour"
+    }
+  },
+  "reportsT": {
+    "title": "Rapports",
+    "subtitle": "Assiduité et résultats de vos classes",
+    "emptyTitle": "Pas encore de rapport",
+    "emptyBody": "Les rapports apparaissent dès que vous enseignez une classe avec des élèves.",
+    "attendance": "Assiduité par classe",
+    "distribution": "Répartition des notes",
+    "performance": "Résultats des élèves · {{group}}",
+    "allClasses": "Toutes les classes",
+    "classFilter": "Afficher le rapport de",
+    "export": "Exporter le rapport",
+    "exported": "Rapport prêt (PDF)",
+    "studentsCount_one": "{{count}} élève",
+    "studentsCount_other": "{{count}} élèves",
+    "rank": "Rang {{rank}}",
+    "noAverage": "Pas encore de note",
+    "noStudents": "Aucun élève n'a encore de note publiée."
+  },
+  "helpSupport": {
+    "contact": "Contacter le support",
+    "contactHint": "Signaler un problème ou interroger l'équipe de support",
+    "title": "Contacter le support",
+    "categoryLabel": "Sujet",
+    "subjectLabel": "Objet",
+    "subjectPlaceholder": "ex. L'appel ne s'enregistre pas",
+    "textLabel": "Que s'est-il passé ?",
+    "textPlaceholder": "Décrivez le problème et ce que vous faisiez.",
+    "category": {
+      "account": "Mon compte",
+      "technical": "Problème technique",
+      "other": "Autre chose"
+    },
+    "needSubject": "Saisissez un objet",
+    "needText": "Décrivez le problème",
+    "submit": "Envoyer la demande",
+    "sent": "Demande envoyée. L'équipe de support répondra par e-mail."
   }
 }

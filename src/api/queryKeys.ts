@@ -94,6 +94,19 @@ export const qk = {
     /** S/P: one student's session; teachers omit studentId. */
     timetable: (studentId: string | undefined, termId?: string) =>
       keyFor(endpoints.exams.timetable, { query: { studentId, termId } }),
+    /** Teachers (#62): their exams of a term. */
+    teacherList: (termId?: string) => keyFor(endpoints.exams.list, { query: { termId } }),
+    detail: (id: string) => keyFor(endpoints.exams.detail, { path: { id } }),
+    submissions: (id: string) => keyFor(endpoints.exams.submissions, { path: { id } }),
+  },
+  invigilation: {
+    ...roots.invigilation,
+    mine: (termId?: string) => keyFor(endpoints.invigilation.mine, { query: { termId } }),
+    swapCandidates: (dutyId: string) => keyFor(endpoints.invigilation.swapCandidates, { path: { dutyId } }),
+  },
+  reports: {
+    ...roots.reports,
+    teacher: (termId?: string, classId?: string) => keyFor(endpoints.reports.teacher, { query: { termId, classId } }),
   },
   homework: {
     ...roots.homework,

@@ -786,3 +786,20 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Confirm with the backend.** The #88 envelope and extras, the #89 response (we return the created note in the #88 item shape), `CLASS_NOT_ASSIGNED`, the 500/120/2000 limits, 422 vs 400, `recipientCount` rules, whether a CMS list gives the conduct categories (and their languages), whether a homeroom teacher who does not teach the class may post to it, SMS on `notifyParent`.
 
 **Why.** The spec gives one-line payloads for #88–#89 and #20; these choices keep the teacher screens and the student/parent views (#87, #19) in step.
+
+## ADR-045: Teacher exams, invigilation, reports and support (2026-12-18)
+**Decision.** Choices from C37 (#19/#72–#79, #38; §6k #56–#67, §6s #109/#110, §6t #112):
+| Topic | Choice |
+|---|---|
+| Screens | `examTimetable` key = one screen with two tabs (#19 schedule, #72 My invigilation) on a single `Screen`; the empty states sit under the tabs. `exams` key = #75 list, details `exams.detail` (#77, a sheet in the prototype) and `exams.grading` (#78). `reports` key = #79. #73, #74, #76 and #38 are sheets. |
+| Exams (#62–#65) | `TeacherExamSummary {id, className, title, type mcq\|essay\|mixed, questionCount, status draft\|published\|graded, date\|null}`; detail adds `classId, termId, gradingMode, files[], hasAnswerKey`. Create: title ≤ 120, 1–200 questions, always a draft, grading mode follows the type; optional PDF paper and answer key uploaded first (purposes `examPaper`, `answerKey`). Publish: 409 `NOT_DRAFT`, 422 `EXAM_INCOMPLETE` (no document, or no key unless essay). |
+| Grading (#66/#67) | MCQ only (422 `NOT_MCQ`), published only (409 `NOT_PUBLISHED`). Students' answers have no data source (O-1): submissions are always `[]` and #78 shows "not ready" with a gradebook link. |
+| Paper (#58) | `PaperStatus toUpload\|awaitingReview\|approved`; the author only (403 `CLASS_NOT_ASSIGNED`), 409 `ALREADY_SUBMITTED`, 422 when a file is missing. |
+| Swap (#59–#61) | Candidates = every other teacher except the co-invigilator. `SwapRequest {id, replacementTeacherId, replacementName, reason ≤ 200, status, colleagueApproval, coordinatorApproval}`; 409 `SWAP_PENDING` for a second open request, 409 `SWAP_CLOSED` when editing a decided one; editing resets both approvals. Approvals happen in the CMS (not modelled). A clash with the colleague's own duty is not modelled. |
+| Reports (#109/#110) | `{attendanceByClass[{classId, className, rate}], gradeDistribution[{label, count}] (16–20 … <10), studentPerformance[{studentId, fullName, average\|null, mention\|null, rank}]}`; built from the same deterministic averages as the report cards. `classId` omitted = every class taught. Export = `{url, expiresAt, name}`, opened outside the app. |
+| Support (#112) | `{category account\|technical\|other, subject ≤ 120, text ≤ 2000}` → 201 `{id, status: open}`; our code `RATE_LIMITED` (429) after 3 requests an hour. The button shows only when #111 sends `supportCategories` (teachers). |
+| Validation | 422 with field errors (as in C35/C36), where the spec's screen examples say 400 on #63 and #112. |
+
+**Confirm with the backend.** All the shapes and codes above; `PublishExamResponse` / `AutoGradeResponse` are `{status}` only (the examples show `{id, status}` / `{examId, status, gradingMode}`); the report field names `rate` and `label` (the example shows `attendanceRate` and `range`); `ExamSubmission.status` values (O-1); which term is used when `termId` is omitted (we use the active term).
+
+**Why.** The spec gives one-line payloads for these endpoints; these choices keep the teacher screens, the student exam timetable (#19) and the report cards in step, and leave O-1 visible instead of faking grading.

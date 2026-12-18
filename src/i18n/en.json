@@ -93,6 +93,12 @@
     "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
     "NOT_LINKED": "This student isn't linked to your account.",
     "CLASS_NOT_ASSIGNED": "You don't teach this class.",
+    "NOT_DRAFT": "Only a draft exam can be published.",
+    "NOT_PUBLISHED": "Publish the exam before grading it.",
+    "NOT_MCQ": "Only multiple-choice exams can be auto-graded.",
+    "EXAM_INCOMPLETE": "Attach the exam document and the answer key before publishing.",
+    "SWAP_PENDING": "A swap request is already open for this duty.",
+    "SWAP_CLOSED": "This swap request can no longer be changed.",
     "TERM_LOCKED": "This term is locked. Changes are no longer allowed.",
     "REPORT_CARD_LOCKED": "This report card is locked.",
     "ALREADY_SUBMITTED": "This was already submitted.",
@@ -1981,5 +1987,174 @@
       "notYours": "Pick a lesson you teach on that day and period.",
       "periodOption": "P{{period}}"
     }
+  },
+  "examsT": {
+    "title": "Exams",
+    "subtitle": "Create and grade class exams",
+    "create": "Create exam",
+    "emptyTitle": "No exams yet",
+    "emptyBody": "Create your first exam for one of your classes.",
+    "noDate": "No date yet",
+    "questionsCount_one": "{{count}} question",
+    "questionsCount_other": "{{count}} questions",
+    "type": {
+      "mcq": "Multiple choice",
+      "essay": "Essay",
+      "mixed": "Mixed"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "graded": "Graded"
+    },
+    "sheet": {
+      "title": "Create exam",
+      "titleLabel": "Title",
+      "titlePlaceholder": "e.g. Brevet mock exam (blanc)",
+      "classLabel": "Class",
+      "typeLabel": "Question type",
+      "questionsLabel": "Number of questions",
+      "dateLabel": "Date (optional)",
+      "paperLabel": "Exam document (optional)",
+      "paperPrompt": "Attach the exam paper (PDF)",
+      "keyLabel": "Answer key (optional)",
+      "keyPrompt": "Attach the answer key (PDF)",
+      "info": "Multiple-choice questions are auto-graded; essay questions are graded manually.",
+      "submit": "Create as draft",
+      "needTitle": "Enter a title for the exam",
+      "needQuestions": "Enter 1 to 200 questions",
+      "needClass": "Pick a class",
+      "created": "Exam created (draft)"
+    },
+    "detail": {
+      "subtitle": "{{group}} · {{type}} · {{questions}}",
+      "format": "Format",
+      "grading": "Grading",
+      "statusLabel": "Status",
+      "date": "Date",
+      "documents": "Documents",
+      "noDocuments": "No document attached yet",
+      "answerKey": "Answer key",
+      "attached": "Attached",
+      "missing": "Missing",
+      "publish": "Publish to {{group}}",
+      "published": "Exam published to {{group}}",
+      "gradeSubmissions": "Grade submissions",
+      "viewResults": "View results in gradebook",
+      "missingTitle": "Exam not found",
+      "missingBody": "Go back and pick an exam from the list.",
+      "gradingMode": {
+        "auto": "Auto",
+        "manual": "Manual",
+        "autoAndManual": "Auto + manual"
+      }
+    },
+    "grading": {
+      "title": "Grading",
+      "notReadyTitle": "Not ready yet",
+      "notReadyBody": "Students' answers will appear here once exams are taken in the app. Until then, enter the marks in the gradebook.",
+      "openGradebook": "Open the gradebook",
+      "autoGrade": "Auto-grade now",
+      "autoGraded": "Auto-graded ✓",
+      "alreadyGraded": "This exam is already graded."
+    }
+  },
+  "invig": {
+    "title": "Exam timetable",
+    "tabsLabel": "Exam timetable sections",
+    "tabs": {
+      "schedule": "Exam schedule",
+      "mine": "My invigilation"
+    },
+    "emptyTitle": "No exams scheduled",
+    "emptyBody": "Exams for your classes will appear here once the school publishes the timetable.",
+    "youInvigilate": "You invigilate",
+    "noDuties": "No invigilation duties",
+    "noDutiesBody": "Duties the school assigns to you will appear here.",
+    "paper": {
+      "dueLine": "Due to {{reviewer}} by {{date}}",
+      "reviewLine": "Awaiting review by {{reviewer}}",
+      "upload": "Upload paper & answer key",
+      "status": {
+        "toUpload": "Not uploaded",
+        "awaitingReview": "Awaiting review",
+        "approved": "Approved"
+      }
+    },
+    "duty": {
+      "co": "Co-invigilator",
+      "none": "None",
+      "addToCalendar": "Add to calendar",
+      "requestSwap": "Request swap",
+      "editSwap": "Edit swap",
+      "added": "Added to calendar",
+      "swapPending": "Swap with {{name}} · pending approval",
+      "swapApproved": "Swap with {{name}} approved",
+      "swapDeclined": "Swap with {{name}} declined"
+    },
+    "upload": {
+      "title": "Upload exam paper",
+      "paperLabel": "Exam paper (PDF)",
+      "paperPrompt": "Attach the exam paper",
+      "keyLabel": "Answer key (PDF)",
+      "keyPrompt": "Attach the answer key",
+      "needPaper": "Attach the exam paper",
+      "needKey": "Attach the answer key",
+      "info": "Your paper goes to {{reviewer}} for review.",
+      "submit": "Send for review",
+      "sent": "Exam paper sent to {{reviewer}} ✓"
+    },
+    "swap": {
+      "title": "Request swap",
+      "editTitle": "Edit swap request",
+      "with": "Swap with",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "e.g. Medical appointment that morning",
+      "info": "Your colleague and the academic coordinator must both approve the swap.",
+      "submit": "Send request",
+      "save": "Save changes",
+      "needColleague": "Pick a colleague",
+      "needReason": "Say why you need a swap",
+      "noCandidates": "No colleague is available for this duty.",
+      "sent": "Swap request sent to {{name}}",
+      "updated": "Swap request updated"
+    }
+  },
+  "reportsT": {
+    "title": "Reports",
+    "subtitle": "Attendance and results of your classes",
+    "emptyTitle": "No report yet",
+    "emptyBody": "Reports appear once you teach a class with students.",
+    "attendance": "Attendance by class",
+    "distribution": "Grade distribution",
+    "performance": "Student performance · {{group}}",
+    "allClasses": "All classes",
+    "classFilter": "Show report for",
+    "export": "Export report",
+    "exported": "Report ready (PDF)",
+    "studentsCount_one": "{{count}} student",
+    "studentsCount_other": "{{count}} students",
+    "rank": "Rank {{rank}}",
+    "noAverage": "No marks yet",
+    "noStudents": "No student has a published mark yet."
+  },
+  "helpSupport": {
+    "contact": "Contact support",
+    "contactHint": "Report a problem or ask the support team",
+    "title": "Contact support",
+    "categoryLabel": "Topic",
+    "subjectLabel": "Subject",
+    "subjectPlaceholder": "e.g. Roll call will not save",
+    "textLabel": "What happened?",
+    "textPlaceholder": "Describe the issue and what you were doing.",
+    "category": {
+      "account": "My account",
+      "technical": "Technical problem",
+      "other": "Something else"
+    },
+    "needSubject": "Enter a subject",
+    "needText": "Describe the issue",
+    "submit": "Send request",
+    "sent": "Request sent. The support team will reply by email."
   }
 }

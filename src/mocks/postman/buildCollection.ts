@@ -68,6 +68,11 @@ const SAMPLE_BODIES: Record<string, unknown> = {
   'homework.review': { mark: 8, feedback: 'Show all your steps.' },
   'homework.requestRedo': { reason: 'Only problems 1–3 were in the photo.' },
   'homework.remind': { notifyStudent: true, notifyParent: true },
+  'exams.create': { classId: 'cls-eb9b', title: 'Brevet mock exam', type: 'mixed', questionCount: 20, termId: 'term-1', date: '2026-12-10' },
+  'exams.uploadPaper': { paperFileId: 'file-paper', answerKeyFileId: 'file-key' },
+  'invigilation.requestSwap': { replacementTeacherId: 'u-302', reason: 'Medical appointment that morning' },
+  'invigilation.updateSwap': { replacementTeacherId: 'u-304', reason: 'Family matter' },
+  'help.contactSupport': { category: 'technical', subject: 'Roll call will not save', text: 'It spins forever on P3.' },
   'profiles.addPickup': { fullName: 'Joanna Haddad', relationship: 'Aunt', phone: '+96170987654' },
 };
 
@@ -90,6 +95,20 @@ const EXAMPLE_CALLER: Record<string, string> = {
   'conduct.forClass': DEMO_LOGINS.teacher,
   'conduct.create': DEMO_LOGINS.teacher,
   'announcements.create': DEMO_LOGINS.teacher,
+  'exams.list': DEMO_LOGINS.teacher,
+  'exams.create': DEMO_LOGINS.teacher,
+  'exams.detail': DEMO_LOGINS.teacher,
+  'exams.publish': DEMO_LOGINS.teacher,
+  'exams.autoGrade': DEMO_LOGINS.teacher,
+  'exams.submissions': DEMO_LOGINS.teacher,
+  'exams.uploadPaper': DEMO_LOGINS.teacher,
+  'invigilation.mine': DEMO_LOGINS.teacher,
+  'invigilation.swapCandidates': DEMO_LOGINS.teacher,
+  'invigilation.requestSwap': DEMO_LOGINS.teacher,
+  'invigilation.updateSwap': DEMO_LOGINS.teacher,
+  'reports.teacher': DEMO_LOGINS.teacher,
+  'reports.export': DEMO_LOGINS.teacher,
+  'help.contactSupport': DEMO_LOGINS.teacher,
 };
 
 // ---- Postman v2.1 types (the subset we write) ----------------------------------------------------
@@ -244,6 +263,22 @@ async function recordExample(entry: AnyEndpoint): Promise<MockResult | undefined
     vars.submissionId = 'sub-371-9b02';
     if (entry.id === 'homework.studentSubmission') {
       vars.studentId = 'stu-9b02';
+    }
+  }
+  if (entry.id.startsWith('exams.') && entry.id !== 'exams.timetable') {
+    // Teacher examples: the published Radicals quiz (auto-grade works), a draft with files (publish works).
+    vars.id = entry.id === 'exams.publish' ? 'texam-3' : 'texam-2';
+    vars.itemId = 'ex-meb9';
+  }
+  if (entry.id === 'exams.uploadPaper') {
+    db.files.push({ fileId: 'file-paper', ownerId: user.id, purpose: 'examPaper', uri: 'https://files.example/paper.pdf', name: 'paper.pdf', contentType: 'application/pdf', sizeBytes: 90_000 });
+    db.files.push({ fileId: 'file-key', ownerId: user.id, purpose: 'answerKey', uri: 'https://files.example/key.pdf', name: 'key.pdf', contentType: 'application/pdf', sizeBytes: 40_000 });
+  }
+  if (entry.id.startsWith('invigilation.')) {
+    vars.dutyId = 'duty-1';
+    if (entry.id === 'invigilation.updateSwap') {
+      db.swaps.push({ id: 'swap-1', dutyId: 'duty-1', teacherId: user.id, replacementTeacherId: 'u-302', reason: 'Medical', status: 'pending', colleagueApproval: 'pending', coordinatorApproval: 'pending' });
+      vars.id = 'swap-1';
     }
   }
   if (entry.id === 'attendance.excuse') {

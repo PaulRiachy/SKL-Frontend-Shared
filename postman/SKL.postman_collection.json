@@ -2472,7 +2472,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxrwncdh\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"The message is empty\",\n  \"errors\": {\n    \"text\": [\n      \"Required\"\n    ]\n  },\n  \"traceId\": \"mock-mxs818gp\"\n}"
             }
           ],
           "event": [
@@ -2588,7 +2588,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxrwncdl\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxs818gs\"\n}"
             }
           ],
           "event": [
@@ -2678,7 +2678,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxrwncdq\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown conversation\",\n  \"traceId\": \"mock-mxs818gu\"\n}"
             }
           ],
           "event": [
@@ -3418,7 +3418,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxrwnces\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Only students hand in homework\",\n  \"traceId\": \"mock-mxs818hn\"\n}"
             }
           ],
           "event": [
@@ -4012,7 +4012,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxrwncfe\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Subject not taught to this class\",\n  \"traceId\": \"mock-mxs818i8\"\n}"
             }
           ],
           "event": [
@@ -4111,7 +4111,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfl\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ib\"\n}"
             }
           ],
           "event": [
@@ -4193,7 +4193,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfp\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ie\"\n}"
             }
           ],
           "event": [
@@ -4273,7 +4273,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfs\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ih\"\n}"
             }
           ],
           "event": [
@@ -4353,7 +4353,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfw\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818il\"\n}"
             }
           ],
           "event": [
@@ -4433,7 +4433,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncfz\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818io\"\n}"
             }
           ],
           "event": [
@@ -4517,7 +4517,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncg2\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818is\"\n}"
             }
           ],
           "event": [
@@ -4599,7 +4599,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncg6\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818iv\"\n}"
             }
           ],
           "event": [
@@ -4695,7 +4695,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncga\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818iy\"\n}"
             }
           ],
           "event": [
@@ -4862,7 +4862,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrwncgh\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxs818j8\"\n}"
             }
           ],
           "event": [
@@ -4944,7 +4944,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrwncgl\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxs818jb\"\n}"
             }
           ],
           "event": [
@@ -5146,7 +5146,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncgw\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818jh\"\n}"
             }
           ],
           "event": [
@@ -5228,7 +5228,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrwnch0\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxs818jk\"\n}"
             }
           ],
           "event": [
@@ -5310,7 +5310,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxrwnch3\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown report card\",\n  \"traceId\": \"mock-mxs818jn\"\n}"
             }
           ],
           "event": [
@@ -5444,6 +5444,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -5457,16 +5461,80 @@
                 "paper"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paperFileId\": \"file-paper\",\n  \"answerKeyFileId\": \"file-key\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /exam-timetable/{itemId}/paper"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/exam-timetable/{{itemId}}/paper",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "exam-timetable",
+                    "{{itemId}}",
+                    "paper"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"paperFileId\": \"file-paper\",\n  \"answerKeyFileId\": \"file-key\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"awaitingReview\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5503,14 +5571,60 @@
             },
             "description": "GET /exams?termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/exams?termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "exams"
+                  ],
+                  "query": [
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"texam-3\",\n      \"className\": \"EB9 B\",\n      \"title\": \"1st term exam\",\n      \"type\": \"mixed\",\n      \"questionCount\": 20,\n      \"status\": \"draft\",\n      \"date\": \"2026-11-30\"\n    },\n    {\n      \"id\": \"texam-2\",\n      \"className\": \"EB9 A\",\n      \"title\": \"Quiz — Radicals\",\n      \"type\": \"mcq\",\n      \"questionCount\": 10,\n      \"status\": \"published\",\n      \"date\": \"2026-11-13\"\n    },\n    {\n      \"id\": \"texam-1\",\n      \"className\": \"EB9 B\",\n      \"title\": \"Quiz — Radicals\",\n      \"type\": \"mcq\",\n      \"questionCount\": 10,\n      \"status\": \"graded\",\n      \"date\": \"2026-11-05\"\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"items\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5528,6 +5642,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -5539,16 +5657,78 @@
                 "exams"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classId\": \"cls-eb9b\",\n  \"title\": \"Brevet mock exam\",\n  \"type\": \"mixed\",\n  \"questionCount\": 20,\n  \"termId\": \"term-1\",\n  \"date\": \"2026-12-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /exams"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/exams",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "exams"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"classId\": \"cls-eb9b\",\n  \"title\": \"Brevet mock exam\",\n  \"type\": \"mixed\",\n  \"questionCount\": 20,\n  \"termId\": \"term-1\",\n  \"date\": \"2026-12-10\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"texam-0003\",\n  \"className\": \"EB9 B\",\n  \"title\": \"Brevet mock exam\",\n  \"type\": \"mixed\",\n  \"questionCount\": 20,\n  \"status\": \"draft\",\n  \"date\": \"2026-12-10\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"id\",\"className\",\"title\",\"type\",\"questionCount\",\"status\",\"date\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5580,14 +5760,55 @@
             },
             "description": "GET /exams/{id}"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/exams/{{id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "exams",
+                    "{{id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"texam-2\",\n  \"className\": \"EB9 A\",\n  \"title\": \"Quiz — Radicals\",\n  \"type\": \"mcq\",\n  \"questionCount\": 10,\n  \"status\": \"published\",\n  \"date\": \"2026-11-13\",\n  \"classId\": \"cls-eb9a\",\n  \"termId\": \"term-1\",\n  \"gradingMode\": \"auto\",\n  \"files\": [],\n  \"hasAnswerKey\": true\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"id\",\"className\",\"title\",\"type\",\"questionCount\",\"status\",\"date\",\"classId\",\"termId\",\"gradingMode\",\"files\",\"hasAnswerKey\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5620,14 +5841,56 @@
             },
             "description": "POST /exams/{id}/publish"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/exams/{{id}}/publish",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "exams",
+                    "{{id}}",
+                    "publish"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"published\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5660,14 +5923,56 @@
             },
             "description": "POST /exams/{id}/auto-grade"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/exams/{{id}}/auto-grade",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "exams",
+                    "{{id}}",
+                    "auto-grade"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"graded\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5700,14 +6005,56 @@
             },
             "description": "GET /exams/{id}/submissions"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/exams/{{id}}/submissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "exams",
+                    "{{id}}",
+                    "submissions"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"submissions\": []\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"submissions\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5751,14 +6098,62 @@
             },
             "description": "GET /teachers/me/invigilations?termId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/teachers/me/invigilations?termId={{termId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "teachers",
+                    "me",
+                    "invigilations"
+                  ],
+                  "query": [
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"paperTasks\": [\n    {\n      \"examSessionItemId\": \"ex-meb9\",\n      \"title\": \"Maths EB9 exam paper\",\n      \"dueDate\": \"2026-11-23\",\n      \"status\": \"toUpload\",\n      \"reviewer\": \"Mrs. Nada Frem\"\n    }\n  ],\n  \"duties\": [\n    {\n      \"dutyId\": \"duty-1\",\n      \"date\": \"2026-11-26\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"exam\": \"EB9 French\",\n      \"room\": \"Hall A\",\n      \"coInvigilator\": \"Ms. Lara Zein\",\n      \"swap\": null\n    },\n    {\n      \"dutyId\": \"duty-2\",\n      \"date\": \"2026-11-30\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\",\n      \"exam\": \"EB9 Mathematics\",\n      \"room\": \"Hall A\",\n      \"coInvigilator\": \"Mr. Karim Aoun\",\n      \"swap\": null\n    },\n    {\n      \"dutyId\": \"duty-3\",\n      \"date\": \"2026-12-02\",\n      \"start\": \"10:30\",\n      \"end\": \"12:00\",\n      \"exam\": \"S1 Physics & Chemistry\",\n      \"room\": \"Room 207\",\n      \"coInvigilator\": \"Ms. Rita Salameh\",\n      \"swap\": null\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"paperTasks\",\"duties\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5791,14 +6186,56 @@
             },
             "description": "GET /invigilations/{dutyId}/swap-candidates"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invigilations/{{dutyId}}/swap-candidates",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invigilations",
+                    "{{dutyId}}",
+                    "swap-candidates"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"teacherId\": \"u-302\",\n      \"name\": \"Mr. Bilal Itani\"\n    },\n    {\n      \"teacherId\": \"u-303\",\n      \"name\": \"Mr. Sami Daccache\"\n    },\n    {\n      \"teacherId\": \"u-305\",\n      \"name\": \"Mr. Karim Aoun\"\n    },\n    {\n      \"teacherId\": \"u-306\",\n      \"name\": \"Dr. Hana Rahal\"\n    },\n    {\n      \"teacherId\": \"u-307\",\n      \"name\": \"Ms. Rita Salameh\"\n    },\n    {\n      \"teacherId\": \"u-308\",\n      \"name\": \"Mr. Georges Nehme\"\n    },\n    {\n      \"teacherId\": \"u-309\",\n      \"name\": \"Ms. Joelle Nassif\"\n    },\n    {\n      \"teacherId\": \"u-310\",\n      \"name\": \"Ms. Samar Hamdan\"\n    },\n    {\n      \"teacherId\": \"u-311\",\n      \"name\": \"Ms. Carole Abi Nader\"\n    },\n    {\n      \"teacherId\": \"u-312\",\n      \"name\": \"Ms. Rima Sfeir\"\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"items\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5816,6 +6253,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -5829,16 +6270,80 @@
                 "swap-requests"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"replacementTeacherId\": \"u-302\",\n  \"reason\": \"Medical appointment that morning\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /invigilations/{dutyId}/swap-requests"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invigilations/{{dutyId}}/swap-requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invigilations",
+                    "{{dutyId}}",
+                    "swap-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"replacementTeacherId\": \"u-302\",\n  \"reason\": \"Medical appointment that morning\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"swap-0003\",\n  \"replacementTeacherId\": \"u-302\",\n  \"replacementName\": \"Mr. Bilal Itani\",\n  \"reason\": \"Medical appointment that morning\",\n  \"status\": \"pending\",\n  \"colleagueApproval\": \"pending\",\n  \"coordinatorApproval\": \"pending\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"id\",\"replacementTeacherId\",\"replacementName\",\"reason\",\"status\",\"colleagueApproval\",\"coordinatorApproval\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -5856,6 +6361,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -5868,16 +6377,79 @@
                 "{{id}}"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"replacementTeacherId\": \"u-304\",\n  \"reason\": \"Family matter\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "PUT /swap-requests/{id}"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "422 (mock fixture)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/swap-requests/{{id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "swap-requests",
+                    "{{id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"replacementTeacherId\": \"u-304\",\n  \"reason\": \"Family matter\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "422",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 422,\n  \"code\": \"VALIDATION\",\n  \"title\": \"Check the form\",\n  \"errors\": {\n    \"replacementTeacherId\": [\n      \"Pick a colleague\"\n    ]\n  },\n  \"traceId\": \"mock-mxs818kp\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"status\",\"code\",\"title\",\"errors\",\"traceId\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -6065,7 +6637,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwnche\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818kv\"\n}"
             }
           ],
           "event": [
@@ -6167,7 +6739,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwnchi\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ky\"\n}"
             }
           ],
           "event": [
@@ -7146,7 +7718,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxrwncj0\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"code\": \"VALIDATION\",\n  \"title\": \"view must be lessons, revision or textbooks\",\n  \"traceId\": \"mock-mxs818m7\"\n}"
             }
           ],
           "event": [
@@ -7228,7 +7800,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxrwncj4\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown material\",\n  \"traceId\": \"mock-mxs818m9\"\n}"
             }
           ],
           "event": [
@@ -7310,7 +7882,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncj7\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818mc\"\n}"
             }
           ],
           "event": [
@@ -7388,7 +7960,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncjb\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818mf\"\n}"
             }
           ],
           "event": [
@@ -7468,7 +8040,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrwncje\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxs818ml\"\n}"
             }
           ],
           "event": [
@@ -7548,7 +8120,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrwncjh\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxs818mo\"\n}"
             }
           ],
           "event": [
@@ -7630,7 +8202,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxrwncjp\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Material not found\",\n  \"traceId\": \"mock-mxs818mr\"\n}"
             }
           ],
           "event": [
@@ -7717,7 +8289,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxrwncjs\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"The library is for students\",\n  \"traceId\": \"mock-mxs818mu\"\n}"
             }
           ],
           "event": [
@@ -8598,7 +9170,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxrwncku\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown receipt\",\n  \"traceId\": \"mock-mxs818nr\"\n}"
             }
           ],
           "event": [
@@ -8805,7 +9377,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxrwncl6\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown slip\",\n  \"traceId\": \"mock-mxs818ny\"\n}"
             }
           ],
           "event": [
@@ -8972,7 +9544,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxrwncle\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxs818o4\"\n}"
             }
           ],
           "event": [
@@ -9054,7 +9626,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxrwnclh\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"title\": \"Unknown booking\",\n  \"traceId\": \"mock-mxs818o7\"\n}"
             }
           ],
           "event": [
@@ -9215,7 +9787,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxrwnclo\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"NOT_LINKED\",\n  \"title\": \"This student is not linked to your account\",\n  \"traceId\": \"mock-mxs818od\"\n}"
             }
           ],
           "event": [
@@ -9702,7 +10274,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncm8\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818ow\"\n}"
             }
           ],
           "event": [
@@ -9794,7 +10366,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxrwncmc\"\n}"
+              "body": "{\n  \"status\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"title\": \"Teachers only\",\n  \"traceId\": \"mock-mxs818oz\"\n}"
             }
           ],
           "event": [
@@ -9855,14 +10427,66 @@
             },
             "description": "GET /teachers/me/reports?termId=&classId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/teachers/me/reports?termId={{termId}}&classId={{classId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "teachers",
+                    "me",
+                    "reports"
+                  ],
+                  "query": [
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    },
+                    {
+                      "key": "classId",
+                      "value": "{{classId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"attendanceByClass\": [\n    {\n      \"classId\": \"cls-eb9b\",\n      \"className\": \"EB9 B\",\n      \"rate\": 96\n    }\n  ],\n  \"gradeDistribution\": [\n    {\n      \"label\": \"16–20\",\n      \"count\": 11\n    },\n    {\n      \"label\": \"14–16\",\n      \"count\": 2\n    },\n    {\n      \"label\": \"12–14\",\n      \"count\": 11\n    },\n    {\n      \"label\": \"10–12\",\n      \"count\": 3\n    },\n    {\n      \"label\": \"<10\",\n      \"count\": 1\n    }\n  ],\n  \"studentPerformance\": [\n    {\n      \"studentId\": \"stu-9b06\",\n      \"fullName\": \"Rana Saad\",\n      \"average\": 17.8,\n      \"mention\": \"excellent\",\n      \"rank\": 1\n    },\n    {\n      \"studentId\": \"stu-9b01\",\n      \"fullName\": \"Aya Hassan\",\n      \"average\": 17.4,\n      \"mention\": \"excellent\",\n      \"rank\": 2\n    },\n    {\n      \"studentId\": \"stu-9b28\",\n      \"fullName\": \"Yasmina Harb\",\n      \"average\": 16.9,\n      \"mention\": \"excellent\",\n      \"rank\": 3\n    },\n    {\n      \"studentId\": \"stu-9b27\",\n      \"fullName\": \"Tony Fakhoury\",\n      \"average\": 16.8,\n      \"mention\": \"excellent\",\n      \"rank\": 4\n    },\n    {\n      \"studentId\": \"stu-9b26\",\n      \"fullName\": \"Sara Atallah\",\n      \"average\": 16.7,\n      \"mention\": \"excellent\",\n      \"rank\": 5\n    },\n    {\n      \"studentId\": \"stu-9b25\",\n      \"fullName\": \"Serge Bou Khalil\",\n      \"average\": 16.6,\n      \"mention\": \"excellent\",\n      \"rank\": 6\n    },\n    {\n      \"studentId\": \"stu-9b24\",\n      \"fullName\": \"Reem Osman\",\n      \"average\": 16.5,\n      \"mention\": \"excellent\",\n      \"rank\": 7\n    },\n    {\n      \"studentId\": \"stu-9b23\",\n      \"fullName\": \"Rayan Hobeika\",\n      \"average\": 16.4,\n      \"mention\": \"excellent\",\n      \"rank\": 8\n    },\n    {\n      \"studentId\": \"stu-9b22\",\n      \"fullName\": \"Perla Nakhle\",\n      \"average\": 16.3,\n      \"mention\": \"excellent\",\n      \"rank\": 9\n    },\n    {\n      \"studentId\": \"stu-9b21\",\n      \"fullName\": \"Nadim Saliba\",\n      \"average\": 16.2,\n      \"mention\": \"excellent\",\n      \"rank\": 10\n    },\n    {\n      \"studentId\": \"stu-9b20\",\n      \"fullName\": \"Mira Azar\",\n      \"average\": 16.1,\n      \"mention\": \"excellent\",\n      \"rank\": 11\n    },\n    {\n      \"studentId\": \"stu-9b02\",\n      \"fullName\": \"Karim Mansour\",\n      \"average\": 15.9,\n      \"mention\": \"veryGood\",\n      \"rank\": 12\n    },\n    {\n      \"studentId\": \"stu-1041\",\n      \"fullName\": \"Omar Haddad\",\n      \"average\": 15.6,\n      \"mention\": \"veryGood\",\n      \"rank\": 13\n    },\n    {\n      \"studentId\": \"stu-9b19\",\n      \"fullName\": \"Marc Daher\",\n      \"average\": 13.9,\n      \"mention\": \"good\",\n      \"rank\": 14\n    },\n    {\n      \"studentId\": \"stu-9b18\",\n      \"fullName\": \"Layal Haber\",\n      \"average\": 13.8,\n      \"mention\": \"good\",\n      \"rank\": 15\n    },\n    {\n      \"studentId\": \"stu-9b17\",\n      \"fullName\": \"Joseph Sfeir\",\n      \"average\": 13.7,\n      \"mention\": \"good\",\n      \"rank\": 16\n    },\n    {\n      \"studentId\": \"stu-9b16\",\n      \"fullName\": \"Joy Karam\",\n      \"average\": 13.6,\n      \"mention\": \"good\",\n      \"rank\": 17\n    },\n    {\n      \"studentId\": \"stu-9b15\",\n      \"fullName\": \"Jana Moussa\",\n      \"average\": 13.5,\n      \"mention\": \"good\",\n      \"rank\": 18\n    },\n    {\n      \"studentId\": \"stu-9b14\",\n      \"fullName\": \"Hadi Chahine\",\n      \"average\": 13.4,\n      \"mention\": \"good\",\n      \"rank\": 19\n    },\n    {\n      \"studentId\": \"stu-9b13\",\n      \"fullName\": \"Elie Gemayel\",\n      \"average\": 13.3,\n      \"mention\": \"good\",\n      \"rank\": 20\n    },\n    {\n      \"studentId\": \"stu-9b12\",\n      \"fullName\": \"Christa Abboud\",\n      \"average\": 13.2,\n      \"mention\": \"good\",\n      \"rank\": 21\n    },\n    {\n      \"studentId\": \"stu-9b11\",\n      \"fullName\": \"Charbel Rizk\",\n      \"average\": 13.1,\n      \"mention\": \"good\",\n      \"rank\": 22\n    },\n    {\n      \"studentId\": \"stu-9b10\",\n      \"fullName\": \"Celine Haddad\",\n      \"average\": 13,\n      \"mention\": \"good\",\n      \"rank\": 23\n    },\n    {\n      \"studentId\": \"stu-9b07\",\n      \"fullName\": \"Sami Farah\",\n      \"average\": 12.6,\n      \"mention\": \"good\",\n      \"rank\": 24\n    },\n    {\n      \"studentId\": \"stu-9b08\",\n      \"fullName\": \"Tala Aoun\",\n      \"average\": 11.8,\n      \"mention\": \"pass\",\n      \"rank\": 25\n    },\n    {\n      \"studentId\": \"stu-9b03\",\n      \"fullName\": \"Lina Tannous\",\n      \"average\": 11.4,\n      \"mention\": \"pass\",\n      \"rank\": 26\n    },\n    {\n      \"studentId\": \"stu-9b09\",\n      \"fullName\": \"Adam Khoury\",\n      \"average\": 10.8,\n      \"mention\": \"pass\",\n      \"rank\": 27\n    },\n    {\n      \"studentId\": \"stu-9b04\",\n      \"fullName\": \"Nour Bishara\",\n      \"average\": 7.7,\n      \"mention\": \"belowPass\",\n      \"rank\": 28\n    }\n  ]\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"attendanceByClass\",\"gradeDistribution\",\"studentPerformance\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -9906,14 +10530,67 @@
             },
             "description": "GET /teachers/me/reports/export?termId=&classId="
           },
-          "response": [],
+          "response": [
+            {
+              "name": "200 (mock fixture)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/teachers/me/reports/export?termId={{termId}}&classId={{classId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "teachers",
+                    "me",
+                    "reports",
+                    "export"
+                  ],
+                  "query": [
+                    {
+                      "key": "termId",
+                      "value": "{{termId}}"
+                    },
+                    {
+                      "key": "classId",
+                      "value": "{{classId}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"url\": \"https://files.alarz.edu.lb/reports/u-301_EB9B.pdf?sig=mock&exp=600\",\n  \"expiresAt\": \"2026-11-16T07:51:00.000Z\",\n  \"name\": \"Report EB9B.pdf\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"url\",\"expiresAt\",\"name\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
@@ -10014,6 +10691,10 @@
               {
                 "key": "Accept-Language",
                 "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -10025,16 +10706,78 @@
                 "support-requests"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"technical\",\n  \"subject\": \"Roll call will not save\",\n  \"text\": \"It spins forever on P3.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "description": "POST /support-requests"
           },
-          "response": [],
+          "response": [
+            {
+              "name": "201 (mock fixture)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/support-requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "support-requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"technical\",\n  \"subject\": \"Roll call will not save\",\n  \"text\": \"It spins forever on P3.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"support-0003\",\n  \"status\": \"open\"\n}"
+            }
+          ],
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has the required keys', () => {",
+                  "  const json = pm.response.json();",
+                  "  [\"id\",\"status\"].forEach(k => pm.expect(json).to.have.property(k));",
+                  "});"
                 ]
               }
             }
