@@ -3,28 +3,36 @@
 import type { IsoInstant, PageQuery, Uuid } from './common';
 
 /**
- * Assumed (ADR-019): the spec names no list of types. Taken from the prototype rows and the
- * notify switches; unknown values from the server render with the generic bell icon.
+ * The backend's categories (APIs_INFO Communication.md, C41): grade, homework, attendance, chat, fee, slip,
+ * meeting, conduct, news, document, invigilation. The older names stay for pushes and mocks. Unknown values
+ * from the server render with the generic bell icon.
  */
 export type NotificationType =
   | 'grade'
   | 'homework'
+  | 'attendance'
+  | 'chat'
+  | 'fee'
+  | 'slip'
+  | 'meeting'
+  | 'conduct'
+  | 'news'
+  | 'document'
+  | 'invigilation'
   | 'agenda'
   | 'material'
   | 'exam'
-  | 'attendance'
-  | 'conduct'
   | 'message'
   | 'teacher'
   | 'announcement'
   | 'school'
-  | 'fee'
   | 'submission';
 
 /** Where a tap leads: `screen` is a spec screen name (e.g. "Grades"), mapped by linking.routeForTarget. */
 export interface NotificationTarget {
   screen: string;
-  params?: Record<string, string> | null;
+  /** Free JSON from the server (Q5). Only string and number values are passed on to the screen. */
+  params?: Record<string, unknown> | null;
 }
 
 export interface NotificationItem {
@@ -35,7 +43,8 @@ export interface NotificationItem {
   /** Parents: the child it is about (switch child before opening). */
   studentId?: Uuid | null;
   studentFirstName?: string | null;
-  target: NotificationTarget;
+  /** Left out when the notification has no screen. */
+  target?: NotificationTarget | null;
   read: boolean;
   at: IsoInstant;
 }

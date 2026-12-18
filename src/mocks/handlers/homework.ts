@@ -49,7 +49,6 @@ export function itemOf(hw: SeedHomework, studentId: string, now: Date): StudentH
     homeworkId: hw.homeworkId,
     title: hw.title,
     subject: find.subject(hw.subjectCode)?.name ?? hw.subjectCode,
-    subjectCode: hw.subjectCode,
     teacher: teacherName(teacherUserId),
     teacherUserId,
     dueAt: hw.dueAt,
@@ -131,27 +130,45 @@ export function registerHomeworkHandlers(): void {
       const item = itemOf(hw, studentId, mockClock.now());
       const state = db.homeworkState[hw.homeworkId]?.[studentId];
       const handedIn = item.status === 'submitted' || item.status === 'marked';
+      const archived = state?.archived ?? [];
+      // Empty keys are left out, like the backend (ADR-047).
       return {
         body: {
-          id: hw.homeworkId,
+          homeworkId: hw.homeworkId,
           title: hw.title,
           subject: item.subject,
-          subjectCode: hw.subjectCode,
           teacher: item.teacher,
           teacherUserId: item.teacherUserId,
+          dueDate: hw.due,
           dueAt: hw.dueAt,
           status: item.status,
-          reminderSentAt: item.reminderSentAt ?? null,
           instructions: hw.instructions,
-          submission:
-            handedIn && state?.submissionId && state.submittedAt
-              ? { submissionId: state.submissionId, submittedAt: state.submittedAt, late: !!state.late, files: state.files ?? [] }
-              : null,
-          mark: item.score ?? null,
-          maxScore: hw.maxScore,
-          feedback: item.feedback ?? null,
-          feedbackBy: item.feedbackBy ?? null,
-          redo: item.redo ?? null,
+          maxMark: hw.maxScore,
+          attachments: (hw.attachments ?? []).map(f => ({ ...f, sizeBytes: 180 * 1024 })),
+          ...(handedIn && state?.submissionId && state.submittedAt
+            ? {
+                submission: {
+                  submissionId: state.submissionId,
+                  submittedAt: state.submittedAt,
+                  late: !!state.late,
+                  ...(item.score != null ? { score: item.score } : {}),
+                  ...(item.feedback ? { feedback: item.feedback } : {}),
+                  files: state.files ?? [],
+                },
+              }
+            : {}),
+          ...(archived.length > 0
+            ? {
+                history: archived.map(h => ({
+                  submissionId: h.submissionId,
+                  submittedAt: h.submittedAt,
+                  archivedAt: h.archivedAt,
+                  redoReason: h.reason,
+                  files: h.files,
+                })),
+              }
+            : {}),
+          ...(item.redo ? { redo: item.redo } : {}),
         },
       };
     }),

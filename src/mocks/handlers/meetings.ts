@@ -110,7 +110,6 @@ export function registerMeetingsHandlers(): void {
             teacherId: a.teacherId,
             name: staffShortName(a.teacherId),
             subject: find.subject(a.subjectCode)?.name ?? a.subjectCode,
-            subjectCode: a.subjectCode,
             currentBooking: booking ? { bookingId: booking.bookingId, slotTime: booking.slotTime } : null,
             slots: times.map((time, i) => ({ time, status: slotStatus(user, student, a.teacherId, time, i) })),
           };

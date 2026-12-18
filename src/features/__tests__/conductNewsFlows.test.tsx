@@ -1,5 +1,5 @@
 // C19 flows on the mock backend through the real AppRoot (as materialsFlows.test.tsx): #20 Conduct notes
-// (hero, counts, chips, footer, empty) and #10 School news (cards, paging, attachment → viewer, CTA).
+// (hero, counts, chips, footer, empty) and #10 School news (cards, paging, attachment → viewer).
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import * as Keychain from 'react-native-keychain';
@@ -127,10 +127,9 @@ describe('#10 school news', () => {
     expect(textsOf('viewer.title')).toContain('Lab layout.png');
   });
 
-  it('the CTA opens its drawer key', async () => {
+  it('a post has no call-to-action button (the backend sends none, C41)', async () => {
     await signInAndOpen('news', 'news.card.ann-30');
-    await press('news.card.ann-30.cta');
-    await waitFor(() => expect(has('calendar.placeholder')).toBe(true), 5000);
+    expect(has('news.card.ann-30.cta')).toBe(false);
   });
 
   it('the next page loads at the end of the list', async () => {

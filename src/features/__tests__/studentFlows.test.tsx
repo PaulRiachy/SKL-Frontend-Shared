@@ -342,7 +342,7 @@ describe('#07 calendar', () => {
     await openCalendar();
     await press('calendar.grid.next');
     await waitFor(() => expect(textsOf('calendar.grid.title')).toContain('December 2026'));
-    await waitFor(() => expect(listCount()).toBe(3));
+    await waitFor(() => expect(listCount()).toBe(4));
     expect(textsOf('calendar.list').join(' ')).toContain('1st term exams end');
   });
 
@@ -615,7 +615,7 @@ describe('#16 report cards / #17 report card', () => {
     expect(textsOf('reportCards.item.rc-1041-eb8-t3')).toEqual(expect.arrayContaining(['14.7/20', 'Very good']));
     await press('reportCards.item.rc-1041-eb8-t3');
     await waitFor(() => expect(has('reportCard.subjects')).toBe(true), 5000);
-    expect(textsOf('reportCard.subject.Ar')).toEqual(expect.arrayContaining(['Arabic', '13.8', '13.0', 'تحسّن ملحوظ في التعبير.']));
+    expect(textsOf('reportCard.subject.sub-ar')).toEqual(expect.arrayContaining(['Arabic', '13.8', '13.0', 'تحسّن ملحوظ في التعبير.']));
     expect(has('reportCard.ring.rank')).toBe(false);
     expect(textsOf('reportCard.coordinator')).toContain('Mrs. Nada Frem');
     await press('reportCard.pdf');

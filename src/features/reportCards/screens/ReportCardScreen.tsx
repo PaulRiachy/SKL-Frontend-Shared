@@ -28,9 +28,10 @@ import { useLargeText, useTextWidth } from '../../../hooks/useLargeText';
 import { isoLTR } from '../../../i18n/isoLTR';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { alignForScript } from '../../../i18n/scriptAlign';
+import { subjectCodeFor } from '../../../utils/subjectCodes';
 import { openExternal } from '../../../services/openExternal';
 import { hasArabic, useTheme } from '../../../theme';
-import { formatAverage, mentionKey } from '../../../utils/format';
+import { formatAverage } from '../../../utils/format';
 import { haptics } from '../../../utils/haptics';
 import { isRenderTimeout, useReportCard, useReportCardPdf } from '../api';
 import { AcknowledgeReportSheet } from '../components/AcknowledgeReportSheet';
@@ -72,7 +73,8 @@ function Body({ rc }: { rc: ReportCard }) {
   const large = useLargeText();
   const numWidth = useTextWidth(theme.layout.numColumn);
   const ltr = (s: string) => (language === 'ar' ? isoLTR(s) : s);
-  const avg = (n: number) => formatAverage(n, language);
+  const avg = (n: number | null | undefined) => (n == null ? '–' : formatAverage(n, language));
+  const toneOf = (n: number | null | undefined) => (n == null ? toneColors.neutral : toneColors[toneFor20(n)]);
   const hairline = { borderTopWidth: theme.layout.hairline, borderTopColor: theme.colors.border };
 
   const download = () => {
@@ -162,23 +164,24 @@ function Body({ rc }: { rc: ReportCard }) {
         </View>
         )}
         {rc.subjects.map((s, i) => {
-          const rtlComment = hasArabic(s.comment);
+          const rtlComment = hasArabic(s.comment ?? '');
+          const code = subjectCodeFor(s.name);
           return (
             <View
-              key={s.code ?? `${s.name}-${i}`}
-              testID={`reportCard.subject.${s.code ?? i}`}
+              key={s.subjectId ?? `${s.name}-${i}`}
+              testID={`reportCard.subject.${s.subjectId ?? i}`}
               accessible
               accessibilityLabel={t('reportCards.detail.subjectRow', {
                 subject: s.name,
-                teacher: s.teacher,
+                teacher: s.teacher ?? '',
                 mark: avg(s.mark),
                 classAverage: avg(s.classAverage),
-                comment: s.comment,
+                comment: s.comment ?? '',
               })}
               style={[{ paddingHorizontal: theme.space[4], paddingVertical: theme.space[3], gap: theme.space[2] }, hairline]}
             >
               <View style={[styles.row, { gap: theme.space[3] }]}>
-                <SubjectAvatar code={s.code ?? s.name.slice(0, 2)} size={32} />
+                <SubjectAvatar code={code} size={32} />
                 <View style={styles.flex}>
                   <Text variant="body" weight={700}>
                     {s.name}
@@ -188,7 +191,7 @@ function Body({ rc }: { rc: ReportCard }) {
                   </Text>
                   {large ? (
                     <View style={[styles.row, styles.wrap, { columnGap: theme.space[3], marginTop: theme.space[1] }]}>
-                      <Text variant="body" weight={800} tabular color={toneColors[toneFor20(s.mark)].fg}>
+                      <Text variant="body" weight={800} tabular color={toneOf(s.mark).fg}>
                         {`${t('reportCards.detail.mark')} ${avg(s.mark)}`}
                       </Text>
                       <Text variant="bodySmall" color="textMuted" tabular>
@@ -200,7 +203,7 @@ function Body({ rc }: { rc: ReportCard }) {
                 {large ? null : (
                 <>
                 <View style={[styles.num, { minWidth: numWidth }]}>
-                  <Text variant="body" weight={800} tabular color={toneColors[toneFor20(s.mark)].fg}>
+                  <Text variant="body" weight={800} tabular color={toneOf(s.mark).fg}>
                     {avg(s.mark)}
                   </Text>
                 </View>
@@ -246,8 +249,8 @@ function Body({ rc }: { rc: ReportCard }) {
         testID="reportCard.facts"
         rows={[
           { key: 'attendance', label: t('reportCards.detail.attendance'), value: rc.attendance },
-          { key: 'conduct', label: t('reportCards.detail.conduct'), value: t(mentionKey(rc.conduct)) },
-          { key: 'effort', label: t('reportCards.detail.effort'), value: t(mentionKey(rc.effort)) },
+          { key: 'conduct', label: t('reportCards.detail.conduct'), value: rc.conduct ?? '–' },
+          { key: 'effort', label: t('reportCards.detail.effort'), value: rc.effort ?? '–' },
         ]}
       />
 
@@ -256,14 +259,14 @@ function Body({ rc }: { rc: ReportCard }) {
       <Card testID="reportCard.homeroom">
         <Text
           variant="body"
-          style={hasArabic(rc.homeroom.comment) ? styles.rtl : styles.ltr}
-          align={alignForScript(rc.homeroom.comment)}
+          style={hasArabic(rc.homeroom.comment ?? '') ? styles.rtl : styles.ltr}
+          align={alignForScript(rc.homeroom.comment ?? '')}
           testID="reportCard.homeroomComment"
         >
-          {hasArabic(rc.homeroom.comment) || language === 'fr' ? `«${rc.homeroom.comment}»` : `“${rc.homeroom.comment}”`}
+          {rc.homeroom.comment ? (hasArabic(rc.homeroom.comment) || language === 'fr' ? `«${rc.homeroom.comment}»` : `“${rc.homeroom.comment}”`) : ''}
         </Text>
         <Text variant="bodySmall" color="textMuted" style={{ marginTop: theme.space[2] }}>
-          {`— ${rc.homeroom.name}`}
+          {rc.homeroom.name ? `— ${rc.homeroom.name}` : ''}
         </Text>
         <View style={[large ? styles.stacked : styles.row, hairline, { marginTop: theme.space[3], paddingTop: theme.space[3], gap: theme.space[3] }]}>
           <View style={large ? null : styles.flex} accessible>
@@ -286,8 +289,9 @@ function Body({ rc }: { rc: ReportCard }) {
           {rc.acknowledged == null ? null : (
             <View style={large ? null : styles.flex} accessible testID="reportCard.parentSignature">
               <Text variant="bodySmall" weight={700}>
-                {/* The #50 detail has no signer name or date (only the #49 list rows do): confirm with the backend. */}
-                {rc.acknowledged ? t('reportCards.acknowledged') : t('reportCards.detail.parentNotSigned')}
+                {rc.acknowledged
+                  ? [t('reportCards.acknowledged'), rc.acknowledgedBy].filter(Boolean).join(' · ')
+                  : t('reportCards.detail.parentNotSigned')}
               </Text>
               <Text variant="caption" color="textMuted">
                 {t('reportCards.detail.parentRole')}

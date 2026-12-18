@@ -1,7 +1,7 @@
 // §6l Attendance (docs/reference/spec-attendance.md #68, spec-screens.md #25). Term rate, counts, recent
 // days; parents also get pending late/absence alerts. Day status is derived on the server from the
 // per-period roll call (absent = every period, late = late in period 1, excused = accepted by the office).
-import type { IsoDate, Uuid } from './common';
+import type { IsoDate, IsoInstant, Uuid } from './common';
 
 export interface AttendanceQuery {
   /** Default: the active term. */
@@ -10,7 +10,8 @@ export interface AttendanceQuery {
 
 export type AttendanceStatus = 'present' | 'late' | 'absent' | 'excused';
 
-export type ExcuseStatus = 'pending' | 'submitted' | 'accepted' | 'rejected';
+/** `approved` is final; a `rejected` excuse can be sent again (backend rule, C41). */
+export type ExcuseStatus = 'pending' | 'submitted' | 'approved' | 'rejected';
 
 export interface AttendanceAlert {
   attendanceRecordId: Uuid;
@@ -28,11 +29,21 @@ export interface AttendanceDay {
   note?: string | null;
 }
 
+/** The office's answer to one excuse (C41, API-DRIFT §6). */
+export interface AttendanceExcuseDecision {
+  decisionId: Uuid;
+  attendanceRecordId: Uuid;
+  date: IsoDate;
+  period: number;
+  status: ExcuseStatus;
+  reviewedAt: IsoInstant;
+}
+
 export interface AttendanceSummary {
   daysAttended: number;
   schoolDays: number;
-  /** Percent, (present + late) / school days. */
-  rate: number;
+  /** Percent, (present + late) / school days. Left out before any school day has passed. */
+  rate?: number | null;
   late: number;
   absent: number;
   excused: number;
@@ -40,6 +51,8 @@ export interface AttendanceSummary {
   pendingAlerts?: AttendanceAlert[] | null;
   /** Newest first. */
   days: AttendanceDay[];
+  /** Parents: the office's answers to excuses already sent. */
+  excuseDecisions?: AttendanceExcuseDecision[] | null;
 }
 
 export type ExcuseReason = 'trafficTransportDelay' | 'medicalAppointment' | 'familyReason';
@@ -56,6 +69,7 @@ export interface ExcuseRequest {
 }
 
 export interface ExcuseResponse {
+  attendanceRecordId?: Uuid | null;
   excuseStatus: ExcuseStatus;
 }
 

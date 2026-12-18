@@ -40,6 +40,25 @@ export function formatMark(score: number, lang: Language, max = 20): string {
 export const MENTIONS = ['excellent', 'veryGood', 'good', 'pass', 'belowPass'] as const;
 export type Mention = (typeof MENTIONS)[number];
 
+/**
+ * The backend writes mentions as labels ("Very good", "Below pass", C41); older mocks and pushes use the enum.
+ * Both map to the enum so screens can translate; a label we don't know gives null (the row shows no mention).
+ */
+export function parseMention(raw: string | null | undefined): Mention | null {
+  if (!raw) {
+    return null;
+  }
+  const key = raw.replace(/[\s_-]/g, '').toLowerCase();
+  return MENTIONS.find(m => m.toLowerCase() === key) ?? null;
+}
+
+const MENTION_WIRE: Record<Mention, string> = { excellent: 'Excellent', veryGood: 'Very good', good: 'Good', pass: 'Pass', belowPass: 'Below pass' };
+
+/** The label the backend sends for a mention (mocks only). */
+export function mentionWire(mention: Mention | null): string | null {
+  return mention ? MENTION_WIRE[mention] : null;
+}
+
 /** i18n key for a mention: t(mentionKey(m)). */
 export function mentionKey(mention: Mention): `common.mention.${Mention}` {
   return `common.mention.${mention}`;

@@ -387,6 +387,8 @@
     "dayEvents": "events: {{count}}",
     "openHomework": "Opens the homework",
     "openExams": "Opens the exam timetable",
+    "until": "Until {{day}}",
+    "category": {"holiday": "Holiday", "exam": "Exam", "meeting": "Meeting", "event": "Event", "deadline": "Deadline", "trip": "Trip"},
     "type": {
       "deadline": "Deadline",
       "exam": "Exam",
@@ -613,6 +615,7 @@
       "reminderValue_parent": "Sent to you · {{date}}",
       "instructions": "Instructions",
       "teacherFeedback": "Teacher feedback",
+      "teacherFiles": "Files from your teacher",
       "yourWork": "Your work",
       "yourWork_parent": "Handed-in work",
       "messageTeacher": "Message teacher",
@@ -647,6 +650,7 @@
     "count": "{{count}} of {{max}} files"
   },
   "grades": {
+    "calc": {"pendingCalculation": {"title": "Averages are being calculated", "text": "Your averages will appear here as soon as the school has finished calculating them."}, "unavailable": {"title": "Averages are not available", "text": "The school has not made the averages for this term available yet."}},
     "title": "My grades",
     "title_parent": "Grades",
     "subtitle": "Current term · marks out of 20",
@@ -676,6 +680,7 @@
       "message_parent": "Marks appear here once the teachers publish them."
     },
     "sheet": {
+      "absent": "Absent",
       "gradedCount_one": "{{count}} graded assessment",
       "gradedCount_other": "{{count}} graded assessments",
       "assessmentMeta": "{{type}} · {{weight}}% of average · {{date}}",

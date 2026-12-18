@@ -7,6 +7,10 @@ import type { CalendarItemType } from '../../api/types/calendar';
 export interface SeedCalendarItem {
   id: string;
   date: string;
+  /** Last day of a multi-day event (C41). */
+  endDate?: string;
+  category?: string;
+  location?: string;
   type: CalendarItemType;
   title: string;
   start?: string;
@@ -26,6 +30,7 @@ export const CALENDAR_ITEMS: SeedCalendarItem[] = [
   { id: 'cal-5', date: '2026-11-23', type: 'deadline', title: 'Maths — Factorisation problems due', homeworkId: 'hw-418', scope: { classId: 'cls-eb9b' } },
   { id: 'cal-6', date: '2026-11-26', type: 'exam', title: '1st term exams begin', scope: { school: true } },
   { id: 'cal-7', date: '2026-12-04', type: 'exam', title: '1st term exams end', scope: { school: true } },
+  { id: 'cal-trip-1', date: '2026-12-03', endDate: '2026-12-04', type: 'event', category: 'trip', title: 'Trip to the Cedars', location: 'Bsharri', scope: { school: true } },
   { id: 'cal-8', date: '2026-12-11', type: 'event', title: '1st term report cards', scope: { school: true } },
   { id: 'cal-9', date: '2026-12-23', type: 'holiday', title: 'Christmas & New Year break begins', scope: { school: true } },
   // ---- EB6 A (Maya) ------------------------------------------------------------------------------

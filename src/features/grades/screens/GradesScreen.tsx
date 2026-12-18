@@ -13,6 +13,7 @@ import { BarChart } from '../../../components/data-display/BarChart';
 import { ProgressRow } from '../../../components/data-display/ProgressRow';
 import { ScoreRing } from '../../../components/data-display/ScoreRing';
 import { SectionHeader } from '../../../components/data-display/SectionHeader';
+import { Callout } from '../../../components/feedback/Callout';
 import { Screen } from '../../../components/layout/Screen';
 import { Button } from '../../../components/primitives/Button';
 import { Card } from '../../../components/primitives/Card';
@@ -21,6 +22,7 @@ import { Text } from '../../../components/primitives/Text';
 import { useCopyContext } from '../../../hooks/useRole';
 import { useStudentScope, withChildName } from '../../../hooks/useStudentScope';
 import { useTheme } from '../../../theme';
+import { subjectCodeFor } from '../../../utils/subjectCodes';
 import { useStudentGrades } from '../api';
 import { SubjectMarksSheet, type SubjectSheetTarget } from '../components/SubjectMarksSheet';
 
@@ -46,6 +48,15 @@ export function GradesScreen() {
       >
         {(g: StudentGrades) => (
           <View style={{ gap: theme.space[4] }}>
+            {g.calculationStatus && g.calculationStatus !== 'ready' ? (
+              <Callout
+                tone="info"
+                icon="clock"
+                title={t(`grades.calc.${g.calculationStatus}.title`)}
+                text={t(`grades.calc.${g.calculationStatus}.text`)}
+                testID="grades.calculation"
+              />
+            ) : null}
             <Card testID="grades.hero">
               <ScoreRing
                 testID="grades.ring"
@@ -83,7 +94,7 @@ export function GradesScreen() {
                   ) : null}
                   <ProgressRow
                     testID={`grades.subject.${s.subjectId}`}
-                    code={s.code ?? s.name.slice(0, 2)}
+                    code={subjectCodeFor(s.name, s.code)}
                     title={s.name}
                     meta={metaOf(s, t)}
                     value={s.average}

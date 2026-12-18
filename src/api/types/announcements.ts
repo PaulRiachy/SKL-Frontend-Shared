@@ -4,9 +4,6 @@ import type { IsoInstant, PageQuery, Uuid } from './common';
 
 export type AnnouncementScope = 'school' | 'class';
 export type AnnouncementStatus = 'published' | 'scheduled';
-/** ADR-025: our assumed tone list for `badge.tone` (the spec gives no values). */
-export type AnnouncementBadgeTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
-
 export interface AnnouncementAuthor {
   name: string;
   /** "Maths EB9 B"; empty for the administration. */
@@ -16,19 +13,6 @@ export interface AnnouncementAuthor {
 export interface AnnouncementAttachment {
   fileId: Uuid;
   name: string;
-  /** ADR-025: our addition. Without it the viewer kind comes from the file extension. */
-  contentType?: string | null;
-}
-
-export interface AnnouncementBadge {
-  label: string;
-  tone: AnnouncementBadgeTone;
-}
-
-export interface AnnouncementCta {
-  label: string;
-  /** A drawer key ("calendar"); unknown values are ignored by the phone (ADR-025). */
-  targetScreen: string;
 }
 
 export interface Announcement {
@@ -39,12 +23,10 @@ export interface Announcement {
   audienceLabel?: string | null;
   /** Server label ("School", "Weather"). */
   tag?: string | null;
-  badge?: AnnouncementBadge | null;
   isHighlighted: boolean;
   title: string;
   body: string;
   attachments: AnnouncementAttachment[];
-  cta?: AnnouncementCta | null;
   status: AnnouncementStatus;
   at: IsoInstant;
 }

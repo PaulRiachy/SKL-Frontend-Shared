@@ -82,7 +82,6 @@ function otherParty(user: SeedUser, c: SeedConversation): ConversationParty {
       name: staffShortName(c.teacherUserId),
       role: 'teacher',
       detail: subjectName(c.subjectCode),
-      subjectCode: c.subjectCode,
     };
   }
   const member = find.user(c.memberUserId);
@@ -93,7 +92,6 @@ function otherParty(user: SeedUser, c: SeedConversation): ConversationParty {
     name: member?.fullName ?? '',
     role: isStudent ? 'student' : 'parent',
     detail: isStudent ? (find.class(student?.classId ?? '')?.name ?? '') : `Parent of ${student?.firstName ?? ''}`,
-    subjectCode: null,
   };
 }
 

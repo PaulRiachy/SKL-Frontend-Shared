@@ -6,7 +6,7 @@
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
 import type { GradeSubject, PublishedAssessment, StudentGrades, SubjectGrades } from '../../api/types/grades';
-import { mentionFor } from '../../utils/format';
+import { mentionFor, mentionWire } from '../../utils/format';
 import { withCaller } from '../auth';
 import { db, find } from '../db';
 import { isEmpty } from '../scenarios';
@@ -81,7 +81,7 @@ export function registerGradesHandlers(): void {
           code: s.code,
           teacher: teacherOf(student.classId, s.code),
           average: avg === null ? null : round1(avg),
-          mention: avg === null ? null : mentionFor(round1(avg)),
+          mention: avg === null ? null : (mentionWire(mentionFor(round1(avg))) as GradeSubject['mention']),
           marks: published(s.assessments).length,
           coefficient: s.coefficient,
         };
@@ -90,7 +90,8 @@ export function registerGradesHandlers(): void {
       const rank = history?.rank[termId];
       const body: StudentGrades = {
         generalAverage: general === null ? null : round1(general),
-        mention: general === null ? null : mentionFor(round1(general)),
+        mention: general === null ? null : (mentionWire(mentionFor(round1(general))) as StudentGrades['mention']),
+        calculationStatus: general === null ? 'pendingCalculation' : 'ready',
         deltaFromLastTerm: general !== null && last ? round1(round1(general) - last.average) : null,
         trend: isEmpty(req) ? [] : trend,
         subjects,
@@ -136,8 +137,9 @@ export function registerGradesHandlers(): void {
           subject: find.subject(subject.code)?.name ?? subject.code,
           teacher: teacherOf(student.classId, subject.code),
           average: avg === null ? null : round1(avg),
-          mention: avg === null ? null : mentionFor(round1(avg)),
+          mention: avg === null ? null : (mentionWire(mentionFor(round1(avg))) as GradeSubject['mention']),
           assessments: isEmpty(req) ? [] : assessments,
+          calculationStatus: avg === null ? 'pendingCalculation' : 'ready',
         },
       };
     }),

@@ -25,12 +25,10 @@ describe('useAnnouncements', () => {
       scope: 'class',
       audienceLabel: 'EB9 B',
       tag: null,
-      badge: null,
       isHighlighted: false,
       title: 'Radicals quiz results are in 📊',
       body: 'Class average 14.3/20. Corrections due Monday.',
       attachments: [],
-      cta: null,
       status: 'published',
       at: '2026-11-16T07:21:00Z',
     });

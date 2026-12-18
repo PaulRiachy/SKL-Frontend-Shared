@@ -12,7 +12,6 @@ import type {
   AvailableSubject,
   MaterialItem,
   MaterialLessonGroup,
-  MaterialSubjectGroup,
   MaterialsResponse,
   MaterialsView,
   MissedLessons,
@@ -23,7 +22,6 @@ import { isEmpty } from '../scenarios';
 import { MISSED_REASONS, type SeedLesson, type SeedMaterial } from '../seed/materials';
 import type { SeedUser } from '../seed/types';
 import { accessStudent } from './access';
-import { teacherOf } from './timetable';
 
 export const LESSONS_PER_PAGE = 20;
 const VIEWS: readonly MaterialsView[] = ['lessons', 'revision', 'textbooks'];
@@ -44,7 +42,7 @@ function seenBy(userId: string): Set<string> {
 export function toItem(m: SeedMaterial, seen: Set<string>): MaterialItem {
   const base = { materialId: m.materialId, title: m.title, kind: m.kind, category: m.category, isNew: !seen.has(m.materialId) };
   if (m.kind === 'link') {
-    return { ...base, url: m.url ?? null, fileId: null, contentType: null, sizeBytes: null, pages: null, durationSec: null };
+    return { ...base, url: m.url ?? null, fileId: null, contentType: null, sizeBytes: null, durationSec: null };
   }
   return {
     ...base,
@@ -52,7 +50,6 @@ export function toItem(m: SeedMaterial, seen: Set<string>): MaterialItem {
     fileId: m.fileId ?? null,
     contentType: CONTENT_TYPES[m.kind] ?? null,
     sizeBytes: m.sizeBytes ?? null,
-    pages: m.pages ?? null,
     durationSec: m.durationSec ?? null,
   };
 }
@@ -82,8 +79,7 @@ function lessonsView(studentId: string, classId: string, code: string | undefine
     date: l.date,
     period: l.period,
     subject: subjectName(l.subjectCode),
-    subjectCode: l.subjectCode,
-    teacher: teacherOf(classId, l.subjectCode) ?? '',
+    subjectId: subjectIdOf(l.subjectCode),
     lesson: l.lesson,
     absent: l.absentStudentIds.includes(studentId),
     items: classMaterials.filter(m => m.lessonId === l.lessonId).map(m => toItem(m, seen)),
@@ -102,8 +98,8 @@ function lessonsView(studentId: string, classId: string, code: string | undefine
   }
 
   return empty
-    ? { missed: [], availableSubjects: [], groups: [], nextBefore: null, subjects: null, items: null }
-    : { missed, availableSubjects: available, groups, nextBefore: more ? page[page.length - 1].date : null, subjects: null, items: null };
+    ? { missed: [], availableSubjects: [], groups: [] }
+    : { missed, availableSubjects: available, groups, ...(more ? { nextBefore: page[page.length - 1].date } : {}) };
 }
 
 function subjectsOf(codes: string[]): AvailableSubject[] {
@@ -113,25 +109,21 @@ function subjectsOf(codes: string[]): AvailableSubject[] {
 function revisionView(classId: string, code: string | undefined, seen: Set<string>, empty: boolean): MaterialsResponse {
   const all = db.materials.filter(m => m.classId === classId && m.section === 'revision' && !m.hidden);
   const codes = [...new Set(all.map(m => m.subjectCode))].sort((a, b) => subjectOrder(a) - subjectOrder(b));
-  const subjects: MaterialSubjectGroup[] = codes
-    .filter(c => !code || c === code)
-    .map(c => ({
-      subjectId: subjectIdOf(c),
-      subject: subjectName(c),
-      subjectCode: c,
-      items: all.filter(m => m.subjectCode === c).map(m => toItem(m, seen)),
-    }));
-  const rest = { missed: null, groups: null, nextBefore: null, items: null };
-  return empty ? { ...rest, availableSubjects: [], subjects: [] } : { ...rest, availableSubjects: subjectsOf(codes), subjects };
+  // Flat `items` ordered by subject, like textbooks (C41).
+  const items = all
+    .filter(m => !code || m.subjectCode === code)
+    .sort((a, b) => subjectOrder(a.subjectCode) - subjectOrder(b.subjectCode))
+    .map(m => toItem(m, seen));
+  return empty ? { availableSubjects: [], groups: [], items: [] } : { availableSubjects: subjectsOf(codes), groups: [], items };
 }
 
 function textbooksView(classId: string, code: string | undefined, seen: Set<string>, empty: boolean): MaterialsResponse {
   const all = db.materials.filter(m => m.classId === classId && m.section === 'textbook' && !m.hidden);
-  const rest = { missed: null, groups: null, nextBefore: null, subjects: null };
   return empty
-    ? { ...rest, availableSubjects: [], items: [] }
+    ? { missed: [], groups: [], availableSubjects: [], items: [] }
     : {
-        ...rest,
+        missed: [],
+        groups: [],
         availableSubjects: subjectsOf(all.map(m => m.subjectCode)),
         items: all.filter(m => !code || m.subjectCode === code).map(m => toItem(m, seen)),
       };

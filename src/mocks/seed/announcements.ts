@@ -4,7 +4,7 @@
 // them from the spec shape. Older generated posts give EB9 B a second page (pageSize 20). ann-40 is a
 // scheduled teacher post that students and parents must never see.
 // No native imports (the Postman export loads this in Node).
-import type { AnnouncementBadge, AnnouncementCta, AnnouncementStatus } from '../../api/types/announcements';
+import type { AnnouncementStatus } from '../../api/types/announcements';
 
 export interface SeedAnnouncementFile {
   fileId: string;
@@ -29,22 +29,18 @@ export interface SeedAnnouncement {
   toStudents?: boolean;
   toParents?: boolean;
   tag: string | null;
-  badge: AnnouncementBadge | null;
   isHighlighted: boolean;
   title: string;
   body: string;
   files: SeedAnnouncementFile[];
-  cta: AnnouncementCta | null;
   status: AnnouncementStatus;
   at: string;
 }
 
 const base = {
   tag: null,
-  badge: null,
   isHighlighted: false,
   files: [],
-  cta: null,
   status: 'published' as const,
 };
 
@@ -68,7 +64,6 @@ const HANDCRAFTED: SeedAnnouncement[] = [
     tag: 'School',
     title: 'Independence Day ceremony — Friday 20 November 🇱🇧',
     body: 'Flag raising and the national anthem at 8:00 in the playground. Full school uniform please.',
-    cta: { label: 'Open calendar', targetScreen: 'calendar' },
     at: '2026-11-15T09:00:00Z',
   },
   {
@@ -77,7 +72,7 @@ const HANDCRAFTED: SeedAnnouncement[] = [
     byUserId: 'office',
     detail: '',
     classId: null,
-    badge: { label: 'Weather', tone: 'warning' },
+    tag: 'Weather',
     isHighlighted: true,
     title: 'Storm alert ⛈️',
     body: 'If the Ministry closes schools due to the storm, Thursday’s classes move online. Check the app by 6:30am.',
@@ -107,7 +102,6 @@ const HANDCRAFTED: SeedAnnouncement[] = [
     title: '1st term exam timetable published',
     body: 'Exams run from 25 November to 4 December. Check your seat number in the app.',
     files: [{ fileId: 'fil-ann-27', name: 'Exam timetable EB9.pdf', contentType: 'application/pdf', pages: 1, sizeBytes: 220_000 }],
-    cta: { label: 'Exam timetable', targetScreen: 'examTimetable' },
     at: '2026-11-11T08:00:00Z',
   },
   {

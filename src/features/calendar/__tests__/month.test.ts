@@ -1,6 +1,6 @@
 // C14: month helpers for #07 Calendar.
 import type { CalendarItem } from '../../../api/types/calendar';
-import { addMonths, listFor, monthGrid, monthOf, monthRange, typesByDate } from '../month';
+import { addMonths, inMonth, listFor, monthGrid, monthOf, monthRange, typesByDate } from '../month';
 
 const items: CalendarItem[] = [
   { date: '2026-11-03', type: 'event', title: 'A', start: null, end: null, homeworkId: null, bookingId: null, studentId: null, studentFirstName: null },
@@ -40,5 +40,18 @@ describe('month helpers', () => {
     expect(up.items.map(i => i.title)).toEqual(['B', 'C', 'D', 'E']);
     expect(listFor(items, '2026-12', '2026-11-16', null)).toMatchObject({ mode: 'upcoming' });
     expect(listFor(items, '2026-11', '2026-12-16', null)).toMatchObject({ mode: 'month', items: { length: 5 } });
+  });
+});
+
+describe('multi-day items (C41)', () => {
+  const trip = { date: '2026-12-03', endDate: '2026-12-05', type: 'event', title: 'Trip' } as const;
+  it('marks each day, lists on a middle day, and counts for the month before', () => {
+    expect(Object.keys(typesByDate([trip])).sort()).toEqual(['2026-12-03', '2026-12-04', '2026-12-05']);
+    expect(listFor([trip], '2026-12', '2026-12-01', '2026-12-04').items).toHaveLength(1);
+    expect(inMonth({ date: '2026-11-30', endDate: '2026-12-02' }, '2026-12')).toBe(true);
+    expect(inMonth(trip, '2027-01')).toBe(false);
+  });
+  it('keeps an ongoing trip in "upcoming"', () => {
+    expect(listFor([trip], '2026-12', '2026-12-04', null).items).toHaveLength(1);
   });
 });

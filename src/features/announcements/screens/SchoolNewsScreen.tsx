@@ -24,7 +24,6 @@ import { SegmentedControl } from "../../../components/primitives/SegmentedContro
 import { useNow } from "../../../hooks/useNow";
 import { useCopyContext, useRole } from "../../../hooks/useRole";
 import { useStudentScope, withChildName } from "../../../hooks/useStudentScope";
-import { useDrawerKeys } from "../../../navigation/drawerKeys";
 import { useTheme } from "../../../theme";
 import {
   kindForAttachment,
@@ -51,7 +50,6 @@ export function SchoolNewsScreen() {
   const { t } = useTranslation();
   const now = useNow();
   const role = useRole();
-  const knownKeys = useDrawerKeys();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const scope = useStudentScope();
   const copy = useCopyContext();
@@ -93,15 +91,6 @@ export function SchoolNewsScreen() {
       openViewer(navigation, DRAWER_KEY, toViewerItems(a), index),
     [navigation]
   );
-  const onCta = useCallback(
-    (a: Announcement) => {
-      if (a.cta && knownKeys.has(a.cta.targetScreen)) {
-        navigation.navigate(a.cta.targetScreen);
-      }
-    },
-    [knownKeys, navigation]
-  );
-
   const header = {
     title: t("news.title"),
     subtitle: withChildName(scope, t("news.subtitle")),
@@ -160,11 +149,6 @@ export function SchoolNewsScreen() {
                 announcement={item}
                 now={now}
                 onOpenAttachment={onOpenAttachment}
-                onCta={
-                  item.cta && knownKeys.has(item.cta.targetScreen)
-                    ? onCta
-                    : undefined
-                }
                 testID={`news.card.${item.id}`}
               />
             )}

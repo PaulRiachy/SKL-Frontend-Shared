@@ -40,6 +40,9 @@ function seesForStudent(item: SeedCalendarItem, student: SeedStudent): boolean {
 function toItem(item: SeedCalendarItem, student?: SeedStudent): CalendarItem {
   const rest: CalendarItem = {
     date: item.date,
+    ...(item.endDate ? { endDate: item.endDate } : {}),
+    ...(item.category ? { category: item.category } : {}),
+    ...(item.location ? { location: item.location } : {}),
     type: item.type,
     title: item.title,
     start: item.start ?? null,
@@ -81,7 +84,7 @@ export function registerCalendarHandlers(): void {
       }
 
       const studentId = req.query.studentId ? String(req.query.studentId) : undefined;
-      const inRange = (i: SeedCalendarItem) => i.date >= from && i.date <= to;
+      const inRange = (i: SeedCalendarItem) => i.date <= to && (i.endDate ?? i.date) >= from;
       let items: CalendarItem[];
       // Fee dues come from the unpaid fees, so paying one clears its day (C26).
       const locale = localeOf(req.headers);

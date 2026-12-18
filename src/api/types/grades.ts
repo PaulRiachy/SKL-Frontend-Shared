@@ -12,6 +12,9 @@ export interface GradesQuery {
   termId?: Uuid;
 }
 
+/** The server has the averages ready, is still working them out, or cannot (C41). */
+export type CalculationStatus = 'ready' | 'pendingCalculation' | 'unavailable';
+
 export interface TermAverage {
   /** Server label, e.g. "EB8 T3". */
   term: string;
@@ -43,6 +46,7 @@ export interface StudentGrades {
   deltaFromLastTerm?: number | null;
   trend: TermAverage[];
   subjects: GradeSubject[];
+  calculationStatus?: CalculationStatus | null;
 }
 
 export type AssessmentType = 'quiz' | 'test' | 'homework' | 'project' | 'exam';
@@ -56,6 +60,8 @@ export interface PublishedAssessment {
   score: number;
   max: number;
   outOf20: number;
+  /** The student was away for it: show "Absent", not a mark (C41). */
+  isAbsent?: boolean | null;
 }
 
 /** #40: published assessments only; drafts never reach students or parents. */
@@ -65,6 +71,7 @@ export interface SubjectGrades {
   average?: number | null;
   mention?: Mention | null;
   assessments: PublishedAssessment[];
+  calculationStatus?: CalculationStatus | null;
 }
 
 // ---- Teacher gradebook (#41–#48) ----------------------------------------------------------------

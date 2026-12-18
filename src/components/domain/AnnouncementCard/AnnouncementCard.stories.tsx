@@ -9,12 +9,10 @@ const classPost: Announcement = {
   scope: 'class',
   audienceLabel: 'EB9 B',
   tag: null,
-  badge: null,
   isHighlighted: false,
   title: 'Radicals quiz results are in 📊',
   body: 'Class average 14.3/20. Corrections due Monday.',
   attachments: [],
-  cta: null,
   status: 'published',
   at: '2026-11-16T07:21:00Z',
 };
@@ -22,7 +20,7 @@ const classPost: Announcement = {
 const meta = {
   title: 'Domain/AnnouncementCard',
   component: AnnouncementCard,
-  args: { announcement: classPost, now: new Date('2026-11-16T07:41:00Z'), onOpenAttachment: () => {}, onCta: () => {} },
+  args: { announcement: classPost, now: new Date('2026-11-16T07:41:00Z'), onOpenAttachment: () => {} },
 } satisfies Meta<typeof AnnouncementCard>;
 
 export default meta;
@@ -39,7 +37,6 @@ export const SchoolWithTag: Story = {
       tag: 'School',
       title: 'Independence Day ceremony — Friday 20 November 🇱🇧',
       body: 'Flag raising and the national anthem at 8:00 in the playground. Full school uniform please.',
-      cta: { label: 'Open calendar', targetScreen: 'calendar' },
       at: '2026-11-15T09:00:00Z',
     },
   },
@@ -51,7 +48,7 @@ export const Highlighted: Story = {
       id: 'ann-29',
       scope: 'school',
       by: { name: 'Al-Arz Administration', detail: '' },
-      badge: { label: 'Weather', tone: 'warning' },
+      tag: 'Weather',
       isHighlighted: true,
       title: 'Storm alert ⛈️',
       body: 'If the Ministry closes schools due to the storm, Thursday’s classes move online.',
@@ -68,8 +65,8 @@ export const WithAttachments: Story = {
       title: 'Lab safety reminder 🧪',
       body: 'Bring your lab coats for Wednesday’s practical.',
       attachments: [
-        { fileId: 'fil-ann-28a', name: 'Lab safety rules.pdf', contentType: 'application/pdf' },
-        { fileId: 'fil-ann-28b', name: 'Lab layout.png', contentType: 'image/png' },
+        { fileId: 'fil-ann-28a', name: 'Lab safety rules.pdf' },
+        { fileId: 'fil-ann-28b', name: 'Lab layout.png' },
       ],
       at: '2026-11-13T11:00:00Z',
     },

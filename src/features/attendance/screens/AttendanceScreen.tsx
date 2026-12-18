@@ -34,7 +34,7 @@ function AlertCard({ alert: a, onExplain }: { alert: AttendanceAlert; onExplain:
   const explain = t(`attendance.reason.${a.excuseStatus === 'pending' ? 'give' : 'change'}`);
   return (
     <Callout
-      tone={a.excuseStatus === 'accepted' ? 'success' : a.excuseStatus === 'submitted' ? 'info' : 'warning'}
+      tone={a.excuseStatus === 'approved' ? 'success' : a.excuseStatus === 'submitted' ? 'info' : 'warning'}
       title={title}
       text={[
         t('agenda.periodLabel', { n: a.period }),
@@ -89,7 +89,7 @@ export function AttendanceScreen() {
             <HeroCard
               testID="attendance.hero"
               eyebrow={t('attendance.rate')}
-              value={`${formatNumber(a.rate, language)}%`}
+              value={a.rate == null ? '–' : `${formatNumber(a.rate, language)}%`}
               title={t('attendance.daysOf', {
                 attended: formatNumber(a.daysAttended, language),
                 total: formatNumber(a.schoolDays, language),

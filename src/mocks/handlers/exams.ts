@@ -64,7 +64,6 @@ export function registerExamsHandlers(): void {
             .map(e => ({
               examSessionItemId: e.id,
               subject: subjectName(e.subjectCode),
-              subjectCode: e.subjectCode,
               date: e.date,
               start: e.start,
               end: e.end,
@@ -88,7 +87,6 @@ export function registerExamsHandlers(): void {
             date: c.date,
             result: c.result,
             outOf20: c.outOf20,
-            subjectCode: c.subjectCode ?? null,
           })),
         ),
         rules: listOrEmpty(req, (EXAM_RULES[grade] ?? []).map(r => ({ title: r.title[locale], description: null }))),

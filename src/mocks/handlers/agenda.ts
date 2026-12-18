@@ -103,9 +103,6 @@ function homeworkRow(hw: SeedHomework, studentId: string, today: string): Agenda
     title: hw.title,
     due: hw.due,
     status,
-    late: state?.late ? true : null,
-    subject: find.subject(hw.subjectCode)?.name ?? hw.subjectCode,
-    subjectCode: hw.subjectCode,
   };
 }
 
@@ -123,7 +120,7 @@ function periodsOn(student: SeedStudent, date: string, today: string, nowTime: s
       continue;
     }
     const teacher = teacherOf(student.classId, lesson.code) ?? '';
-    const base = { period: bell.period, subject: lesson.subject, subjectCode: lesson.code, teacher, topic: null, lessonId: null, materials: null, laterToday: null };
+    const base = { period: bell.period, subject: lesson.subject, teacher, topic: null, lessonId: null, materials: null, laterToday: null };
     if (date === today && bell.end > nowTime) {
       out.push({ ...base, laterToday: true });
       continue;

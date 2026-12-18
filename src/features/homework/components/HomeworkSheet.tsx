@@ -36,6 +36,7 @@ import { useTheme } from '../../../theme';
 import { haptics } from '../../../utils/haptics';
 import { beirutDay, formatDay } from '../../../utils/dates';
 import { formatNumber } from '../../../utils/format';
+import { subjectCodeFor } from '../../../utils/subjectCodes';
 import { useHandIn, useHomeworkDetail } from '../api';
 
 export interface HomeworkSheetProps {
@@ -58,13 +59,59 @@ export interface HomeworkSheetProps {
  *  limit; 5 keeps a hand-in within a few uploads on a slow line (ADR-022). */
 export const MAX_HANDIN_FILES = 5;
 
+/** A titled list of files that open in the viewer: the teacher's attachments and the student's hand-in. */
+function FileList({
+  title,
+  files,
+  onOpenFile,
+  idPrefix,
+  label,
+}: {
+  title: string;
+  files: HomeworkSubmissionFile[];
+  onOpenFile?: (files: HomeworkSubmissionFile[], index: number) => void;
+  idPrefix: string;
+  label?: (f: HomeworkSubmissionFile) => string;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <View style={{ gap: theme.space[2] }}>
+      <Text variant="overline" color="textMuted" accessibilityRole="header">
+        {title}
+      </Text>
+      {files.map((f, i) => (
+        <Pressable
+          key={f.fileId}
+          testID={`${idPrefix}.${f.fileId}`}
+          accessible
+          disabled={!onOpenFile}
+          onPress={() => onOpenFile?.(files, i)}
+          accessibilityRole={onOpenFile ? 'button' : undefined}
+          accessibilityLabel={f.name}
+          accessibilityHint={onOpenFile ? t('materials.openHint') : undefined}
+          style={[
+            styles.row,
+            { gap: theme.space[3], padding: theme.space[3], borderRadius: theme.radius.input, backgroundColor: theme.colors.bg },
+          ]}
+        >
+          <Icon name={f.contentType.startsWith('image/') ? 'image' : 'file-text'} color="textMuted" />
+          <Text variant="bodySmall" style={styles.grow} numberOfLines={2}>
+            {label ? label(f) : f.name}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 const isPending = (d: HomeworkDetail) => d.status === 'todo' || d.status === 'missing';
 
 export function HomeworkSheet({ homeworkId, studentId, today, readOnly = false, onClose, onOpenFile, onMessageTeacher }: HomeworkSheetProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const detail = useHomeworkDetail(homeworkId ?? undefined, studentId);
-  const data = detail.data && detail.data.id === homeworkId ? detail.data : undefined;
+  const data = detail.data && detail.data.homeworkId === homeworkId ? detail.data : undefined;
   const teacherUserId = data?.teacherUserId;
   // Skeleton only after 300 ms (CONVENTIONS), like Screen.
   const showSkeleton = useDelayedFlag(!!homeworkId && !data && !detail.isError);
@@ -132,7 +179,7 @@ function SheetBody({
     },
     [],
   );
-  const handIn = useHandIn(d.id, {
+  const handIn = useHandIn(d.homeworkId, {
     onSuccess: res => {
       haptics.light(); // §2.5: hand-in success
       idem.rotate();
@@ -164,8 +211,10 @@ function SheetBody({
   const scope = useStudentScope();
   const busy = handIn.isPending;
   const sub = d.submission;
+  const mark = sub?.score ?? null;
+  const feedback = sub?.feedback ?? null;
   const badge = homeworkStatusBadge(
-    { status: d.status, late: sub?.late ?? null, score: d.mark ?? null, maxScore: d.maxScore, dueAt: d.dueAt },
+    { status: d.status ?? 'todo', late: sub?.late ?? null, score: mark, maxScore: d.maxMark, dueAt: d.dueAt },
     today,
     language,
     t,
@@ -182,9 +231,6 @@ function SheetBody({
       label: t('homework.sheet.handedIn'),
       value: `${day(sub.submittedAt)} · ${sub.late ? t('homework.late') : t('homework.onTime')}`,
     });
-  }
-  if (missing && d.reminderSentAt) {
-    rows.push({ key: 'reminder', label: t('homework.sheet.reminder'), value: t('homework.sheet.reminderValue', { ...copy, date: day(d.reminderSentAt) }) });
   }
 
   const onPick = async (source: AttachmentSource) => {
@@ -224,25 +270,25 @@ function SheetBody({
   return (
     <View style={{ gap: theme.space[4] }}>
       <View style={[styles.row, { gap: theme.space[3] }]}>
-        <SubjectAvatar code={d.subjectCode ?? (d.subject ?? '').slice(0, 2)} size={48} />
+        <SubjectAvatar code={subjectCodeFor(d.subject)} size={48} />
         <Text variant="bodySmall" color="textMuted" style={styles.grow}>
           {[d.subject, d.teacher].filter(Boolean).join(' · ')}
         </Text>
-        {d.status === 'marked' && d.mark != null ? (
+        {d.status === 'marked' && mark != null ? (
           <View
             style={styles.end}
             accessible
             accessibilityLabel={
-              d.maxScore
-                ? t('homework.sheet.markA11y', { mark: formatNumber(d.mark, language), max: formatNumber(d.maxScore, language) })
-                : t('homework.sheet.markA11yNoMax', { mark: formatNumber(d.mark, language) })
+              d.maxMark
+                ? t('homework.sheet.markA11y', { mark: formatNumber(mark, language), max: formatNumber(d.maxMark, language) })
+                : t('homework.sheet.markA11yNoMax', { mark: formatNumber(mark, language) })
             }
             testID="homeworkSheet.mark"
           >
             <Text variant="title1" weight={800} tabular>
-              {formatNumber(d.mark, language)}
-              {d.maxScore ? (
-                <Text variant="caption" color="textMuted" tabular>{`/${formatNumber(d.maxScore, language)}`}</Text>
+              {formatNumber(mark, language)}
+              {d.maxMark ? (
+                <Text variant="caption" color="textMuted" tabular>{`/${formatNumber(d.maxMark, language)}`}</Text>
               ) : null}
             </Text>
           </View>
@@ -268,46 +314,36 @@ function SheetBody({
           {t('homework.sheet.instructions')}
         </Text>
         <Card testID="homeworkSheet.instructions">
-          <Text variant="body">{d.instructions}</Text>
+          <Text variant="body">{d.instructions ?? ''}</Text>
         </Card>
       </View>
 
-      {d.status === 'marked' && d.feedback ? (
+      {d.status === 'marked' && feedback ? (
         <View style={{ gap: theme.space[2] }}>
           <Text variant="overline" color="textMuted" accessibilityRole="header">
             {t('homework.sheet.teacherFeedback')}
           </Text>
-          <FeedbackBlock author={d.feedbackBy ?? d.teacher} text={d.feedback} variant="sheet" testID="homeworkSheet.feedback" />
+          <FeedbackBlock author={d.teacher ?? ''} text={feedback} variant="sheet" testID="homeworkSheet.feedback" />
         </View>
       ) : null}
 
+      {d.attachments.length > 0 ? (
+        <FileList
+          title={t('homework.sheet.teacherFiles')}
+          files={d.attachments}
+          onOpenFile={onOpenFile}
+          idPrefix="homeworkSheet.attachment"
+        />
+      ) : null}
+
       {sub && sub.files.length > 0 ? (
-        <View style={{ gap: theme.space[2] }}>
-          <Text variant="overline" color="textMuted" accessibilityRole="header">
-            {t('homework.sheet.yourWork', copy)}
-          </Text>
-          {sub.files.map((f, i) => (
-            <Pressable
-              key={f.fileId}
-              testID={`homeworkSheet.file.${f.fileId}`}
-              accessible
-              disabled={!onOpenFile}
-              onPress={() => onOpenFile?.(sub.files, i)}
-              accessibilityRole={onOpenFile ? 'button' : undefined}
-              accessibilityLabel={f.name}
-              accessibilityHint={onOpenFile ? t('materials.openHint') : undefined}
-              style={[
-                styles.row,
-                { gap: theme.space[3], padding: theme.space[3], borderRadius: theme.radius.input, backgroundColor: theme.colors.bg },
-              ]}
-            >
-              <Icon name={f.contentType.startsWith('image/') ? 'image' : 'file-text'} color="textMuted" />
-              <Text variant="bodySmall" style={styles.grow} numberOfLines={2}>
-                {d.status === 'submitted' ? t('homework.sheet.waiting', { name: f.name }) : f.name}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <FileList
+          title={t('homework.sheet.yourWork', copy)}
+          files={sub.files}
+          onOpenFile={onOpenFile}
+          idPrefix="homeworkSheet.file"
+          label={f => (d.status === 'submitted' ? t('homework.sheet.waiting', { name: f.name }) : f.name)}
+        />
       ) : null}
 
       {canHandIn ? (

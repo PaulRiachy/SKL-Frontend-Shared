@@ -407,6 +407,8 @@
     "dayEvents": "الأحداث: {{count}}",
     "openHomework": "يفتح الواجب",
     "openExams": "يفتح برنامج الامتحانات",
+    "until": "حتى {{day}}",
+    "category": {"holiday": "عطلة", "exam": "امتحان", "meeting": "اجتماع", "event": "فعالية", "deadline": "موعد نهائي", "trip": "رحلة"},
     "type": {
       "deadline": "موعد تسليم",
       "exam": "امتحان",
@@ -658,6 +660,7 @@
       "reminderValue_parent": "أُرسل إليكم · {{date}}",
       "instructions": "التعليمات",
       "teacherFeedback": "ملاحظة الأستاذ",
+      "teacherFiles": "ملفات من المعلم",
       "yourWork": "عملك",
       "yourWork_parent": "العمل المُسلَّم",
       "messageTeacher": "راسِل الأستاذ",
@@ -692,6 +695,7 @@
     "count": "{{count}} من {{max}} ملفات"
   },
   "grades": {
+    "calc": {"pendingCalculation": {"title": "جارٍ احتساب المعدلات", "text": "ستظهر معدلاتك هنا حالما تنتهي المدرسة من احتسابها."}, "unavailable": {"title": "المعدلات غير متاحة", "text": "لم تتح المدرسة معدلات هذا الفصل بعد."}},
     "title": "علاماتي",
     "title_parent": "العلامات",
     "subtitle": "الفصل الحالي · العلامات من 20",
@@ -729,6 +733,7 @@
       "message_parent": "ستظهر العلامات هنا عندما ينشرها الأساتذة."
     },
     "sheet": {
+      "absent": "غائب",
       "gradedCount_zero": "{{count}} تقييم",
       "gradedCount_one": "تقييم واحد",
       "gradedCount_two": "تقييمان",

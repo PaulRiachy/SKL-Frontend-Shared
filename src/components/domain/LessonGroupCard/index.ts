@@ -1,2 +1,2 @@
-export { LessonGroupCard, SubjectGroupCard } from './LessonGroupCard';
-export type { LessonGroupCardProps, SubjectGroupCardProps } from './LessonGroupCard';
+export { LessonGroupCard } from './LessonGroupCard';
+export type { LessonGroupCardProps } from './LessonGroupCard';

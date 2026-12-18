@@ -101,11 +101,11 @@ describe('#27 class materials', () => {
     );
     expect(textsOf('materials.day.2026-11-16')).toContain('Today · Mon 16 Nov');
     expect(textsOf('materials.lesson.les-82')).toEqual(
-      expect.arrayContaining(['Mathematics · P2', 'Ch.4 Thales’ theorem — converse', 'Ms. Khoury', '2 new']),
+      expect.arrayContaining(['Mathematics · P2', 'Ch.4 Thales’ theorem — converse', '2 new']),
     );
     expect(has('materials.lesson.les-62.absent')).toBe(true);
     expect(has('materials.item.mat-501.new')).toBe(true);
-    expect(textsOf('materials.item.mat-502')).toContain('PDF · 2 pages · 280 KB');
+    expect(textsOf('materials.item.mat-502')).toContain('PDF · 280 KB');
   });
 
   it('a lesson tapped in the Agenda is highlighted, also when another tab was left open', async () => {
@@ -131,9 +131,10 @@ describe('#27 class materials', () => {
     await waitFor(() => expect(has('materials.lesson.les-79')).toBe(true), 5000);
     await waitFor(() => expect(has('materials.lesson.les-82')).toBe(false), 5000);
     await press('materials.tabs.revision');
-    await waitFor(() => expect(has('materials.subject.sub-fr')).toBe(true), 5000);
-    expect(has('materials.subject.sub-m')).toBe(false);
-    expect(textsOf('materials.item.mat-707')).toContain('Past paper · PDF · 2 pages · 260 KB');
+    await waitFor(() => expect(has('materials.revision')).toBe(true), 5000);
+    expect(has('materials.item.mat-707')).toBe(true);
+    expect(has('materials.item.mat-701')).toBe(false);
+    expect(textsOf('materials.item.mat-707')).toContain('Past paper · PDF · 260 KB');
     await press('materials.chips.all');
     await press('materials.tabs.textbooks');
     await waitFor(() => expect(has('materials.textbooks')).toBe(true), 5000);
@@ -176,7 +177,7 @@ describe('#28 material viewer', () => {
     await waitFor(() => expect(has('viewer.photo')).toBe(true), 5000);
     expect(textsOf('viewer.title')).toContain('Board — converse of Thales');
     expect(textsOf('viewer.subtitle')).toContain('Board photo');
-    expect(textsOf('viewer.photo.caption')).toContain('Ms. Khoury · Mathematics · Mon 16 Nov');
+    expect(textsOf('viewer.photo.caption')).toContain('Mathematics · Mon 16 Nov');
     await waitFor(() => expect(db.materialViews['u-1041']).toContain('mat-501'));
 
     await press('viewer.next');

@@ -30,11 +30,10 @@ describe('useAgendaWeek', () => {
     ]);
     const today = week.days[0];
     expect(today.periods.slice(0, 2)).toEqual([
-      { period: 1, subject: 'Arabic', subjectCode: 'Ar', teacher: expect.any(String), topic: 'القواعد: التمييز', lessonId: null, materials: null, laterToday: null },
+      { period: 1, subject: 'Arabic', teacher: expect.any(String), topic: 'القواعد: التمييز', lessonId: null, materials: null, laterToday: null },
       {
         period: 2,
         subject: 'Mathematics',
-        subjectCode: 'M',
         teacher: 'Ms. Khoury',
         topic: 'Ch.4 Thales’ theorem — converse',
         lessonId: 'les-82',
@@ -42,7 +41,7 @@ describe('useAgendaWeek', () => {
         laterToday: null,
       },
     ]);
-    expect(today.periods.filter(p => p.laterToday).map(p => p.subjectCode)).toEqual(['En', 'Bi', 'Fr', 'Hi', 'PE']);
+    expect(today.periods.filter(p => p.laterToday).map(p => p.subject)).toEqual(['English', 'Life & Earth Sciences', 'French', 'History, Geography & Civics', 'Physical Education']);
     expect(today.homeworkGiven.map(hw => hw.homeworkId)).toEqual(['hw-418']);
     expect(today.notes).toEqual(['1st term exams start Thu 26 Nov — timetable in the app']);
     expect(today.signature).toBeNull();
@@ -63,9 +62,9 @@ describe('useAgendaWeek', () => {
       { by: 'Ms. Khoury', type: 'positive', text: 'Excellent explanation of rationalising denominators to the class.' },
     ]);
     expect(tue.homeworkDue).toEqual([
-      { homeworkId: 'hw-366', title: "Map exercise — Lebanon's regions", due: '2026-11-10', status: 'missing', subject: 'History, Geography & Civics', subjectCode: 'Hi', late: null },
+      { homeworkId: 'hw-366', title: "Map exercise — Lebanon's regions", due: '2026-11-10', status: 'missing' },
     ]);
-    expect(days[4].homeworkDue.map(hw => [hw.homeworkId, hw.status, hw.late])).toEqual([['hw-368', 'marked', true]]);
+    expect(days[4].homeworkDue.map(hw => [hw.homeworkId, hw.status])).toEqual([['hw-368', 'marked']]);
     expect(tue.periods).toHaveLength(7);
     expect(tue.periods.every(p => !p.laterToday && p.topic)).toBe(true);
   });

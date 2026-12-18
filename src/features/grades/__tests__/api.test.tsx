@@ -39,7 +39,7 @@ describe('useStudentGrades', () => {
   it('parent: Maya with rank and class size', async () => {
     await signInAs(DEMO_LOGINS.parent);
     const g = await api.call(endpoints.grades.forStudent, { path: { studentId: 'stu-3188' } });
-    expect(g).toMatchObject({ generalAverage: 16.4, mention: 'excellent', rank: 2, classSize: 25 });
+    expect(g).toMatchObject({ generalAverage: 16.4, mention: 'Excellent', calculationStatus: 'ready', rank: 2, classSize: 25 });
   });
 
   it('teacher of the class may read it', async () => {
@@ -61,7 +61,7 @@ describe('useStudentGrades', () => {
     await signInAs(DEMO_LOGINS.student);
     setMockScenario('empty');
     const g = await api.call(endpoints.grades.forStudent, { path: { studentId: 'stu-1041' } });
-    expect(g).toMatchObject({ generalAverage: null, mention: null, deltaFromLastTerm: null, trend: [], subjects: [] });
+    expect(g).toMatchObject({ generalAverage: null, mention: null, deltaFromLastTerm: null, trend: [], subjects: [], calculationStatus: 'pendingCalculation' });
   });
 });
 

@@ -8,6 +8,7 @@
 import { endpoints } from '../../api/endpoints';
 import { problem, registerMockHandler } from '../../api/transport/mockRegistry';
 import type { AcknowledgeReportCardResponse, ReportCard, ReportCardList, ReportCardPdf, ReportCardSummary } from '../../api/types/reportCards';
+import { mentionWire, type Mention } from '../../utils/format';
 import { withCaller } from '../auth';
 import { mockClock } from '../clock';
 import { db, find } from '../db';
@@ -57,8 +58,8 @@ export function registerReportCardsHandlers(): void {
           year: c.year,
           class: c.className,
           average: c.generalAverage,
-          mention: c.mention,
-          conduct: c.conduct,
+          mention: mentionWire(c.mention) as Mention,
+          conduct: mentionWire(c.conduct),
           rank: null,
           classSize: null,
           acknowledged: null,
@@ -113,17 +114,17 @@ export function registerReportCardsHandlers(): void {
         version: c.version,
         subjects: c.subjects.map(s => ({
           name: find.subject(s.code)?.name ?? s.code,
-          code: s.code,
+          subjectId: `sub-${s.code.toLowerCase()}`,
           teacher: s.teacher,
           mark: s.mark,
           classAverage: s.classAverage,
           comment: s.comment,
         })),
         generalAverage: c.generalAverage,
-        mention: c.mention,
+        mention: mentionWire(c.mention) as Mention,
         attendance: c.attendance[locale],
-        conduct: c.conduct,
-        effort: c.effort,
+        conduct: mentionWire(c.conduct),
+        effort: mentionWire(c.effort),
         homeroom: c.homeroom,
         coordinator: c.coordinator,
         coordinatorApproved: c.coordinatorApproved,

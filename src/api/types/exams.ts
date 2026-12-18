@@ -2,7 +2,7 @@
 // the session (countdown, seat, syllabus, rules, completed, official exams); teachers get the classes per
 // exam and whether they invigilate. "Add to calendar" and "Remind me" are local (no request).
 // ADR-021: items carry `examSessionItemId` (rules table; the screen example says `id`), and the optional
-// `subjectCode` is our addition for the subject chip.
+// The chip code comes from `subjectCodeFor` (no `subjectCode` since C41).
 import type { IsoDate, IsoTime, Uuid } from './common';
 
 export interface ExamTimetableQuery {
@@ -20,8 +20,6 @@ export interface NextExam {
 export interface ExamItem {
   examSessionItemId: Uuid;
   subject: string;
-  /** ADR-021 (our addition). */
-  subjectCode?: string | null;
   date: IsoDate;
   start: IsoTime;
   end: IsoTime;
@@ -36,8 +34,6 @@ export interface CompletedExam {
   /** As marked, e.g. "35/40". */
   result: string;
   outOf20: number;
-  /** ADR-021 (our addition). */
-  subjectCode?: string | null;
 }
 
 export interface ExamRule {

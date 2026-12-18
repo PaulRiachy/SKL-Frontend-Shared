@@ -21,10 +21,23 @@ export type CalendarItemType =
   | 'feeDue'
   | 'invigilation';
 
+/** Server category of an event (APIs_INFO Calendar.md). Shown as a label; the colour follows `type`. */
+export type CalendarCategory = 'holiday' | 'exam' | 'meeting' | 'event' | 'deadline' | 'trip';
+
 export interface CalendarItem {
+  /** First day. */
   date: IsoDate;
+  /** Last day of a multi-day event (inclusive). Left out for a single day. */
+  endDate?: IsoDate | null;
   type: CalendarItemType;
+  category?: CalendarCategory | string | null;
   title: string;
+  location?: string | null;
+  description?: string | null;
+  eventId?: Uuid | null;
+  permissionSlipId?: Uuid | null;
+  /** Teachers: the invigilation duty. */
+  dutyId?: Uuid | null;
   start?: IsoTime | null;
   end?: IsoTime | null;
   /** Deadlines. */

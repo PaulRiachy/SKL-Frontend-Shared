@@ -46,7 +46,6 @@ function toItem(a: SeedAnnouncement): Announcement {
           .join(", ")
       : "Whole school",
     tag: a.tag,
-    badge: a.badge,
     isHighlighted: a.isHighlighted,
     title: a.title,
     body: a.body,
@@ -55,7 +54,6 @@ function toItem(a: SeedAnnouncement): Announcement {
       name: f.name,
       contentType: f.contentType,
     })),
-    cta: a.cta,
     status: a.status,
     at: a.at,
   };
@@ -246,7 +244,6 @@ export function registerAnnouncementsHandlers(): void {
           toStudents,
           toParents,
           tag: null,
-          badge: null,
           isHighlighted: false,
           title,
           body: text,
@@ -256,7 +253,6 @@ export function registerAnnouncementsHandlers(): void {
             contentType: f.contentType,
             sizeBytes: f.sizeBytes,
           })),
-          cta: null,
           status: scheduled ? "scheduled" : "published",
           at,
         };

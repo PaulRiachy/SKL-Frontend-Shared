@@ -1,4 +1,4 @@
-// Blueprint C58 LessonGroupCard: with new items, absent lesson, all seen; the revision SubjectGroupCard.
+// Blueprint C58 LessonGroupCard: with new items, absent lesson, all seen.
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { MaterialRow } from '../MaterialRow';
@@ -7,7 +7,7 @@ import { LessonGroupCard } from './LessonGroupCard';
 
 const none = { category: null, contentType: null, sizeBytes: null, pages: null, durationSec: null, url: null };
 const lesson: MaterialLessonGroup = {
-  lessonId: 'les-82', date: '2026-11-16', period: 2, subject: 'Mathematics', subjectCode: 'M', teacher: 'Ms. Khoury',
+  lessonId: 'les-82', date: '2026-11-16', period: 2, subject: 'Mathematics', teacher: 'Ms. Khoury',
   lesson: 'Ch.4 Thales’ theorem — converse', absent: false,
   items: [
     { materialId: 'mat-501', fileId: 'fil-501', title: 'Board — converse of Thales', kind: 'boardPhoto', isNew: true, ...none },

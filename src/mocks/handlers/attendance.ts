@@ -161,11 +161,11 @@ export function registerAttendanceHandlers(): void {
         if (fileId && (!file || file.ownerId !== user.id || file.purpose !== 'excuse')) {
           return problem(400, 'INVALID_FIELDS', 'This file is not yours', { fileId: ['Unknown file'] });
         }
-        if (found.alert.excuseStatus === 'accepted' || found.alert.excuseStatus === 'rejected') {
+        if (found.alert.excuseStatus === 'approved') {
           return problem(409, 'EXCUSE_ALREADY_REVIEWED', 'The office has already reviewed this excuse');
         }
         found.alert.excuseStatus = 'submitted';
-        return { body: { excuseStatus: 'submitted' } };
+        return { body: { attendanceRecordId: found.alert.attendanceRecordId, excuseStatus: 'submitted' } };
       }),
     { onErrorScenario: () => problem(409, 'EXCUSE_ALREADY_REVIEWED', 'The office has already reviewed this excuse') },
   );

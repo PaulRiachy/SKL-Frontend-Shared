@@ -58,7 +58,6 @@ describe('useStudentHomework', () => {
       homeworkId: 'hw-366',
       title: "Map exercise — Lebanon's regions",
       subject: expect.any(String),
-      subjectCode: 'Hi',
       teacher: 'Ms. Salameh',
       teacherUserId: 'u-307',
       dueAt: '2026-11-10T05:40:00Z',
@@ -110,24 +109,42 @@ describe('useHomeworkDetail', () => {
     await signInAs(DEMO_LOGINS.student);
     const h = await settled(() => useHomeworkDetail('hw-371'));
     expect(h.current().data).toMatchObject({
-      id: 'hw-371',
+      homeworkId: 'hw-371',
+      dueDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      attachments: [],
       teacher: 'Ms. Khoury',
       status: 'marked',
       instructions: expect.stringMatching(/^Exercises 1–12 p\.84/),
-      submission: { submissionId: 'sub-371-1041', late: false, files: [{ fileId: 'fil-hw371', contentType: 'image/jpeg' }] },
-      mark: 9,
-      maxScore: 10,
-      feedback: expect.stringMatching(/^Very clean work/),
-      redo: null,
+      submission: {
+        submissionId: 'sub-371-1041',
+        late: false,
+        score: 9,
+        feedback: expect.stringMatching(/^Very clean work/),
+        files: [{ fileId: 'fil-hw371', contentType: 'image/jpeg' }],
+      },
+      maxMark: 10,
     });
+    // Empty values are left out, like the backend (ADR-047).
+    expect(h.current().data).not.toHaveProperty('redo');
+    expect(h.current().data).not.toHaveProperty('mark');
     // The hand-in file opens through GET /files/{id}.
     await expect(api.call(endpoints.files.get, { path: { fileId: 'fil-hw371' } })).resolves.toMatchObject({ contentType: 'image/jpeg' });
+  });
+
+  it('lists the teacher\'s attachments and opens them like any class file', async () => {
+    await signInAs(DEMO_LOGINS.student);
+    const h = await settled(() => useHomeworkDetail('hw-412'));
+    expect(h.current().data?.attachments).toEqual([
+      { fileId: 'fil-hw412-sheet', name: 'thales_worksheet.pdf', contentType: 'application/pdf', sizeBytes: expect.any(Number) },
+    ]);
+    await expect(api.call(endpoints.files.get, { path: { fileId: 'fil-hw412-sheet' } })).resolves.toMatchObject({ contentType: 'application/pdf' });
   });
 
   it('parent passes the child; another student → 403, unknown → 404', async () => {
     await signInAs(DEMO_LOGINS.parent);
     const h = await settled(() => useHomeworkDetail('hw-366', 'stu-1041'));
-    expect(h.current().data).toMatchObject({ status: 'missing', submission: null, mark: null, reminderSentAt: '2026-11-11T15:00:00Z' });
+    expect(h.current().data).toMatchObject({ status: 'missing', maxMark: 20 });
+    expect(h.current().data).not.toHaveProperty('submission');
     await expect(api.call(endpoints.homework.detail, { path: { homeworkId: 'hw-366' }, query: {} })).rejects.toMatchObject({ status: 400 });
     await expect(api.call(endpoints.homework.detail, { path: { homeworkId: 'hw-366' }, query: { studentId: 'stu-3188' } })).rejects.toMatchObject({
       status: 403,
@@ -174,7 +191,8 @@ describe('useHandIn', () => {
     await expect(send()).resolves.toEqual(first);
     // The redo is cleared by the new hand-in.
     const detail = await api.call(endpoints.homework.detail, { path: { homeworkId: 'hw-412' }, query: {} });
-    expect(detail).toMatchObject({ status: 'submitted', redo: null, submission: { submissionId: first.submissionId } });
+    expect(detail).toMatchObject({ status: 'submitted', submission: { submissionId: first.submissionId } });
+    expect(detail).not.toHaveProperty('redo');
   });
 
   it('one hand-in can carry several files (pages)', async () => {

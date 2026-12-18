@@ -225,7 +225,6 @@ export function ExamTimetableScreen() {
                           state={i === 0 ? "next" : "later"}
                           date={item.date}
                           subject={item.subject}
-                          subjectCode={item.subjectCode ?? undefined}
                           start={item.start}
                           end={item.end}
                           room={item.room}
@@ -256,7 +255,6 @@ export function ExamTimetableScreen() {
                       state="done"
                       date={exam.date}
                       subject={exam.name}
-                      subjectCode={exam.subjectCode ?? undefined}
                       result={exam.result}
                       outOf20={exam.outOf20}
                       onPress={() => setSheet({ kind: "done", exam })}

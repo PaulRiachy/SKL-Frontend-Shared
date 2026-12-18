@@ -347,7 +347,7 @@ backend's real shapes. No server is needed.
   - E.164 phone input for profile and pickups. Preferences rendered from the keys the server sends.
 - **Done when:** all Jest suites pass with mocks that omit empty keys, and no live-mode call can reach a missing endpoint.
 
-### C41: Contract, student and parent shared modules `[ ]`
+### C41: Contract, student and parent shared modules `[x]`
 - **Drift:** §5 "C41". Homework, calendar, announcements, notifications, messaging, materials, agenda, grades, attendance, report cards, student exam timetable.
 - **Also:** open the teacher's homework attachments and the student's handed-in files in the viewer (open since C16).
 - **Done when:** the Student app and the parent variants run on the new shapes; their Jest suites pass and the changed flows pass in Detox.

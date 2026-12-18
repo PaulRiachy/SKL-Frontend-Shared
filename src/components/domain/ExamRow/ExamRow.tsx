@@ -13,6 +13,7 @@ import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay, formatTimeRange } from '../../../utils/dates';
 import { formatMark } from '../../../utils/format';
+import { subjectCodeFor } from '../../../utils/subjectCodes';
 import { IconButton } from '../../primitives/IconButton';
 import { StatusBadge, type StatusTone } from '../../primitives/StatusBadge';
 import { SubjectAvatar } from '../../primitives/SubjectAvatar';
@@ -46,16 +47,6 @@ export interface ExamRowProps {
 /** Prototype `tone20`: ≥ 12 ok, ≥ 10 warn, else bad. Display colour of an API mark, not a status (ADR-021). */
 export function toneFor20(value: number): StatusTone {
   return value >= 12 ? 'success' : value >= 10 ? 'warning' : 'danger';
-}
-
-function codeOf(subject: string): string {
-  return subject
-    .split(/\s+/)
-    .filter(w => /\p{L}/u.test(w))
-    .slice(0, 2)
-    .map(w => w[0])
-    .join('')
-    .toUpperCase();
 }
 
 export function ExamRow({
@@ -146,7 +137,7 @@ export function ExamRow({
         accessibilityHint={onPress ? t('exams.openExam') : undefined}
         style={({ pressed }) => [styles.card, large ? null : styles.grow, { gap: theme.space[3] }, onPress ? pressFeedback(pressed) : null]}
       >
-        <SubjectAvatar code={subjectCode ?? codeOf(subject)} size={40} />
+        <SubjectAvatar code={subjectCodeFor(subject, subjectCode)} size={40} />
         <View style={styles.text}>
           <Text variant="body" weight={800}>
             {subject}

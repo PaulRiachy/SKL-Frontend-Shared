@@ -74,7 +74,7 @@ export function itemsInOrder(res: MaterialsResponse | undefined): MaterialItem[]
   if (!res) {
     return [];
   }
-  return [...(res.groups ?? []).flatMap(g => g.items), ...(res.subjects ?? []).flatMap(s => s.items), ...(res.items ?? [])];
+  return [...(res.groups ?? []).flatMap(g => g.items), ...(res.items ?? [])];
 }
 
 function clearNew(page: MaterialsResponse, materialId: string): MaterialsResponse {
@@ -82,7 +82,6 @@ function clearNew(page: MaterialsResponse, materialId: string): MaterialsRespons
   return {
     ...page,
     groups: page.groups?.map(g => ({ ...g, items: patch(g.items) })) ?? null,
-    subjects: page.subjects?.map(s => ({ ...s, items: patch(s.items) })) ?? null,
     items: page.items ? patch(page.items) : page.items,
   };
 }

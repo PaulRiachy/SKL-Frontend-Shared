@@ -20,6 +20,8 @@ export interface SeedHomework {
   dueAt: string;
   instructions: string;
   maxScore: number;
+  /** The teacher's own files (C41). Their `db.files` rows are `HOMEWORK_ATTACHMENTS`. */
+  attachments?: SeedSubmissionFile[];
 }
 
 export interface SeedSubmissionFile {
@@ -67,6 +69,7 @@ export const HOMEWORK: SeedHomework[] = [
     dueAt: dueAt('2026-11-18'),
     instructions: "Six problems on Thales' theorem and its converse. Draw clear, labelled figures and justify each ratio.",
     maxScore: 10,
+    attachments: [{ fileId: 'fil-hw412-sheet', name: 'thales_worksheet.pdf', contentType: 'application/pdf' }],
   },
   {
     homeworkId: 'hw-418',
@@ -146,6 +149,11 @@ export const HOMEWORK: SeedHomework[] = [
     instructions: 'Exercises 1–8 p.38 (CRDP textbook): order the decimals, then add and subtract them.',
     maxScore: 10,
   },
+];
+
+/** The teacher's attachments (C41): open to the class, in the viewer. */
+export const HOMEWORK_ATTACHMENTS: (SeedSubmissionFile & { ownerId: string; classId: string })[] = [
+  { fileId: 'fil-hw412-sheet', name: 'thales_worksheet.pdf', contentType: 'application/pdf', ownerId: 'u-301', classId: 'cls-eb9b' },
 ];
 
 /** Seeded hand-in files (db.files rows; the image is a placeholder data URI). */

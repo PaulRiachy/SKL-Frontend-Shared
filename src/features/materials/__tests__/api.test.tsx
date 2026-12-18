@@ -32,8 +32,7 @@ describe('GET /students/{id}/materials', () => {
       date: '2026-11-16',
       period: 2,
       subject: 'Mathematics',
-      subjectCode: 'M',
-      teacher: 'Ms. Khoury',
+      subjectId: 'sub-m',
       lesson: 'Ch.4 Thales’ theorem — converse',
       absent: false,
     });
@@ -45,14 +44,13 @@ describe('GET /students/{id}/materials', () => {
       category: 'lesson',
       contentType: 'image/png',
       sizeBytes: 412000,
-      pages: null,
       durationSec: null,
       url: null,
       isNew: true,
     });
     // A link has a url and null file fields (spec #27 example, ADR-027).
     const link = page.groups!.flatMap(g => g.items).find(i => i.kind === 'link');
-    expect(link).toEqual({ materialId: 'mat-520', title: 'CRDP interactive map', kind: 'link', category: 'lesson', url: 'https://www.crdp.org/maps', isNew: false, fileId: null, contentType: null, sizeBytes: null, pages: null, durationSec: null });
+    expect(link).toEqual({ materialId: 'mat-520', title: 'CRDP interactive map', kind: 'link', category: 'lesson', url: 'https://www.crdp.org/maps', isNew: false, fileId: null, contentType: null, sizeBytes: null, durationSec: null });
     expect(page.missed).toEqual([
       {
         date: '2026-11-06',
@@ -73,7 +71,7 @@ describe('GET /students/{id}/materials', () => {
     expect(second.missed).toEqual([]);
     expect(second.groups!.length).toBeGreaterThan(0);
     expect(second.groups!.every(g => g.date < first.nextBefore!)).toBe(true);
-    expect(second.nextBefore).toBeNull();
+    expect(second.nextBefore).toBeUndefined();
     const ids = [...first.groups!, ...second.groups!].map(g => g.lessonId);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toHaveLength(24);
@@ -82,20 +80,16 @@ describe('GET /students/{id}/materials', () => {
   it('subject filter, revision groups and textbooks', async () => {
     await signInAs(DEMO_LOGINS.student);
     const maths = await forStudent({ view: 'lessons', subjectId: 'sub-m' });
-    expect(new Set(maths.groups!.map(g => g.subjectCode))).toEqual(new Set(['M']));
+    expect(new Set(maths.groups!.map(g => g.subjectId))).toEqual(new Set(['sub-m']));
     expect(maths.missed![0].lessons).toEqual(['Mathematics · Ch.3 Radicals — simplifying']);
 
     const revision = await forStudent({ view: 'revision' });
-    expect(revision.subjects!.map(s => [s.subjectId, s.items.length])).toEqual([
-      ['sub-m', 4],
-      ['sub-ar', 1],
-      ['sub-fr', 2],
-      ['sub-en', 2],
-      ['sub-ph', 2],
-      ['sub-bi', 2],
-      ['sub-hi', 1],
-    ]);
-    expect(revision.subjects![0].items[0]).toMatchObject({ category: 'pastPaper', kind: 'pdf', pages: 4, sizeBytes: 610000 });
+    expect(revision).not.toHaveProperty('subjects');
+    expect(revision.items).toHaveLength(14);
+    expect(revision.items![0]).toMatchObject({ category: 'pastPaper', kind: 'pdf', sizeBytes: 610000 });
+    expect(revision.items![0]).not.toHaveProperty('pages');
+    const mathsRevision = await forStudent({ view: 'revision', subjectId: 'sub-m' });
+    expect(mathsRevision.items).toHaveLength(4);
 
     const books = await forStudent({ view: 'textbooks', subjectId: 'sub-fr' });
     expect(books.items!.map(i => i.title)).toEqual(['Français EB9 — manuel CRDP']);
@@ -107,7 +101,7 @@ describe('GET /students/{id}/materials', () => {
     await expect(api.call(endpoints.materials.forStudent, { path: { studentId: 'stu-1041' }, query: { view: 'all' as 'lessons' } })).rejects.toMatchObject({ status: 400 });
     await expect(forStudent({ view: 'lessons' }, 'stu-3188')).rejects.toMatchObject({ status: 403, code: 'NOT_LINKED' });
     setMockScenario('empty');
-    expect(await forStudent({ view: 'lessons' })).toEqual({ missed: [], availableSubjects: [], groups: [], nextBefore: null, subjects: null, items: null });
+    expect(await forStudent({ view: 'lessons' })).toEqual({ missed: [], availableSubjects: [], groups: [] });
   });
 
   it('parents see a child’s materials with their own “new” state', async () => {

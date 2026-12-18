@@ -17,6 +17,7 @@ import { useLargeText } from '../../../hooks/useLargeText';
 import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme, type ColorToken } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
+import { subjectCodeFor } from '../../../utils/subjectCodes';
 import { Card } from '../../primitives/Card';
 import { Icon, type IconName } from '../../primitives/Icon';
 import { StatusBadge, type StatusTone } from '../../primitives/StatusBadge';
@@ -31,11 +32,8 @@ export interface AgendaDayCardProps {
   testID?: string;
 }
 
-/** Homework status → badge (C29 fixed tones; a late hand-in reads "Submitted late"). */
-export function homeworkBadge(hw: Pick<AgendaHomework, 'status' | 'late'>): { key: string; tone: StatusTone } {
-  if (hw.late && (hw.status === 'submitted' || hw.status === 'marked')) {
-    return { key: 'submittedLate', tone: 'warning' };
-  }
+/** Homework status → badge (fixed tones). The agenda no longer says whether a hand-in was late (C41). */
+export function homeworkBadge(hw: Pick<AgendaHomework, 'status'>): { key: string; tone: StatusTone } {
   const tone: Record<AgendaHomework['status'], StatusTone> = {
     todo: 'info',
     missing: 'danger',
@@ -43,10 +41,6 @@ export function homeworkBadge(hw: Pick<AgendaHomework, 'status' | 'late'>): { ke
     marked: 'success',
   };
   return { key: hw.status, tone: tone[hw.status] };
-}
-
-function codeOf(name: string): string {
-  return name.slice(0, 2);
 }
 
 function Section({ icon, title, testID, children }: { icon: IconName; title: string; testID: string; children: React.ReactNode }) {
@@ -116,19 +110,23 @@ export function AgendaDayCard({ day, onOpenLesson, onOpenHomework, testID = 'age
   const homeworkRow = (hw: AgendaHomework, kind: 'given' | 'due') => {
     const badge = homeworkBadge(hw);
     const status = t(`common.homework.${badge.key}`);
-    const sub =
-      kind === 'given'
-        ? [hw.subject, t('agenda.due', { date: formatDay(hw.due, language, 'medium') })].filter(Boolean).join(' · ')
-        : hw.subject;
+    const sub = kind === 'given' ? t('agenda.due', { date: formatDay(hw.due, language, 'medium') }) : undefined;
     return (
       <PressRow
         key={`${kind}.${hw.homeworkId}`}
         testID={`${testID}.homework.${kind}.${hw.homeworkId}`}
         onPress={onOpenHomework ? () => onOpenHomework(hw.homeworkId) : undefined}
-        accessibilityLabel={[hw.subject, hw.title, sub, status].filter(Boolean).join(', ')}
+        accessibilityLabel={[hw.title, sub, status].filter(Boolean).join(', ')}
         accessibilityHint={onOpenHomework ? t('agenda.openHomework') : undefined}
       >
-        <SubjectAvatar code={hw.subjectCode ?? codeOf(hw.subject ?? hw.title)} size={32} />
+        <View
+          style={[
+            styles.center,
+            { width: theme.layout.avatar[32], height: theme.layout.avatar[32], borderRadius: theme.radius.badge, backgroundColor: theme.colors.accentSoft },
+          ]}
+        >
+          <Icon name="book" color="accent" />
+        </View>
         <View style={styles.grow}>
           <Text variant="bodySmall" weight={700}>
             {hw.title}
@@ -194,7 +192,7 @@ export function AgendaDayCard({ day, onOpenLesson, onOpenHomework, testID = 'age
                 <Text variant="caption" weight={700} color="textMuted" tabular style={{ minWidth: theme.space[6] }}>
                   {t('agenda.period', { n: p.period })}
                 </Text>
-                <SubjectAvatar code={p.subjectCode ?? codeOf(p.subject)} size={32} />
+                <SubjectAvatar code={subjectCodeFor(p.subject)} size={32} />
                 <View style={styles.grow}>
                   <Text variant="bodySmall" weight={700}>
                     {title}
@@ -232,7 +230,7 @@ export function AgendaDayCard({ day, onOpenLesson, onOpenHomework, testID = 'age
                       },
                     ]}
                   >
-                    <SubjectAvatar code={p.subjectCode ?? codeOf(p.subject)} size={32} />
+                    <SubjectAvatar code={subjectCodeFor(p.subject)} size={32} />
                     <Text variant="caption" weight={600}>
                       {p.subject}
                     </Text>
@@ -341,4 +339,5 @@ const styles = StyleSheet.create({
   top: { alignItems: 'flex-start' },
   wrap: { flexWrap: 'wrap' },
   grow: { flex: 1, minWidth: 0 },
+  center: { alignItems: 'center', justifyContent: 'center' },
 });

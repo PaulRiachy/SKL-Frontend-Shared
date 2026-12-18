@@ -22,9 +22,9 @@ describe('useReportCards', () => {
     const list = h.current().data!;
     expect(list.current).toEqual({ termId: 'term-1', term: '1st term 2026–2027', locked: true, releaseOn: '2026-12-11' });
     expect(list.items.map(i => [i.reportCardId, i.average, i.mention, i.conduct])).toEqual([
-      ['rc-1041-eb8-t3', 14.7, 'veryGood', 'veryGood'],
-      ['rc-1041-eb8-t2', 14.2, 'veryGood', 'good'],
-      ['rc-1041-eb8-t1', 13.6, 'good', 'good'],
+      ['rc-1041-eb8-t3', 14.7, 'veryGood', 'Very good'],
+      ['rc-1041-eb8-t2', 14.2, 'veryGood', 'Good'],
+      ['rc-1041-eb8-t1', 13.6, 'good', 'Good'],
     ]);
     expect(list.items[0].rank).toBeNull();
     expect(list.items[0].acknowledged).toBeNull();
@@ -80,7 +80,7 @@ describe('useReportCard', () => {
     expect(rc.rank).toBeNull();
     expect(rc.subjects[0]).toEqual({
       name: 'Mathematics',
-      code: 'M',
+      subjectId: 'sub-m',
       teacher: 'Ms. Dana Khoury',
       mark: 16,
       classAverage: 13.6,

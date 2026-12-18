@@ -1,13 +1,13 @@
-// Blueprint C58 LessonGroupCard: header (subject · period, absent, lesson, teacher, n new), rows; SubjectGroupCard.
+// Blueprint C58 LessonGroupCard: header (subject · period, absent, lesson, teacher, n new), rows.
 import React from 'react';
 import { screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import type { MaterialLessonGroup } from '../../../api/types/materials';
 import { renderWithProviders } from '../../../test-utils/renderWithProviders';
-import { LessonGroupCard, SubjectGroupCard } from './LessonGroupCard';
+import { LessonGroupCard } from './LessonGroupCard';
 
 const lesson: MaterialLessonGroup = {
-  lessonId: 'les-62', date: '2026-11-06', period: 2, subject: 'Mathematics', subjectCode: 'M', teacher: 'Ms. Khoury',
+  lessonId: 'les-62', date: '2026-11-06', period: 2, subject: 'Mathematics', teacher: 'Ms. Khoury',
   lesson: 'Ch.3 Radicals — simplifying', absent: true,
   items: [
     { materialId: 'a', fileId: 'fa', title: 'Board', kind: 'boardPhoto', isNew: true, category: null, contentType: null, sizeBytes: null, pages: null, durationSec: null, url: null },
@@ -29,11 +29,4 @@ it('all seen: no "new" badge; Arabic dark', async () => {
   await renderWithProviders(<LessonGroupCard lesson={seen} renderItem={i => <Text>{i.title}</Text>} />, { language: 'ar', appearance: 'dark' });
   expect(screen.queryByTestId('lessonGroupCard.new')).toBeNull();
   expect(screen.getByText('Mathematics · ح2')).toBeOnTheScreen();
-});
-
-it('subject group: name and file count', async () => {
-  await renderWithProviders(
-    <SubjectGroupCard group={{ subjectId: 'sub-m', subject: 'Mathematics', subjectCode: 'M', items: lesson.items }} renderItem={i => <Text>{i.title}</Text>} />,
-  );
-  expect(screen.getByText('2 files')).toBeOnTheScreen();
 });

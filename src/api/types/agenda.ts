@@ -1,7 +1,7 @@
 // §6m Agenda (docs/reference/spec-agenda-lessons.md #72, spec-screens.md #22). The student's week,
 // assembled by the server from lessons, homework, agenda notes, conduct notes and signatures.
-// `subjectCode` / `subject` on rows are our additions (ADR-021, to confirm with the backend): they drive the
-// subject chip. Students never get `signature.note` (spec: "signature.note is left out for students").
+// Since C41 homework rows carry no subject, `late` or `subjectCode` (APIs_INFO Agenda.md); period chips take
+// their code from `subjectCodeFor` (utils/subjectCodes). Students never get `signature.note` (spec: "signature.note is left out for students").
 import type { IsoDate, IsoInstant, Uuid } from './common';
 
 export interface AgendaQuery {
@@ -14,8 +14,6 @@ export type AgendaDayStatus = 'signed' | 'unsigned' | 'upcoming';
 export interface AgendaPeriod {
   period: number;
   subject: string;
-  /** ADR-021 (our addition): the CMS subject code for the chip. */
-  subjectCode?: string | null;
   teacher: string;
   topic?: string | null;
   lessonId?: Uuid | null;
@@ -33,12 +31,6 @@ export interface AgendaHomework {
   /** Due date. */
   due: IsoDate;
   status: AgendaHomeworkStatus;
-  /** Handed in after the due time (spec #30 `late`). */
-  late?: boolean | null;
-  /** ADR-021 (our addition). */
-  subject?: string | null;
-  /** ADR-021 (our addition). */
-  subjectCode?: string | null;
 }
 
 export type AgendaRemarkType = 'positive' | 'concern';

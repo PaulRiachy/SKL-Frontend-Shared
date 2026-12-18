@@ -12,7 +12,7 @@ import { AccessibilityInfo, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
 import type { MaterialItem, MaterialLessonGroup, MaterialsResponse, MaterialsView } from '../../../api/types/materials';
-import { LessonGroupCard, SubjectGroupCard } from '../../../components/domain/LessonGroupCard';
+import { LessonGroupCard } from '../../../components/domain/LessonGroupCard';
 import { MissedClassCard } from '../../../components/domain/MissedClassCard';
 import { EmptyState } from '../../../components/feedback/EmptyState';
 import { ErrorState } from '../../../components/feedback/ErrorState';
@@ -48,7 +48,7 @@ function isEmptyResponse(view: MaterialsView, d: MaterialsResponse): boolean {
       // Missed-class cards can stand alone (subject filter): the empty message then sits under them.
       return (d.groups ?? []).length === 0;
     case 'revision':
-      return (d.subjects ?? []).length === 0;
+      return (d.items ?? []).length === 0;
     default:
       return (d.items ?? []).length === 0;
   }
@@ -153,7 +153,7 @@ export function MaterialsScreen() {
   const viewerList = useMemo(() => {
     const caption = (m: MaterialItem): string | undefined => {
       const g = merged?.groups?.find(x => x.items.some(i => i.materialId === m.materialId));
-      return g ? [g.teacher, g.subject, formatDay(g.date, language, 'medium')].filter(Boolean).join(' · ') : undefined;
+      return g ? [g.teacher ?? undefined, g.subject, formatDay(g.date, language, 'medium')].filter(Boolean).join(' · ') : undefined;
     };
     return itemsInOrder(merged)
       .map(m => toViewerItem(m, caption(m)))
@@ -282,7 +282,7 @@ export function MaterialsScreen() {
             ) : null}
             {showTabSkeleton ? <Skeleton variant="card" count={2} testID="materials.tabSkeleton" /> : null}
             {fresh && tab === 'lessons' ? lessons(d) : null}
-            {fresh && tab === 'revision' && (d.subjects ?? []).length > 0 ? (
+            {fresh && tab === 'revision' && (d.items ?? []).length > 0 ? (
               <View style={{ gap: theme.space[4] }}>
                 <Card tone="accentSoft" testID="materials.revisionIntro">
                   <Text variant="body" weight={800}>
@@ -292,9 +292,13 @@ export function MaterialsScreen() {
                     {t('materials.revisionBody')}
                   </Text>
                 </Card>
-                {(d.subjects ?? []).map(s => (
-                  <SubjectGroupCard key={s.subjectId} group={s} renderItem={row} testID={`materials.subject.${s.subjectId}`} />
-                ))}
+                <Card testID="materials.revision">
+                  {(d.items ?? []).map((m, i) => (
+                    <View key={m.materialId} style={i > 0 ? { borderTopWidth: theme.layout.hairline, borderTopColor: theme.colors.border } : undefined}>
+                      {row(m)}
+                    </View>
+                  ))}
+                </Card>
               </View>
             ) : null}
             {fresh && tab === 'textbooks' && (d.items ?? []).length > 0 ? (

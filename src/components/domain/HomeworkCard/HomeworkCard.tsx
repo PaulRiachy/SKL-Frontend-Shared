@@ -20,6 +20,7 @@ import type { Language } from '../../../i18n/languages';
 import { useTheme } from '../../../theme';
 import { beirutDay, daysBetween, formatDay } from '../../../utils/dates';
 import { formatMark } from '../../../utils/format';
+import { subjectCodeFor } from '../../../utils/subjectCodes';
 import { StatusBadge, type StatusTone } from '../../primitives/StatusBadge';
 import { SubjectAvatar } from '../../primitives/SubjectAvatar';
 import { Text } from '../../primitives/Text';
@@ -179,7 +180,7 @@ export function HomeworkCard({ homework: hw, today, onPress, testID = 'homeworkC
       ]}
     >
       <View style={[styles.row, { gap: theme.space[3] }]}>
-        <SubjectAvatar code={hw.subjectCode ?? hw.subject.slice(0, 2)} size={40} />
+        <SubjectAvatar code={subjectCodeFor(hw.subject, hw.subjectCode)} size={40} />
         <View style={[styles.text, { gap: theme.space[1] }]}>
           <Text variant="body" weight={800}>
             {hw.title}

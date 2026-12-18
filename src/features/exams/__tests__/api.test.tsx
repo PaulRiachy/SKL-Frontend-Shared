@@ -27,7 +27,6 @@ describe('useExamTimetable', () => {
     expect(tt.items[0]).toEqual({
       examSessionItemId: 'ex-freb9',
       subject: 'French',
-      subjectCode: 'Fr',
       date: '2026-11-26',
       start: '08:00',
       end: '10:00',

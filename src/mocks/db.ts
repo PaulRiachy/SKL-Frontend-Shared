@@ -21,7 +21,7 @@ import { NOTIFICATIONS } from './seed/notifications';
 import { AGENDA_NOTES, AGENDA_SIGNATURES, signatureFileId } from './seed/agenda';
 import { ATTENDANCE } from './seed/attendance';
 import { SIGNATURE_PNGS } from './seed/signatures';
-import { HOMEWORK, HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
+import { HOMEWORK, HOMEWORK_ATTACHMENTS, HOMEWORK_FILES, HOMEWORK_STATE } from './seed/homework';
 import { DUTIES, PAPER_TASKS, SWAPS, TEACHER_EXAMS } from './seed/examsTeacher';
 import { LESSONS, MATERIALS, seededMaterialViews } from './seed/materials';
 import { BOARD_PNGS } from './seed/materialBoards';
@@ -114,6 +114,20 @@ function seededHomeworkFiles(): FileRow[] {
   }));
 }
 
+/** Teachers' homework files (seed/homework.ts, C41): visible to the class and its guardians. */
+function seededHomeworkAttachments(): FileRow[] {
+  return HOMEWORK_ATTACHMENTS.map(f => ({
+    fileId: f.fileId,
+    ownerId: f.ownerId,
+    purpose: 'homework',
+    uri: f.contentType === 'application/pdf' ? demoPdfUri(f.name, 1) : PLACEHOLDER_URI,
+    name: f.name,
+    contentType: f.contentType,
+    sizeBytes: 180 * 1024,
+    classIds: [f.classId],
+  }));
+}
+
 const CONTENT_TYPES = { boardPhoto: 'image/png', pdf: 'application/pdf', slides: 'application/pdf', video: 'video/mp4' } as const;
 const EXTENSIONS = { boardPhoto: 'png', pdf: 'pdf', slides: 'pdf', video: 'mp4' } as const;
 
@@ -200,7 +214,7 @@ export function buildDb() {
     sessions: [] as SessionFamily[],
     accessTokens: {} as Record<string, AccessTokenRow>,
     devices: [] as DeviceRow[],
-    files: [...seededFiles(), ...seededHomeworkFiles(), ...seededMaterialFiles(), ...seededBookFiles(), ...seededAnnouncementFiles()],
+    files: [...seededFiles(), ...seededHomeworkFiles(), ...seededHomeworkAttachments(), ...seededMaterialFiles(), ...seededBookFiles(), ...seededAnnouncementFiles()],
     /** All homework (C33: teachers create more; the seed array stays untouched). */
     homework: clone(HOMEWORK),
     /** homeworkId → studentId → hand-in state (mutated by homework.handIn, C16). */

@@ -27,7 +27,7 @@ import { openDrawerKey } from '../../../navigation/openDrawerKey';
 import { useTheme } from '../../../theme';
 import { beirutDay, formatDay } from '../../../utils/dates';
 import { useCalendarMonth } from '../api';
-import { addMonths, listFor, monthOf, typesByDate, type MonthKey } from '../month';
+import { addMonths, inMonth, listFor, monthOf, typesByDate, type MonthKey } from '../month';
 
 /** Where a row leads (drawer key + params, ADR-030); none for the other types. Fees and meetings: parents' rows. */
 function targetOf(item: CalendarItem): { key: string; hint: string; params?: Record<string, string> } | undefined {
@@ -91,7 +91,7 @@ export function CalendarScreen() {
         // leak into the new month, and "no events" must not be said for a month we don't have yet. Until
         // it arrives the list shows a skeleton; if it fails, a compact error under the grid says so.
         const pending = !loaded;
-        const items = pending ? [] : data.items.filter(i => monthOf(i.date) === month);
+        const items = pending ? [] : data.items.filter(i => inMonth(i, month));
         const list = listFor(items, month, today, selected);
         const heading =
           list.mode === 'day' && selected
@@ -160,6 +160,9 @@ export function CalendarScreen() {
                         date={item.date}
                         title={item.title}
                         type={item.type}
+                        endDate={item.endDate ?? undefined}
+                        category={item.category ?? undefined}
+                        location={item.location ?? undefined}
                         start={item.start ?? undefined}
                         end={item.end ?? undefined}
                         subtitle={role === 'parent' ? item.studentFirstName ?? undefined : undefined}

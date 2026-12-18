@@ -30,13 +30,13 @@ it('today: later-today chips, one remark heading absent, given homework', async 
   expect(screen.getByText('Later today')).toBeOnTheScreen();
   expect(screen.getByLabelText('Period 3, English')).toBeOnTheScreen();
   expect(screen.getByText('Given today')).toBeOnTheScreen();
-  expect(screen.getByText('Mathematics · Due Mon 23 Nov')).toBeOnTheScreen();
+  expect(screen.getByText('Due Mon 23 Nov')).toBeOnTheScreen();
   expect(screen.queryByText('Teacher remark')).toBeNull();
 });
 
-it('homework badges: late hand-ins read "Submitted late"', () => {
-  expect(homeworkBadge({ status: 'marked', late: true })).toEqual({ key: 'submittedLate', tone: 'warning' });
-  expect(homeworkBadge({ status: 'todo', late: null })).toEqual({ key: 'todo', tone: 'info' });
+it('homework badges follow the status only', () => {
+  expect(homeworkBadge({ status: 'marked' })).toEqual({ key: 'marked', tone: 'success' });
+  expect(homeworkBadge({ status: 'todo' })).toEqual({ key: 'todo', tone: 'info' });
 });
 
 it('signature: signed shows who and when (Beirut), unsigned asks the parent, upcoming waits', async () => {

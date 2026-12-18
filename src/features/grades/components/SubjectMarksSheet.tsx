@@ -23,6 +23,7 @@ import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay } from '../../../utils/dates';
 import { formatAverage, formatMark, formatNumber, mentionKey } from '../../../utils/format';
+import { subjectCodeFor } from '../../../utils/subjectCodes';
 import { useSubjectGrades } from '../api';
 
 export interface SubjectSheetTarget {
@@ -75,7 +76,7 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
       {/* Large text: the marks go under the words, here and in each row. */}
       <View style={[large ? null : styles.head, { gap: theme.space[3] }]}>
         <View style={[styles.head, large ? null : styles.flex, { gap: theme.space[3] }]}>
-        <SubjectAvatar code={code ?? data.subject.slice(0, 2)} size={48} />
+        <SubjectAvatar code={subjectCodeFor(data.subject, code)} size={48} />
         <View style={styles.flex}>
           <Text variant="bodySmall" color="textMuted">
             {data.teacher}
@@ -120,14 +121,15 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
               weight: formatNumber(a.weightPct, language),
               date: formatDay(a.date, language, 'medium'),
             });
-            const raw = formatMark(a.score, language, a.max);
+            const absent = !!a.isAbsent;
+            const raw = absent ? t('grades.sheet.absent') : formatMark(a.score, language, a.max);
             const out20 = ltr(`${formatAverage(a.outOf20, language)}/20`);
             return (
               <View
                 key={a.assessmentId}
                 testID={`subjectSheet.item.${a.assessmentId}`}
                 accessible
-                accessibilityLabel={[a.name, meta, raw, t('grades.outOf20Value', { value: formatAverage(a.outOf20, language) })].join(', ')}
+                accessibilityLabel={[a.name, meta, raw, absent ? undefined : t('grades.outOf20Value', { value: formatAverage(a.outOf20, language) })].filter(Boolean).join(', ')}
                 style={[
                   large ? null : styles.row,
                   { gap: large ? theme.space[1] : theme.space[3], paddingVertical: theme.space[3], paddingHorizontal: theme.space[4] },
@@ -146,9 +148,11 @@ function SheetBody({ data, code }: { data: SubjectGrades; code?: string }) {
                   <Text variant="body" weight={800} tabular>
                     {raw}
                   </Text>
-                  <Text variant="caption" weight={700} tabular color={toneColors[toneFor20(a.outOf20)].fg}>
+                  {absent ? null : (
+                    <Text variant="caption" weight={700} tabular color={toneColors[toneFor20(a.outOf20)].fg}>
                     {out20}
                   </Text>
+                  )}
                 </View>
               </View>
             );

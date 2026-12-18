@@ -132,11 +132,11 @@ describe('useExcuse (#71)', () => {
   it('sends a reason, then can change it with a note and a file', async () => {
     await signInAs(DEMO_LOGINS.parent);
     const h = await renderHook(() => useExcuse('att-8841'));
-    expect((await run(h, { reasonCode: 'trafficTransportDelay' as const })).data).toEqual({ excuseStatus: 'submitted' });
+    expect((await run(h, { reasonCode: 'trafficTransportDelay' as const })).data).toEqual({ attendanceRecordId: 'att-8841', excuseStatus: 'submitted' });
     expect((await alert()).excuseStatus).toBe('submitted');
     expect(upload).not.toHaveBeenCalled();
     const file: LocalFile = { uri: 'file:///note.pdf', name: 'note.pdf', type: 'application/pdf' };
-    expect((await run(h, { note: 'Dentist', file })).data).toEqual({ excuseStatus: 'submitted' });
+    expect((await run(h, { note: 'Dentist', file })).data).toEqual({ attendanceRecordId: 'att-8841', excuseStatus: 'submitted' });
     expect(upload).toHaveBeenCalledWith(file, 'excuse');
   });
 
@@ -147,7 +147,7 @@ describe('useExcuse (#71)', () => {
     expect((await run(h, { note: 'x'.repeat(501) })).error).toMatchObject({ status: 400 });
     const unknown = await renderHook(() => useExcuse('att-0'));
     expect((await run(unknown, { note: 'Hi' })).error).toMatchObject({ status: 404 });
-    db.attendance[OMAR]['term-1'].pendingAlerts[0].excuseStatus = 'accepted';
+    db.attendance[OMAR]['term-1'].pendingAlerts[0].excuseStatus = 'approved';
     expect((await run(h, { note: 'Hi' })).error).toMatchObject({ status: 409, code: 'EXCUSE_ALREADY_REVIEWED' });
   });
 });

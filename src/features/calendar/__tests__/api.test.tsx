@@ -47,10 +47,19 @@ describe('useCalendarMonth', () => {
     await signInAs(DEMO_LOGINS.student);
     const h = await settled(() => useCalendarMonth('stu-1041', '2026-12'));
     expect(h.current().data!.items.map(i => i.title)).toEqual([
+      'Trip to the Cedars',
       '1st term exams end',
       '1st term report cards',
       'Christmas & New Year break begins',
     ]);
+  });
+
+  it('a multi-day trip carries endDate, category and location, and shows in a range that starts inside it', async () => {
+    await signInAs(DEMO_LOGINS.student);
+    const trip = (await api.call(endpoints.calendar.range, { query: { from: '2026-12-04', to: '2026-12-05', studentId: 'stu-1041' } })).items.find(
+      i => i.title === 'Trip to the Cedars',
+    );
+    expect(trip).toMatchObject({ date: '2026-12-03', endDate: '2026-12-04', category: 'trip', location: 'Bsharri' });
   });
 
   it('parent, one child: booked meetings and fee dues too (spec #07 example)', async () => {

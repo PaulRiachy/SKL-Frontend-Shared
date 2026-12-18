@@ -3,14 +3,14 @@
 //   end side (hidden when all seen).
 // - Then the lesson's MaterialRows (`renderItem`), separated by hairlines.
 // - `highlighted`: the card the agenda or the missed-class card jumped to (accent border, prototype `.flash`).
-// SubjectGroupCard is the revision tab's variant (prototype `.msubj-h`): small avatar, subject, "n files".
 // Labels come from the server as-is (ADR-020).
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { MaterialItem, MaterialLessonGroup, MaterialSubjectGroup } from '../../../api/types/materials';
+import type { MaterialItem, MaterialLessonGroup } from '../../../api/types/materials';
 import { useLargeText } from '../../../hooks/useLargeText';
 import { useTheme } from '../../../theme';
+import { subjectCodeFor } from '../../../utils/subjectCodes';
 import { StatusBadge } from '../../primitives/StatusBadge';
 import { SubjectAvatar } from '../../primitives/SubjectAvatar';
 import { Text } from '../../primitives/Text';
@@ -71,7 +71,7 @@ export function LessonGroupCard({ lesson, renderItem, highlighted, testID = 'les
   return (
     <Shell highlighted={highlighted} testID={testID}>
       <View style={[styles.row, { gap: theme.space[3] }]} accessible accessibilityRole="header" accessibilityLabel={label}>
-        <SubjectAvatar code={lesson.subjectCode ?? lesson.subject.slice(0, 2)} size={40} />
+        <SubjectAvatar code={subjectCodeFor(lesson.subject)} size={40} />
         <View style={[styles.text, { gap: theme.space[1] }]}>
           <View style={[styles.row, styles.wrap, { gap: theme.space[2] }]}>
             <Text variant="caption" weight={700} color="textMuted">
@@ -92,32 +92,6 @@ export function LessonGroupCard({ lesson, renderItem, highlighted, testID = 'les
         {large ? null : fresh}
       </View>
       <Rows items={lesson.items} renderItem={renderItem} />
-    </Shell>
-  );
-}
-
-export interface SubjectGroupCardProps {
-  group: MaterialSubjectGroup;
-  renderItem: (item: MaterialItem, index: number) => React.ReactNode;
-  testID?: string;
-}
-
-export function SubjectGroupCard({ group, renderItem, testID = 'subjectGroupCard' }: SubjectGroupCardProps) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const files = t('materials.files', { count: group.items.length });
-  return (
-    <Shell testID={testID}>
-      <View style={[styles.row, { gap: theme.space[3] }]} accessible accessibilityRole="header" accessibilityLabel={`${group.subject}, ${files}`}>
-        <SubjectAvatar code={group.subjectCode ?? group.subject.slice(0, 2)} size={32} />
-        <Text variant="body" weight={800} style={styles.text}>
-          {group.subject}
-        </Text>
-        <Text variant="caption" color="textMuted">
-          {files}
-        </Text>
-      </View>
-      <Rows items={group.items} renderItem={renderItem} />
     </Shell>
   );
 }

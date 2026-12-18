@@ -19,9 +19,10 @@ import { toneFor20 } from '../ExamRow';
 export interface ReportCardRowProps {
   term: string;
   year: string;
-  average: number;
-  mention: Mention;
-  conduct: Mention;
+  average?: number | null;
+  mention?: Mention | null;
+  /** Free text from the school, shown as sent. */
+  conduct?: string | null;
   rank?: number;
   classSize?: number;
   /** Parents only: "Acknowledged" or "Signature needed". Undefined: no badge. */
@@ -38,12 +39,12 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
   const large = useLargeText();
   const title = `${term} · ${language === 'ar' ? isoLTR(year) : year}`;
   const rankLabel = rank != null && classSize != null ? t('grades.rankOf', { rank, size: classSize }) : undefined;
-  const meta = [rankLabel, t('reportCards.conductValue', { value: t(mentionKey(conduct)) })].filter(Boolean).join(' · ');
-  const avg = formatAverage(average, language);
-  const mark = language === 'ar' ? isoLTR(`${avg}/20`) : `${avg}/20`;
-  const mentionLabel = t(mentionKey(mention));
+  const meta = [rankLabel, conduct ? t('reportCards.conductValue', { value: conduct }) : undefined].filter(Boolean).join(' · ');
+  const avg = average == null ? undefined : formatAverage(average, language);
+  const mark = avg === undefined ? '–' : language === 'ar' ? isoLTR(`${avg}/20`) : `${avg}/20`;
+  const mentionLabel = mention ? t(mentionKey(mention)) : undefined;
   const ackLabel = acknowledged === undefined ? undefined : t(acknowledged ? 'reportCards.acknowledged' : 'reportCards.toAcknowledge');
-  const a11y = [title, meta, t('grades.outOf20Value', { value: avg }), mentionLabel, ackLabel]
+  const a11y = [title, meta, avg === undefined ? undefined : t('grades.outOf20Value', { value: avg }), mentionLabel, ackLabel]
     .filter(Boolean)
     .join(', ');
 
@@ -52,7 +53,9 @@ export function ReportCardRow({ term, year, average, mention, conduct, rank, cla
       <Text variant="body" weight={800} tabular testID={`${testID}.average`}>
         {mark}
       </Text>
-      <StatusBadge label={mentionLabel} tone={toneFor20(average)} size="S" testID={`${testID}.mention`} />
+      {mentionLabel && average != null ? (
+        <StatusBadge label={mentionLabel} tone={toneFor20(average)} size="S" testID={`${testID}.mention`} />
+      ) : null}
     </View>
   );
 

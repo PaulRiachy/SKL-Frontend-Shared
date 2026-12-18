@@ -8,6 +8,7 @@ import { endpoints } from '../../api/endpoints';
 import { isAppError } from '../../api/errors';
 import { qk } from '../../api/queryKeys';
 import { refreshAfterAction } from '../../api/refresh';
+import { parseMention } from '../../utils/format';
 import type {
   AcknowledgeReportCardResponse,
   ReportCardPdf,
@@ -22,7 +23,10 @@ export const PDF_RETRY_DELAY_MS = 1500;
 export function useReportCards(studentId: string | null | undefined) {
   return useQuery({
     queryKey: qk.reportCards.forStudent(studentId ?? ''),
-    queryFn: ({ signal }) => api.call(endpoints.reportCards.forStudent, { path: { studentId: studentId ?? '' }, signal }),
+    queryFn: async ({ signal }) => {
+      const list = await api.call(endpoints.reportCards.forStudent, { path: { studentId: studentId ?? '' }, signal });
+      return { ...list, items: list.items.map(i => ({ ...i, mention: parseMention(i.mention) })) };
+    },
     enabled: !!studentId,
   });
 }
@@ -31,7 +35,10 @@ export function useReportCards(studentId: string | null | undefined) {
 export function useReportCard(reportCardId: string | undefined) {
   return useQuery({
     queryKey: qk.reportCards.detail(reportCardId ?? ''),
-    queryFn: ({ signal }) => api.call(endpoints.reportCards.detail, { path: { reportCardId: reportCardId ?? '' }, signal }),
+    queryFn: async ({ signal }) => {
+      const card = await api.call(endpoints.reportCards.detail, { path: { reportCardId: reportCardId ?? '' }, signal });
+      return { ...card, mention: parseMention(card.mention) };
+    },
     enabled: !!reportCardId,
   });
 }

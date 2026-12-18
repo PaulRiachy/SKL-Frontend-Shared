@@ -12,7 +12,6 @@ import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { formatDay, formatTime } from '../../../utils/dates';
 import { CedarMark } from '../../navigation/CedarMark';
-import { Button } from '../../primitives/Button';
 import { Icon } from '../../primitives/Icon';
 import { StatusBadge } from '../../primitives/StatusBadge';
 import { Text } from '../../primitives/Text';
@@ -32,11 +31,10 @@ export interface AnnouncementCardProps {
   announcement: Announcement;
   now: Date;
   onOpenAttachment?: (announcement: Announcement, index: number) => void;
-  onCta?: (announcement: Announcement) => void;
   testID?: string;
 }
 
-export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta, testID }: AnnouncementCardProps) {
+export function AnnouncementCard({ announcement: a, now, onOpenAttachment, testID }: AnnouncementCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -52,10 +50,9 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta
     <>
       {scheduled ? <StatusBadge label={t('news.scheduled')} tone="warning" size="S" testID={`${id}.scheduled`} /> : null}
       {a.tag ? <StatusBadge label={a.tag} tone="info" size="S" testID={`${id}.tag`} /> : null}
-      {a.badge ? <StatusBadge label={a.badge.label} tone={a.badge.tone} size="S" testID={`${id}.badge`} /> : null}
     </>
   );
-  const summary = [author, time, scheduled ? t('news.scheduled') : undefined, a.tag ?? undefined, a.badge?.label, a.title, a.body].filter(Boolean).join(', ');
+  const summary = [author, time, scheduled ? t('news.scheduled') : undefined, a.tag ?? undefined, a.title, a.body].filter(Boolean).join(', ');
 
   return (
     <View
@@ -93,7 +90,7 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta
           </View>
           {large ? null : tags}
         </View>
-        {large && (scheduled || a.tag || a.badge) ? <View style={[styles.row, styles.wrap, { gap: theme.space[2] }]}>{tags}</View> : null}
+        {large && (scheduled || a.tag) ? <View style={[styles.row, styles.wrap, { gap: theme.space[2] }]}>{tags}</View> : null}
         <Text variant="body" weight={800}>
           {a.title}
         </Text>
@@ -131,9 +128,6 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onCta
             </Pressable>
           ))}
         </View>
-      ) : null}
-      {a.cta && onCta ? (
-        <Button variant="secondary" fullWidth={false} label={a.cta.label} onPress={() => onCta(a)} testID={`${id}.cta`} />
       ) : null}
     </View>
   );

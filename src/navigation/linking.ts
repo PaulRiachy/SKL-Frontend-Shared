@@ -57,6 +57,12 @@ const TARGET_TO_DRAWER_KEY: Record<string, string> = {
   notifications: 'notifications',
   settings: 'settings',
   help: 'help',
+  slips: 'slips',
+  permissionslips: 'slips',
+  meetings: 'meetings',
+  documents: 'documents',
+  documentrequests: 'documents',
+  invigilation: 'examTimetable',
 };
 
 export function routeForTarget(target: NotificationTarget | undefined | null): RouteTarget | null {
@@ -67,5 +73,11 @@ export function routeForTarget(target: NotificationTarget | undefined | null): R
   if (!name) {
     return null;
   }
-  return target.params && Object.keys(target.params).length > 0 ? { name, params: target.params } : { name };
+  const params: Record<string, string> = {};
+  for (const [k, v] of Object.entries(target.params ?? {})) {
+    if (typeof v === 'string' || typeof v === 'number') {
+      params[k] = String(v);
+    }
+  }
+  return Object.keys(params).length > 0 ? { name, params } : { name };
 }

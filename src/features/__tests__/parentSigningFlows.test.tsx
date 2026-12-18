@@ -212,7 +212,7 @@ it('#26 excuse: needs something, sends a reason, then offers to change it', asyn
   // Reviewed while the sheet is open: the office's answer wins.
   await press('attendance.alert.att-8841.explain');
   await waitFor(() => expect(has('excuseSheet.replaces')).toBe(true));
-  db.attendance['stu-1041']['term-1'].pendingAlerts[0].excuseStatus = 'accepted';
+  db.attendance['stu-1041']['term-1'].pendingAlerts[0].excuseStatus = 'approved';
   await press('excuseSheet.reason.familyReason');
   await press('excuseSheet.submit');
   await waitFor(() => expect(textsOf('toast')).toContain('already been reviewed'));

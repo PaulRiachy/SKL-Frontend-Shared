@@ -65,36 +65,53 @@ export interface HomeworkSubmissionFile {
   contentType: string;
 }
 
-/** ADR-022 (assumed shape): the student's active hand-in. */
+/** A file the teacher attached to the homework (C41, APIs_INFO Homework.md GET /homework/{id}). */
+export interface HomeworkAttachment extends HomeworkSubmissionFile {
+  sizeBytes?: number | null;
+}
+
+/** The student's active hand-in. `score` and `feedback` live here since C41 (they were flat on the detail). */
 export interface HomeworkSubmission {
   submissionId: Uuid;
   submittedAt: IsoInstant;
   late: boolean;
+  score?: number | null;
+  feedback?: string | null;
   files: HomeworkSubmissionFile[];
 }
 
-/** #31 S/P response: one homework with instructions, the student's submission, mark and feedback. */
-export interface HomeworkDetail {
-  id: Uuid;
-  title: string;
-  /** ADR-022 (our addition). */
-  subject?: string | null;
-  /** ADR-022 (our addition). */
-  subjectCode?: string | null;
-  teacher: string;
-  /** ADR-022 (our addition, as on #30 rows): "Message teacher" from the sheet (parents, C24). */
-  teacherUserId?: Uuid | null;
-  dueAt: IsoInstant;
-  status: HomeworkStatus;
-  reminderSentAt?: IsoInstant | null;
-  instructions: string;
-  submission?: HomeworkSubmission | null;
+/** An earlier attempt, archived when the teacher sent the work back (C41). */
+export interface HomeworkAttempt {
+  submissionId: Uuid;
+  submittedAt: IsoInstant;
+  late?: boolean | null;
   mark?: number | null;
-  /** ADR-022 (our addition): the homework's max mark. */
-  maxScore?: number | null;
   feedback?: string | null;
-  /** ADR-022 (our addition). */
-  feedbackBy?: string | null;
+  returnedAt?: IsoInstant | null;
+  archivedAt?: IsoInstant | null;
+  redoReason?: string | null;
+  files?: HomeworkSubmissionFile[] | null;
+}
+
+/** #31 S/P response: one homework with instructions, the teacher's files, the student's submission, mark and feedback. */
+export interface HomeworkDetail {
+  homeworkId: Uuid;
+  title: string;
+  subject?: string | null;
+  teacher?: string | null;
+  teacherUserId?: Uuid | null;
+  /** YYYY-MM-DD */
+  dueDate: string;
+  dueAt: IsoInstant;
+  status?: HomeworkStatus | null;
+  instructions?: string | null;
+  /** The homework's max mark (was `maxScore`). */
+  maxMark: number;
+  /** The teacher's files; open them in the viewer. */
+  attachments: HomeworkAttachment[];
+  submission?: HomeworkSubmission | null;
+  /** Earlier attempts, newest first. */
+  history?: HomeworkAttempt[] | null;
   redo?: HomeworkRedo | null;
 }
 

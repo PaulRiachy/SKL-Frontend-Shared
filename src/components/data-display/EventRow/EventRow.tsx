@@ -21,6 +21,11 @@ export interface EventRowProps {
   /** Bell-style time 'HH:mm'. */
   start?: string;
   end?: string;
+  /** Last day of a multi-day event. */
+  endDate?: string;
+  /** Server category ("trip"…): a label when it adds to the type. */
+  category?: string;
+  location?: string;
   /** Extra line part, e.g. the child's first name for parents. */
   subtitle?: string;
   onPress?: () => void;
@@ -33,6 +38,9 @@ export function EventRow({
   date,
   title,
   type,
+  endDate,
+  category,
+  location,
   start,
   end,
   subtitle,
@@ -55,7 +63,9 @@ export function EventRow({
       ? formatTimeRange(start, end, language)
       : ltr(formatTime(start))
     : undefined;
-  const meta = [t(`calendar.type.${type}`), time, subtitle]
+  const categoryLabel = category && category !== type ? t(`calendar.category.${category}`, { defaultValue: '' }) : '';
+  const until = endDate && endDate > date ? t('calendar.until', { day: formatDay(endDate, language, 'dayMonth') }) : '';
+  const meta = [t(`calendar.type.${type}`), categoryLabel, until, time, location, subtitle]
     .filter(Boolean)
     .join(' · ');
   const label = [formatDay(date, language, 'long'), title, meta].join(', ');

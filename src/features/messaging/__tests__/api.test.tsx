@@ -33,7 +33,7 @@ describe('conversations (#24)', () => {
     expect(d.total).toBe(2);
     expect(d.items[0]).toEqual({
       conversationId: 'cnv-88',
-      with: { userId: 'u-301', name: 'Ms. Khoury', role: 'teacher', detail: 'Mathematics', subjectCode: 'M' },
+      with: { userId: 'u-301', name: 'Ms. Khoury', role: 'teacher', detail: 'Mathematics' },
       about: { studentId: 'stu-1041', name: 'Omar Haddad', className: 'EB9 B' },
       last: { text: 'By Monday. Keep it up!', at: '2026-11-16T07:12:30Z', isMine: false },
       unread: 1,

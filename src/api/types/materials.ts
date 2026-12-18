@@ -18,6 +18,7 @@ export interface MaterialItem {
   /** Omitted for links in the #27 example. */
   contentType?: string | null;
   sizeBytes?: number | null;
+  /** No longer sent (C41); a page count shows only when a mock or later version has one. */
   pages?: number | null;
   durationSec?: number | null;
   /** Links only. */
@@ -45,20 +46,12 @@ export interface MaterialLessonGroup {
   date: IsoDate;
   period: number;
   subject: string;
-  /** ADR-024: optional subject code for the SubjectAvatar (as in agenda/homework, ADR-021). */
-  subjectCode?: string | null;
-  teacher: string;
+  subjectId?: Uuid | null;
+  /** No longer sent (C41). */
+  teacher?: string | null;
   lesson: string;
   /** The student was absent from this lesson. */
   absent: boolean;
-  items: MaterialItem[];
-}
-
-/** One subject and its revision material (view=revision). ADR-024: the spec only says "groups by subject". */
-export interface MaterialSubjectGroup {
-  subjectId: Uuid;
-  subject: string;
-  subjectCode?: string | null;
   items: MaterialItem[];
 }
 
@@ -66,15 +59,13 @@ export interface MaterialSubjectGroup {
  * GET /students/{studentId}/materials. One shape for the three views; the fields present depend on `view`
  * (ADR-024):
  * - lessons: `missed`, `availableSubjects`, `groups`, `nextBefore` (20 lessons per page, null on the last page)
- * - revision: `availableSubjects`, `subjects`
- * - textbooks: `items`
+ * - revision and textbooks: `availableSubjects`, `items` (flat since C41; filter by `subjectId`)
  */
 export interface MaterialsResponse {
   missed?: MissedLessons[] | null;
   availableSubjects?: AvailableSubject[] | null;
   groups?: MaterialLessonGroup[] | null;
   nextBefore?: IsoDate | null;
-  subjects?: MaterialSubjectGroup[] | null;
   items?: MaterialItem[] | null;
 }
 

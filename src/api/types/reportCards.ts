@@ -1,8 +1,8 @@
 // §6j Report cards, student/parent side (docs/reference/spec-report-cards.md #49–#51, spec-screens.md
 // #16–#17). A released card is a frozen snapshot; before release S/P get 403 REPORT_CARD_LOCKED (no
 // preview in v1). Acknowledge (#52) is for parents; the teacher side (#53–#55) comes in C32.
-// ADR-023: `conduct`/`effort` use the mention enum; `attendance` is a server-formatted line (shown as-is);
-// `subjects[].code` is our addition for the subject chip.
+// C41: `mention` arrives as a label ("Very good", parsed to the enum by the hooks); `conduct` and `effort` are
+// FREE TEXT (max 100) shown as sent; `attendance` is a server-formatted line (shown as-is). Subjects carry no code.
 import type { Mention } from '../../utils/format';
 import type { IsoDate, IsoInstant, SignedUrl, Uuid } from './common';
 
@@ -19,12 +19,13 @@ export interface ReportCardSummary {
   term: string;
   year: string;
   class: string;
-  average: number;
-  mention: Mention;
+  average?: number | null;
+  mention?: Mention | null;
   /** Omitted for students when the CMS setting is off. */
   rank?: number | null;
   classSize?: number | null;
-  conduct: Mention;
+  /** Free text, e.g. "Very good"; shown as sent. */
+  conduct?: string | null;
   /** Parents only. */
   acknowledged?: boolean | null;
   acknowledgedBy?: string | null;
@@ -40,38 +41,44 @@ export interface ReportCardList {
 
 export interface ReportCardSubject {
   name: string;
-  /** ADR-023 (our addition). */
+  subjectId?: Uuid | null;
+  teacher?: string | null;
+  /** Teacher bulletin editor only (C43 moves it to `subjectId`): the subject code. Not sent to students. */
   code?: string | null;
-  teacher: string;
-  mark: number;
-  classAverage: number;
+  mark?: number | null;
+  classAverage?: number | null;
   /** Teacher's words, any script. */
-  comment: string;
+  comment?: string | null;
+  /** False: not part of the general average. */
+  counted?: boolean | null;
 }
 
 /** #50 S/P: the released snapshot. */
 export interface ReportCard {
   id: Uuid;
-  school: { name: string; nameAr: string };
+  school: { name: string; nameAr?: string | null };
   student: { fullName: string; studentNo: string };
   term: string;
   year: string;
   class: string;
   version: number;
   subjects: ReportCardSubject[];
-  generalAverage: number;
+  generalAverage?: number | null;
   rank?: number | null;
   classSize?: number | null;
-  mention: Mention;
+  mention?: Mention | null;
   /** Server-formatted, e.g. "38 of 39 days · 1 excused". */
   attendance: string;
-  conduct: Mention;
-  effort: Mention;
-  homeroom: { name: string; comment: string };
-  coordinator: string;
+  /** Free text, shown as sent. */
+  conduct?: string | null;
+  effort?: string | null;
+  homeroom: { name?: string | null; comment?: string | null };
+  coordinator?: string | null;
   coordinatorApproved: boolean;
-  /** Parents only. */
+  /** Parents only. An acknowledgement is per `version`. */
   acknowledged?: boolean | null;
+  acknowledgedBy?: string | null;
+  acknowledgedAt?: IsoInstant | null;
   /** Teachers only (#50 "T" variant, ADR-040): the editable draft. Omitted for students and parents. */
   edit?: ReportCardEdit;
 }

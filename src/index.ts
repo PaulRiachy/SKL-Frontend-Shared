@@ -117,6 +117,7 @@ export type { TodaySplit, LessonStatus } from './features/timetable/today';
 export * from './features/calendar/api';
 export { typesByDate, listFor } from './features/calendar/month';
 export * from './utils/month';
+export { rememberSubjectCodes, subjectCodeFor, subjectInitials } from './utils/subjectCodes';
 export * from './features/notifications/api';
 export * from './features/messaging/api';
 export * from './features/messaging/routes';

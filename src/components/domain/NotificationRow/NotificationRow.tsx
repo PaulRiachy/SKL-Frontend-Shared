@@ -42,6 +42,12 @@ const TYPE_STYLE: Record<NotificationType, { icon: IconName; tint: Tint }> = {
   school: { icon: 'bell', tint: TINTS.accent },
   fee: { icon: 'wallet', tint: TINTS.danger },
   submission: { icon: 'inbox', tint: TINTS.accent },
+  chat: { icon: 'message-circle', tint: TINTS.info },
+  slip: { icon: 'file-signature', tint: TINTS.warning },
+  meeting: { icon: 'users', tint: TINTS.info },
+  news: { icon: 'newspaper', tint: TINTS.accent },
+  document: { icon: 'file-text', tint: TINTS.accent },
+  invigilation: { icon: 'shield', tint: TINTS.info },
 };
 const FALLBACK = { icon: 'bell' as IconName, tint: TINTS.accent };
 
