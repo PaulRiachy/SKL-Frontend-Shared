@@ -195,7 +195,11 @@
     "greeting_parent": "Bienvenue",
     "subtitle_parent": "Suivez la journée de votre enfant",
     "emailPlaceholder_parent": "nom@exemple.com",
-    "forgotBody_parent": "Saisissez l’adresse e-mail donnée à l’école. Nous vous enverrons un lien pour choisir un nouveau mot de passe."
+    "forgotBody_parent": "Saisissez l’adresse e-mail donnée à l’école. Nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "greeting_teacher": "Bon retour",
+    "subtitle_teacher": "Connectez-vous pour gérer vos classes",
+    "emailPlaceholder_teacher": "nom@alarz.edu.lb",
+    "forgotBody_teacher": "Saisissez votre adresse e-mail de l’école. Nous vous enverrons un lien pour choisir un nouveau mot de passe."
   },
   "drawer": {
     "open": "Ouvrir le menu",
@@ -330,6 +334,7 @@
     "openHint": "La marque comme lue et l'ouvre",
     "emptyTitle": "Aucune notification",
     "emptyBody": "Les nouvelles notes, les devoirs et les actualités de l'école apparaîtront ici.",
+    "emptyBody_teacher": "Les remises, les surveillances d’examen et les actualités de l’école apparaîtront ici.",
     "cantOpen": "Celle-ci ne s'ouvre pas encore dans l'application.",
     "unreadCount_one": "{{count}} non lue",
     "unreadCount_many": "{{count}} non lues",
@@ -978,6 +983,7 @@
     "emptyTitle": "Aucune annonce pour le moment",
     "emptyBody": "Les nouvelles de l’école et de tes enseignants apparaîtront ici.",
     "emptyBody_parent": "Les nouvelles de l’école et des enseignants apparaîtront ici.",
+    "emptyBody_teacher": "Les annonces que vous envoyez et les nouvelles de l’école apparaîtront ici.",
     "sentByMe": "Envoyées par moi",
     "allPosts": "Toutes",
     "view": "Affichage des actualités",
@@ -1061,6 +1067,9 @@
     "newMessageBody_parent": "Les professeurs de votre enfant à qui vous n'avez pas encore écrit.",
     "noContacts": "Tu as déjà une conversation avec chacun de tes professeurs.",
     "noContacts_parent": "Vous avez déjà une conversation avec chaque professeur de votre enfant.",
+    "newMessageTitle_teacher": "Nouveau message",
+    "newMessageBody_teacher": "Les personnes à qui vous n'avez pas encore écrit.",
+    "noContacts_teacher": "Vous avez déjà une conversation avec toutes les personnes que vous pouvez contacter.",
     "youPrefix": "Moi : {{text}}",
     "you": "Moi",
     "noMessagesYet": "Aucun message pour l'instant",
@@ -1070,6 +1079,8 @@
     "emptyTitle": "Aucun message",
     "emptyBody": "Commence une conversation avec un de tes professeurs.",
     "emptyBody_parent": "Commencez une conversation avec un professeur de votre enfant.",
+    "emptyBody_teacher": "Vos conversations apparaîtront ici.",
+    "startCta_teacher": "Nouveau message",
     "about": "au sujet de {{name}}",
     "startCta": "Écrire à un professeur",
     "teacherNotFound": "Impossible d'ouvrir cette conversation. Le professeur est peut-être dans la liste.",

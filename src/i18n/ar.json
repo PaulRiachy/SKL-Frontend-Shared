@@ -195,7 +195,11 @@
     "greeting_parent": "أهلاً وسهلاً",
     "subtitle_parent": "ابقَ قريباً من يوم ولدك الدراسي",
     "emailPlaceholder_parent": "name@example.com",
-    "forgotBody_parent": "أدخلوا البريد الإلكتروني الذي أعطيتموه للمدرسة. سنرسل لكم رابطاً لتعيين كلمة مرور جديدة."
+    "forgotBody_parent": "أدخلوا البريد الإلكتروني الذي أعطيتموه للمدرسة. سنرسل لكم رابطاً لتعيين كلمة مرور جديدة.",
+    "greeting_teacher": "أهلاً بعودتك",
+    "subtitle_teacher": "سجّل الدخول لإدارة صفوفك",
+    "emailPlaceholder_teacher": "name@alarz.edu.lb",
+    "forgotBody_teacher": "أدخل بريدك الإلكتروني في المدرسة. سنرسل لك رابطاً لتعيين كلمة مرور جديدة."
   },
   "drawer": {
     "open": "فتح القائمة",
@@ -346,6 +350,7 @@
     "openHint": "يحدّده كمقروء ويفتحه",
     "emptyTitle": "لا إشعارات بعد",
     "emptyBody": "ستظهر هنا العلامات الجديدة والفروض وأخبار المدرسة.",
+    "emptyBody_teacher": "ستظهر هنا التسليمات ومهام مراقبة الامتحانات وأخبار المدرسة.",
     "cantOpen": "لا يمكن فتح هذا الإشعار في التطبيق بعد.",
     "unreadCount_zero": "غير المقروءة: {{count}}",
     "unreadCount_one": "غير المقروءة: {{count}}",
@@ -1054,6 +1059,7 @@
     "emptyTitle": "لا إعلانات بعد",
     "emptyBody": "ستظهر هنا أخبار المدرسة وأساتذتك.",
     "emptyBody_parent": "ستظهر هنا أخبار المدرسة والأساتذة.",
+    "emptyBody_teacher": "ستظهر هنا الإعلانات التي ترسلها وأخبار المدرسة.",
     "sentByMe": "أرسلتُها",
     "allPosts": "الكل",
     "view": "عرض الأخبار",
@@ -1137,6 +1143,9 @@
     "newMessageBody_parent": "أساتذة {{name}} الذين لم تراسلوهم بعد.",
     "noContacts": "لديك محادثة مع كل أساتذتك.",
     "noContacts_parent": "لديكم محادثة مع كل أساتذة {{name}}.",
+    "newMessageTitle_teacher": "رسالة جديدة",
+    "newMessageBody_teacher": "أشخاص لم تراسلهم بعد.",
+    "noContacts_teacher": "لديك محادثة مع كل من يمكنك مراسلته.",
     "youPrefix": "أنت: {{text}}",
     "you": "أنت",
     "noMessagesYet": "لا رسائل بعد",
@@ -1150,6 +1159,8 @@
     "emptyTitle": "لا رسائل بعد",
     "emptyBody": "ابدأ محادثة مع أحد أساتذتك.",
     "emptyBody_parent": "ابدؤوا محادثة مع أحد أساتذة {{name}}.",
+    "emptyBody_teacher": "ستظهر محادثاتك هنا.",
+    "startCta_teacher": "رسالة جديدة",
     "about": "بخصوص {{name}}",
     "startCta": "راسِل أستاذًا",
     "teacherNotFound": "تعذّر فتح هذه المحادثة. ابحثوا عن الأستاذ في القائمة.",

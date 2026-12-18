@@ -261,6 +261,7 @@ function TeacherHomeBody({ data, classes, quick, canOpen, onOpen, onOpenClass, o
                 ? { label: t('home.teacher.attendanceDone'), tone: 'success' as const }
                 : { label: t('home.teacher.students', { count: c.studentsCount }), tone: 'neutral' as const },
               chevron: opensClasses,
+              accessibilityHint: opensClasses ? t('teacherClasses.open', { subject: c.subject, group: c.group }) : undefined,
               onPress: opensClasses ? () => onOpenClass(c.classId) : undefined,
             };
           })}

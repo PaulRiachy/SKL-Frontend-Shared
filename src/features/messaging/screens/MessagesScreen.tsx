@@ -106,7 +106,7 @@ export function MessagesScreen() {
         icon: 'message-circle',
         title: t('messaging.emptyTitle'),
         message: t('messaging.emptyBody', copy),
-        actionLabel: canStart.length ? t('messaging.startCta') : undefined,
+        actionLabel: canStart.length ? t('messaging.startCta', copy) : undefined,
         onAction: canStart.length ? () => setPicking(true) : undefined,
       }}
       skeleton={{ variant: 'list', count: 4 }}
@@ -137,7 +137,7 @@ function StartSheet({ visible, contacts, onClose, onPick }: StartSheetProps) {
   const { t } = useTranslation();
   const copy = { ...useCopyContext(), name: useStudentScope().firstName ?? '' };
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t('messaging.newMessageTitle')} testID="messages.startSheet">
+    <BottomSheet visible={visible} onClose={onClose} title={t('messaging.newMessageTitle', copy)} testID="messages.startSheet">
       <Text variant="bodySmall" color="textMuted" style={{ marginBottom: theme.space[2] }}>
         {contacts.length ? t('messaging.newMessageBody', copy) : t('messaging.noContacts', copy)}
       </Text>

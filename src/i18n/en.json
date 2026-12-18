@@ -195,7 +195,11 @@
     "greeting_parent": "Welcome",
     "subtitle_parent": "Stay close to your child’s day",
     "emailPlaceholder_parent": "name@example.com",
-    "forgotBody_parent": "Enter the email you gave the school. We’ll send you a link to set a new password."
+    "forgotBody_parent": "Enter the email you gave the school. We’ll send you a link to set a new password.",
+    "greeting_teacher": "Welcome back",
+    "subtitle_teacher": "Sign in to manage your classes",
+    "emailPlaceholder_teacher": "name@alarz.edu.lb",
+    "forgotBody_teacher": "Enter your school email. We’ll send you a link to set a new password."
   },
   "drawer": {
     "open": "Open menu",
@@ -330,6 +334,7 @@
     "openHint": "Marks it as read and opens it",
     "emptyTitle": "No notifications yet",
     "emptyBody": "New grades, homework and school news will show up here.",
+    "emptyBody_teacher": "Submissions, exam duties and school news will show up here.",
     "cantOpen": "This one can't be opened in the app yet.",
     "unreadCount_one": "{{count}} unread",
     "unreadCount_other": "{{count}} unread",
@@ -977,6 +982,7 @@
     "emptyTitle": "No announcements yet",
     "emptyBody": "News from the school and your teachers will appear here.",
     "emptyBody_parent": "News from the school and the teachers will appear here.",
+    "emptyBody_teacher": "Announcements you send and news from the school will appear here.",
     "sentByMe": "Sent by me",
     "allPosts": "All",
     "view": "News view",
@@ -1060,6 +1066,9 @@
     "newMessageBody_parent": "{{name}}'s teachers you haven't messaged yet.",
     "noContacts": "You already have a conversation with each of your teachers.",
     "noContacts_parent": "You already have a conversation with each of {{name}}'s teachers.",
+    "newMessageTitle_teacher": "New message",
+    "newMessageBody_teacher": "People you haven't messaged yet.",
+    "noContacts_teacher": "You already have a conversation with everyone you can message.",
     "youPrefix": "You: {{text}}",
     "you": "You",
     "noMessagesYet": "No messages yet",
@@ -1069,6 +1078,8 @@
     "emptyTitle": "No messages yet",
     "emptyBody": "Start a conversation with one of your teachers.",
     "emptyBody_parent": "Start a conversation with one of {{name}}'s teachers.",
+    "emptyBody_teacher": "Your conversations will appear here.",
+    "startCta_teacher": "New message",
     "about": "about {{name}}",
     "startCta": "Message a teacher",
     "teacherNotFound": "We couldn't open that chat. Look for the teacher in the list.",

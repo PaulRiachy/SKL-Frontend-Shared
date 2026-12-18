@@ -75,6 +75,22 @@ describe('Screen', () => {
     expect(query.refetch).toHaveBeenCalled();
   });
 
+  it('keeps the `top` controls in the full error and empty states (C38)', async () => {
+    await renderWithProviders(
+      <Screen<Data>
+        testID="hw"
+        header={{ title: 'Homework', onLeading: () => {} }}
+        top={<Text>Class filter</Text>}
+        query={q({ isError: true, error: new AppError({ kind: 'http', status: 500 }) })}
+        skeleton={{ variant: 'list' }}
+      >
+        {data => data.items.map(i => <Text key={i}>{i}</Text>)}
+      </Screen>,
+    );
+    expect(screen.getByTestId('hw.error')).toBeOnTheScreen();
+    expect(screen.getByText('Class filter')).toBeOnTheScreen();
+  });
+
   it('keeps cached data with a compact error on top', async () => {
     await renderScreen(q({ data: { items: ['Math p.12'] }, isError: true, error: new AppError({ kind: 'http', status: 500 }) }));
     expect(screen.getByText('Math p.12')).toBeOnTheScreen();

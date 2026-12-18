@@ -309,7 +309,7 @@ HomeHero (C02), IdentityCard (C04), KpiTile (C27), StatTiles (C28), QuickAccessG
   - #79 Reports, #38 Contact support
 - **Endpoints:** §6k (all 12), `teachers.reports` and export (§6s), `supportRequests` (§6t).
 
-### C38: Teacher hardening `[ ]`
+### C38: Teacher hardening `[x]`
 The same as C22, for the Teacher app.
 
 ---

@@ -17,7 +17,7 @@ import { Screen } from '../../../components/layout/Screen';
 import { useToast } from '../../../components/overlays/Toast';
 import { useActiveChild } from '../../../hooks/useActiveChild';
 import { useNow } from '../../../hooks/useNow';
-import { useRole } from '../../../hooks/useRole';
+import { useCopyContext, useRole } from '../../../hooks/useRole';
 import { useDrawerKeys } from '../../../navigation/drawerKeys';
 import { routeForTarget } from '../../../navigation/linking';
 import { openDrawerKey } from '../../../navigation/openDrawerKey';
@@ -28,6 +28,7 @@ export function NotificationsScreen() {
   const theme = useTheme();
   const { t } = useTranslation();
   const role = useRole();
+  const copy = useCopyContext();
   const toast = useToast();
   const now = useNow();
   const knownKeys = useDrawerKeys();
@@ -93,7 +94,7 @@ export function NotificationsScreen() {
       }}
       query={{ ...feed, isError: feed.isError && !feed.isFetchNextPageError }}
       isEmpty={d => feedItems(d).length === 0}
-      empty={{ icon: 'bell', title: t('notifications.emptyTitle'), message: t('notifications.emptyBody') }}
+      empty={{ icon: 'bell', title: t('notifications.emptyTitle'), message: t('notifications.emptyBody', copy) }}
       skeleton={{ variant: 'list', count: 5 }}
       scroll={false}
     >

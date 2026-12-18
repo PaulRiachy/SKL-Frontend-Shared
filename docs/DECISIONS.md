@@ -803,3 +803,8 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Confirm with the backend.** All the shapes and codes above; `PublishExamResponse` / `AutoGradeResponse` are `{status}` only (the examples show `{id, status}` / `{examId, status, gradingMode}`); the report field names `rate` and `label` (the example shows `attendanceRate` and `range`); `ExamSubmission.status` values (O-1); which term is used when `termId` is omitted (we use the active term).
 
 **Why.** The spec gives one-line payloads for these endpoints; these choices keep the teacher screens, the student exam timetable (#19) and the report cards in step, and leave O-1 visible instead of faking grading.
+
+## ADR-046: Teacher hardening: `top` slot and teacher copy (2026-12-18)
+**Decision.** (1) `Screen` has an optional `top` slot under the header and offline banner, above loading / error / empty / content. Controls that pick what the screen shows (Exam timetable tabs, Reports class chips, Conduct class select) go there, so a failed or empty query never traps the user. (2) `useCopyContext()` also returns `{ context: 'teacher' }` in the Teacher app: shared strings that speak to a student get `_teacher` variants (`auth.greeting/subtitle/emailPlaceholder/forgotBody`, `messaging.newMessageTitle/newMessageBody/noContacts/emptyBody/startCta`, `news.emptyBody`, `notifications.emptyBody`). (3) The hidden `attendance` key is not in the drawer, so Detox reaches roll call through its own flow only.
+
+**Why.** The C38 audits found staff reading student wording and navigation controls disappearing in error states; both are cheap to fix once in Shared.

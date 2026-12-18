@@ -70,6 +70,8 @@ export interface ScreenProps<T> {
   onRefresh?: (() => Promise<unknown>) | null;
   /** Default true. False for screens that bring their own FlatList (they own refresh too). */
   scroll?: boolean;
+  /** Controls that stay put in every state (tabs, a class filter): under the header, above loading / error / empty / content. */
+  top?: React.ReactNode;
   /** Sticky bottom area (buttons), above the bottom inset. */
   footer?: React.ReactNode;
   /** Full ErrorState: Help & support. Default: opens the app's `help` drawer screen (#37), when it has one. */
@@ -100,6 +102,7 @@ export function Screen<T>({
   skeleton,
   onRefresh,
   scroll = true,
+  top,
   footer,
   onHelp,
   hero,
@@ -209,6 +212,11 @@ export function Screen<T>({
         <View style={{ height: insets.top, backgroundColor: theme.colors.bg }} />
       )}
       {hero && scroll ? null : banner}
+      {top ? (
+        <View testID={id('top')} style={{ paddingHorizontal: theme.space.screenPadding, paddingTop: theme.space[3] }}>
+          {top}
+        </View>
+      ) : null}
       {scroll ? (
         <ScrollView
           ref={scrollRef}
