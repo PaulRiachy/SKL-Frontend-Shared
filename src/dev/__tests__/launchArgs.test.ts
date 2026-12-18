@@ -34,9 +34,9 @@ afterAll(() => {
 
 describe('readLaunchArgs', () => {
   it('keeps only valid values (Detox sends strings; the lib JSON-parses them)', () => {
-    setArgs({ mockScenario: 'errors', resetDb: 'true', language: 'ar', stubBiometrics: 'ok', other: 'x' });
-    expect(readLaunchArgs()).toEqual({ mockScenario: 'errors', resetDb: true, language: 'ar', stubBiometrics: 'ok' });
-    setArgs({ mockScenario: 'chaos', resetDb: false, language: 'de', stubBiometrics: 'yes' });
+    setArgs({ mockScenario: 'errors', resetDb: 'true', language: 'ar', stubBiometrics: 'ok', stubPush: { screen: 'Grades' }, other: 'x' });
+    expect(readLaunchArgs()).toEqual({ mockScenario: 'errors', resetDb: true, language: 'ar', stubBiometrics: 'ok', stubPush: { screen: 'Grades' } });
+    setArgs({ mockScenario: 'chaos', resetDb: false, language: 'de', stubBiometrics: 'yes', stubPush: 'x' });
     expect(readLaunchArgs()).toEqual({});
   });
 });

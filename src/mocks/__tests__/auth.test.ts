@@ -9,7 +9,7 @@ import { signInAs, setupMockBackend } from '../__testutils__/mockApi';
 
 setupMockBackend();
 
-const device = { pushToken: 'fcm-1', platform: 'android' as const, locale: 'en' as const };
+const device = { pushToken: null, platform: 'android' as const, locale: 'en' as const };
 const login = (email: string, password = 'secret123') =>
   api.call(endpoints.auth.login, { body: { email, password, device } });
 
@@ -172,6 +172,13 @@ describe('logout, passwords and devices', () => {
     await signInAs(DEMO_LOGINS.parent);
     await api.call(endpoints.auth.registerDevice, { body: { pushToken: 'fcm-2', platform: 'android', locale: 'ar' } });
     expect(db.devices).toEqual([{ userId: 'u-201', familyId: expect.any(String), pushToken: 'fcm-2', platform: 'android', locale: 'ar' }]);
+  });
+
+  it('a push token belongs to one account: 403 DEVICE_FORBIDDEN for another', async () => {
+    db.devices.push({ userId: 'u-1041', familyId: 'f', pushToken: 'fcm-2', platform: 'android', locale: 'en' });
+    await signInAs(DEMO_LOGINS.parent);
+    const body = { pushToken: 'fcm-2', platform: 'android', locale: 'en' } as const;
+    await expect(api.call(endpoints.auth.registerDevice, { body })).rejects.toMatchObject({ status: 403, code: 'DEVICE_FORBIDDEN' });
   });
 
   it('calls without a session answer 401 (session expired)', async () => {

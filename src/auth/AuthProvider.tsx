@@ -4,7 +4,7 @@
 //   refused → signed out ("session ended"); offline, 5xx or slow → signed in from the snapshot (the
 //   refresh keeps running and the first queries join it).
 // - Sign-in: login → roleGate BEFORE anything is stored (ADR-001: a wrong role calls nothing else) →
-//   Keychain → signed in. No PUT /me/devices: login already sends `device`, push arrives in C39.
+//   Keychain → signed in. Login carries the push token (C39); PushProvider registers it again when it changes.
 // - Sign-out: POST /auth/logout WITH the token (errors ignored, short deadline) → endSession() →
 //   signed out (the drawer unmounts) → THEN the user's data is wiped (query cache, file links, ETag/CMS
 //   cache, `skl.user` MMKV, registered cleanups). Wiping while the drawer is mounted would refetch with
@@ -22,6 +22,7 @@ import { clearFileUrlCache } from '../api/files';
 import { configureSession, endSession, refreshOnce, setSession } from '../api/session';
 import type { LoginResponse, SessionUser } from '../api/types/auth';
 import { launchArgsReady } from '../dev/launchArgs';
+import { withFreshToken } from '../features/push/deviceToken';
 import { useRole } from '../hooks/useRole';
 import { currentLanguage } from '../i18n';
 import {
@@ -31,6 +32,7 @@ import {
   type BiometricPromptText,
   type BiometricResult,
 } from '../services/biometrics';
+import { deletePushToken, getPushToken } from '../services/push';
 import { userStorage } from '../store/mmkv';
 import { createSecureSession, type SecureSession } from '../store/secureSession';
 import type { Role } from '../theme/roleThemes';
@@ -40,6 +42,8 @@ import { roleGate } from './roleGate';
 export const BOOT_REFRESH_DEADLINE_MS = 4_000;
 /** Logout is best effort: never keep the user waiting longer than this. */
 export const LOGOUT_DEADLINE_MS = 5_000;
+/** Signing in never waits longer than this for Firebase; PushProvider registers the token later. */
+export const PUSH_TOKEN_DEADLINE_MS = 3_000;
 
 export type SignOutReason = 'loggedOut' | 'expired' | 'passwordChanged';
 
@@ -228,18 +232,23 @@ export function AuthProvider({
     async (email: string, password: string): Promise<SignInResult> => {
       let res: LoginResponse;
       try {
-        res = await api.call(endpoints.auth.login, {
-          body: {
-            email: email.trim(),
-            password,
-            device: { pushToken: '', platform: Platform.OS === 'ios' ? 'ios' : 'android', locale: currentLanguage() },
-          },
-        });
+        const login = (pushToken: string | null) =>
+          api.call(endpoints.auth.login, {
+            body: {
+              email: email.trim(),
+              password,
+              device: { pushToken, platform: Platform.OS === 'ios' ? 'ios' : 'android', locale: currentLanguage() },
+            },
+          });
+        // The backend's device check seems to require a token at login (API-DRIFT §7).
+        const token = await withDeadline(getPushToken(), PUSH_TOKEN_DEADLINE_MS).catch(() => null);
+        res = token ? (await withFreshToken(token, login)).result : await login(null);
       } catch (error) {
         return { ok: false, reason: 'error', error };
       }
       if (!roleGate(res.user, role).ok) {
-        // ADR-001: nothing stored, no further endpoint called.
+        // ADR-001: nothing stored, no further endpoint called. The server tied the token to that account: drop it.
+        deletePushToken().catch(() => undefined);
         return { ok: false, reason: 'wrongRole' };
       }
       bootGen.current += 1;

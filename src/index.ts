@@ -102,6 +102,8 @@ export { mockClock, MOCK_NOW_ISO } from './mocks/clock';
 export { installMocks, setMockScenario, MOCK_SCENARIOS, DEMO_LOGINS } from './mocks';
 // Detox launch args (C09): index.js calls applyLaunchArgs(role) before initI18n.
 export { applyLaunchArgs, launchArgsReady, readLaunchArgs } from './dev/launchArgs';
+// Push (C39): index.js calls registerPushBackground() before registerComponent.
+export { registerPushBackground } from './features/push/background';
 export type { SklLaunchArgs } from './dev/launchArgs';
 // Feature hooks (C07): config, home, help.
 export * from './features/config/api';

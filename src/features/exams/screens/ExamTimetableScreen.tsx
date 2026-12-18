@@ -111,13 +111,22 @@ export function ExamTimetableScreen() {
   };
 
   const remind = async (item: ExamItem) => {
-    await scheduleRevisionReminder({
+    const result = await scheduleRevisionReminder({
       id: item.examSessionItemId,
       title: titleOf(item),
       date: item.date,
       start: item.start,
-    });
+      studentId: scope.studentId,
+    }).catch(() => "failed" as const);
     setSheet(null);
+    if (result !== "set") {
+      toast.show(
+        result === "failed"
+          ? { tone: "error", message: t("errors.UNKNOWN") }
+          : { tone: "info", message: t(`push.reminder.${result}`) }
+      );
+      return;
+    }
     toast.show({ tone: "success", message: t("exams.reminderSet", { context: scope.childLine ? "parent" : undefined, name: scope.firstName }) });
   };
 

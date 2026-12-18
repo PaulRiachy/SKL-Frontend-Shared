@@ -3,8 +3,8 @@ import type { Role } from '../../theme/roleThemes';
 import type { Locale, Platform, Uuid } from './common';
 
 export interface DeviceInfo {
-  /** FCM token. Push arrives in C39; until then the app sends an empty string. */
-  pushToken: string;
+  /** FCM token, unique to one account. Null only when Firebase gave none in time (C39). */
+  pushToken: string | null;
   platform: Platform;
   locale: Locale;
 }

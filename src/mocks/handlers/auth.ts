@@ -30,11 +30,17 @@ function sessionUser(user: SeedUser): SessionUser {
   };
 }
 
-/** One row per sign-in: re-registering replaces it (new token or locale); a push token moves with the phone. */
+/** One row per sign-in: re-registering replaces it (new token or locale). A push token belongs to one account. */
 function saveDevice(userId: string, familyId: string, device: DeviceInfo): void {
   db.devices = db.devices.filter(d => d.familyId !== familyId && !(device.pushToken && d.pushToken === device.pushToken));
   db.devices.push({ userId, familyId, ...device });
 }
+
+function tokenOfAnotherAccount(userId: string, device: DeviceInfo): boolean {
+  return !!device.pushToken && db.devices.some(d => d.pushToken === device.pushToken && d.userId !== userId);
+}
+
+const deviceForbidden = () => problem(403, 'DEVICE_FORBIDDEN', 'Device registration denied');
 
 function familyOf(refreshToken: string): string {
   return familyOfRefreshToken(refreshToken)?.familyId ?? '';
@@ -66,6 +72,9 @@ export function registerAuthHandlers(): void {
     }
     if (user.roles.length === 0) {
       return problem(403, 'NO_ROLE', 'This account has no role');
+    }
+    if (body.device && tokenOfAnotherAccount(user.id, body.device)) {
+      return deviceForbidden();
     }
     const pair = startSession(user.id);
     if (body.device) {
@@ -141,6 +150,9 @@ export function registerAuthHandlers(): void {
       const device = req.body;
       if (!device?.platform || !device.locale) {
         return problem(400, 'VALIDATION', 'platform and locale are required');
+      }
+      if (tokenOfAnotherAccount(user.id, device)) {
+        return deviceForbidden();
       }
       saveDevice(user.id, familyId, device);
       return { status: 204 };

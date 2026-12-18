@@ -80,6 +80,7 @@
     "selectHint": "Ouvre la liste des choix"
   },
   "errors": {
+    "DEVICE_FORBIDDEN": "Ce téléphone est lié à un autre compte. Reconnectez-vous.",
     "titleGeneric": "Un problème est survenu",
     "NETWORK": "Impossible de joindre le serveur de l'école. Vérifiez votre connexion et réessayez.",
     "OFFLINE": "Vous êtes hors ligne. Une connexion est nécessaire.",
@@ -503,6 +504,7 @@
     }
   },
   "exams": {
+    "reminderBody": "Examen le {{date}} à {{time}}",
     "title": "Calendrier des examens",
     "subtitle": "{{session}} · {{range}}",
     "nextExam": "Prochain examen",
@@ -676,6 +678,7 @@
     "viewReportCards": "Voir les bulletins"
   },
   "reportCards": {
+    "notifyBody": "Publication prévue aujourd'hui. Ouvrez l'application pour vérifier.",
     "title": "Bulletins",
     "subtitle": "Notes sur 20",
     "currentTitle": "Bulletin · {{term}}",
@@ -2170,5 +2173,16 @@
     "needText": "Décrivez le problème",
     "submit": "Envoyer la demande",
     "sent": "Demande envoyée. L'équipe de support répondra par e-mail."
+  },
+  "push": {
+    "channel": {
+      "general": "Actualités de l'école",
+      "messages": "Messages",
+      "reminders": "Rappels"
+    },
+    "reminder": {
+      "blocked": "Les notifications sont désactivées pour cette application. Activez-les dans les réglages du téléphone.",
+      "tooLate": "Il est trop tard pour ce rappel."
+    }
   }
 }

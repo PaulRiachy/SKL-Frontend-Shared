@@ -1,6 +1,6 @@
 // Deep links and notification targets (ARCHITECTURE §7).
 // - Deep links (C13): only the emailed reset link, `<scheme>://reset-password?email=&token=`, which opens
-//   sign-in with the reset sheet (#02). Push links come with C39, chat links with C20.
+//   sign-in with the reset sheet (#02). A tapped push (C39) goes through features/push, not a URL.
 // - `routeForTarget` maps `notification.target.screen` (a spec screen name) to a drawer key. The map is
 //   our proposal (ADR-017): the spec gives only the example "Grades". Unknown screens return null and the
 //   caller stays put. For a parent's notification the caller switches the active child first (C24).

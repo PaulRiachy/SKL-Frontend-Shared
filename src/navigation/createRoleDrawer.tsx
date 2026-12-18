@@ -19,6 +19,7 @@ import { createDrawerNavigator, type DrawerContentComponentProps } from '@react-
 import { createNativeStackNavigator, type NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { ActiveChildProvider } from '../features/children/ActiveChildProvider';
 import { ChatRealtime } from '../features/messaging/realtime';
+import { PushRouter } from '../features/push/PushRouter';
 import { useActiveChild } from '../hooks/useActiveChild';
 import { useTheme } from '../theme';
 import { ChildGate } from './ChildGate';
@@ -119,6 +120,7 @@ export function createRoleDrawer<K extends string>({
     const drawer = (
       <DrawerKeysContext.Provider value={knownKeys}>
       <ChatRealtime />
+      <PushRouter />
       <Drawer.Navigator
         initialRouteName={start}
         backBehavior="firstRoute"

@@ -18,9 +18,7 @@ import { useToast } from '../../../components/overlays/Toast';
 import { useActiveChild } from '../../../hooks/useActiveChild';
 import { useNow } from '../../../hooks/useNow';
 import { useCopyContext, useRole } from '../../../hooks/useRole';
-import { useDrawerKeys } from '../../../navigation/drawerKeys';
-import { routeForTarget } from '../../../navigation/linking';
-import { openDrawerKey } from '../../../navigation/openDrawerKey';
+import { useOpenTarget } from '../../../navigation/useOpenTarget';
 import { useTheme } from '../../../theme';
 import { feedItems, feedUnread, useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from '../api';
 
@@ -31,9 +29,9 @@ export function NotificationsScreen() {
   const copy = useCopyContext();
   const toast = useToast();
   const now = useNow();
-  const knownKeys = useDrawerKeys();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const { children, setActiveChild } = useActiveChild();
+  const openTarget = useOpenTarget(navigation);
+  const { children } = useActiveChild();
   const feed = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
@@ -44,18 +42,11 @@ export function NotificationsScreen() {
       if (!n.read) {
         markRead.mutate(n.id);
       }
-      const route = routeForTarget(n.target);
-      const child = role === 'parent' ? n.studentId : null; // null: school-wide, or not a parent
-      if (route && knownKeys.has(route.name) && (!child || children.some(c => c.studentId === child))) {
-        if (child) {
-          setActiveChild(child); // does nothing when it is the active one
-        }
-        openDrawerKey(navigation, route.name, route.params);
-      } else {
+      if (!openTarget(n.target, n.studentId)) {
         toast.show({ message: t('notifications.cantOpen') });
       }
     },
-    [markRead, role, knownKeys, children, setActiveChild, navigation, toast, t],
+    [markRead, openTarget, toast, t],
   );
 
   // The spinner belongs to the pull: a background refetch doesn't show it.

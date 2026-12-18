@@ -1,7 +1,6 @@
 // C15: local Add to calendar (react-native-calendar-events is mocked in the app's jest.setup.js).
 import RNCalendarEvents from 'react-native-calendar-events';
 import { addToDeviceCalendar, beirutInstant } from '../deviceCalendar';
-import { clearReminders, scheduleRevisionReminder, scheduledReminders } from '../localReminders';
 
 const api = RNCalendarEvents as unknown as {
   checkPermissions: jest.Mock;
@@ -37,11 +36,4 @@ it('asks for permission when undetermined; denied → nothing saved', async () =
 it('a native error → failed', async () => {
   api.saveEvent.mockRejectedValueOnce(new Error('boom'));
   await expect(addToDeviceCalendar([french])).resolves.toEqual({ status: 'failed' });
-});
-
-it('Remind me (stub until C39) records one reminder per exam', async () => {
-  clearReminders();
-  await scheduleRevisionReminder({ id: 'ex-1', title: 'French', date: '2026-11-26', start: '08:00' });
-  await scheduleRevisionReminder({ id: 'ex-1', title: 'French', date: '2026-11-26', start: '08:00' });
-  expect(scheduledReminders()).toHaveLength(1);
 });

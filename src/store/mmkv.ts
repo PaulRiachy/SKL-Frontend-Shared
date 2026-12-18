@@ -18,6 +18,10 @@ export interface PrefValues {
   directionFixFor: 'en' | 'ar' | 'fr';
   /** Biometric unlock at app start (C21). Absent = off. */
   biometrics: 'on';
+  /** The push token of the last session could not be deleted yet (C39, services/push.ts). */
+  pushTokenStale: 'on';
+  /** Id of the last opened push, so it never opens twice (C39, features/push/tapInbox.ts). */
+  lastPushTap: string;
 }
 export type PrefKey = keyof PrefValues;
 

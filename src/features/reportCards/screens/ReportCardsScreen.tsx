@@ -68,8 +68,12 @@ export function ReportCardsScreen() {
                 notifySet={hasReleaseReminder(reminderId)}
                 onNotify={() => {
                   const date = formatDay(cur.releaseOn, language, 'medium');
-                  scheduleReleaseReminder({ id: reminderId, title: t('reportCards.currentTitle', { term: cur.term }), date: cur.releaseOn })
-                    .then(() => {
+                  scheduleReleaseReminder({ id: reminderId, title: t('reportCards.currentTitle', { term: cur.term }), date: cur.releaseOn, studentId })
+                    .then(result => {
+                      if (result !== 'set') {
+                        toast.show({ tone: 'info', message: t(`push.reminder.${result}`) });
+                        return;
+                      }
                       haptics.light();
                       setTick(n => n + 1);
                       toast.show({ tone: 'success', message: t('reportCards.notifyToast', { date }) });

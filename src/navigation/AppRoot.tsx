@@ -1,5 +1,5 @@
 // The whole app below `App.tsx` (ARCHITECTURE §4–5): `<AppRoot role="student" drawer={StudentDrawer} />`.
-// SafeArea → GestureHandler → I18n → Theme(role) → QueryClient → Auth → Toast → BottomSheetModal → Navigation.
+// SafeArea → GestureHandler → I18n → Theme(role) → QueryClient → Auth → Push → Toast → BottomSheetModal → Navigation.
 // Toast wraps the sheet provider so a toast draws above an open sheet.
 import React, { useMemo, useState } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
@@ -15,6 +15,7 @@ import { AuthProvider, registerLogoutCleanup } from '../auth/AuthProvider';
 import { SheetBackground } from '../components/overlays/BottomSheet';
 import { ToastProvider } from '../components/overlays/Toast';
 import { wirePendingViewsFlush } from '../features/materials/api';
+import { PushProvider, pushLogoutCleanup } from '../features/push/PushProvider';
 import { wireOnlineManager } from '../hooks/useNetworkStatus';
 import { deleteAllOffline } from '../services/offlineFiles';
 import { AppVersionContext } from '../hooks/useAppVersion';
@@ -70,6 +71,8 @@ export function AppRoot({ role, drawer, appVersion = '' }: AppRootProps) {
     registerLogoutCleanup(deleteAllOffline);
     // C20: the chat hub goes with the session.
     registerLogoutCleanup(stopChatHub);
+    // C39: the push token, the shown notifications and the reminders too.
+    registerLogoutCleanup(pushLogoutCleanup);
     return client;
   });
   return (
@@ -81,6 +84,7 @@ export function AppRoot({ role, drawer, appVersion = '' }: AppRootProps) {
             <ThemeProvider role={role}>
               <QueryClientProvider client={queryClient}>
                 <AuthProvider queryClient={queryClient}>
+                  <PushProvider>
                   <ToastProvider>
                     <BottomSheetModalProvider>
                       <SheetBackground>
@@ -88,6 +92,7 @@ export function AppRoot({ role, drawer, appVersion = '' }: AppRootProps) {
                       </SheetBackground>
                     </BottomSheetModalProvider>
                   </ToastProvider>
+                  </PushProvider>
                 </AuthProvider>
               </QueryClientProvider>
             </ThemeProvider>

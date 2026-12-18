@@ -31,13 +31,13 @@ export const SAMPLE_VARS: Record<string, string> = {
 
 /** Request bodies for the mocked mutations (and the login used by the pre-request script). */
 const SAMPLE_BODIES: Record<string, unknown> = {
-  'auth.login': { email: '{{demoEmail}}', password: '{{demoPassword}}', device: { pushToken: '', platform: 'android', locale: 'en' } },
+  'auth.login': { email: '{{demoEmail}}', password: '{{demoPassword}}', device: { pushToken: 'postman-{{demoEmail}}', platform: 'android', locale: 'en' } },
   'auth.refresh': { refreshToken: '{{refreshToken}}' },
   'auth.logout': { refreshToken: '{{refreshToken}}' },
   'auth.forgotPassword': { email: '{{demoEmail}}', locale: 'en' },
   'auth.resetPassword': { email: '{{demoEmail}}', token: 'token-from-the-email', newPassword: 'NewPass123' },
   'auth.changePassword': { currentPassword: '{{demoPassword}}', newPassword: 'NewPass123' },
-  'auth.registerDevice': { pushToken: 'fcm-token', platform: 'android', locale: 'en' },
+  'auth.registerDevice': { pushToken: 'postman-{{demoEmail}}', platform: 'android', locale: 'en' },
   'config.updateProfile': { phone: '+961 3 445 908' },
   'config.updatePreferences': { notify: { grades: false } },
   'agenda.sign': {
@@ -358,7 +358,7 @@ const PRE_REQUEST: string[] = [
   `  url: pm.variables.replaceIn('{{baseUrl}}/auth/login'),`,
   `  method: 'POST',`,
   `  header: { 'Content-Type': 'application/json' },`,
-  `  body: { mode: 'raw', raw: JSON.stringify({ email: pm.variables.get('demoEmail'), password: pm.variables.get('demoPassword'), device: { pushToken: '', platform: 'android', locale: 'en' } }) },`,
+  `  body: { mode: 'raw', raw: JSON.stringify({ email: pm.variables.get('demoEmail'), password: pm.variables.get('demoPassword'), device: { pushToken: 'postman-' + pm.variables.get('demoEmail'), platform: 'android', locale: 'en' } }) },`,
   `}, (err, res) => {`,
   `  if (err || res.code !== 200) { console.warn('SKL login failed', err || res.code); return; }`,
   `  const json = res.json();`,

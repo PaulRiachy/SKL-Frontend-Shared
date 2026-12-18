@@ -80,6 +80,7 @@
     "selectHint": "Opens the list of choices"
   },
   "errors": {
+    "DEVICE_FORBIDDEN": "This phone is registered to another account. Sign in again.",
     "titleGeneric": "Something went wrong",
     "NETWORK": "We couldn't reach the school server. Check your connection and try again.",
     "OFFLINE": "You're offline. This needs a connection.",
@@ -502,6 +503,7 @@
     }
   },
   "exams": {
+    "reminderBody": "Exam on {{date}} at {{time}}",
     "title": "Exam timetable",
     "subtitle": "{{session}} · {{range}}",
     "nextExam": "Next exam",
@@ -675,6 +677,7 @@
     "viewReportCards": "View report cards"
   },
   "reportCards": {
+    "notifyBody": "Planned release: today. Open the app to check.",
     "title": "Report cards",
     "subtitle": "Marks out of 20",
     "currentTitle": "Report card · {{term}}",
@@ -2167,5 +2170,16 @@
     "needText": "Describe the issue",
     "submit": "Send request",
     "sent": "Request sent. The support team will reply by email."
+  },
+  "push": {
+    "channel": {
+      "general": "School updates",
+      "messages": "Messages",
+      "reminders": "Reminders"
+    },
+    "reminder": {
+      "blocked": "Notifications are off for this app. Turn them on in your phone's Settings.",
+      "tooLate": "It's too late to set this reminder."
+    }
   }
 }

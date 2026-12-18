@@ -8,11 +8,13 @@
 // - stubExternal: true → links (report-card PDF) are recorded instead of leaving the app (C17)
 // - stubDownload: true → "Save offline" records a fake copy without blob-util or the network (C18)
 // - stubBiometrics: 'ok' | 'cancel' → the fingerprint/face prompt is skipped and answers that (C21)
+// - stubPush: '<JSON payload>' → starts as if a push with this data had been tapped (C39)
 // Any of them means a Detox run: LogBox is silenced so its toast never covers a tap target (Detox turns
 // animations off, which makes Reanimated warn about reduced motion on every launch).
 import { LogBox } from 'react-native';
 import { LaunchArguments } from 'react-native-launch-arguments';
 import { isLanguage, type Language } from '../i18n/languages';
+import { offerTap } from '../features/push/tapInbox';
 import { resetDb } from '../mocks/db';
 import { cancelMockReplies } from '../mocks/realtime';
 import { MOCK_SCENARIOS, setMockScenario } from '../mocks/scenarios';
@@ -29,6 +31,7 @@ export interface SklLaunchArgs {
   stubExternal?: boolean;
   stubDownload?: boolean;
   stubBiometrics?: 'ok' | 'cancel';
+  stubPush?: object;
 }
 
 /** Reads and validates the args. Unknown or malformed values are dropped. Never throws. */
@@ -61,6 +64,10 @@ export function readLaunchArgs(): SklLaunchArgs {
   }
   if (raw.stubBiometrics === 'ok' || raw.stubBiometrics === 'cancel') {
     out.stubBiometrics = raw.stubBiometrics;
+  }
+  if (raw.stubPush && typeof raw.stubPush === 'object') {
+    // sent as JSON, already parsed by the lib
+    out.stubPush = raw.stubPush;
   }
   return out;
 }
@@ -100,6 +107,9 @@ export function applyLaunchArgs(role: Role): SklLaunchArgs {
   }
   if (applied.language) {
     prefs.set('language', applied.language);
+  }
+  if (applied.stubPush) {
+    offerTap({ id: 'stubPush', data: applied.stubPush }, { unique: false });
   }
   return applied;
 }

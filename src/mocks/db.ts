@@ -59,7 +59,7 @@ export interface DeviceRow {
   userId: string;
   /** The sign-in (refresh family) that registered it: logout removes only this device. */
   familyId: string;
-  pushToken: string;
+  pushToken: string | null;
   platform: Platform;
   locale: Locale;
 }
