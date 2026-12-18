@@ -27,6 +27,7 @@ src/
   theme/  i18n/  api/  mocks/  store/  auth/  navigation/  components/  features/  hooks/  utils/
 docs/
   PLAN.md  PROGRESS.md  ARCHITECTURE.md  API-LAYER.md  CONVENTIONS.md  DECISIONS.md  CHAT-PLAYBOOK.md
+  API-DRIFT.md (our registry vs APIs_INFO, the API source of truth)
   SCREEN-MAP.md (C02)   reference/ (C02: markdown extracts of the PDFs)
 ```
 

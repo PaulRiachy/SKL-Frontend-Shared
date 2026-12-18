@@ -238,6 +238,9 @@ Remove-Item -Recurse -Force $tmp
    android/app/google-services.json
    postman/*.local.*
    ```
+   **Firebase (C39):** `google-services.json` must contain a client for the app's own `applicationId`. Use `Frontend Repos/google-services (6).json`, which has all three ids, renamed to `google-services.json`. With a file that lacks the id, the build stops with "No matching client found for package name" (ADR-048).
+
+   The rest of the push setup is committed in each app: the `google-services` plugin, `firebase.json` (auto-init off, default channel and colour), `ic_notification.xml`, `colors.xml` and the manifest entries. A fresh clone only needs the json file; `google-services.json.example` shows its shape. **Test token:** mock builds log `[push] token …` after sign-in (`adb logcat -s ReactNativeJS`). Apps that were force-stopped in Android settings receive no pushes.
 
 ### B4. First run (before any SKL code)
 Terminal 1:

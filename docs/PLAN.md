@@ -9,7 +9,9 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped. If a car
 - Screen numbers (`#12`) refer to Combined Spec §5.4 and `SCREEN-MAP.md`.
 - Endpoint names are the registry keys, and their spec sections are given (§6h).
 
-Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student · **4** Parent · **5** Teacher · **6** Finish · **7** Backend integration
+Phases: **0** Workspace · **1** Foundation · **2** Components · **3** Student · **4** Parent · **5** Teacher · **6** Push and real contract · **7** Live integration · **8** Testing and release
+
+**Replanned 2026-12-18** (from C39 on), after the backend delivered `APIs_INFO/` and a Firebase file: ADR-047, 048, 049. The old C40 audit is now C52, the old C41 handoff pack is dropped (the backend already exists; questions live in `API-DRIFT.md` §8), and the old C42+ became C47–C51.
 
 ---
 
@@ -314,34 +316,150 @@ The same as C22, for the Teacher app.
 
 ---
 
-## Phase 6: Cross-cutting finish
+## Phase 6: Push and the real contract
 
-### C39: Push notifications `[ ]`
+**Common to C40–C46:** read the card's rows in `API-DRIFT.md`, then only those endpoint sections of `APIs_INFO/`. Change types, mocks, hooks,
+screens and translations together, re-run the Postman export, and tick the rows in `API-DRIFT.md`. Everything still runs in mock mode, now with the
+backend's real shapes. No server is needed.
+
+### C39: Push notifications `[~]`
+- **Unblocked 2026-12-18:** `Frontend Repos/google-services (6).json` lists our 3 package names (project `apex-school-app`). Don't use `(4)` (no parent, no teacher) or `(5)` (no teacher). The done check needs someone with Firebase console access to send test pushes.
 - **Do:**
-  - Create Firebase projects or apps for the 3 app ids and add `google-services.json` to each (gitignored, with an `.example`).
-  - On sign-in and token refresh, send `PUT /me/devices` with the locale.
-  - Foreground push invalidates queries and badges. Tapping a push routes through `linking.ts` (`target.screen` and params), switching child for parents.
-  - Use notifee for display and local notifications (replacing any stubs).
-- **Done when:** a test push from the Firebase console opens the right screen in each app.
+  - Copy `google-services (6).json` as `google-services.json` into each app's `android/app/` (gitignored, with an `.example`). The same file works for all three: it lists every package.
+  - Install `@react-native-firebase/app` + `messaging` and notifee. Android 13+ notification permission, notification channels, icon and accent colour per app.
+  - `PUT /me/devices {pushToken, platform: android, locale}` after sign-in, on token refresh and on language change.
+  - On sign-out, delete the FCM token. The backend refuses a token that belongs to another account (403 `DEVICE_FORBIDDEN`).
+  - Foreground push invalidates queries and badges. Tapping a push routes through `linking.ts` (`target.screen` and params), switching child for parents. An unknown screen opens Notifications.
+  - notifee replaces the stubs in `services/localReminders.ts` ("Remind me", "Notify me").
+- **Left (2026-12-18):** only the test pushes below, sent by the backend team. Everything else is done (PROGRESS log).
+- **Done when:** a test push from the Firebase console opens the right screen in each app (foreground, background, killed). Pushes sent by the backend itself are checked in C51.
+- **Tracker:** P64 (Android part).
 
-### C40: Final cross-app audit `[ ]`
-- **Do:** run one design-auditor subagent per app in parallel, covering RTL, dark mode, accessibility (TalkBack, 200% font), performance (list virtualisation, image sizes, re-renders) and Storybook coverage. Then fix the findings, run `/code-review` and run the full Detox suites.
+> **Every card from here on:** also read its part of API-DRIFT §9, the backend's answers of 2026-12-18. They win over §5–§7. For anything marked **verify**, read the DTOs, validators and `GlobalExceptionMiddleware.cs` in `Frontend Repos/Apex-School-Backend/src` (ADR-055).
 
-### C41: Backend handoff pack `[ ]`
+### C40: Contract core `[ ]`
+- **Drift:** §3 (public config), §4, §5 "C40", §6.
 - **Do:**
-  - Final Postman collection and environments.
-  - Write `docs/API-CONTRACT.md`: for each endpoint, which fields the frontend reads, which errors it handles, and its idempotency and paging assumptions.
-  - Write the open-items list (O-1 to O-8) together with our stubs.
-  - Write the handoff notes for the .NET team (DDD module ↔ endpoint group).
+  - Accept missing and `null` values alike (ADR-047): types, `== null` checks, and mocks that leave empty keys out.
+  - Idempotency keys on every endpoint that requires one; `Refresh-Attempt-Id`; field errors from 400 and 422; the new and renamed error codes in EN/AR/FR; academic configuration missing.
+  - `/cms/config` as the backend sends it, plus `/cms/config/public` before sign-in. Bell schedules from `academicConfig`.
+  - A way to mark a registry entry as **not available** (ADR-049), so screens can ask before showing a feature.
+  - E.164 phone input for profile and pickups. Preferences rendered from the keys the server sends.
+- **Done when:** all Jest suites pass with mocks that omit empty keys, and no live-mode call can reach a missing endpoint.
+
+### C41: Contract, student and parent shared modules `[ ]`
+- **Drift:** §5 "C41". Homework, calendar, announcements, notifications, messaging, materials, agenda, grades, attendance, report cards, student exam timetable.
+- **Also:** open the teacher's homework attachments and the student's handed-in files in the viewer (open since C16).
+- **Done when:** the Student app and the parent variants run on the new shapes; their Jest suites pass and the changed flows pass in Detox.
+
+### C42: Contract, parent services and finance `[ ]`
+- **Drift:** §5 "C42". Fees, cards, payments, slips, meetings, document requests, child profile.
+- **Also:** partial and overdue fees, meeting mode and booking window, document delivery method. Delete card and document download stay in mock builds and are marked not available in live (ADR-054).
+- **Payment history:** in live, History lists paid fees without a receipt button, and a receipt opens only right after paying (ADR-054). Card payment stays mocked.
+
+### C43: Contract, teacher modules `[ ]`
+- **Drift:** §5 "C43" and the agenda and homework rows of §3.
+- **Do:** `classCourseId` through every class route, `editToken` on scores, CSV file export, flat report-card edit fields, refetch after creates, `POST /agenda/entries` for #63, student-targeted notes, homework attachments and delete.
+- **Homework create** needs `subjectId`: a teacher can teach two subjects to the same class (Physics and Maths in 9A), and it says which one the homework is for. The backend does not send it to teachers yet (Q3), so **mock it** (ADR-052):
+  - add `subjectId` to each row of the mock `GET /teachers/me/classes` (one row per class and subject, next to `classCourseId`);
+  - seed one class where the demo teacher teaches two subjects. Class lists and pickers show the subject, and every class screen keeps the chosen class **and** subject;
+  - New homework takes the subject from the chosen row, with a Subject dropdown when the class has more than one.
+  - In live builds, if the field is missing, creating homework is switched off.
+
+### C44: Contract, exams and swaps `[ ]`
+- **Drift:** §5 "C44" and the exam and swap rows of §3.
+- **Do:** duty-for-duty swaps, an incoming/outgoing list, accept / refuse / cancel with `revision`, edit a draft exam, the CMS review result, a rejected paper.
+
+### C45: Switch off the missing endpoints `[ ]`
+- **Drift:** §2a and §2b. Small card.
+- **Do:** mark the 13 entries as not available (flag from C40), and give each screen the "in live builds" behaviour of those tables. Links from other screens, notifications and pushes to a hidden screen fall back to a screen that exists.
+- **Not in this card:** no replacement screens built from other endpoints (ADR-051).
+- **Done when:** with the 13 switched off, every app opens, no request goes to them, no mock data shows, and no button leads nowhere. Mock builds are unchanged.
+
+### C46: Tracker gaps `[ ]`
+Features the tracker names that we have not built, or only partly. **Dropped (ADR-054), don't build:** P23 teacher excuse review, homework editing (P24).
+
+| Task | Build |
+|---|---|
+| P09 | Branded native splash in the 3 apps (logo, accent, light and dark), kept up until the session check ends |
+| P14 | Avatar: initials on the server's `avatarColor` for children, accent colour otherwise. No photo upload (ADR-054) |
+| P16 | Theme colours and labels from `/cms/config` (API-DRIFT §9), applied on refresh. No feature flags (ADR-054) |
+| P34 | Student lessons list and lesson detail, composed from materials (`view=lessons`), agenda and timetable |
+| P63 | Filters on the Notifications screen (All / Unread / category) |
+| P65 | Announcement detail screen |
 
 ---
 
-## Phase 7: Backend integration (when the backend is ready; one chat per module group)
+## Phase 7: Live integration (on the backend running locally, ADR-055)
 
-### C42+: Go live per module `[ ]`
+Until then the mock demo logins (API-LAYER §4) are our test accounts. Nothing in C39–C46 needs real ones.
+
+**Common to C47–C51:** set the module's entries to `live: true`, run `.env.hybrid`, then Newman against the gateway, then walk every screen on the phone
+or emulator with real accounts. Fix drift, record it in `API-DRIFT.md`, and keep proof for the tracker (test report, screenshots taken by the user).
+Detox stays on mock data: live data changes.
+**Skip the 13 missing endpoints** (API-DRIFT §2): only check that they are switched off. "Every endpoint" below means every one that exists.
+
+### C47: Live foundation and authentication `[ ]`
+- **First, run the backend locally** (ADR-055; steps in its `README.md` and `src/SKL.Infrastructure/Development/Seed/README.md`):
+  - Start Docker Desktop. `git pull`, copy `.env.example` to `.env`, set local passwords, the gateway JWT values and `DEVELOPMENT_SEED_ENABLED=true`.
+  - Set `GATEWAY_PORT=5000`: its default 8081 is Metro's port. Phone: `adb reverse tcp:5000 tcp:5000`.
+  - Postgres, then both migrations, then API and gateway. The PC has .NET SDK 11 only and the repo pins 10.0.404, so run the migrations in Docker or install SDK 10.
+  - Logins: `student@`, `student2@`, `parent@` (both children), `teacher@`, `multi@skl.test` (teacher and parent, homeroom).
+  - The test data has one subject (Maths), so the two-subject case needs an extra row.
+- **Do:** gateway URL per environment (HTTPS for release), login, refresh, logout, forgot/reset/change password, devices, CMS config, profile, preferences, children. Try a wrong role, a locked and a disabled account, an expired token, a killed app and a second device.
+- **Tracker:** P69; confirms P10–P12, P14–P16.
+
+### C48: Live Student app `[ ]`
+- **Do:** every student endpoint and screen, including a real hand-in with files and a report-card PDF.
+- **Tracker:** P71.
+
+### C49: Live Parent app `[ ]`
+- **Do:** every parent endpoint for two children: signing, excuses, slips, meetings, documents, pickups, fees. Skip card payment: it stays mocked until the school picks a provider (ADR-054). Record P55 as done up to the provider.
+- **Tracker:** P72.
+
+### C50: Live Teacher app `[ ]`
+- **Do:** every teacher endpoint. Check each write from the other side: homework, marks, notes and attendance must reach the student and parent apps.
+- **Tracker:** P70.
+
+### C51: Live messaging, push and files `[ ]`
+- **Do:** chat between two devices through the real hub (reconnect, background, the gateway's missing CONNECT), pushes sent by the backend to the right screen, upload, download and signed-link expiry, badges. Match `features/push/payload.ts` and `navigation/linking.ts` to the backend's real payload and screen names; in Teacher, `Homework` and `Grades` open Notifications today (keys `homeworkReview`, `gradebook`).
+- **Tracker:** P60, P61, P62, P65, P66, P68; confirms P64.
+
+---
+
+## Phase 8: Testing and release (Android only)
+
+### C52: Final audit, languages and RTL `[ ]`
+- **Do:** one design-auditor per app in parallel: RTL, dark mode, TalkBack, 200% font, performance, Storybook coverage. Check every screen in EN, AR and FR, and review all AR/FR wording listed in PROGRESS "Blockers". Fix, run `/code-review`, then one full Detox run per app.
+- **Tracker:** P73, part of P77.
+
+### C53: Security testing `[ ]`
+- **Do:** tokens only in the Keychain, nothing sensitive in MMKV, logs or screenshots of protected screens; cache cleared on sign-out; another family's or class's ids refused; deep links and push params checked; no cleartext traffic in release; secrets out of git; dependency audit. Write a short report.
+- **Tracker:** P74.
+
+### C54: Android versions and screen sizes `[ ]`
+- **Do:** smoke test on the minimum version (API 24), a middle one and API 36, on a small phone, a large phone and a tablet, plus the real phone. One emulator at a time. Fix what breaks.
+- **Tracker:** P75, P77.
+
+### C55: Signed Android release and tracker close-out `[ ]`
 - **Do:**
-  - Flip `live: true` for the endpoints the backend has delivered.
-  - Run `.env.hybrid` with the module's Detox flow, and run Newman with the Postman tests against the backend.
-  - Swap the types to `api/generated` (OpenAPI).
-  - Fix contract drift on whichever side is wrong, and record it in DECISIONS.
-- **Suggested order:** auth/me/config → home/timetable/calendar → homework → grades/report cards → attendance/agenda → materials/files → messaging (with SignalR) → conduct/news → parent services/fees → teacher tools.
+  - An upload keystore per app, kept and backed up by the user, never in git. Version names, icons, R8/ProGuard rules.
+  - Signed **APK and AAB** for the three apps in live mode, installed on the phone and checked: login, push, chat, files.
+  - Register the release build with Firebase if needed.
+  - If the 7 pending endpoints have not shipped, release with them switched off (C56).
+  - Go through `../../../Tasks/TRACKER-STATUS.md` row by row, with the file to attach to each task.
+- **Tracker:** P78 and every row still open. P76 and P79 (iOS) are out of scope.
+
+---
+
+## Waiting on the backend (not in the sequence)
+
+### C56: The 7 pending endpoints `[ ]` (skipped for now)
+- **Opens when** the backend ships some or all of API-DRIFT §2a. Can be split (`C56a`, `C56b`) if they arrive in parts. **Nothing else waits for it.**
+- **Needs:** the updated `APIs_INFO/`, or the final shapes.
+- **Do:** align types, mocks and screens with what they built, switch the entries on, then test live: both Homes, badges, class agenda with signatures, reminders, assessment edit and delete. Run the affected Detox flows on mock data.
+- **If the release (C55) comes first:** release with them switched off, and ship this card as an update.
+- **Tracker:** completes the live check of P17, P21, P26, P32 and P44, and of P70–P72.
+
+## Parked (possible later version, no card)
+Help (#37), Contact support (#38), teacher Reports and export (#79), exam grading (#78): API-DRIFT §2b. Built on mock data and hidden in live builds. Open a card only if the backend adds the endpoints and the school wants them.

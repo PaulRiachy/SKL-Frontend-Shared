@@ -3,8 +3,8 @@
 **Goal:** the frontend is built entirely against mocks. When the backend ships an endpoint, we flip **one flag** and no
 feature code changes. Built in C06 (core) and C07 (mock foundation). Each module card adds its own endpoints.
 
-Source of truth for every endpoint: **Combined Specification v2.0 §6a–6t** (112 endpoints), extracted to
-`docs/reference/spec-<module>.md` in C02. Base URL: the gateway root, with no `/api` and no `/v1` (ADR-026). Registry paths are the spec paths minus `/api/v1` (`/auth/login`); the gateway adds `/api` (→ `/api/auth/login`).
+Source of truth for every endpoint: **`APIs_INFO/`**, the backend's own reference (ADR-047, 2026-12-18). `API-DRIFT.md` lists what still
+differs and which card fixes it. The registry was first built from Combined Specification v2.0 §6a–6t (`docs/reference/spec-<module>.md`). Base URL: the gateway root, with no `/api` and no `/v1` (ADR-026). Registry paths are the spec paths minus `/api/v1` (`/auth/login`); the gateway adds `/api` (→ `/api/auth/login`).
 
 ## 1. The registry: `src/api/endpoints.ts`
 This file is the one place endpoints live. All 112 spec endpoints are registered (C06) plus `homework.teacherDetail` (ADR-041) = 113, all `live: false`.
@@ -142,7 +142,7 @@ An entry with no handler answers 501 NOT_MOCKED. **Nothing under `src/mocks/` ma
 Other mock error codes: 401 `INVALID_CREDENTIALS` and 403 `NO_ROLE` (login), 401 `REFRESH_TOKEN_REUSED` / `INVALID_REFRESH_TOKEN`, 400 `WRONG_PASSWORD` (change-password), 422 `PASSWORD_POLICY` (new password under 8 characters), 400 `INVALID_RESET_TOKEN` (the reset token `bad`).
 
 **Rules for handlers:**
-- Return **exactly the spec shape for the caller's role.** For example, students never receive `rank`/`classSize` when `rankVisibleToStudents` is off, and fields the caller may not see, or that have no value, are **present and `null`, never omitted** (ADR-027).
+- Return **exactly the spec shape for the caller's role.** For example, students never receive `rank`/`classSize` when `rankVisibleToStudents` is off, and fields the caller may not see, or that have no value, are `null` or missing. Today the mocks send `null` (ADR-027); from C40 they leave the key out, like the backend (ADR-047).
 - Enforce the spec's business rules and errors:
   - 409 `ALREADY_SUBMITTED` on a second hand-in
   - 403 `NOT_LINKED` for another family's student
@@ -160,7 +160,7 @@ Other mock error codes: 401 `INVALID_CREDENTIALS` and 403 `NO_ROLE` (login), 401
 **SignalR mock:** in mock mode `signalr.ts` uses an emitter. Sending a message triggers a fake reply after about 2 s and emits `BadgesChanged`.
 
 ## 5. Adding an endpoint (checklist; every module card follows it)
-1. Add the types to `src/api/types/<module>.ts`. Copy field names exactly from `docs/reference/spec-<module>.md`. Optional fields use `?`.
+1. Add the types to `src/api/types/<module>.ts`. Copy field names exactly from the endpoint's section in `APIs_INFO/<Module>.md` and `Schemas.md`. Fields that can be empty are `field?: T | null` (ADR-047).
 2. Add the registry entry to `endpoints.ts` with `live: false`.
 3. Add the query key to `queryKeys.ts`.
 4. Write the mock handler, plus seed data if needed.
@@ -169,8 +169,8 @@ Other mock error codes: 401 `INVALID_CREDENTIALS` and 403 `NO_ROLE` (login), 401
 7. Re-run the Postman export.
 8. Ask the **contract-checker** subagent to verify the module.
 
-## 6. Going live (Phase 7, one module at a time)
-1. The backend reports which endpoints are done.
+## 6. Going live (Phase 7, C47–C51)
+1. The module's contract card (C40–C44) is done, and the endpoint is not in API-DRIFT §2 (not implemented).
 2. Set `live: true` on those entries.
 3. Run the app with `.env.hybrid`. The Detox module flow must pass.
 4. Run the Newman contract tests (§7) against the backend.
@@ -188,4 +188,4 @@ It writes `postman/SKL.postman_collection.json` and `postman/SKL.{mock,local,liv
 - A pre-request script logs in and stores `{{accessToken}}`.
 - Each request has a **saved example** generated from the fixture, so the collection can back a **Postman Mock Server**.
 - Each request has **tests** (status code plus required keys), which run under Newman against the real backend in Phase 7.
-- The collection is the contract handed to the backend team (C41).
+- It is now built from the backend's contract, so it serves as our test suite against the gateway (C47–C51).

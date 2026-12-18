@@ -1,7 +1,8 @@
 # Reference extracts
 
 Made in **C02**: markdown extracts of the source PDFs and prototypes, split so that a chat reads only what it needs.
-The PDFs remain the authority. If an extract looks wrong, check the PDF and fix the extract.
+The PDFs remain the authority for screens and design. If an extract looks wrong, check the PDF and fix the extract.
+**For endpoints, payloads and error codes, `APIs_INFO/` wins over every `spec-*.md` here** (ADR-047): see `../API-DRIFT.md`.
 Text marked *(inferred)* is our reading, not the source's.
 
 ## Combined Specification v2.0 (`Docs/SKL Combined Specification v2.0.pdf`)

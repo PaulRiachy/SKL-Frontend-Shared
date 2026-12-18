@@ -91,7 +91,7 @@ App ids: `lb.edu.alarz.skl.student`, `lb.edu.alarz.skl.parent`, `lb.edu.alarz.sk
 ```
 AppRoot
  └ SafeArea → GestureHandler → I18nProvider → ThemeProvider(role) → QueryClientProvider
-    → AuthProvider → PushProvider (C39) → BottomSheetModalProvider → NavigationContainer(linking)
+    → AuthProvider → PushProvider → ToastProvider → BottomSheetModalProvider → NavigationContainer(linking)
        └ RootNavigator:  AuthStack (signed out)  |  <Role>Drawer (signed in)
 ```
 - **Server state:** TanStack Query only. Query keys live centrally in `api/queryKeys.ts`. Mutations invalidate keys. Push notifications and the SignalR `BadgesChanged` event invalidate badges and related keys. **No polling.**
@@ -140,12 +140,12 @@ AppRoot
 
 ## 11. Real-time and push
 - SignalR hub `/hubs/chat` (events `ReceiveMessage`, `ConversationRead`, `BadgesChanged`). In mock mode a mock emitter simulates replies.
-- Push uses FCM (`@react-native-firebase/messaging`) and notifee for display and local notifications ("Notify me", "Remind me"). Push is added in C39. Until then a stub `PushProvider` exists.
+- Push uses FCM (`services/push.ts`) and react-native-notify-kit, the maintained notifee fork (`services/notifications.ts`), for display and local reminders (ADR-053). `features/push`: `PushProvider` registers the device and shows foreground pushes, `background.ts` runs from index.js, `tapInbox.ts` holds a tap until the app is ready, `PushRouter` (inside the role drawer) opens it. One Firebase project (`apex-school-app`, owned by the backend team) with our 3 app ids (ADR-048). The backend sends the pushes; the app deletes its token on sign-out.
 
 ## 12. Stack (ADR-004). Versions are pinned in C03 to the latest stable releases.
 RN CLI + TypeScript (strict) · React Navigation 7 · TanStack Query 5 · react-native-mmkv · react-native-keychain ·
 i18next/react-i18next · react-hook-form + zod · @gorhom/bottom-sheet · reanimated · gesture-handler ·
 react-native-svg + lucide-react-native · react-native-haptic-feedback (C10, via utils/haptics.ts) · react-native-config · date-fns + date-fns-tz · @microsoft/signalr ·
-@react-native-firebase/messaging + notifee · react-native-pdf · react-native-video · react-native-blob-util ·
+@react-native-firebase/messaging + react-native-notify-kit · react-native-pdf · react-native-video · react-native-blob-util ·
 react-native-calendar-events · signature canvas · image/document picker · image compressor ·
 Storybook RN · Jest + React Native Testing Library · Detox · ESLint + Prettier.

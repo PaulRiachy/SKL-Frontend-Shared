@@ -28,9 +28,10 @@
 ## 3. Effort and model hints
 | Kind of card | Suggested `/effort` |
 |---|---|
-| C02, C03, C06, C08, C09, C39, C42+ (infrastructure, tricky correctness) | high |
+| C02, C03, C06, C08, C09, C39, C40, C47, C51, C53, C55 (infrastructure, tricky correctness) | high |
+| Contract and live modules (C41–C46, C48–C50, C56) | medium |
 | Components and screen modules (C04, C05, C07, C10–C21, C23–C37) | medium (raise to high if a card fights you) |
-| Hardening and audits (C22, C28, C38, C40, C41) | medium, with parallel subagents |
+| Hardening and audits (C22, C28, C38, C52, C54) | medium, with parallel subagents |
 | Tiny fixes and questions between cards | low, in a short throwaway chat (§6) |
 
 ## 4. Subagents: when and how
@@ -40,9 +41,9 @@ Subagents keep **bulky reading out of the main context** and give independent se
 |---|---|
 | **Explore** (built-in) | Pulling one screen's markup, copy, CSS classes and inline mock data out of a 300 KB prototype file, or one section of a PDF extract. It returns a compact spec, not a file dump. |
 | **design-auditor** (`.claude/agents/`) | After building screens: compare them with the prototype and the blueprint rules (tokens, RTL, a11y, the four states, testIDs) |
-| **contract-checker** (`.claude/agents/`) | After a module's API layer is done: check that registry, types, mocks and hooks match the spec |
+| **contract-checker** (`.claude/agents/`) | After a module's API layer is done: check that registry, types, mocks and hooks match `APIs_INFO/` |
 | **Plan** (built-in) | A second design opinion before big infrastructure cards (C06, C08, C09) |
-| Parallel Explore or auditors | Independent work only: C02 extraction, the C22/C28/C38/C40 audits split by module or app |
+| Parallel Explore or auditors | Independent work only: C02 extraction, the C22/C28/C38/C52 audits split by module or app |
 
 Rules:
 - Ask a subagent for a conclusion, never a file dump.
@@ -284,53 +285,70 @@ and the design-auditor on the screens, and fix blocking findings before /end-tas
 - **Kickoff:** as C22, for the Teacher app.
 - **You check:** the teacher APK works on the phone.
 
-### Phase 6: Cross-cutting finish
+### Phase 6: Push and the real contract
+
+#### Message to send to the backend team first
+Send `Frontend Repos/BACKEND-QUESTIONS.md`. Firebase is done: the file with our three ids arrived on 2026-12-18.
 
 #### C39: Push notifications
 - **Kickoff:**
   ```
   /start-task C39
-  google-services.json files are in each app's android/app/. Set up FCM + notifee, device registration
-  (PUT /me/devices) and push → screen routing in all 3 apps.
+  The Firebase file is Frontend Repos/google-services (6).json.
   ```
-- **You do first:** only you can do these, in the Firebase console:
-  1. Go to <https://console.firebase.google.com>, choose **Add project**, name it "SKL Al-Arz", and skip Analytics.
-  2. In the project, choose **Add app → Android** three times, with the package names `lb.edu.alarz.skl.student`, `lb.edu.alarz.skl.parent` and `lb.edu.alarz.skl.teacher`.
-  3. Download each `google-services.json` into the matching app's `android/app/` folder. These files are gitignored.
-- **You check:** in the Firebase console, go to Messaging → **Send test message** to your phone's token (Claude shows you where to copy it). Tapping the notification opens the right screen. This works like your exercise project's Postman FCM test.
+- **You do first:** ask the backend team for access to the Firebase project, or for someone who can send test pushes.
+- **You check:** Firebase console → Messaging → **Send test message** to your phone's token (Claude shows you where to copy it). Tapping it opens the right screen. You need access to the project, or someone on the backend team sends it for you.
 
-#### C40: Final cross-app audit
+#### C40–C46: the real contract, on mock data
+- **Kickoff:** `/start-task C40` (then C41 … C46, one chat each). If the backend team answered some questions, add: `Answers from the backend: Q3 = …, Q8 = …`
+- **You do first:** nothing.
+- **You check:**
+
+| Card | Check on the phone (mock build) |
+|---|---|
+| C40 | Sign in, settings, and a wrong password still read well in all three languages |
+| C41 | Student app: homework with a teacher's file, calendar, materials, agenda |
+| C42 | Parent app: fees (partial and overdue), a slip, a meeting, a document request |
+| C43 | Teacher app: homework with a file, a score, the CSV export, an agenda entry |
+| C44 | Ask for a swap, then accept one from a colleague |
+| C45 | With the missing endpoints switched off: Home opens with its tiles, Help and Reports are gone from the menu, nothing leads to a dead end |
+| C46 | Splash, lessons, notification filters, announcement detail |
+
+### Phase 7: Live integration
+
+#### C47–C51: go live
 - **Kickoff:**
   ```
-  /start-task C40
-  Run one design-auditor subagent per app in parallel, then fix. Check RTL, dark, TalkBack, 200% font,
-  performance and Storybook coverage. Run all three Detox suites.
+  /start-task C47
+  Gateway: <url>. Test accounts: student <email>, parent <email> (two children), teacher <email>. I'll type the passwords myself.
   ```
-- **You do first:** the emulator and phone.
+- **You do first:** get the gateway URL and the accounts (Q2). For a local backend and the phone: `adb reverse tcp:5000 tcp:5000`.
+- **You check:** use the app with real data. Attach the test report to the tracker task.
+
+### Phase 8: Testing and release
+
+#### C52–C54: audit, security, Android versions
+- **Kickoff:** `/start-task C52`, then C53, then C54.
+- **You do first:** C54 needs one or two more system images (Claude gives the commands). Only one emulator runs at a time.
 - **You check:** use all three apps in Arabic and dark mode for a few minutes.
 
-#### C41: Backend handoff pack
-- **Kickoff:** `/start-task C41`
-- **You do first:** nothing.
-- **Claude does:** the final Postman collection, `docs/API-CONTRACT.md`, the open items, and notes for the .NET team.
-- **You check:** send the Postman collection and `API-CONTRACT.md` to the backend developer(s).
+#### C55: signed release and tracker close-out
+- **Kickoff:** `/start-task C55`
+- **You do first:** choose the keystore passwords and where to back the keystores up. A lost keystore means the app can't be updated.
+- **You check:** install the three signed APKs, then go through the tracker with Claude and set every task except P76 and P79 to Complete.
 
-### Phase 7: Backend integration (when the backend exists)
+---
 
-#### C42+: Go live per module
-- **Kickoff:**
+### Waiting on the backend
+
+#### C56: the 7 pending endpoints
+- **Kickoff:** only when the backend says some are ready:
   ```
-  /start-task C42
-  The backend has finished these endpoints: <list or "the auth module">.
-  The backend runs at <http://localhost:5000 or the deployed URL>. Swagger is at <url>.
-  Flip them to live, run hybrid mode + Newman + the module's Detox flow, and fix contract drift.
+  /start-task C56
+  The backend has finished: <list>. The updated docs are in APIs_INFO/.
   ```
-- **You do first:**
-  - Start the backend, or confirm its URL.
-  - For a local backend and the phone: `adb reverse tcp:5000 tcp:5000`.
-  - Get the list of finished endpoints from the backend team.
-- **You check:** the app works in hybrid mode with real data for that module. Newman shows all green for those endpoints.
-- **Repeat** for each module group, in the order given in PLAN.md (C43, C44, …).
+- **You do first:** replace the files in `APIs_INFO/` with the new version.
+- **You check:** Home, badges, class agenda with signatures, and editing and deleting an assessment, with a real account.
 
 ---
 

@@ -430,6 +430,8 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Why.** Matches the real backend/gateway. Only the base URL had the prefix, so no endpoint, hook or screen changed. Gateway host/port to confirm when going live.
 
 ## ADR-027: Empty values are `null`, keys are never omitted (2026-12-11)
+> **Replaced in part by ADR-047 (2026-12-18):** the real backend leaves many empty keys out. The `== null` checks stay; the response types and mocks change in C40.
+
 **Decision.** The backend team confirmed that a value that isn't set is sent as `null` (no location → `"location": null`). The key is not left out. So every **response** field that can be empty, or that only some roles get, is typed `field: T | null`, not `field?: T`. **Request/query** types keep `?` because we build them. This replaces the earlier rule ("omitted, not null", API-LAYER §4) and overrides any earlier ADR that says a field is "omitted" for a role: read that as `null`.
 | Where | Rule |
 |---|---|
@@ -808,3 +810,87 @@ The rest of the list is installed and pinned (and added here) by the card that f
 **Decision.** (1) `Screen` has an optional `top` slot under the header and offline banner, above loading / error / empty / content. Controls that pick what the screen shows (Exam timetable tabs, Reports class chips, Conduct class select) go there, so a failed or empty query never traps the user. (2) `useCopyContext()` also returns `{ context: 'teacher' }` in the Teacher app: shared strings that speak to a student get `_teacher` variants (`auth.greeting/subtitle/emailPlaceholder/forgotBody`, `messaging.newMessageTitle/newMessageBody/noContacts/emptyBody/startCta`, `news.emptyBody`, `notifications.emptyBody`). (3) The hidden `attendance` key is not in the drawer, so Detox reaches roll call through its own flow only.
 
 **Why.** The C38 audits found staff reading student wording and navigation controls disappearing in error states; both are cheap to fix once in Shared.
+
+## ADR-047: `APIs_INFO/` is the source of truth for the API (2026-12-18)
+**Decision.** The backend team delivered a reference of every implemented endpoint (`Frontend Repos/APIs_INFO/`, snapshot `4a52396`). The apps will run on it, so it wins over the Combined Specification for paths, payloads, rules and error codes. The spec still describes screens and behaviour the API docs do not cover.
+- The differences, the card that fixes each one and the open questions are in `API-DRIFT.md`.
+- Earlier ADRs stay valid for UI choices. Where they list "confirm with the backend" shapes or our own error codes, `API-DRIFT.md` now gives the answer.
+- **Empty values:** many fields are left out when null, others are sent as `null`. Both must work: response types are `field?: T | null`, checks are `== null`, mocks leave empty keys out. This replaces ADR-027's "never omitted".
+- The contract cards (C40–C44) come before any live testing, so going live is a switch plus small fixes.
+
+**Why.** 113 endpoints were typed from one-line spec payloads. Comparing them now, module by module on mocks, is cheaper than finding the same differences on a live server.
+
+## ADR-048: One Firebase project, three package names (2026-12-18)
+**Decision.** Keep our app ids (`lb.edu.alarz.skl.student`, `.parent`, `.teacher`) and ask the backend team to add all three as Android apps in their Firebase project `apex-school-app`, then send the new `google-services.json`. We do not create our own project.
+
+**Context.** The file we got (`google-services (3).json`, 2026-12-17) has one client, `com.al.arz.school`. The Google Services Gradle plugin needs a client that matches the app id, so no app can use it.
+
+**Rejected.**
+- *Use `com.al.arz.school` in our apps:* three apps with one id cannot be installed together or published separately (ADR-001).
+- *Our own Firebase project:* the backend sends the pushes with its own service account, and tokens from another project would be refused.
+
+**Done 2026-12-18:** the three ids were added; the file to use is `google-services (6).json`.
+
+**Consequences.** A request of a few minutes for the project owner; the backend code does not change. The file stays gitignored. If the team insists on `com.al.arz.school` as a prefix (`com.al.arz.school.student`…), changing our ids is cheap now and impossible after the first store release, so settle it before C55.
+
+## ADR-049: Endpoints the backend does not have (2026-12-18)
+> **Changed by ADR-051 (same day):** no screens are composed from other endpoints.
+
+**Decision.** 13 endpoints we use are not implemented (API-DRIFT §2). In live and hybrid builds the app must not call them and must not show mock data in their place. Each gets a plan: compose the screen from endpoints that exist (Homes, badges, class agenda, Help), or hide the feature (reports, support, agenda reminders, assessment edit/delete), or keep "not ready" (exam grading, O-1). The registry marks them as not available, so one change switches them on when they ship. Mock mode keeps everything for demos.
+
+**Why.** The gateway already reserves these routes ("Planned"), so they may come. Release must not depend on it, and fake data on a real account is worse than a missing button.
+
+## ADR-050: Scope at the end of the internship (2026-12-18, user)
+**Decision.** The goal is to close every tracker task except iOS testing and the iOS build (P76, P79): there is no Mac or iOS device. The iOS halves of P01 and P64 are closed for Android, with a note. Code stays iOS-safe (ADR-005).
+
+## ADR-051: 7 endpoints pending, 6 parked (2026-12-18, user)
+**Decision.** The backend will build 7 of the 13 missing endpoints later: student/parent Home, teacher Home, badges, class agenda, agenda reminders, assessment edit and delete. We skip them until they ship, then align and test them in C56. The other 6 (Help, support requests, teacher reports and export, exam auto-grade and submissions) are ignored, and only noted for a possible later version. All other work goes on without waiting.
+- We build no replacements: ADR-049's idea of composing Home, badges, class agenda and Help from other endpoints is dropped.
+- ADR-049's main rule stays: live builds never call a missing endpoint and never show mock data. C45 switches the 13 off; mock builds keep them.
+
+**Why.** Replacement screens would be thrown away once the real endpoints arrive.
+
+## ADR-052: `subjectId` is mocked on the teacher's classes (2026-12-18, user)
+**Decision.** `POST /homework` needs a `subjectId` to tell apart two subjects the same teacher gives to one class. The backend sends teachers `classCourseId`, `subjectCode` and `subjectName`, but not `subjectId`. We add `subjectId` to our type and mock of `GET /teachers/me/classes` and build homework on it (C43). Live builds switch homework creation off while the field is missing. Test accounts are the mock demo logins until C47.
+
+**Why.** It lets C43 finish now. If the backend puts the id somewhere else, only the hook that reads it changes. **Must be settled before C50**, because a made-up id would be refused by the real server.
+
+## ADR-053: Push notifications (C39, 2026-12-18)
+**Decision.**
+
+| Topic | Choice |
+|---|---|
+| Local notifications | `react-native-notify-kit` 10.11.0, not `@notifee/react-native` (user). Notifee was archived in April 2026 and its README names this fork; same API. One maintainer, so only `services/notifications.ts` imports it |
+| Firebase | `@react-native-firebase/app` + `messaging` 27.2.0, imported only by `services/push.ts`. Auto-init is off (`firebase.json`) |
+| Token at login | Login sends the real token when Firebase answers within 3 s, else `null`. The docs suggest that the backend requires `pushToken` (API-DRIFT §7). Changed from the approved plan, which sent `null` every time |
+| `DEVICE_FORBIDDEN` | At login and on `PUT /me/devices`: delete the token, get a new one, retry once (`features/push/deviceToken.ts`) |
+| Sign-out, expiry | Deletes the token, the shown notifications and the reminders. If the deletion fails offline, the pref `pushTokenStale` makes the next start or sign-in retry it. A wrong-role sign-in also deletes the token |
+| Payload | Not documented (Q5): `features/push/payload.ts` accepts several shapes. Unknown screen or unlinked child → Notifications |
+| Accent colour | Hex from `roleThemes`, set by `registerPushBackground(role)`: notify-kit rejects `@color/…` names. The Jest mocks run the library's own validators, because a plain mock hid this |
+| Reminders | Inexact alarms, so no exact-alarm permission. Exam: 18:00 the evening before, else an hour before. Report card: 08:00 on the release date. Scheduled by distance from `currentNow()`, because the mock clock is pinned |
+
+**Why.** The payload and the token rule are both unconfirmed, so each lives in one small file that C51 can change.
+
+## ADR-054: What we drop, and what we keep mocking (2026-12-18, user)
+**Decision.** After the backend's answers (API-DRIFT §9), only the 7 endpoints of §2a are still expected from them. We stop asking for the rest, and everything runs on mock data until we connect it all.
+
+| Item | Choice |
+|---|---|
+| Teacher review of absence excuses (P23) | **Dropped**, as the backend advised: only the school office reviews. Not built |
+| Homework editing (part of P24) | **Dropped**: create, read and delete only. No "delete and create again" form |
+| Profile photo, feature flags | **Dropped**: initials only; no flags |
+| Card payment | **Later.** Keep the mock; no provider work until the school picks one |
+| Delete a saved card, document download, old receipts | Keep in mock builds, hidden in live builds (no route) |
+| `subjectId` on the teacher's classes | Keep mocking (ADR-052). Live homework creation stays off until the field exists |
+
+**Why.** It keeps C40–C46 free of waiting. ADR-049's rule stays: live builds never show mock data.
+
+## ADR-055: The backend code is here, read-only (2026-12-18, user)
+**Decision.** `Frontend Repos/Apex-School-Backend/` is a clone of the backend's `dev` branch (`9227dac`). When `APIs_INFO/` is unclear or marked **verify**, the code decides.
+- **C40–C46:** read it only, on mock data. `git pull` at the start of a card is fine.
+- **Before C47:** pull, then run it locally with Docker Compose (Postgres + API + gateway). That gives us a gateway and test logins without waiting for a deployed server.
+- We never edit, commit or push there. Its `.env` stays local.
+
+**Why.** The code has the exact field names, null rules and error codes. Running it is only useful once the apps match the contract.
+
+**Limits.** The signed release (C55) still needs a real HTTPS address. Pushes from the local server need the backend team's Firebase service key.
