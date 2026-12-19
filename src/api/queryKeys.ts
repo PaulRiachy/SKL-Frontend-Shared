@@ -104,6 +104,8 @@ export const qk = {
     ...roots.invigilation,
     mine: (termId?: string) => keyFor(endpoints.invigilation.mine, { query: { termId } }),
     swapCandidates: (dutyId: string) => keyFor(endpoints.invigilation.swapCandidates, { path: { dutyId } }),
+    mySwaps: () => keyFor(endpoints.invigilation.mySwaps, {}),
+    swapDetail: (id: string) => keyFor(endpoints.invigilation.swapDetail, { path: { id } }),
   },
   reports: {
     ...roots.reports,

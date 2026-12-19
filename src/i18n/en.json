@@ -166,7 +166,7 @@
     "EXAM_FORBIDDEN": "You can't change this exam.",
     "EXAM_INVALID": "This exam isn't valid. Check its details.",
     "EXAM_TERM_NOT_FOUND": "This exam's term could not be found.",
-    "EXAM_CONFLICT": "This exam can't be changed in its current state.",
+    "EXAM_CONFLICT": "This can't be changed in its current state. Refresh and try again.",
     "EXCUSE_INELIGIBLE": "This absence can't be excused.",
     "EXCUSE_FILE_INVALID": "This file can't be used as a proof. Choose another one.",
     "RECEIPT_UNAVAILABLE": "The receipt isn't available.",
@@ -2100,7 +2100,13 @@
       "needTitle": "Enter a title for the exam",
       "needQuestions": "Enter 1 to 200 questions",
       "needClass": "Pick a class",
-      "created": "Exam created (draft)"
+      "created": "Exam created (draft)",
+      "bothFiles": "Attach both the exam paper and the answer key, or neither.",
+      "editTitle": "Edit exam",
+      "save": "Save changes",
+      "saved": "Exam updated",
+      "paperRequired": "Exam document (needed to publish)",
+      "keyRequired": "Answer key (needed to publish)"
     },
     "detail": {
       "subtitle": "{{group}} · {{type}} · {{questions}}",
@@ -2113,6 +2119,11 @@
       "answerKey": "Answer key",
       "attached": "Attached",
       "missing": "Missing",
+      "edit": "Edit exam",
+      "needBoth": "Attach the exam paper and the answer key, then publish.",
+      "reviewApproved": "Approved by the school · {{date}}",
+      "reviewRejected": "Rejected by the school · {{date}}",
+      "reviewReason": "Reason: {{reason}}",
       "publish": "Publish to {{group}}",
       "published": "Exam published to {{group}}",
       "gradeSubmissions": "Grade submissions",
@@ -2140,7 +2151,8 @@
     "tabsLabel": "Exam timetable sections",
     "tabs": {
       "schedule": "Exam schedule",
-      "mine": "My invigilation"
+      "mine": "My invigilation",
+      "swaps": "Swaps"
     },
     "emptyTitle": "No exams scheduled",
     "emptyBody": "Exams for your classes will appear here once the school publishes the timetable.",
@@ -2151,10 +2163,14 @@
       "dueLine": "Due to {{reviewer}} by {{date}}",
       "reviewLine": "Awaiting review by {{reviewer}}",
       "upload": "Upload paper & answer key",
+      "reupload": "Upload again",
+      "rejectedLine": "Rejected by {{reviewer}}: {{reason}}",
+      "rejectedNoReason": "Rejected by {{reviewer}}",
       "status": {
-        "toUpload": "Not uploaded",
+        "pending": "Not uploaded",
         "awaitingReview": "Awaiting review",
-        "approved": "Approved"
+        "approved": "Approved",
+        "rejected": "Rejected"
       }
     },
     "duty": {
@@ -2164,9 +2180,10 @@
       "requestSwap": "Request swap",
       "editSwap": "Edit swap",
       "added": "Added to calendar",
-      "swapPending": "Swap with {{name}} · pending approval",
-      "swapApproved": "Swap with {{name}} approved",
-      "swapDeclined": "Swap with {{name}} declined"
+      "swapPending": "Swap request · pending approval",
+      "swapApproved": "Swap approved",
+      "swapDeclined": "Swap refused",
+      "swapIncoming": "A colleague asked to swap · your answer is needed"
     },
     "upload": {
       "title": "Upload exam paper",
@@ -2184,9 +2201,12 @@
       "title": "Request swap",
       "editTitle": "Edit swap request",
       "with": "Swap with",
+      "dutyLabel": "Their duty you take",
+      "dutyPlaceholder": "Pick one of their duties",
+      "needDuty": "Pick the duty you take in exchange",
       "reasonLabel": "Reason",
       "reasonPlaceholder": "e.g. Medical appointment that morning",
-      "info": "Your colleague and the academic coordinator must both approve the swap.",
+      "info": "A swap is duty for duty. Your colleague answers first, then the academic coordinator approves.",
       "submit": "Send request",
       "save": "Save changes",
       "needColleague": "Pick a colleague",
@@ -2194,6 +2214,37 @@
       "noCandidates": "No colleague is available for this duty.",
       "sent": "Swap request sent to {{name}}",
       "updated": "Swap request updated"
+    },
+    "swaps": {
+      "incoming": "Requests to you",
+      "outgoing": "Your requests",
+      "emptyIncoming": "No colleague has asked you to swap.",
+      "emptyOutgoing": "You have not asked for a swap.",
+      "offers": "They give: {{duty}}",
+      "wants": "For your duty: {{duty}}",
+      "give": "You give: {{duty}}",
+      "take": "You take: {{duty}}",
+      "reason": "Reason: {{reason}}",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Refused",
+        "cancelled": "Cancelled"
+      },
+      "colleague": "Colleague: {{state}}",
+      "coordinator": "Coordinator: {{state}}",
+      "approval": {
+        "pending": "waiting",
+        "approved": "agreed",
+        "rejected": "refused"
+      },
+      "accept": "Accept",
+      "refuse": "Refuse",
+      "cancel": "Cancel request",
+      "edit": "Edit request",
+      "accepted": "You accepted. The coordinator decides next.",
+      "refused": "You refused the swap.",
+      "cancelled": "Request cancelled."
     }
   },
   "reportsT": {

@@ -102,6 +102,10 @@ import type {
 import type {
   AutoGradeResponse,
   CreateExamRequest,
+  SaveExamResponse,
+  SwapDecisionBody,
+  SwapRequestsResponse,
+  UpdateExamRequest,
   ExamSubmissionsResponse,
   ExamTimetable,
   ExamTimetableQuery,
@@ -112,7 +116,6 @@ import type {
   SwapRequest,
   SwapRequestBody,
   TeacherExamDetail,
-  TeacherExamSummary,
   TeacherExamsQuery,
   TeacherExamsResponse,
   UploadPaperRequest,
@@ -365,7 +368,9 @@ export const endpoints = defineRegistry({
     // #62 T
     list: def<NoBody, TeacherExamsResponse, TeacherExamsQuery>()({ method: 'GET', path: '/exams?termId=', live: false }),
     // #63 T · 201 draft · 422 field errors · 403 CLASS_NOT_ASSIGNED
-    create: def<CreateExamRequest, TeacherExamSummary>()({ method: 'POST', path: '/exams', live: false }),
+    create: def<CreateExamRequest, SaveExamResponse>()({ method: 'POST', path: '/exams', live: false }),
+    // C44 · draft only (409), term and course fixed, 200 {id,status}
+    update: def<UpdateExamRequest, SaveExamResponse>()({ method: 'PUT', path: '/exams/{id}', live: false }),
     // #64 T
     detail: def<NoBody, TeacherExamDetail>()({ method: 'GET', path: '/exams/{id}', live: false }),
     // #65 T · 409 not draft · 422 missing questions or answer key
@@ -386,6 +391,14 @@ export const endpoints = defineRegistry({
     requestSwap: def<SwapRequestBody, SwapRequest>()({ method: 'POST', path: '/invigilations/{dutyId}/swap-requests', live: false }),
     // #61 T(owner) · pending only
     updateSwap: def<SwapRequestBody, SwapRequest>()({ method: 'PUT', path: '/swap-requests/{id}', live: false }),
+    // C44 T · {incoming, outgoing}
+    mySwaps: def<NoBody, SwapRequestsResponse>()({ method: 'GET', path: '/teachers/me/swap-requests', live: false }),
+    // C44 T · a participant only (404 otherwise)
+    swapDetail: def<NoBody, SwapRequest>()({ method: 'GET', path: '/swap-requests/{id}', live: false }),
+    // C44 T · the requested colleague only; 409 on a stale revision or a closed request
+    decideSwap: def<SwapDecisionBody, SwapRequest>()({ method: 'POST', path: '/swap-requests/{id}/colleague-decision', live: false }),
+    // C44 T · the owner, pending only
+    cancelSwap: def<NoBody, SwapRequest>()({ method: 'POST', path: '/swap-requests/{id}/cancel', live: false }),
   },
 
   // §6l

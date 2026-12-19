@@ -6,8 +6,8 @@ const all: AnyEndpoint[] = Object.values(endpoints).flatMap(m => Object.values(m
 const byId = (id: string) => all.find(e => e.id === id);
 
 describe('endpoint registry', () => {
-  it('registers all 113 endpoints of spec §6a–6t, plus homework.teacherDetail (ADR-041), the 3 direct-API-only ones of C42 (cards, deleteCard, document download) and the 2 of C43 (agenda.createEntry, homework.delete)', () => {
-    expect(all).toHaveLength(119);
+  it('registers all 113 endpoints of spec §6a–6t, plus homework.teacherDetail (ADR-041), the 3 direct-API-only ones of C42 (cards, deleteCard, document download) and the 2 of C43 (agenda.createEntry, homework.delete) and the 5 of C44 (exams.update, 4 swap calls)', () => {
+    expect(all).toHaveLength(124);
   });
 
   it('stamps id, module and name', () => {

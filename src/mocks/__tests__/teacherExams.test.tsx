@@ -41,7 +41,8 @@ describe('exams (#62–#67)', () => {
   it('create: 201 draft; 422 per field; 403 for a class they do not teach', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const made = await api.call(endpoints.exams.create, { body: draft });
-    expect(made).toMatchObject({ status: 'draft', className: 'EB9 B', title: 'Mock exam' });
+    expect(made).toMatchObject({ status: 'draft' });
+    expect((await api.call(endpoints.exams.detail, { path: { id: made.id } }))).toMatchObject({ className: 'EB9 B', title: 'Mock exam' });
     const bad = await failure(api.call(endpoints.exams.create, { body: { ...draft, title: ' ', questionCount: 0 } }));
     expect(bad?.status).toBe(422);
     expect((await failure(api.call(endpoints.exams.create, { body: { ...draft, classId: 'cls-eb6a' } })))?.status).toBe(403);
@@ -59,6 +60,22 @@ describe('exams (#62–#67)', () => {
     expect((await api.call(endpoints.exams.detail, { path: { id: ok.id } })).status).toBe('published');
   });
 
+  it('C44 edit: a draft only (409 otherwise), term fixed (400), files replace both; detail shows the review', async () => {
+    const me = await signInAs(DEMO_LOGINS.teacher);
+    const path = { id: 'texam-3' };
+    const body = { ...draft, title: 'Edited', type: 'mixed', questionCount: 12 } as const;
+    await expect(api.call(endpoints.exams.update, { path, body })).resolves.toEqual({ id: 'texam-3', status: 'draft' });
+    const d = await api.call(endpoints.exams.detail, { path });
+    expect(d).toMatchObject({ title: 'Edited', questionCount: 12, reviewedAt: null });
+    expect(d.files).toHaveLength(2);
+    expect((await failure(api.call(endpoints.exams.update, { path, body: { ...body, termId: 'term-2' } })))?.status).toBe(400);
+    expect((await failure(api.call(endpoints.exams.update, { path: { id: 'texam-2' }, body })))?.status).toBe(409);
+    expect((await failure(api.call(endpoints.exams.update, { path, body: { ...body, fileIds: ['a', 'a'] } })))?.status).toBe(422);
+    await api.call(endpoints.exams.update, { path, body: { ...body, fileIds: [addFile(me.user.id, 'examPaper'), addFile(me.user.id, 'answerKey')] } });
+    expect((await api.call(endpoints.exams.detail, { path })).files.map(f => f.fileId)[0]).toMatch(/^file-test-/);
+    expect(await api.call(endpoints.exams.detail, { path: { id: 'texam-2' } })).toMatchObject({ reviewApproved: false, rejectionReason: 'Question 4 has two correct answers.' });
+  });
+
   it('autoGrade: MCQ and published only; submissions are empty (O-1)', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     expect((await failure(api.call(endpoints.exams.autoGrade, { path: { id: 'texam-3' } })))?.status).toBe(422);
@@ -72,11 +89,12 @@ describe('exams (#62–#67)', () => {
   });
 });
 
-describe('invigilation (#57–#61, #58)', () => {
+describe('invigilation (#57–#61, #58, C44 swaps)', () => {
   it('lists the paper task and the duties by date', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const res = await api.call(endpoints.invigilation.mine);
-    expect(res.paperTasks[0]).toMatchObject({ status: 'toUpload', reviewer: 'Mrs. Nada Frem' });
+    expect(res.paperTasks[0]).toMatchObject({ status: 'pending', reviewer: 'Mrs. Nada Frem' });
+    expect(res.paperTasks[1]).toMatchObject({ status: 'rejected', rejectionReason: 'The answer key is missing question 6.' });
     expect(res.duties.map(d => d.dutyId)).toEqual(['duty-1', 'duty-2', 'duty-3']);
     expect(res.duties[0].swap).toBeNull();
   });
@@ -91,19 +109,61 @@ describe('invigilation (#57–#61, #58)', () => {
     expect((await api.call(endpoints.invigilation.mine)).paperTasks[0].status).toBe('awaitingReview');
   });
 
-  it('swap: candidates exclude me and the co-invigilator; request, edit, and a second request is 409', async () => {
+  it('re-uploads a rejected paper, which clears the reason; the same file twice is 422', async () => {
+    const me = await signInAs(DEMO_LOGINS.teacher);
+    const path = { itemId: 'ex-s1pc' };
+    const one = addFile(me.user.id, 'examPaper');
+    expect((await failure(api.call(endpoints.exams.uploadPaper, { path, body: { paperFileId: one, answerKeyFileId: one } })))?.status).toBe(422);
+    await api.call(endpoints.exams.uploadPaper, { path, body: { paperFileId: one, answerKeyFileId: addFile(me.user.id, 'answerKey') } });
+    expect((await api.call(endpoints.invigilation.mine)).paperTasks[1]).toMatchObject({ status: 'awaitingReview', rejectionReason: null });
+  });
+
+  it('swap: duty for duty; candidates list duties; request, edit (revision 2), and a second request is 409', async () => {
     await signInAs(DEMO_LOGINS.teacher);
     const path = { dutyId: 'duty-1' };
     const { items } = await api.call(endpoints.invigilation.swapCandidates, { path });
     expect(items.some(i => i.teacherId === 'u-301' || i.name === 'Ms. Lara Zein')).toBe(false);
-    const body = { replacementTeacherId: 'u-302', reason: 'Medical appointment' };
+    expect(items.find(i => i.teacherId === 'u-302')?.duties.map(d => d.dutyId)).toEqual(['duty-5']); // duty-4 is held by the incoming request
+    const body = { replacementTeacherId: 'u-302', replacementDutyId: 'duty-5', reason: 'Medical appointment' };
     const made = await api.call(endpoints.invigilation.requestSwap, { path, body });
-    expect(made).toMatchObject({ status: 'pending', colleagueApproval: 'pending', coordinatorApproval: 'pending' });
+    expect(made).toMatchObject({ status: 'pending', revision: 1, colleagueApproval: 'pending', coordinatorApproval: 'pending' });
+    expect(made.replacementDuty).toMatchObject({ dutyId: 'duty-5', room: 'Hall B' });
     expect((await failure(api.call(endpoints.invigilation.requestSwap, { path, body })))?.status).toBe(409);
-    const edited = await api.call(endpoints.invigilation.updateSwap, { path: { id: made.id }, body: { ...body, reason: 'Other' } });
-    expect(edited.reason).toBe('Other');
+    const edited = await api.call(endpoints.invigilation.updateSwap, { path: { id: made.id }, body: { replacementTeacherId: 'u-303', replacementDutyId: 'duty-6', reason: 'Other' } });
+    expect(edited).toMatchObject({ reason: 'Other', revision: 2 });
     expect((await api.call(endpoints.invigilation.mine)).duties[0].swap?.id).toBe(made.id);
     expect((await failure(api.call(endpoints.invigilation.requestSwap, { path: { dutyId: 'duty-2' }, body: { ...body, reason: '' } })))?.status).toBe(422);
+    expect((await failure(api.call(endpoints.invigilation.requestSwap, { path: { dutyId: 'duty-2' }, body: { ...body, replacementDutyId: 'duty-6' } })))?.status).toBe(422); // duty-6 is not u-302's
+  });
+
+  it('lists incoming and outgoing; a colleague accepts with the right revision, a stale one is 409, a refusal closes it', async () => {
+    await signInAs(DEMO_LOGINS.teacher);
+    const lists = await api.call(endpoints.invigilation.mySwaps);
+    expect(lists.incoming.map(s => s.id)).toEqual(['swap-in-1']);
+    expect(lists.outgoing).toEqual([]);
+    const path = { id: 'swap-in-1' };
+    expect((await failure(api.call(endpoints.invigilation.decideSwap, { path, body: { approved: true, revision: 7 } })))?.status).toBe(409);
+    const ok = await api.call(endpoints.invigilation.decideSwap, { path, body: { approved: true, revision: 1 } });
+    expect(ok).toMatchObject({ status: 'pending', colleagueApproval: 'approved', coordinatorApproval: 'pending' });
+    expect((await failure(api.call(endpoints.invigilation.cancelSwap, { path })))?.status).toBe(403);
+    db.swaps[0].colleagueApproval = 'pending';
+    const no = await api.call(endpoints.invigilation.decideSwap, { path, body: { approved: false, revision: 1 } });
+    expect(no).toMatchObject({ status: 'rejected', colleagueApproval: 'rejected' });
+    expect((await failure(api.call(endpoints.invigilation.decideSwap, { path, body: { approved: true, revision: 1 } })))?.status).toBe(409);
+  });
+
+  it('the owner cancels a pending request, which frees the duty; others get 404 and no colleague decision', async () => {
+    await signInAs(DEMO_LOGINS.teacher);
+    const made = await api.call(endpoints.invigilation.requestSwap, {
+      path: { dutyId: 'duty-1' },
+      body: { replacementTeacherId: 'u-302', replacementDutyId: 'duty-5', reason: 'Trip' },
+    });
+    expect((await failure(api.call(endpoints.invigilation.decideSwap, { path: { id: made.id }, body: { approved: true, revision: 1 } })))?.status).toBe(403);
+    await expect(api.call(endpoints.invigilation.cancelSwap, { path: { id: made.id } })).resolves.toMatchObject({ status: 'cancelled' });
+    expect((await failure(api.call(endpoints.invigilation.cancelSwap, { path: { id: made.id } })))?.status).toBe(409);
+    expect((await api.call(endpoints.invigilation.mine)).duties[0].swap).toBeNull();
+    await signInAs('s.daccache@alarz.edu.lb');
+    expect((await failure(api.call(endpoints.invigilation.swapDetail, { path: { id: made.id } })))?.status).toBe(404);
   });
 });
 

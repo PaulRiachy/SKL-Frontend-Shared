@@ -70,8 +70,10 @@ const SAMPLE_BODIES: Record<string, unknown> = {
   'homework.remind': { notifyStudent: true, notifyParent: true },
   'exams.create': { classId: 'cls-eb9b', title: 'Brevet mock exam', type: 'mixed', questionCount: 20, termId: 'term-1', date: '2026-12-10' },
   'exams.uploadPaper': { paperFileId: 'file-paper', answerKeyFileId: 'file-key' },
-  'invigilation.requestSwap': { replacementTeacherId: 'u-302', reason: 'Medical appointment that morning' },
-  'invigilation.updateSwap': { replacementTeacherId: 'u-304', reason: 'Family matter' },
+  'exams.update': { classId: 'cls-eb9b', title: 'Brevet mock exam (edited)', type: 'mixed', questionCount: 20, termId: 'term-1', date: '2026-12-10' },
+  'invigilation.requestSwap': { replacementTeacherId: 'u-302', replacementDutyId: 'duty-4', reason: 'Medical appointment that morning' },
+  'invigilation.updateSwap': { replacementTeacherId: 'u-302', replacementDutyId: 'duty-5', reason: 'Family matter' },
+  'invigilation.decideSwap': { approved: true, revision: 1 },
   'help.contactSupport': { category: 'technical', subject: 'Roll call will not save', text: 'It spins forever on P3.' },
   'profiles.addPickup': { fullName: 'Joanna Haddad', relationship: 'Aunt', phone: '+96170987654' },
 };
@@ -106,6 +108,11 @@ const EXAMPLE_CALLER: Record<string, string> = {
   'invigilation.swapCandidates': DEMO_LOGINS.teacher,
   'invigilation.requestSwap': DEMO_LOGINS.teacher,
   'invigilation.updateSwap': DEMO_LOGINS.teacher,
+  'exams.update': DEMO_LOGINS.teacher,
+  'invigilation.mySwaps': DEMO_LOGINS.teacher,
+  'invigilation.swapDetail': DEMO_LOGINS.teacher,
+  'invigilation.decideSwap': DEMO_LOGINS.teacher,
+  'invigilation.cancelSwap': DEMO_LOGINS.teacher,
   'reports.teacher': DEMO_LOGINS.teacher,
   'reports.export': DEMO_LOGINS.teacher,
   'help.contactSupport': DEMO_LOGINS.teacher,
@@ -267,7 +274,7 @@ async function recordExample(entry: AnyEndpoint): Promise<MockResult | undefined
   }
   if (entry.id.startsWith('exams.') && entry.id !== 'exams.timetable') {
     // Teacher examples: the published Radicals quiz (auto-grade works), a draft with files (publish works).
-    vars.id = entry.id === 'exams.publish' ? 'texam-3' : 'texam-2';
+    vars.id = entry.id === 'exams.publish' || entry.id === 'exams.update' ? 'texam-3' : 'texam-2';
     vars.itemId = 'ex-meb9';
   }
   if (entry.id === 'exams.uploadPaper') {
@@ -276,9 +283,12 @@ async function recordExample(entry: AnyEndpoint): Promise<MockResult | undefined
   }
   if (entry.id.startsWith('invigilation.')) {
     vars.dutyId = 'duty-1';
-    if (entry.id === 'invigilation.updateSwap') {
-      db.swaps.push({ id: 'swap-1', dutyId: 'duty-1', teacherId: user.id, replacementTeacherId: 'u-302', reason: 'Medical', status: 'pending', colleagueApproval: 'pending', coordinatorApproval: 'pending' });
+    if (entry.id === 'invigilation.updateSwap' || entry.id === 'invigilation.cancelSwap') {
+      db.swaps.push({ id: 'swap-1', dutyId: 'duty-1', requesterId: user.id, replacementDutyId: 'duty-4', replacementTeacherId: 'u-302', reason: 'Medical', status: 'pending', colleagueApproval: 'pending', coordinatorApproval: 'pending', revision: 1, requestedAt: '2026-11-21T08:00:00Z', colleagueDecidedAt: null, resolvedAt: null });
       vars.id = 'swap-1';
+    }
+    if (entry.id === 'invigilation.swapDetail' || entry.id === 'invigilation.decideSwap') {
+      vars.id = 'swap-in-1';
     }
   }
   if (entry.id === 'attendance.excuse') {

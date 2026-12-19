@@ -84,9 +84,10 @@ export function isStudentExamTimetable(t: ExamTimetable): t is StudentExamTimeta
 // ── C37: teacher exams, invigilation (spec #57–#67, ADR-045) ──────────────────────────────────────────
 // Our additions are marked. The spec gives the shapes loosely; status values are ours to confirm.
 
-export type PaperStatus = 'toUpload' | 'awaitingReview' | 'approved';
-export type ApprovalState = 'pending' | 'approved' | 'declined';
-export type SwapStatus = 'pending' | 'approved' | 'declined';
+/** Wire values (backend ExamReader, 2026-12): `uploaded` is sent as `awaitingReview`. */
+export type PaperStatus = 'pending' | 'awaitingReview' | 'approved' | 'rejected';
+export type ApprovalState = 'pending' | 'approved' | 'rejected';
+export type SwapStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
 export interface PaperTask {
   examSessionItemId: Uuid;
@@ -95,17 +96,50 @@ export interface PaperTask {
   status: PaperStatus;
   /** Null until someone reviews it. */
   reviewer?: string | null;
+  /** Only on a rejected paper (C44). */
+  rejectionReason?: string | null;
 }
 
+/** One side of a swap, as the backend freezes it in the request (C44). */
+export interface SwapDuty {
+  dutyId: Uuid;
+  date: IsoDate;
+  start: IsoTime;
+  end: IsoTime;
+  room: string;
+}
+
+/** Full swap request (create, update, detail, list, decision, cancel). It carries no names: only ids and both duties. */
 export interface SwapRequest {
   id: Uuid;
+  dutyId: Uuid;
+  requesterId: Uuid;
+  replacementDutyId: Uuid;
   replacementTeacherId: Uuid;
-  /** Our addition: the colleague's name. */
-  replacementName: string;
   reason: string;
   status: SwapStatus;
   colleagueApproval: ApprovalState;
   coordinatorApproval: ApprovalState;
+  /** Sent back with the colleague's decision; a stale one answers 409. */
+  revision: number;
+  requestedAt: string;
+  colleagueDecidedAt?: string | null;
+  resolvedAt?: string | null;
+  duty: SwapDuty;
+  replacementDuty: SwapDuty;
+}
+
+/** What `invigilation.mine` puts on a duty: the active swap, short form. */
+export type DutySwap = Pick<SwapRequest, 'id' | 'status' | 'colleagueApproval' | 'coordinatorApproval' | 'revision'>;
+
+export interface SwapRequestsResponse {
+  incoming: SwapRequest[];
+  outgoing: SwapRequest[];
+}
+
+export interface SwapDecisionBody {
+  approved: boolean;
+  revision: number;
 }
 
 export interface InvigilationDuty {
@@ -116,7 +150,7 @@ export interface InvigilationDuty {
   exam: string;
   room: string;
   coInvigilator?: string | null;
-  swap?: SwapRequest | null;
+  swap?: DutySwap | null;
 }
 
 export interface InvigilationsResponse {
@@ -140,6 +174,8 @@ export interface UploadPaperResponse {
 export interface SwapCandidate {
   teacherId: Uuid;
   name: string;
+  /** The colleague's duties the caller can take in exchange (C44). */
+  duties: SwapDuty[];
 }
 
 export interface SwapCandidatesResponse {
@@ -148,10 +184,12 @@ export interface SwapCandidatesResponse {
 
 export interface SwapRequestBody {
   replacementTeacherId: Uuid;
+  /** One of the colleague's `swapCandidates[].duties` (C44: duty for duty). */
+  replacementDutyId: Uuid;
   reason: string;
 }
 
-export const SWAP_REASON_MAX = 200;
+export const SWAP_REASON_MAX = 1000;
 
 export type TeacherExamType = 'mcq' | 'essay' | 'mixed';
 export type TeacherExamStatus = 'draft' | 'published' | 'graded';
@@ -177,6 +215,8 @@ export interface TeacherExamsQuery {
 
 export interface CreateExamRequest {
   classId: Uuid;
+  /** Needed only when the teacher has more than one course in the class (C44). */
+  classCourseId?: Uuid;
   title: string;
   type: TeacherExamType;
   questionCount: number;
@@ -188,9 +228,10 @@ export interface CreateExamRequest {
 export const EXAM_TITLE_MAX = 120;
 export const EXAM_QUESTIONS_MAX = 200;
 
+/** The backend sends the id only; the mock adds a name. A draft is complete with two files: paper and answer key. */
 export interface ExamFile {
   fileId: Uuid;
-  name: string;
+  name?: string;
 }
 
 export interface TeacherExamDetail extends TeacherExamSummary {
@@ -199,9 +240,20 @@ export interface TeacherExamDetail extends TeacherExamSummary {
   termId: Uuid;
   gradingMode: GradingMode;
   files: ExamFile[];
-  /** Our addition: whether an answer key is attached (publishing needs it). */
-  hasAnswerKey: boolean;
+  /** The CMS reviews published exams (C44). Null until reviewed. */
+  reviewedAt?: string | null;
+  reviewApproved?: boolean | null;
+  rejectionReason?: string | null;
 }
+
+/** Create and edit answer `{id, status}`: refetch the list. */
+export interface SaveExamResponse {
+  id: Uuid;
+  status: TeacherExamStatus;
+}
+
+/** PUT /exams/{id}: draft only; term and course are fixed. */
+export type UpdateExamRequest = CreateExamRequest;
 
 export interface PublishExamResponse {
   status: 'published';

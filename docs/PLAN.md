@@ -366,7 +366,7 @@ backend's real shapes. No server is needed.
   - New homework takes the subject from the chosen row, with a Subject dropdown when the class has more than one.
   - In live builds, if the field is missing, creating homework is switched off.
 
-### C44: Contract, exams and swaps `[ ]`
+### C44: Contract, exams and swaps `[x]`
 - **Drift:** §5 "C44" and the exam and swap rows of §3.
 - **Do:** duty-for-duty swaps, an incoming/outgoing list, accept / refuse / cancel with `revision`, edit a draft exam, the CMS review result, a rejected paper.
 

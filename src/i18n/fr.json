@@ -166,7 +166,7 @@
     "EXAM_FORBIDDEN": "Vous ne pouvez pas modifier cet examen.",
     "EXAM_INVALID": "Cet examen n'est pas valide. Vérifiez ses détails.",
     "EXAM_TERM_NOT_FOUND": "Le trimestre de cet examen est introuvable.",
-    "EXAM_CONFLICT": "Cet examen ne peut pas être modifié dans son état actuel.",
+    "EXAM_CONFLICT": "Modification impossible dans l'état actuel. Actualisez et réessayez.",
     "EXCUSE_INELIGIBLE": "Cette absence ne peut pas être justifiée.",
     "EXCUSE_FILE_INVALID": "Ce fichier ne peut pas servir de justificatif. Choisissez-en un autre.",
     "RECEIPT_UNAVAILABLE": "Le reçu n'est pas disponible.",
@@ -2103,7 +2103,13 @@
       "needTitle": "Saisissez un titre pour l'examen",
       "needQuestions": "Saisissez de 1 à 200 questions",
       "needClass": "Choisissez une classe",
-      "created": "Examen créé (brouillon)"
+      "created": "Examen créé (brouillon)",
+      "bothFiles": "Joignez le sujet et le corrigé ensemble, ou aucun des deux.",
+      "editTitle": "Modifier l'examen",
+      "save": "Enregistrer",
+      "saved": "Examen mis à jour",
+      "paperRequired": "Sujet d'examen (requis pour publier)",
+      "keyRequired": "Corrigé (requis pour publier)"
     },
     "detail": {
       "subtitle": "{{group}} · {{type}} · {{questions}}",
@@ -2116,6 +2122,11 @@
       "answerKey": "Corrigé",
       "attached": "Joint",
       "missing": "Manquant",
+      "edit": "Modifier l'examen",
+      "needBoth": "Joignez le sujet et le corrigé, puis publiez.",
+      "reviewApproved": "Approuvé par l'école · {{date}}",
+      "reviewRejected": "Refusé par l'école · {{date}}",
+      "reviewReason": "Motif : {{reason}}",
       "publish": "Publier pour {{group}}",
       "published": "Examen publié pour {{group}}",
       "gradeSubmissions": "Corriger les copies",
@@ -2143,7 +2154,8 @@
     "tabsLabel": "Sections du calendrier des examens",
     "tabs": {
       "schedule": "Calendrier",
-      "mine": "Mes surveillances"
+      "mine": "Mes surveillances",
+      "swaps": "Échanges"
     },
     "emptyTitle": "Aucun examen prévu",
     "emptyBody": "Les examens de vos classes apparaîtront ici dès que l'école publiera le calendrier.",
@@ -2154,10 +2166,14 @@
       "dueLine": "À remettre à {{reviewer}} avant le {{date}}",
       "reviewLine": "En attente de relecture par {{reviewer}}",
       "upload": "Envoyer le sujet et le corrigé",
+      "reupload": "Renvoyer",
+      "rejectedLine": "Refusé par {{reviewer}} : {{reason}}",
+      "rejectedNoReason": "Refusé par {{reviewer}}",
       "status": {
-        "toUpload": "Non envoyé",
+        "pending": "Non envoyé",
         "awaitingReview": "En relecture",
-        "approved": "Approuvé"
+        "approved": "Approuvé",
+        "rejected": "Refusé"
       }
     },
     "duty": {
@@ -2167,9 +2183,10 @@
       "requestSwap": "Demander un échange",
       "editSwap": "Modifier l'échange",
       "added": "Ajouté au calendrier",
-      "swapPending": "Échange avec {{name}} · en attente d'approbation",
-      "swapApproved": "Échange avec {{name}} approuvé",
-      "swapDeclined": "Échange avec {{name}} refusé"
+      "swapPending": "Demande d'échange · en attente d'approbation",
+      "swapApproved": "Échange approuvé",
+      "swapDeclined": "Échange refusé",
+      "swapIncoming": "Un collègue demande un échange · votre réponse est attendue"
     },
     "upload": {
       "title": "Envoyer le sujet d'examen",
@@ -2187,9 +2204,12 @@
       "title": "Demander un échange",
       "editTitle": "Modifier la demande d'échange",
       "with": "Échanger avec",
+      "dutyLabel": "Sa surveillance que vous prenez",
+      "dutyPlaceholder": "Choisissez l'une de ses surveillances",
+      "needDuty": "Choisissez la surveillance que vous prenez en échange",
       "reasonLabel": "Motif",
       "reasonPlaceholder": "ex. Rendez-vous médical ce matin-là",
-      "info": "Votre collègue et la coordinatrice pédagogique doivent tous deux approuver l'échange.",
+      "info": "L'échange se fait surveillance contre surveillance. Votre collègue répond d'abord, puis la coordinatrice pédagogique approuve.",
       "submit": "Envoyer la demande",
       "save": "Enregistrer",
       "needColleague": "Choisissez un collègue",
@@ -2197,6 +2217,37 @@
       "noCandidates": "Aucun collègue n'est disponible pour cette surveillance.",
       "sent": "Demande d'échange envoyée à {{name}}",
       "updated": "Demande d'échange mise à jour"
+    },
+    "swaps": {
+      "incoming": "Demandes reçues",
+      "outgoing": "Vos demandes",
+      "emptyIncoming": "Aucun collègue ne vous a demandé d'échange.",
+      "emptyOutgoing": "Vous n'avez demandé aucun échange.",
+      "offers": "Il cède : {{duty}}",
+      "wants": "Contre votre surveillance : {{duty}}",
+      "give": "Vous cédez : {{duty}}",
+      "take": "Vous prenez : {{duty}}",
+      "reason": "Motif : {{reason}}",
+      "status": {
+        "pending": "En attente",
+        "approved": "Approuvé",
+        "rejected": "Refusé",
+        "cancelled": "Annulé"
+      },
+      "colleague": "Collègue : {{state}}",
+      "coordinator": "Coordinatrice : {{state}}",
+      "approval": {
+        "pending": "en attente",
+        "approved": "d'accord",
+        "rejected": "refus"
+      },
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "cancel": "Annuler la demande",
+      "edit": "Modifier la demande",
+      "accepted": "Vous avez accepté. La coordinatrice décide ensuite.",
+      "refused": "Vous avez refusé l'échange.",
+      "cancelled": "Demande annulée."
     }
   },
   "reportsT": {

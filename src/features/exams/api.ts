@@ -11,9 +11,11 @@ import type {
   AutoGradeResponse,
   CreateExamRequest,
   PublishExamResponse,
+  SaveExamResponse,
+  SwapDecisionBody,
   SwapRequest,
   SwapRequestBody,
-  TeacherExamSummary,
+  UpdateExamRequest,
   UploadPaperResponse,
 } from '../../api/types/exams';
 
@@ -58,16 +60,18 @@ export function useExamSubmissions(id: string | undefined) {
 }
 
 export interface CreateExamVars extends Omit<CreateExamRequest, 'fileIds'> {
+  /** Set to edit a draft (PUT); term and course stay as they were (C44). */
+  examId?: string;
   /** The exam document (purpose examPaper) and the answer key, uploaded first. */
   paper?: LocalFile | null;
   answerKey?: LocalFile | null;
 }
 
-/** #63: uploads the files (if any), then POST /exams. 422 field errors land on the form. */
+/** #63 (new) or the draft edit (`examId`, C44): uploads the files (if any), then POST /exams or PUT /exams/{id}. 422 field errors land on the form. */
 export function useCreateExam() {
   const client = useQueryClient();
-  return useMutation<TeacherExamSummary, unknown, CreateExamVars>({
-    mutationFn: async ({ paper, answerKey, ...body }) => {
+  return useMutation<SaveExamResponse, unknown, CreateExamVars>({
+    mutationFn: async ({ examId, paper, answerKey, ...body }) => {
       const fileIds: string[] = [];
       if (paper) {
         fileIds.push((await uploadFile(paper, 'examPaper')).fileId);
@@ -75,7 +79,10 @@ export function useCreateExam() {
       if (answerKey) {
         fileIds.push((await uploadFile(answerKey, 'answerKey')).fileId);
       }
-      return api.call(endpoints.exams.create, { body: { ...body, ...(fileIds.length ? { fileIds } : {}) } });
+      const payload: CreateExamRequest & UpdateExamRequest = { ...body, ...(fileIds.length ? { fileIds } : {}) };
+      return examId
+        ? api.call(endpoints.exams.update, { path: { id: examId }, body: payload })
+        : api.call(endpoints.exams.create, { body: payload });
     },
     onSuccess: () => refreshExams(client),
   });
@@ -137,6 +144,32 @@ export function useRequestSwap(dutyId: string) {
       swapId
         ? api.call(endpoints.invigilation.updateSwap, { path: { id: swapId }, body })
         : api.call(endpoints.invigilation.requestSwap, { path: { dutyId }, body }),
+    onSuccess: () => refreshExams(client),
+  });
+}
+
+/** C44: my swap requests, `{incoming, outgoing}`. */
+export function useMySwaps() {
+  return useQuery({
+    queryKey: qk.invigilation.mySwaps(),
+    queryFn: ({ signal }) => api.call(endpoints.invigilation.mySwaps, { signal }),
+  });
+}
+
+/** C44: the colleague accepts or refuses (sends the revision they saw). 409 when it changed meanwhile. */
+export function useDecideSwap(id: string) {
+  const client = useQueryClient();
+  return useMutation<SwapRequest, unknown, SwapDecisionBody>({
+    mutationFn: body => api.call(endpoints.invigilation.decideSwap, { path: { id }, body }),
+    onSuccess: () => refreshExams(client),
+  });
+}
+
+/** C44: the owner withdraws a pending request. */
+export function useCancelSwap(id: string) {
+  const client = useQueryClient();
+  return useMutation<SwapRequest, unknown, void>({
+    mutationFn: () => api.call(endpoints.invigilation.cancelSwap, { path: { id } }),
     onSuccess: () => refreshExams(client),
   });
 }

@@ -144,6 +144,8 @@ No card works on these 6. The screens, types and mocks stay in the code, so they
 | `attendance.rollCall` | Periods 1–8; the whole roster must be sent; `ATTENDANCE_FUTURE_PERIOD`, `ATTENDANCE_NON_SCHOOL_DAY`, `ATTENDANCE_ROSTER_MISMATCH` |
 
 ### C44: exams and swaps
+**Status: done 2026-12-19** (ADR-061). Every row below is applied on the mocks. Paper status wire values confirmed in the code (`ExamReader.PaperStatus`): `pending | awaitingReview | approved | rejected`, `rejectionReason` beside it. Swap `status`: `pending | approved | rejected | cancelled`; approvals: `pending | approved | rejected`. `GET /teachers/me/swap-requests` items are the full `SwapRequestResponse`.
+
 | Endpoint | Change |
 |---|---|
 | `exams.create` | `classCourseId` when the teacher has more than one course; `fileIds` = one paper and one answer key; date inside the term. Returns `{id, status}`: refetch |
@@ -191,6 +193,7 @@ Keep `loginErrorKey()` and the status-based fallback until they are confirmed.
 | Q12 | ✅ Done 2026-12-18: our 3 package names are in `apex-school-app` (`google-services (6).json`, ADR-048) | – |
 | Q13 | Small confirmations: ✅ §9. Reset link: none exists yet, the email only holds a token | Reset link in C47 |
 | Q14 | `pushToken` at login: ✅ Optional: login takes `device:{platform,locale,pushToken?}`. Confirmed in the code (`AuthenticationService.LoginAsync`, `allowMissingPushToken: true`); `PUT /me/devices` does require it | – |
+| Q15 | Swap responses and the swap list hold ids and both duties but **no names** (requester, colleague). Can they add `requesterName` / `replacementName`? The cards show the duties only. Also: does `duties[]` in `swap-candidates` and the list stay in the caller's local time? | C44 swap cards |
 
 ## 9. The backend's answers, by card
 Source: `Frontend Repos/result.md` (2026-12-18). Where it disagrees with §5–§7, this section wins.

@@ -63,6 +63,8 @@ const TARGET_TO_DRAWER_KEY: Record<string, string> = {
   documents: 'documents',
   documentrequests: 'documents',
   invigilation: 'examTimetable',
+  invigilations: 'examTimetable',
+  swaprequests: 'examTimetable',
 };
 
 export function routeForTarget(target: NotificationTarget | undefined | null): RouteTarget | null {
