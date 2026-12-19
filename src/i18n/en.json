@@ -369,7 +369,18 @@
     "unreadCount_one": "{{count}} unread",
     "unreadCount_other": "{{count}} unread",
     "caughtUp": "You’re all caught up",
-    "allChildren": "all your children"
+    "allChildren": "all your children",
+    "filter": {
+      "label": "Filter notifications",
+      "all": "All",
+      "unread": "Unread",
+      "academic": "Academics",
+      "school": "School",
+      "messages": "Messages",
+      "admin": "Fees and meetings",
+      "emptyTitle": "Nothing here",
+      "emptyBody": "No notifications match this filter."
+    }
   },
   "timetable": {
     "title": "Timetable",
@@ -769,6 +780,7 @@
     }
   },
   "materials": {
+    "openLessonHint": "Open the lesson",
     "title": "Class materials",
     "tabs": {
       "lessons": "By lesson",
@@ -1012,8 +1024,20 @@
       "required": "Write your reply first."
     }
   },
+  "lessonDetail": {
+    "homeworkGiven": "Homework given",
+    "homeworkDue": "Homework due",
+    "materials": "Materials",
+    "noMaterials": "No materials for this lesson."
+  },
   "news": {
     "title": "School news",
+    "openHint": "Open the full post",
+    "detail": {
+      "title": "Announcement",
+      "missingTitle": "This announcement isn't available",
+      "missingBody": "It may have been removed, or it isn't for this child."
+    },
     "subtitle": "School and class announcements",
     "openAttachment": "Open attachment {{name}}",
     "emptyTitle": "No announcements yet",

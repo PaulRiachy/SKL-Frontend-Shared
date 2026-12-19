@@ -71,3 +71,15 @@ it('highlighted posts get a border instead of a shadow', async () => {
   const style = StyleSheet.flatten(screen.getByTestId('announcement.ann-31').props.style);
   expect(style.borderWidth).toBeGreaterThan(0);
 });
+
+it('onPress opens the post (P65); without it the card is not a button', async () => {
+  const onPress = jest.fn();
+  await renderWithProviders(<AnnouncementCard announcement={post} now={now} onPress={onPress} />);
+  fireEvent.press(screen.getByTestId('announcement.ann-31.open'));
+  expect(onPress).toHaveBeenCalledWith(post);
+});
+
+it('no onPress: the open area does nothing', async () => {
+  await renderWithProviders(<AnnouncementCard announcement={post} now={now} />);
+  expect(screen.getByTestId('announcement.ann-31.open').props.accessibilityRole).toBeUndefined();
+});

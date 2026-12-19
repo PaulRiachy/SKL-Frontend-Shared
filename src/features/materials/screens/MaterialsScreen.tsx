@@ -31,6 +31,8 @@ import { useLanguage } from '../../../i18n/I18nProvider';
 import { useTheme } from '../../../theme';
 import { beirutDay, formatDay } from '../../../utils/dates';
 import { itemsInOrder, mergePages, useMarkViewed, useMaterials } from '../api';
+import { LESSON_DETAIL_ROUTE } from './LessonDetailScreen';
+import { useRole } from '../../../hooks/useRole';
 import { LinkSheet } from '../components/LinkSheet';
 import { MaterialRowItem } from '../components/MaterialRowItem';
 import { openViewer, toViewerItem, type ViewerItem } from '../viewerRoute';
@@ -83,6 +85,9 @@ export function MaterialsScreen() {
   const [linkItem, setLinkItem] = useState<MaterialItem | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
   const markViewed = useMarkViewed();
+  const role = useRole();
+  // P34: the student's lesson card opens the lesson detail (a route of the student's materials stack).
+  const openLesson = (lesson: MaterialLessonGroup) => navigation.navigate(LESSON_DETAIL_ROUTE, { lesson });
 
   const feed = useMaterials(studentId, tab, subject === ALL ? undefined : subject);
   const merged = useMemo(() => mergePages(feed.data), [feed.data]);
@@ -217,7 +222,7 @@ export function MaterialsScreen() {
                     lessonRefs.current[g.lessonId] = node;
                   }}
                 >
-                  <LessonGroupCard lesson={g} renderItem={row} highlighted={highlight === g.lessonId} testID={`materials.lesson.${g.lessonId}`} />
+                  <LessonGroupCard lesson={g} renderItem={row} onOpen={role === 'student' ? openLesson : undefined} highlighted={highlight === g.lessonId} testID={`materials.lesson.${g.lessonId}`} />
                 </View>
               ))}
             </View>

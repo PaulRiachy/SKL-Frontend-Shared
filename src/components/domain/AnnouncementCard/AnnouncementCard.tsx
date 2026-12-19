@@ -31,10 +31,12 @@ export interface AnnouncementCardProps {
   announcement: Announcement;
   now: Date;
   onOpenAttachment?: (announcement: Announcement, index: number) => void;
+  /** Opens the detail screen (#10 list). Without it the card shows the whole body (the detail itself). */
+  onPress?: (announcement: Announcement) => void;
   testID?: string;
 }
 
-export function AnnouncementCard({ announcement: a, now, onOpenAttachment, testID }: AnnouncementCardProps) {
+export function AnnouncementCard({ announcement: a, now, onOpenAttachment, onPress, testID }: AnnouncementCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -69,7 +71,16 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, testI
         a.isHighlighted ? null : theme.elevation.card,
       ]}
     >
-      <View accessible accessibilityLabel={summary} style={{ gap: theme.space[2] }}>
+      <Pressable
+        accessible
+        accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityLabel={summary}
+        accessibilityHint={onPress ? t('news.openHint') : undefined}
+        disabled={!onPress}
+        onPress={() => onPress?.(a)}
+        testID={`${id}.open`}
+        style={({ pressed }) => [{ gap: theme.space[2] }, onPress ? pressFeedback(pressed) : null]}
+      >
         <View style={[styles.row, styles.wrap, { gap: theme.space[3] }]}>
           <View style={[styles.center, { width: avatar, height: avatar, borderRadius: theme.radius.pill, backgroundColor: theme.colors.accentFill }]}>
             {a.scope === 'school' ? (
@@ -94,10 +105,10 @@ export function AnnouncementCard({ announcement: a, now, onOpenAttachment, testI
         <Text variant="body" weight={800}>
           {a.title}
         </Text>
-        <Text variant="bodySmall" color="textMuted">
+        <Text variant="bodySmall" color="textMuted" numberOfLines={onPress ? 3 : undefined}>
           {a.body}
         </Text>
-      </View>
+      </Pressable>
       {a.attachments.length > 0 ? (
         <View style={{ gap: theme.space[2] }}>
           {a.attachments.map((file, i) => (

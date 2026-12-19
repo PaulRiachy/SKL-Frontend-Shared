@@ -22,8 +22,9 @@ import { normalizeCmsConfig } from './normalize';
  * The body saved by the last run (MMKV ETag store) is shown at once and treated as stale, so a cold
  * start, offline too, shows the real drawer while it revalidates.
  */
-export function useCmsConfig(role: Role, locale: Locale) {
+export function useCmsConfig(role: Role, locale: Locale, opts: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled: opts.enabled ?? true,
     queryKey: qk.config.cms(role, locale),
     queryFn: ({ signal }) => api.call(endpoints.config.cms, { query: { role, locale }, signal }),
     initialData: () => api.cached(endpoints.config.cms, { query: { role, locale } }),

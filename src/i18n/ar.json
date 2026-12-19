@@ -389,7 +389,18 @@
     "unreadCount_many": "غير المقروءة: {{count}}",
     "unreadCount_other": "غير المقروءة: {{count}}",
     "caughtUp": "لا جديد لديكم",
-    "allChildren": "جميع أولادكم"
+    "allChildren": "جميع أولادكم",
+    "filter": {
+      "label": "تصفية الإشعارات",
+      "all": "الكل",
+      "unread": "غير مقروءة",
+      "academic": "الدراسة",
+      "school": "المدرسة",
+      "messages": "الرسائل",
+      "admin": "الرسوم والمواعيد",
+      "emptyTitle": "لا شيء هنا",
+      "emptyBody": "لا توجد إشعارات تطابق هذا الفلتر."
+    }
   },
   "timetable": {
     "title": "البرنامج الأسبوعي",
@@ -834,6 +845,7 @@
     }
   },
   "materials": {
+    "openLessonHint": "فتح الدرس",
     "title": "مواد الصف",
     "tabs": {
       "lessons": "حسب الحصة",
@@ -1089,8 +1101,20 @@
       "required": "اكتبوا الردّ أولًا."
     }
   },
+  "lessonDetail": {
+    "homeworkGiven": "الواجبات المعطاة",
+    "homeworkDue": "الواجبات المطلوبة",
+    "materials": "المواد",
+    "noMaterials": "لا توجد مواد لهذا الدرس."
+  },
   "news": {
     "title": "أخبار المدرسة",
+    "openHint": "فتح الإعلان كاملاً",
+    "detail": {
+      "title": "إعلان",
+      "missingTitle": "هذا الإعلان غير متاح",
+      "missingBody": "ربما تمت إزالته أو أنه ليس لهذا الطفل."
+    },
     "subtitle": "إعلانات المدرسة والصف",
     "openAttachment": "فتح المرفق {{name}}",
     "emptyTitle": "لا إعلانات بعد",

@@ -1,6 +1,6 @@
 // Blueprint C58 LessonGroupCard: header (subject · period, absent, lesson, teacher, n new), rows.
 import React from 'react';
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import type { MaterialLessonGroup } from '../../../api/types/materials';
 import { renderWithProviders } from '../../../test-utils/renderWithProviders';
@@ -29,4 +29,11 @@ it('all seen: no "new" badge; Arabic dark', async () => {
   await renderWithProviders(<LessonGroupCard lesson={seen} renderItem={i => <Text>{i.title}</Text>} />, { language: 'ar', appearance: 'dark' });
   expect(screen.queryByTestId('lessonGroupCard.new')).toBeNull();
   expect(screen.getByText('Mathematics · ح2')).toBeOnTheScreen();
+});
+
+it('onOpen: the header opens the lesson (P34); without it the header is a plain header', async () => {
+  const onOpen = jest.fn();
+  await renderWithProviders(<LessonGroupCard lesson={lesson} renderItem={i => <Text>{i.title}</Text>} onOpen={onOpen} />);
+  fireEvent.press(screen.getByTestId('lessonGroupCard.open'));
+  expect(onOpen).toHaveBeenCalledWith(lesson);
 });

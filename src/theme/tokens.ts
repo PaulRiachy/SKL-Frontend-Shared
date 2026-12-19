@@ -215,6 +215,8 @@ export const layout = {
   statusBar: 4,
   /** Sign-in brand tile (prototype `.logo-tile` 44) and the cedar inside it. */
   brandTile: { box: 44, logo: 28 },
+  /** P09: the cedar on the boot screen; = the 24-grid mark scaled to the native splash icon (96 dp). */
+  splashMark: 96,
   /** TimelineRow (C40) time column ("09:30" over "P3"). */
   timeColumn: 48,
   /** NotificationRow (C61) unread dot (prototype 8 px accent dot). */

@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { useColorScheme } from 'react-native';
 import { LanguageContext } from '../i18n/LanguageContext';
 import { prefs } from '../store/mmkv';
+import { accentColors, isValidAccent } from './accentOverride';
 import { roleThemes, type Role, type RoleColors } from './roleThemes';
 import {
   layout,
@@ -40,14 +41,16 @@ export interface Theme {
 export interface ThemeContextValue extends Theme {
   appearance: AppearancePref;
   setAppearance: (next: AppearancePref) => void;
+  /** P16: an accent set by the CMS. Null, or anything but #RRGGBB, goes back to the role's own colours. */
+  setAccentOverride: (hex: string | null | undefined) => void;
 }
 
-export function buildTheme(role: Role, mode: Appearance, script: Script): Theme {
+export function buildTheme(role: Role, mode: Appearance, script: Script, accent?: string | null): Theme {
   return {
     role,
     mode,
     isDark: mode === 'dark',
-    colors: { ...palette[mode], ...roleThemes[role][mode] },
+    colors: { ...palette[mode], ...(isValidAccent(accent) ? accentColors(accent, mode) : roleThemes[role][mode]) },
     space,
     radius,
     elevation: makeElevation(mode),
@@ -80,14 +83,17 @@ export function ThemeProvider({ role, initialAppearance, script, children }: The
     setAppearanceState(next);
   }, []);
 
+  const [accent, setAccent] = useState<string | null>(null);
+  const setAccentOverride = useCallback((hex: string | null | undefined) => setAccent(isValidAccent(hex) ? hex : null), []);
+
   const mode: Appearance =
     appearance === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : appearance;
   const language = useContext(LanguageContext);
   const activeScript: Script = script ?? language?.script ?? 'latin';
 
   const value = useMemo<ThemeContextValue>(
-    () => ({ ...buildTheme(role, mode, activeScript), appearance, setAppearance }),
-    [role, mode, activeScript, appearance, setAppearance],
+    () => ({ ...buildTheme(role, mode, activeScript, accent), appearance, setAppearance, setAccentOverride }),
+    [role, mode, activeScript, accent, appearance, setAppearance, setAccentOverride],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

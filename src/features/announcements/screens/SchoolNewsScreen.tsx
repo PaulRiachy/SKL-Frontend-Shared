@@ -35,6 +35,8 @@ import { NewAnnouncementSheet } from "../components/NewAnnouncementSheet";
 
 /** The drawer key whose stack holds this screen's viewer route. */
 const DRAWER_KEY = "news";
+/** Detail route of the `news` stack (P65). */
+export const NEWS_DETAIL_ROUTE = "news.detail";
 
 export function toViewerItems(a: Announcement): ViewerItem[] {
   return a.attachments.map((f) => ({
@@ -63,7 +65,7 @@ export function SchoolNewsScreen() {
   const route =
     useRoute<
       RouteProp<
-        { news: { compose?: boolean; classId?: string } | undefined },
+        { news: { compose?: boolean; classId?: string; announcementId?: string; id?: string } | undefined },
         "news"
       >
     >();
@@ -76,6 +78,14 @@ export function SchoolNewsScreen() {
       navigation.setParams({ compose: undefined, classId: undefined });
     }
   }, [compose, paramClassId, teacher, navigation]);
+  // A notification about a post arrives with its id: open the detail once (P65).
+  const openId = route.params?.announcementId ?? route.params?.id;
+  useEffect(() => {
+    if (openId) {
+      navigation.setParams({ announcementId: undefined, id: undefined });
+      navigation.navigate(NEWS_DETAIL_ROUTE, { id: openId });
+    }
+  }, [openId, navigation]);
   const mine = teacher && tab === "mine";
   const feed = useAnnouncements(
     role === "parent"
@@ -89,6 +99,10 @@ export function SchoolNewsScreen() {
   const onOpenAttachment = useCallback(
     (a: Announcement, index: number) =>
       openViewer(navigation, DRAWER_KEY, toViewerItems(a), index),
+    [navigation]
+  );
+  const onOpenPost = useCallback(
+    (a: Announcement) => navigation.navigate(NEWS_DETAIL_ROUTE, { id: a.id, announcement: a }),
     [navigation]
   );
   const header = {
@@ -149,6 +163,7 @@ export function SchoolNewsScreen() {
                 announcement={item}
                 now={now}
                 onOpenAttachment={onOpenAttachment}
+                onPress={onOpenPost}
                 testID={`news.card.${item.id}`}
               />
             )}

@@ -4,16 +4,18 @@
 // stays here with a toast. The header check marks all as read (prototype `markNotifs`).
 // Parents: a row about another child switches to that child first ("Now viewing Maya", C24). A child that is no
 // longer linked stays here with the toast: its target would open on the wrong child.
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { errorMessageKey } from '../../../api/errors';
-import type { NotificationItem } from '../../../api/types/notifications';
+import type { NotificationItem, NotificationType } from '../../../api/types/notifications';
 import { NotificationRow } from '../../../components/domain/NotificationRow';
+import { EmptyState } from '../../../components/feedback/EmptyState';
 import { ErrorState } from '../../../components/feedback/ErrorState';
 import { Skeleton } from '../../../components/feedback/Skeleton';
 import { Screen } from '../../../components/layout/Screen';
+import { FilterChips, type FilterChipOption } from '../../../components/primitives/FilterChips';
 import { useToast } from '../../../components/overlays/Toast';
 import { useActiveChild } from '../../../hooks/useActiveChild';
 import { useNow } from '../../../hooks/useNow';
@@ -21,6 +23,26 @@ import { useCopyContext, useRole } from '../../../hooks/useRole';
 import { useOpenTarget } from '../../../navigation/useOpenTarget';
 import { useTheme } from '../../../theme';
 import { feedItems, feedUnread, useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from '../api';
+
+export type NotificationFilter = 'all' | 'unread' | 'academic' | 'school' | 'messages' | 'admin';
+
+const GROUPS: Record<Exclude<NotificationFilter, 'all' | 'unread'>, NotificationType[]> = {
+  academic: ['grade', 'homework', 'exam', 'material', 'agenda', 'submission'],
+  school: ['news', 'announcement', 'school', 'document', 'conduct', 'attendance'],
+  messages: ['chat', 'message', 'teacher'],
+  admin: ['fee', 'slip', 'meeting', 'invigilation'],
+};
+
+/** Client-side filter of the loaded pages (no request). */
+export function filterNotifications(items: NotificationItem[], filter: NotificationFilter): NotificationItem[] {
+  if (filter === 'all') {
+    return items;
+  }
+  if (filter === 'unread') {
+    return items.filter(n => !n.read);
+  }
+  return items.filter(n => GROUPS[filter].includes(n.type));
+}
 
 export function NotificationsScreen() {
   const theme = useTheme();
@@ -36,6 +58,15 @@ export function NotificationsScreen() {
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const unread = feedUnread(feed.data);
+  const [filter, setFilter] = useState<NotificationFilter>('all');
+  const all = useMemo(() => feedItems(feed.data), [feed.data]);
+  // One chip per group that has something in the loaded pages; the active one always stays.
+  const options = useMemo<FilterChipOption<NotificationFilter>[]>(() => {
+    const keys: NotificationFilter[] = ['all', 'unread', 'academic', 'school', 'messages', 'admin'];
+    return keys
+      .filter(k => k === 'all' || k === filter || filterNotifications(all, k).length > 0)
+      .map(k => ({ key: k, label: t(`notifications.filter.${k}`) }));
+  }, [all, filter, t]);
 
   const onPress = useCallback(
     (n: NotificationItem) => {
@@ -92,10 +123,29 @@ export function NotificationsScreen() {
       {d => (
         <FlatList
           testID="notifications.list"
-          data={feedItems(d)}
+          data={filterNotifications(feedItems(d), filter)}
           keyExtractor={n => n.id}
           renderItem={({ item }) => <NotificationRow notification={item} now={now} onPress={onPress} showChild={role === 'parent'} />}
           ItemSeparatorComponent={Separator}
+          ListHeaderComponent={
+            <View style={{ marginHorizontal: -theme.space.screenPadding, marginBottom: theme.space[3] }}>
+              <FilterChips
+                options={options}
+                value={filter}
+                onChange={setFilter}
+                accessibilityLabel={t('notifications.filter.label')}
+                testID="notifications.filters"
+              />
+            </View>
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon="bell"
+              title={t('notifications.filter.emptyTitle')}
+              message={t('notifications.filter.emptyBody')}
+              testID="notifications.filterEmpty"
+            />
+          }
           contentContainerStyle={{ padding: theme.space.screenPadding }}
           onEndReachedThreshold={0.4}
           onEndReached={() => {

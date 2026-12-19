@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../auth/AuthProvider';
+import { CedarMark } from '../components/navigation/CedarMark';
 import { Text } from '../components/primitives/Text';
 import { LockScreen } from '../features/auth/screens/LockScreen';
 import { useTheme } from '../theme';
@@ -17,8 +18,10 @@ function Splash() {
   const theme = useTheme();
   const { t } = useTranslation();
   return (
-    <View testID="splash.root" style={[styles.center, { backgroundColor: theme.colors.bg }]}>
-      <Text variant="title1" color="accent">
+    // P09: continues the native splash (accent fill, cedar mark), so the hand-over to React is not seen.
+    <View testID="splash.root" style={[styles.center, { backgroundColor: theme.colors.accentFill, gap: theme.space[4] }]}>
+      <CedarMark logo size={theme.layout.splashMark} />
+      <Text variant="title1" color="onAccentFill">
         {t('auth.school')}
       </Text>
     </View>

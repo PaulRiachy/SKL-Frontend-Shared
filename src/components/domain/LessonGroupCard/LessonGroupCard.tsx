@@ -5,7 +5,7 @@
 // - `highlighted`: the card the agenda or the missed-class card jumped to (accent border, prototype `.flash`).
 // Labels come from the server as-is (ADR-020).
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { MaterialItem, MaterialLessonGroup } from '../../../api/types/materials';
 import { useLargeText } from '../../../hooks/useLargeText';
@@ -19,6 +19,8 @@ export interface LessonGroupCardProps {
   lesson: MaterialLessonGroup;
   renderItem: (item: MaterialItem, index: number) => React.ReactNode;
   highlighted?: boolean;
+  /** Opens the lesson detail (P34). Without it the header is plain text. */
+  onOpen?: (lesson: MaterialLessonGroup) => void;
   testID?: string;
 }
 
@@ -58,7 +60,7 @@ function Rows({ items, renderItem }: { items: MaterialItem[]; renderItem: Lesson
   );
 }
 
-export function LessonGroupCard({ lesson, renderItem, highlighted, testID = 'lessonGroupCard' }: LessonGroupCardProps) {
+export function LessonGroupCard({ lesson, renderItem, highlighted, onOpen, testID = 'lessonGroupCard' }: LessonGroupCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const large = useLargeText();
@@ -70,7 +72,16 @@ export function LessonGroupCard({ lesson, renderItem, highlighted, testID = 'les
   const fresh = newCount > 0 ? <StatusBadge label={t('materials.newCount', { count: newCount })} tone="danger" size="S" testID={`${testID}.new`} /> : null;
   return (
     <Shell highlighted={highlighted} testID={testID}>
-      <View style={[styles.row, { gap: theme.space[3] }]} accessible accessibilityRole="header" accessibilityLabel={label}>
+      <Pressable
+        style={[styles.row, { gap: theme.space[3] }]}
+        accessible
+        accessibilityRole={onOpen ? 'button' : 'header'}
+        accessibilityLabel={label}
+        accessibilityHint={onOpen ? t('materials.openLessonHint') : undefined}
+        disabled={!onOpen}
+        onPress={() => onOpen?.(lesson)}
+        testID={`${testID}.open`}
+      >
         <SubjectAvatar code={subjectCodeFor(lesson.subject)} size={40} />
         <View style={[styles.text, { gap: theme.space[1] }]}>
           <View style={[styles.row, styles.wrap, { gap: theme.space[2] }]}>
@@ -90,7 +101,7 @@ export function LessonGroupCard({ lesson, renderItem, highlighted, testID = 'les
           {large && fresh ? <View style={styles.row}>{fresh}</View> : null}
         </View>
         {large ? null : fresh}
-      </View>
+      </Pressable>
       <Rows items={lesson.items} renderItem={renderItem} />
     </Shell>
   );

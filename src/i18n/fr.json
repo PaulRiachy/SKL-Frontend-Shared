@@ -370,7 +370,18 @@
     "unreadCount_many": "{{count}} non lues",
     "unreadCount_other": "{{count}} non lues",
     "caughtUp": "Vous êtes à jour",
-    "allChildren": "tous vos enfants"
+    "allChildren": "tous vos enfants",
+    "filter": {
+      "label": "Filtrer les notifications",
+      "all": "Toutes",
+      "unread": "Non lues",
+      "academic": "Scolarité",
+      "school": "École",
+      "messages": "Messages",
+      "admin": "Frais et rendez-vous",
+      "emptyTitle": "Rien ici",
+      "emptyBody": "Aucune notification ne correspond à ce filtre."
+    }
   },
   "timetable": {
     "title": "Emploi du temps",
@@ -770,6 +781,7 @@
     }
   },
   "materials": {
+    "openLessonHint": "Ouvrir le cours",
     "title": "Supports de cours",
     "tabs": {
       "lessons": "Par séance",
@@ -1013,8 +1025,20 @@
       "required": "Écrivez d’abord votre réponse."
     }
   },
+  "lessonDetail": {
+    "homeworkGiven": "Devoirs donnés",
+    "homeworkDue": "Devoirs à rendre",
+    "materials": "Supports",
+    "noMaterials": "Aucun support pour ce cours."
+  },
   "news": {
     "title": "Actualités de l’école",
+    "openHint": "Ouvrir l’annonce complète",
+    "detail": {
+      "title": "Annonce",
+      "missingTitle": "Cette annonce n’est pas disponible",
+      "missingBody": "Elle a peut-être été retirée, ou elle ne concerne pas cet enfant."
+    },
     "subtitle": "Annonces de l’école et de la classe",
     "openAttachment": "Ouvrir la pièce jointe {{name}}",
     "emptyTitle": "Aucune annonce pour le moment",

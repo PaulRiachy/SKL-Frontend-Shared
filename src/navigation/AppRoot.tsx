@@ -1,7 +1,7 @@
 // The whole app below `App.tsx` (ARCHITECTURE §4–5): `<AppRoot role="student" drawer={StudentDrawer} />`.
 // SafeArea → GestureHandler → I18n → Theme(role) → QueryClient → Auth → Push → Toast → BottomSheetModal → Navigation.
 // Toast wraps the sheet provider so a toast draws above an open sheet.
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -22,6 +22,9 @@ import { AppVersionContext } from '../hooks/useAppVersion';
 import { RoleProvider } from '../hooks/useRole';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { createMmkvEtagStore } from '../store/etagStoreMmkv';
+import { useAuth } from '../auth/AuthProvider';
+import { useCmsConfig } from '../features/config/api';
+import { useLanguage } from '../i18n/I18nProvider';
 import { ThemeProvider, useTheme, type Role } from '../theme';
 import { createLinking } from './linking';
 import { RootNavigator } from './RootNavigator';
@@ -32,6 +35,20 @@ export interface AppRootProps {
   drawer: React.ComponentType;
   /** Shown in Settings. Keep it equal to the Android versionName. */
   appVersion?: string;
+}
+
+/** P16: applies the CMS accent once signed in (the stored config shows at once on a cold start); none = the role's colours. */
+function CmsThemeSync({ role }: { role: Role }) {
+  const { state } = useAuth();
+  const { language } = useLanguage();
+  const { setAccentOverride } = useTheme();
+  const signedIn = state.status === 'signedIn';
+  const cms = useCmsConfig(role, language, { enabled: signedIn });
+  const accent = signedIn ? cms.data?.theme?.accentColor : null;
+  useEffect(() => {
+    setAccentOverride(accent);
+  }, [accent, setAccentOverride]);
+  return null;
 }
 
 function ThemedNavigation({ role, drawer }: Pick<AppRootProps, 'role' | 'drawer'>) {
@@ -88,6 +105,7 @@ export function AppRoot({ role, drawer, appVersion = '' }: AppRootProps) {
                   <ToastProvider>
                     <BottomSheetModalProvider>
                       <SheetBackground>
+                        <CmsThemeSync role={role} />
                         <ThemedNavigation role={role} drawer={drawer} />
                       </SheetBackground>
                     </BottomSheetModalProvider>
