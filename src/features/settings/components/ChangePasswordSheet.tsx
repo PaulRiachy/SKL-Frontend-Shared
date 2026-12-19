@@ -81,7 +81,7 @@ function Form() {
       // By status: the spec fixes 400 (wrong current password) and 422 (policy); the codes are our proposal.
       const status = isAppError(e) ? e.status : undefined;
       if (status === 400) {
-        setErrors({ current: t('errors.WRONG_PASSWORD') });
+        setErrors({ current: t('errors.INVALID_CURRENT_PASSWORD') });
       } else if (status === 422) {
         setErrors({ next: t('errors.PASSWORD_POLICY') });
       } else {

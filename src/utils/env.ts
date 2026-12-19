@@ -9,6 +9,12 @@ export function apiMode(): ApiMode {
   return mode === 'hybrid' || mode === 'live' ? mode : 'mock';
 }
 
+/** The app's role from the env file (`APP_ROLE`), or undefined when unset (tests). */
+export function envAppRole(): 'student' | 'parent' | 'teacher' | undefined {
+  const r = Config.APP_ROLE;
+  return r === 'student' || r === 'parent' || r === 'teacher' ? r : undefined;
+}
+
 export function isMockMode(): boolean {
   return apiMode() === 'mock';
 }

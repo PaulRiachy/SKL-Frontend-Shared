@@ -139,7 +139,7 @@ An entry with no handler answers 501 NOT_MOCKED. **Nothing under `src/mocks/` ma
 | — | `locked@alarz.edu.lb` | 423 `ACCOUNT_LOCKED` |
 | — | `disabled@alarz.edu.lb` | 403 `ACCOUNT_DISABLED` |
 
-Other mock error codes: 401 `INVALID_CREDENTIALS` and 403 `NO_ROLE` (login), 401 `REFRESH_TOKEN_REUSED` / `INVALID_REFRESH_TOKEN`, 400 `WRONG_PASSWORD` (change-password), 422 `PASSWORD_POLICY` (new password under 8 characters), 400 `INVALID_RESET_TOKEN` (the reset token `bad`).
+Other mock error codes: 401 `INVALID_CREDENTIALS` and 403 `NO_ROLE` (login), 401 `REFRESH_TOKEN_REUSED` / `INVALID_REFRESH_TOKEN`, 400 `INVALID_CURRENT_PASSWORD` (change-password), 422 `PASSWORD_POLICY` (new password under 8 characters), 400 `INVALID_RESET_TOKEN` (the reset token `bad`).
 
 **Rules for handlers:**
 - Return **exactly the spec shape for the caller's role.** For example, students never receive `rank`/`classSize` when `rankVisibleToStudents` is off, and fields the caller may not see, or that have no value, are `null` or missing. Today the mocks send `null` (ADR-027); from C40 they leave the key out, like the backend (ADR-047).

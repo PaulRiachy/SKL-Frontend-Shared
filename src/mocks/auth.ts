@@ -9,7 +9,9 @@
 import type { MockRequest, MockResult } from '../api/transport/mockRegistry';
 import { problem } from '../api/transport/mockRegistry';
 import type { TokenPair } from '../api/types/auth';
+import { apiMode, envAppRole } from '../utils/env';
 import { db, find, nextId } from './db';
+import { DEMO_LOGINS } from './seed/people';
 import type { SeedUser } from './seed/types';
 
 /** Seconds, as the spec (900). */
@@ -122,6 +124,14 @@ export function callerOf(req: Pick<MockRequest, 'headers'>): Caller {
   const header = req.headers.authorization ?? '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   const row = db.accessTokens[token];
+  if (!row && token && !token.startsWith('mock-at.')) {
+    // Hybrid builds (Phase 7, C47): the user signed in on the real backend, so the token is the backend's, not
+    // ours. The modules that are still mocked answer as the app's demo user until their card goes live.
+    const demo = apiMode() === 'hybrid' ? find.userByEmail(DEMO_LOGINS[envAppRole() ?? 'student']) : undefined;
+    if (demo) {
+      return { ok: true, user: demo, familyId: 'hybrid' };
+    }
+  }
   const family = row && db.sessions.find(s => s.familyId === row.familyId);
   const user = row && find.user(row.userId);
   if (!row || row.expired || !family || family.revoked || !user) {

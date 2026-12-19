@@ -162,7 +162,7 @@ describe('logout, passwords and devices', () => {
     const s = await signInAs(DEMO_LOGINS.teacher);
     const change = (currentPassword: string, newPassword: string) =>
       api.call(endpoints.auth.changePassword, { body: { currentPassword, newPassword } });
-    await expect(change('nope', 'NewPass123')).rejects.toMatchObject({ status: 400, code: 'WRONG_PASSWORD' });
+    await expect(change('nope', 'NewPass123')).rejects.toMatchObject({ status: 400, code: 'INVALID_CURRENT_PASSWORD' });
     await expect(change('secret123', 'short')).rejects.toMatchObject({ status: 422 });
     await expect(change('secret123', 'NewPass123')).resolves.toBeUndefined();
     await expect(api.call(endpoints.auth.refresh, { body: { refreshToken: s.refreshToken } })).rejects.toMatchObject({ status: 401 });

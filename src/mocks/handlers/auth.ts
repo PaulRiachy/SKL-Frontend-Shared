@@ -132,7 +132,7 @@ export function registerAuthHandlers(): void {
     withCaller(req, user => {
       const { currentPassword = '', newPassword = '' } = req.body ?? {};
       if (!passwordMatches(user, currentPassword)) {
-        return problem(400, 'WRONG_PASSWORD', 'The current password is wrong', {
+        return problem(400, 'INVALID_CURRENT_PASSWORD', 'The current password is wrong', {
           currentPassword: ['Wrong password.'],
         });
       }

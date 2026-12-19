@@ -27,8 +27,13 @@ describe('endpoint registry', () => {
     expect(new Set(own.map(e => `${e.method} ${splitPath(e.path).basePath}`)).size).toBe(own.length);
   });
 
-  it('is entirely mocked for now (live: false)', () => {
-    expect(all.filter(e => e.live)).toEqual([]);
+  it('goes live module by module: only the C47 foundation entries are live', () => {
+    expect(all.filter(e => e.live).map(e => e.id).sort()).toEqual([
+      'auth.changePassword', 'auth.forgotPassword', 'auth.login', 'auth.logout', 'auth.refresh',
+      'auth.registerDevice', 'auth.resetPassword',
+      'config.children', 'config.cms', 'config.cmsPublic', 'config.preferences', 'config.profile',
+      'config.updatePreferences', 'config.updateProfile',
+    ].sort());
   });
 
   it('has well-formed spec paths', () => {

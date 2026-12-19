@@ -942,3 +942,10 @@ Consequences: swap responses carry ids and both duties, **no names**: the cards 
 **P14.** No code: `ChildCard`, the home hero and the child profile already colour a child's avatar from `avatarColor`; everything else uses the accent. No photo (ADR-054).
 **Not done.** Language names, school name from the CMS in the drawer header (labels already come from the CMS); Detox only for the Student app.
 
+## ADR-064: Hybrid builds: the mock answers a backend token as the demo user; reset by code (C47, 2026-12-19)
+**Problem.** In `hybrid` the app signs in on the real backend, but modules still mocked called the mock transport with the backend's access token, which the mock didn't know: 401, refresh, 401, "session ended".
+**Decision.** `callerOf` (`mocks/auth.ts`) answers as the demo user of the app's role (`APP_ROLE`, `DEMO_LOGINS`) when `API_MODE=hybrid` and the token is not a `mock-at.` one. Mock mode is unchanged. This is temporary: each of C48–C51 turns a module live, and the fallback goes when the last one does.
+**Side effects.** Mocked screens keep our seed ids, so they may answer 403 for the real student id in hybrid builds until their module is live.
+**Reset.** The backend email holds a token and no link, and no email is sent yet. The sent confirmation gets "I have a code": the reset form then asks for the code next to the new password. The deep link still works.
+**Errors.** The backend's wrong current password is `INVALID_CURRENT_PASSWORD` (we had `WRONG_PASSWORD`, renamed). Backend wins (ADR-047).
+**Env.** `API_BASE_URL=http://localhost:5000` for emulator and phone, with `adb reverse tcp:5000 tcp:5000`. Debug builds allow cleartext (RN Gradle plugin), release does not.

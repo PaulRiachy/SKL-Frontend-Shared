@@ -20,7 +20,7 @@ export function useResetPassword() {
 }
 
 /**
- * #6: 204. 400 WRONG_PASSWORD, 422 policy, 429. The server has then revoked every refresh token: call
+ * #6: 204. 400 INVALID_CURRENT_PASSWORD, 422 policy, 429. The server has then revoked every refresh token: call
  * `useAuth().passwordChanged()` right after (the app returns to sign-in, spec #36).
  */
 export function useChangePassword() {

@@ -240,6 +240,10 @@ Feed rows (#05) carry `target {screen, params?}` for the first six and for exams
 ### C47: sign-in
 - The reset email holds only a token (30 minutes), no link, and real email delivery is not set up. Plan a field to paste the code, next to our `skl-<app>://reset-password` link.
 
+- **Checked live (C47, 2026-12-19):** login/refresh/profile/preferences/children/CMS shapes match our types. Teacher `GET /me/children` is 403. CMS `ui` and `settings` are `{}` in the seed, so the fallback menu is used. A wrong password is 401 `INVALID_CREDENTIALS`; a bad body is 400 `INVALID_FIELDS`.
+
+- **Codes seen live (C47):** wrong current password is `INVALID_CURRENT_PASSWORD` (we had `WRONG_PASSWORD`, renamed); `FIELD_MANAGED_BY_SCHOOL` (403) on a name or email edit; `PATCH /me/profile` answers the whole profile; 4 failed logins lock the account (423).
+
 ### C51: chat
 - `ReceiveMessage` = `{conversationId, id, from:{userId,name}, text, at}`: flat, **no `message` wrapper, no `isMine`** (compare `from.userId` with ours).
 - `ConversationRead` = `{conversationId, readerUserId, readAt}` (ours: `userId`, `at`). `BadgesChanged` = `{reason, conversationId? | notificationId?}`.

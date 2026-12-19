@@ -51,11 +51,11 @@ describe('useResetPassword', () => {
 });
 
 describe('useChangePassword (C21, #36)', () => {
-  it('400 WRONG_PASSWORD, 422 PASSWORD_POLICY, then 204 and only the new password signs in', async () => {
+  it('400 INVALID_CURRENT_PASSWORD, 422 PASSWORD_POLICY, then 204 and only the new password signs in', async () => {
     await signInAs(DEMO_LOGINS.student);
     const h = await renderHook(() => useChangePassword());
     const wrong = await run(() => h.current().mutateAsync({ currentPassword: 'nope', newPassword: 'newpass123' }));
-    expect(wrong.error).toMatchObject({ status: 400, code: 'WRONG_PASSWORD' });
+    expect(wrong.error).toMatchObject({ status: 400, code: 'INVALID_CURRENT_PASSWORD' });
     const weak = await run(() => h.current().mutateAsync({ currentPassword: 'secret123', newPassword: 'short' }));
     expect(weak.error).toMatchObject({ status: 422, code: 'PASSWORD_POLICY' });
     const ok = await run(() => h.current().mutateAsync({ currentPassword: 'secret123', newPassword: 'newpass123' }));

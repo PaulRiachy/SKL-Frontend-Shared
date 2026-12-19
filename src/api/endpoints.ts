@@ -185,39 +185,39 @@ export const endpoints = defineRegistry({
   // §6a
   auth: {
     // #1 anon
-    login: def<LoginRequest, LoginResponse>()({ method: 'POST', path: '/auth/login', live: false, auth: false }),
+    login: def<LoginRequest, LoginResponse>()({ method: 'POST', path: '/auth/login', live: true, auth: false }),
     // #2 anon NEW
-    refresh: def<RefreshRequest, RefreshResponse>()({ method: 'POST', path: '/auth/refresh', live: false, auth: false }),
+    refresh: def<RefreshRequest, RefreshResponse>()({ method: 'POST', path: '/auth/refresh', live: true, auth: false }),
     // #3 any
-    logout: def<LogoutRequest, void>()({ method: 'POST', path: '/auth/logout', live: false }),
+    logout: def<LogoutRequest, void>()({ method: 'POST', path: '/auth/logout', live: true }),
     // #4 anon
-    forgotPassword: def<ForgotPasswordRequest, ForgotPasswordResponse>()({ method: 'POST', path: '/auth/forgot-password', live: false, auth: false }),
+    forgotPassword: def<ForgotPasswordRequest, ForgotPasswordResponse>()({ method: 'POST', path: '/auth/forgot-password', live: true, auth: false }),
     // #5 anon
-    resetPassword: def<ResetPasswordRequest, void>()({ method: 'POST', path: '/auth/reset-password', live: false, auth: false }),
+    resetPassword: def<ResetPasswordRequest, void>()({ method: 'POST', path: '/auth/reset-password', live: true, auth: false }),
     // #6 any
-    changePassword: def<ChangePasswordRequest, void>()({ method: 'POST', path: '/auth/change-password', live: false }),
+    changePassword: def<ChangePasswordRequest, void>()({ method: 'POST', path: '/auth/change-password', live: true }),
     // #7 any NEW
-    registerDevice: def<RegisterDeviceRequest, void>()({ method: 'PUT', path: '/me/devices', live: false }),
+    registerDevice: def<RegisterDeviceRequest, void>()({ method: 'PUT', path: '/me/devices', live: true }),
   },
 
   // §6b
   config: {
     // #8 SPT
-    cms: def<NoBody, CmsConfigWire, CmsConfigQuery>()({ method: 'GET', path: '/cms/config?role=&locale=', live: false, etag: true }),
+    cms: def<NoBody, CmsConfigWire, CmsConfigQuery>()({ method: 'GET', path: '/cms/config?role=&locale=', live: true, etag: true }),
     // No token: school name, logo and languages for the sign-in screen (C40)
-    cmsPublic: def<NoBody, PublicConfig>()({ method: 'GET', path: '/cms/config/public', live: false, auth: false }),
+    cmsPublic: def<NoBody, PublicConfig>()({ method: 'GET', path: '/cms/config/public', live: true, auth: false }),
     // #9 SPT CHANGED
     badges: def<NoBody, Badges, BadgesQuery>()({ method: 'GET', path: '/badges?studentId=', live: false, available: false }),
     // #10 SPT
-    profile: def<NoBody, Profile>()({ method: 'GET', path: '/me/profile', live: false }),
+    profile: def<NoBody, Profile>()({ method: 'GET', path: '/me/profile', live: true }),
     // #11 SPT
-    updateProfile: def<UpdateProfileRequest, UpdateProfileResponse>()({ method: 'PATCH', path: '/me/profile', live: false }),
+    updateProfile: def<UpdateProfileRequest, UpdateProfileResponse>()({ method: 'PATCH', path: '/me/profile', live: true }),
     // #12 SPT
-    preferences: def<NoBody, Preferences>()({ method: 'GET', path: '/me/preferences', live: false }),
+    preferences: def<NoBody, Preferences>()({ method: 'GET', path: '/me/preferences', live: true }),
     // #13 SPT CHANGED
-    updatePreferences: def<UpdatePreferencesRequest, Preferences>()({ method: 'PATCH', path: '/me/preferences', live: false }),
+    updatePreferences: def<UpdatePreferencesRequest, Preferences>()({ method: 'PATCH', path: '/me/preferences', live: true }),
     // #14 P
-    children: def<NoBody, ChildSummary[]>()({ method: 'GET', path: '/me/children', live: false }),
+    children: def<NoBody, ChildSummary[]>()({ method: 'GET', path: '/me/children', live: true }),
   },
 
   // §6c

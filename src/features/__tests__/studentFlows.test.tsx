@@ -153,6 +153,21 @@ describe('#02 forgot / reset', () => {
     await waitFor(() => expect(has('forgot.sent')).toBe(false));
   });
 
+  it('"I have a code" opens the reset form with a code field that must be filled', async () => {
+    await boot();
+    await type('signIn.email', DEMO_LOGINS.student);
+    await press('signIn.forgot');
+    await waitFor(() => expect(has('forgot.submit')).toBe(true));
+    await press('forgot.submit');
+    await waitFor(() => expect(has('forgot.haveCode')).toBe(true));
+    await press('forgot.haveCode');
+    await waitFor(() => expect(has('reset.code')).toBe(true));
+    await type('reset.password', 'Abcdef1!');
+    await type('reset.confirm', 'Abcdef1!');
+    await press('reset.submit');
+    expect(textsOf('reset.code.error')).toContain('Enter the code');
+  });
+
   it('rejects a bad email inline', async () => {
     await boot();
     await press('signIn.forgot');

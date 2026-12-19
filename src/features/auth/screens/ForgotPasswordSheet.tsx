@@ -2,6 +2,8 @@
 // - request: email → POST /auth/forgot-password → the same confirmation for known and unknown emails.
 // - reset: opened by the emailed link (`<scheme>://reset-password?email=&token=`, linking.ts) →
 //   new password + confirmation (checked on the phone) → POST /auth/reset-password → back to sign-in.
+// - The backend's email holds only a token (no link, API-DRIFT C47): after a request, "I have a code" opens
+//   the reset form with a code field (`token: ''` = the user types or pastes it).
 // Errors: 400 INVALID_RESET_TOKEN, 422 PASSWORD_POLICY, 429 RATE_LIMITED via errors.* (never raw codes).
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
@@ -37,24 +39,41 @@ export interface ForgotPasswordSheetProps {
 export function ForgotPasswordSheet({ mode, onClose, onResetDone, onRequestNew }: ForgotPasswordSheetProps) {
   const visible = mode !== null;
   const { t } = useTranslation();
+  // "I have a code" switches this sheet to the reset form without changing the parent's mode.
+  const [codeEmail, setCodeEmail] = useState<string | null>(null);
+  useEffect(() => {
+    if (mode === null) {
+      setCodeEmail(null);
+    }
+  }, [mode]);
+  const effective: ForgotPasswordMode | null =
+    mode?.kind === 'request' && codeEmail !== null ? { kind: 'reset', email: codeEmail, token: '' } : mode;
   return (
     <BottomSheet
       visible={visible}
       onClose={onClose}
       variant="full"
-      title={mode?.kind === 'reset' ? t('auth.resetTitle') : t('auth.forgotTitle')}
+      title={effective?.kind === 'reset' ? t('auth.resetTitle') : t('auth.forgotTitle')}
       testID="forgot"
     >
-      {mode?.kind === 'reset' ? (
-        <ResetForm email={mode.email} token={mode.token} onDone={onResetDone} onClose={onClose} onRequestNew={onRequestNew} />
-      ) : mode ? (
-        <RequestForm initialEmail={mode.email ?? ''} onClose={onClose} />
+      {effective?.kind === 'reset' ? (
+        <ResetForm email={effective.email} token={effective.token} onDone={onResetDone} onClose={onClose} onRequestNew={onRequestNew} />
+      ) : effective ? (
+        <RequestForm initialEmail={effective.email ?? ''} onClose={onClose} onHaveCode={setCodeEmail} />
       ) : null}
     </BottomSheet>
   );
 }
 
-function RequestForm({ initialEmail, onClose }: { initialEmail: string; onClose: () => void }) {
+function RequestForm({
+  initialEmail,
+  onClose,
+  onHaveCode,
+}: {
+  initialEmail: string;
+  onClose: () => void;
+  onHaveCode: (email: string) => void;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const role = useRole();
@@ -92,7 +111,8 @@ function RequestForm({ initialEmail, onClose }: { initialEmail: string; onClose:
         <Text variant="body" color="textMuted">
           {t('auth.forgotSentBody', { email: language === 'ar' ? isoLTR(email.trim()) : email.trim(), minutes: forgot.data.expiresInMinutes })}
         </Text>
-        <Button label={t('auth.backToSignIn')} onPress={onClose} testID="forgot.back" />
+        <Button label={t('auth.haveCode')} onPress={() => onHaveCode(email.trim())} testID="forgot.haveCode" />
+        <Button variant="secondary" label={t('auth.backToSignIn')} onPress={onClose} testID="forgot.back" />
       </View>
     );
   }
@@ -123,7 +143,7 @@ function RequestForm({ initialEmail, onClose }: { initialEmail: string; onClose:
 
 function ResetForm({
   email,
-  token,
+  token: linkToken,
   onDone,
   onClose,
   onRequestNew,
@@ -139,17 +159,21 @@ function ResetForm({
   const toast = useToast();
   const resetPassword = useResetPassword();
   const confirmRef = useRef<TextFieldHandle>(null);
+  const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});
+  const [errors, setErrors] = useState<{ code?: string; password?: string; confirm?: string }>({});
+  const needsCode = linkToken === '';
+  const token = needsCode ? code.trim() : linkToken;
 
   const submit = () => {
     const next = {
+      code: token ? undefined : t('auth.codeRequired'),
       password: password ? undefined : t('common.required'),
       confirm: confirm !== password ? t('auth.passwordMismatch') : undefined,
     };
     setErrors(next);
-    if (next.password || next.confirm) {
+    if (next.code || next.password || next.confirm) {
       haptics.error();
       return;
     }
@@ -171,6 +195,17 @@ function ResetForm({
       <Text variant="body" color="textMuted">
         {t('auth.resetBody', { email })}
       </Text>
+      {needsCode ? (
+        <TextField
+          label={t('auth.codeLabel')}
+          value={code}
+          onChange={setCode}
+          error={errors.code}
+          autoCapitalize="none"
+          returnKeyType="next"
+          testID="reset.code"
+        />
+      ) : null}
       <TextField
         label={t('auth.newPassword')}
         type="password"

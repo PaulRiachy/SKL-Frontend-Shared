@@ -401,8 +401,8 @@ or emulator with real accounts. Fix drift, record it in `API-DRIFT.md`, and keep
 Detox stays on mock data: live data changes.
 **Skip the 13 missing endpoints** (API-DRIFT §2): only check that they are switched off. "Every endpoint" below means every one that exists.
 
-### C47: Live foundation and authentication `[ ]`
-- **First, run the backend locally** (ADR-055; steps in its `README.md` and `src/SKL.Infrastructure/Development/Seed/README.md`):
+### C47: Live foundation and authentication `[x]` (2026-12-19; not tested: a real reset token, a disabled account, a second device, the phone: see PROGRESS Blockers)
+- **First, run the backend locally** (already done in the 2026-12-19 prep chat, see PROGRESS; ADR-055; steps in its `README.md` and `src/SKL.Infrastructure/Development/Seed/README.md`):
   - Start Docker Desktop. `git pull`, copy `.env.example` to `.env`, set local passwords, the gateway JWT values and `DEVELOPMENT_SEED_ENABLED=true`.
   - Set `GATEWAY_PORT=5000`: its default 8081 is Metro's port. Phone: `adb reverse tcp:5000 tcp:5000`.
   - Postgres, then both migrations, then API and gateway. The PC has .NET SDK 11 only and the repo pins 10.0.404, so run the migrations in Docker or install SDK 10.
