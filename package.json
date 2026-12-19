@@ -40,6 +40,7 @@
     "@react-native-documents/picker": "12.1.0",
     "react-native-pdf": "7.0.5",
     "@microsoft/signalr": "11.0.0",
+    "react-native-url-polyfill": "4.0.0",
     "react-native-blob-util": "1.2.0",
     "react-native-video": "6.20.0",
     "@testing-library/react-native": "14.1.1",

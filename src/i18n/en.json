@@ -730,6 +730,7 @@
     "subtitle": "Marks out of 20",
     "currentTitle": "Report card · {{term}}",
     "releasedOn": "Out on {{date}}",
+    "releaseDateTbd": "Release date not set yet",
     "releasedState": "Available since {{date}}",
     "daysUnit_one": "day",
     "daysUnit_other": "days",

@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
+import { lessonKey } from '../lessonKey';
 import type { MaterialItem, MaterialLessonGroup, MaterialsResponse, MaterialsView } from '../../../api/types/materials';
 import { LessonGroupCard } from '../../../components/domain/LessonGroupCard';
 import { MissedClassCard } from '../../../components/domain/MissedClassCard';
@@ -139,7 +140,7 @@ export function MaterialsScreen() {
     if (!asked || !fresh || tab !== 'lessons' || subject !== ALL) {
       return;
     }
-    const found = !!merged?.groups?.some(g => g.lessonId === asked);
+    const found = !!merged?.groups?.some(g => lessonKey(g) === asked);
     if (found) {
       jumpTo(asked);
     }
@@ -201,7 +202,7 @@ export function MaterialsScreen() {
             onOpen={i => {
               const target = groups.filter(g => g.date === missed.date && g.absent)[i];
               if (target) {
-                jumpTo(target.lessonId);
+                jumpTo(lessonKey(target));
                 // The list jumps but the focus stays: say where it went.
                 AccessibilityInfo.announceForAccessibility([target.subject, dayHeader(target.date)].join(', '));
               }
@@ -216,13 +217,13 @@ export function MaterialsScreen() {
               </Text>
               {day.groups.map(g => (
                 <View
-                  key={g.lessonId}
+                  key={lessonKey(g)}
                   collapsable={false}
                   ref={node => {
-                    lessonRefs.current[g.lessonId] = node;
+                    lessonRefs.current[lessonKey(g)] = node;
                   }}
                 >
-                  <LessonGroupCard lesson={g} renderItem={row} onOpen={role === 'student' ? openLesson : undefined} highlighted={highlight === g.lessonId} testID={`materials.lesson.${g.lessonId}`} />
+                  <LessonGroupCard lesson={g} renderItem={row} onOpen={role === 'student' ? openLesson : undefined} highlighted={highlight === lessonKey(g)} testID={`materials.lesson.${lessonKey(g)}`} />
                 </View>
               ))}
             </View>

@@ -37,16 +37,30 @@ import { pendingViews } from '../../store/pendingViews';
 
 type Feed = InfiniteData<MaterialsResponse, string | undefined>;
 
+/**
+ * Revision comes back as `groups` (one per subject, each with `items`) and `items: null`; textbooks as a flat
+ * `items`. The screen reads a flat `items` for both, so a revision page without `items` is flattened here.
+ */
+export function flattenRevision(page: MaterialsResponse, view: MaterialsView): MaterialsResponse {
+  if (view !== 'revision' || page.items) {
+    return page;
+  }
+  return { ...page, groups: [], items: (page.groups ?? []).flatMap(g => g.items) };
+}
+
 /** #27: one tab of a student's materials. `subjectId` undefined = all subjects. */
 export function useMaterials(studentId: string | null | undefined, view: MaterialsView, subjectId?: string) {
   return useInfiniteQuery({
     queryKey: qk.materials.forStudent(studentId ?? '', view, subjectId),
-    queryFn: ({ pageParam, signal }) =>
-      api.call(endpoints.materials.forStudent, {
-        path: { studentId: studentId ?? '' },
-        query: { view, subjectId, before: pageParam },
-        signal,
-      }),
+    queryFn: async ({ pageParam, signal }) =>
+      flattenRevision(
+        await api.call(endpoints.materials.forStudent, {
+          path: { studentId: studentId ?? '' },
+          query: { view, subjectId, before: pageParam },
+          signal,
+        }),
+        view,
+      ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: last => last.nextBefore ?? undefined,
     enabled: !!studentId,

@@ -42,14 +42,17 @@ export interface AvailableSubject {
 
 /** One lesson and its materials (view=lessons). */
 export interface MaterialLessonGroup {
-  lessonId: Uuid;
+  /** Omitted for material not tied to a logged lesson: use `lessonKey()` for a list key. */
+  lessonId?: Uuid | null;
   date: IsoDate;
-  period: number;
+  /** Omitted when no lesson is linked. */
+  period?: number | null;
   subject: string;
   subjectId?: Uuid | null;
   /** No longer sent (C41). */
   teacher?: string | null;
-  lesson: string;
+  /** The lesson's topic; omitted when none was logged. */
+  lesson?: string | null;
   /** The student was absent from this lesson. */
   absent: boolean;
   items: MaterialItem[];

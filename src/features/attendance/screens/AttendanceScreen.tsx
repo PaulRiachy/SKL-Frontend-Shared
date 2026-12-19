@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { AttendanceAlert, AttendanceSummary } from '../../../api/types/attendance';
+import type { AttendanceAlert, AttendanceDay, AttendanceStatus, AttendanceSummary } from '../../../api/types/attendance';
 import { HeroCard } from '../../../components/data-display/HeroCard';
 import { ListGroup } from '../../../components/data-display/ListGroup';
 import { SectionHeader } from '../../../components/data-display/SectionHeader';
@@ -25,6 +25,11 @@ import { useAttendance } from '../api';
 import { ExcuseSheet } from '../components/ExcuseSheet';
 
 /** A late arrival or absence the school office wants explained: what, when, and where the excuse stands. */
+/** Days with a roll call only: the server also lists days nobody marked (`notRecorded`). */
+export function recordedDays(days: AttendanceDay[]): (AttendanceDay & { status: AttendanceStatus })[] {
+  return days.filter((d): d is AttendanceDay & { status: AttendanceStatus } => d.status !== 'notRecorded');
+}
+
 function AlertCard({ alert: a, onExplain }: { alert: AttendanceAlert; onExplain: () => void }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -104,12 +109,12 @@ export function AttendanceScreen() {
               testID="attendance.counts"
               counts={{ present: Math.max(0, a.daysAttended - a.late), late: a.late, absent: a.absent, excused: a.excused }}
             />
-            {a.days.length > 0 ? (
+            {recordedDays(a.days).length > 0 ? (
               <View style={{ gap: theme.space[2] }}>
                 <SectionHeader title={t('attendance.recentDays')} testID="attendance.recentTitle" />
                 <ListGroup
                   testID="attendance.days"
-                  rows={a.days.map(d => ({
+                  rows={recordedDays(a.days).map(d => ({
                     key: d.date,
                     testID: `attendance.day.${d.date}`,
                     title: formatDay(d.date, language, 'medium'),

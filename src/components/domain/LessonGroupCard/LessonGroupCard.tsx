@@ -65,7 +65,7 @@ export function LessonGroupCard({ lesson, renderItem, highlighted, onOpen, testI
   const { t } = useTranslation();
   const large = useLargeText();
   const newCount = lesson.items.filter(i => i.isNew).length;
-  const kicker = `${lesson.subject} · ${t('materials.period', { period: lesson.period })}`;
+  const kicker = lesson.period != null ? `${lesson.subject} · ${t('materials.period', { period: lesson.period })}` : lesson.subject;
   const label = [kicker, lesson.absent ? t('materials.absent') : undefined, lesson.lesson, lesson.teacher, newCount ? t('materials.newCount', { count: newCount }) : undefined]
     .filter(Boolean)
     .join(', ');
@@ -90,9 +90,11 @@ export function LessonGroupCard({ lesson, renderItem, highlighted, onOpen, testI
             </Text>
             {lesson.absent ? <StatusBadge label={t('materials.absent')} tone="danger" size="S" testID={`${testID}.absent`} /> : null}
           </View>
-          <Text variant="body" weight={800}>
-            {lesson.lesson}
-          </Text>
+          {lesson.lesson ? (
+            <Text variant="body" weight={800}>
+              {lesson.lesson}
+            </Text>
+          ) : null}
           {lesson.teacher ? (
             <Text variant="bodySmall" color="textMuted">
               {lesson.teacher}

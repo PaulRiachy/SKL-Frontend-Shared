@@ -46,10 +46,10 @@ export function LessonDetailScreen() {
   const agenda = useAgendaWeek(studentId, lesson?.date ?? '');
   const slot = useMemo(() => {
     const day = timetable.data?.days.find(d => d.date === lesson?.date);
-    return day?.periods.find(p => p.type === 'period' && p.period === lesson?.period);
+    return day?.periods.find(p => p.type === 'period' && lesson?.period != null && p.period === lesson.period);
   }, [timetable.data, lesson]);
   const day = agenda.data?.days.find(d => d.date === lesson?.date);
-  const period = day?.periods.find(p => p.lessonId === lesson?.lessonId);
+  const period = lesson?.lessonId ? day?.periods.find(p => p.lessonId === lesson.lessonId) : undefined;
   const given = (day?.homeworkGiven ?? []) as AgendaHomework[];
   const due = (day?.homeworkDue ?? []) as AgendaHomework[];
 
@@ -103,11 +103,13 @@ export function LessonDetailScreen() {
               <View style={[styles.row, { gap: theme.space[3] }]}>
                 <SubjectAvatar code={subjectCodeFor(lesson.subject)} size={40} />
                 <View style={[styles.text, { gap: theme.space[1] }]}>
-                  <Text variant="caption" weight={700} color="textMuted">
-                    {t('materials.period', { period: lesson.period })}
-                  </Text>
+                  {lesson.period != null ? (
+                    <Text variant="caption" weight={700} color="textMuted">
+                      {t('materials.period', { period: lesson.period })}
+                    </Text>
+                  ) : null}
                   <Text variant="body" weight={800} accessibilityRole="header">
-                    {lesson.lesson}
+                    {lesson.lesson ?? lesson.subject}
                   </Text>
                 </View>
                 {lesson.absent ? <StatusBadge label={t('materials.absent')} tone="danger" size="S" testID="lessonDetail.absent" /> : null}

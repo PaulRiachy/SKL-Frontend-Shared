@@ -12,7 +12,10 @@ const helpSchool: HelpSchool = { name: 'S', location: 'L', officeHours: [], phon
 
 // A live entry for hybrid routing.
 const extra = defineRegistry({
-  test: { liveOne: def()({ method: 'GET', path: '/live-one', live: true, auth: false }) },
+  test: {
+    liveOne: def()({ method: 'GET', path: '/live-one', live: true, auth: false }),
+    mockOne: def()({ method: 'GET', path: '/mock-one', live: false, auth: false }),
+  },
 });
 
 afterEach(() => {
@@ -26,7 +29,7 @@ afterEach(() => {
 describe('mode routing', () => {
   function routed(mode: string) {
     setEnv({ API_MODE: mode });
-    return [transportKind(endpoints.timetable.week), transportKind(extra.test.liveOne)];
+    return [transportKind(extra.test.mockOne), transportKind(extra.test.liveOne)];
   }
 
   it('mock sends everything to the mock transport', () => {
@@ -48,7 +51,7 @@ describe('mode routing', () => {
     configureApi({ transports: { http: http.transport, mock: mock.transport } });
     setEnv({ API_MODE: 'hybrid' });
     await expect(api.call(extra.test.liveOne)).resolves.toEqual({ via: 'http' });
-    await expect(api.call(endpoints.timetable.week)).resolves.toEqual({ via: 'mock' });
+    await expect(api.call(extra.test.mockOne)).resolves.toEqual({ via: 'mock' });
   });
 });
 
@@ -120,21 +123,21 @@ describe('responses', () => {
 
   it('throws INVALID_RESPONSE for a 200 that is not JSON', async () => {
     respondWith(fakeTransport(() => ({ status: 200, headers: {}, text: '<html>' })).transport);
-    await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ kind: 'unknown', code: 'INVALID_RESPONSE' });
+    await expect(api.call(extra.test.mockOne)).rejects.toMatchObject({ kind: 'unknown', code: 'INVALID_RESPONSE' });
   });
 
   it('maps a fetch TypeError to offline', async () => {
     respondWith(async () => {
       throw new TypeError('Network request failed');
     });
-    await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ kind: 'offline' });
+    await expect(api.call(extra.test.mockOne)).rejects.toMatchObject({ kind: 'offline' });
   });
 
   it('maps other transport exceptions to unknown', async () => {
     respondWith(async () => {
       throw new Error('boom');
     });
-    await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ kind: 'unknown' });
+    await expect(api.call(extra.test.mockOne)).rejects.toMatchObject({ kind: 'unknown' });
   });
 
   it('times out with kind timeout', async () => {
@@ -144,7 +147,7 @@ describe('responses', () => {
           req.signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
         }),
     );
-    await expect(api.call(endpoints.help.get, { timeoutMs: 5 })).rejects.toMatchObject({ kind: 'timeout' });
+    await expect(api.call(extra.test.mockOne, { timeoutMs: 5 })).rejects.toMatchObject({ kind: 'timeout' });
   });
 
   it("re-throws the caller's abort as an AbortError (a cancel, not an AppError)", async () => {
@@ -155,7 +158,7 @@ describe('responses', () => {
         }),
     );
     const ctrl = new AbortController();
-    const p = api.call(endpoints.help.get, { signal: ctrl.signal });
+    const p = api.call(extra.test.mockOne, { signal: ctrl.signal });
     ctrl.abort();
     await expect(p).rejects.toMatchObject({ name: 'AbortError' });
   });
@@ -165,7 +168,7 @@ describe('responses', () => {
     respondWith(t.transport);
     const ctrl = new AbortController();
     ctrl.abort();
-    await expect(api.call(endpoints.help.get, { signal: ctrl.signal })).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(api.call(extra.test.mockOne, { signal: ctrl.signal })).rejects.toMatchObject({ name: 'AbortError' });
     expect(t.calls).toHaveLength(0);
   });
 });
@@ -196,15 +199,15 @@ describe('ETag (config.cms)', () => {
   it('ignores ETags on other entries', async () => {
     const t = fakeTransport(() => json(200, {}, { etag: '"x"' }));
     configureApi({ transports: { http: t.transport, mock: t.transport } });
-    await api.call(endpoints.help.get);
-    await api.call(endpoints.help.get);
+    await api.call(extra.test.mockOne);
+    await api.call(extra.test.mockOne);
     expect(t.calls[1].headers['If-None-Match']).toBeUndefined();
   });
 });
 
 describe('mock transport (dispatch only in C06)', () => {
   it('answers 501 NOT_MOCKED for an entry without a handler', async () => {
-    await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ status: 501, code: 'NOT_MOCKED' });
+    await expect(api.call(extra.test.mockOne)).rejects.toMatchObject({ status: 501, code: 'NOT_MOCKED' });
   });
 
   it('dispatches to the registered handler with the unserialised parts', async () => {
@@ -233,24 +236,24 @@ describe('mock transport (dispatch only in C06)', () => {
 
   it('turns a throwing handler into a 500, not offline', async () => {
     const err = jest.spyOn(console, 'error').mockImplementation(() => {});
-    registerMockHandler(endpoints.help.get, () => {
+    registerMockHandler(extra.test.mockOne, () => {
       throw new Error('bug');
     });
-    await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ kind: 'http', status: 500 });
+    await expect(api.call(extra.test.mockOne)).rejects.toMatchObject({ kind: 'http', status: 500 });
     err.mockRestore();
   });
 
   it('throws offline in the offline scenario', async () => {
-    registerMockHandler(endpoints.help.get, () => ({ body: { school: helpSchool, faqs: [], supportCategories: null } }));
+    registerMockHandler(extra.test.mockOne, () => ({ body: { school: helpSchool, faqs: [], supportCategories: null } }));
     setEnv({ MOCK_SCENARIO: 'offline' });
-    await expect(api.call(endpoints.help.get)).rejects.toMatchObject({ kind: 'offline' });
+    await expect(api.call(extra.test.mockOne)).rejects.toMatchObject({ kind: 'offline' });
   });
 
   it('applies latency and can be aborted during it', async () => {
     configureMock({ latencyMs: [50, 50] });
-    registerMockHandler(endpoints.help.get, () => ({ body: { school: helpSchool, faqs: [], supportCategories: null } }));
+    registerMockHandler(extra.test.mockOne, () => ({ body: { school: helpSchool, faqs: [], supportCategories: null } }));
     const ctrl = new AbortController();
-    const p = api.call(endpoints.help.get, { signal: ctrl.signal });
+    const p = api.call(extra.test.mockOne, { signal: ctrl.signal });
     ctrl.abort();
     await expect(p).rejects.toMatchObject({ name: 'AbortError' });
   });

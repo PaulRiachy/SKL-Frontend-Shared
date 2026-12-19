@@ -74,7 +74,7 @@ import type {
 import type { StudentHomeResponse, TeacherHome } from './types/home';
 import type { NotificationsPage, NotificationsQuery } from './types/notifications';
 import type { TimetableQuery, TimetableWeek } from './types/timetable';
-import type { CalendarQuery, CalendarRange } from './types/calendar';
+import type { CalendarQuery, CalendarWireRange } from './types/calendar';
 import type {
   AddAgendaNoteRequest,
   AddAgendaNoteResponse,
@@ -231,19 +231,19 @@ export const endpoints = defineRegistry({
   // §6d
   timetable: {
     // #17 SPT CHANGED · weekOf must be a Monday (400); stale after 1 h
-    week: def<NoBody, TimetableWeek, TimetableQuery>()({ method: 'GET', path: '/timetable?studentId=&weekOf=', live: false }),
+    week: def<NoBody, TimetableWeek, TimetableQuery>()({ method: 'GET', path: '/timetable?studentId=&weekOf=', live: true }),
   },
 
   // §6d
   calendar: {
     // #18 SPT CHANGED · one request per month; P without studentId = all children
-    range: def<NoBody, CalendarRange, CalendarQuery>()({ method: 'GET', path: '/calendar?from=&to=&studentId=', live: false }),
+    range: def<NoBody, CalendarWireRange, CalendarQuery>()({ method: 'GET', path: '/calendar?from=&to=&studentId=', live: true }),
   },
 
   // §6e
   announcements: {
     // #19 SPT CHANGED · S: school + own class; P: union over children; T: mine=true incl. scheduled
-    list: def<NoBody, AnnouncementsPage, AnnouncementsQuery>()({ method: 'GET', path: '/announcements?studentId=&mine=&page=&pageSize=', live: false }),
+    list: def<NoBody, AnnouncementsPage, AnnouncementsQuery>()({ method: 'GET', path: '/announcements?studentId=&mine=&page=&pageSize=', live: true }),
     // #20 T CHANGED · 403 when the audience has a class not assigned
     create: def<AnnouncementCreateRequest, AnnouncementCreateResponse>()({ method: 'POST', path: '/announcements', live: false }),
   },
@@ -251,39 +251,39 @@ export const endpoints = defineRegistry({
   // §6e
   notifications: {
     // #21 SPT
-    list: def<NoBody, NotificationsPage, NotificationsQuery>()({ method: 'GET', path: '/notifications?page=&pageSize=', live: false }),
+    list: def<NoBody, NotificationsPage, NotificationsQuery>()({ method: 'GET', path: '/notifications?page=&pageSize=', live: true }),
     // #22 SPT · 204
-    markRead: def<NoBody, void>()({ method: 'POST', path: '/notifications/{id}/read', live: false }),
+    markRead: def<NoBody, void>()({ method: 'POST', path: '/notifications/{id}/read', live: true }),
     // #23 SPT · 204
-    markAllRead: def<NoBody, void>()({ method: 'POST', path: '/notifications/read-all', live: false }),
+    markAllRead: def<NoBody, void>()({ method: 'POST', path: '/notifications/read-all', live: true }),
   },
 
   // §6f
   messaging: {
     // #24 SPT CHANGED · P: the active child's threads · T: all their threads
-    conversations: def<NoBody, ConversationsPage, ConversationsQuery>()({ method: 'GET', path: '/conversations?studentId=&page=', live: false }),
+    conversations: def<NoBody, ConversationsPage, ConversationsQuery>()({ method: 'GET', path: '/conversations?studentId=&page=', live: true }),
     // #25 SPT · 201, the existing thread if there is one · 403 not a teacher of the class / not linked
-    startConversation: def<StartConversationRequest, StartConversationResponse>()({ method: 'POST', path: '/conversations', live: false }),
+    startConversation: def<StartConversationRequest, StartConversationResponse>()({ method: 'POST', path: '/conversations', live: true }),
     // #26 participant · `before` cursor · opening sets last_read_at (ConversationRead)
-    messages: def<NoBody, MessagesPage, MessagesQuery>()({ method: 'GET', path: '/conversations/{id}/messages?before=&after=&limit=', live: false }),
+    messages: def<NoBody, MessagesPage, MessagesQuery>()({ method: 'GET', path: '/conversations/{id}/messages?before=&after=&limit=', live: true }),
     // #27 participant · Idempotency-Key · 400 empty / > 2000 chars · 429 above 30 per minute
-    send: def<SendMessageRequest, SendMessageResponse>()({ method: 'POST', path: '/conversations/{id}/messages', live: false, idempotent: true }),
+    send: def<SendMessageRequest, SendMessageResponse>()({ method: 'POST', path: '/conversations/{id}/messages', live: true, idempotent: true }),
   },
 
   // §6g
   files: {
     // #28 any
-    upload: def<UploadFileRequest, UploadFileResponse>()({ method: 'POST', path: '/files', live: false, multipart: true }),
+    upload: def<UploadFileRequest, UploadFileResponse>()({ method: 'POST', path: '/files', live: true, multipart: true }),
     // #29 FileAccess
-    get: def<NoBody, FileLink>()({ method: 'GET', path: '/files/{fileId}', live: false }),
+    get: def<NoBody, FileLink>()({ method: 'GET', path: '/files/{fileId}', live: true }),
   },
 
   // §6h
   homework: {
     // #30 SP
-    forStudent: def<NoBody, StudentHomeworkList, StudentHomeworkQuery>()({ method: 'GET', path: '/students/{studentId}/homework?termId=', live: false }),
+    forStudent: def<NoBody, StudentHomeworkList, StudentHomeworkQuery>()({ method: 'GET', path: '/students/{studentId}/homework?termId=', live: true }),
     // #31 SPT CHANGED · S/P typed (C16); the teacher variant is `teacherDetail` (same path, other shape, ADR-041)
-    detail: def<NoBody, HomeworkDetail, HomeworkDetailQuery>()({ method: 'GET', path: '/homework/{homeworkId}?studentId=', live: false }),
+    detail: def<NoBody, HomeworkDetail, HomeworkDetailQuery>()({ method: 'GET', path: '/homework/{homeworkId}?studentId=', live: true }),
     // #31 T (ADR-041): the teacher's summary of one homework
     teacherDetail: def<NoBody, TeacherHomeworkDetail>()({ method: 'GET', path: '/homework/{homeworkId}', live: false }),
     // NEW (C43) T · 204 · 409 HOMEWORK_HAS_SUBMISSIONS: only homework nobody handed in. There is no edit endpoint (ADR-054)
@@ -293,7 +293,7 @@ export const endpoints = defineRegistry({
     // #33 T · 201 · 422 field errors
     create: def<CreateHomeworkRequest, CreateHomeworkResponse>()({ method: 'POST', path: '/homework', live: false, idempotent: true }),
     // #34 S
-    handIn: def<HandInRequest, HandInResponse>()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: false, idempotent: true }),
+    handIn: def<HandInRequest, HandInResponse>()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: true, idempotent: true }),
     // #35 T
     studentSubmission: def<NoBody, StudentSubmission>()({ method: 'GET', path: '/homework/{homeworkId}/students/{studentId}', live: false }),
     // #36 T · 422 mark out of range
@@ -307,9 +307,9 @@ export const endpoints = defineRegistry({
   // §6i
   grades: {
     // #39 SPT
-    forStudent: def<NoBody, StudentGrades, GradesQuery>()({ method: 'GET', path: '/students/{studentId}/grades?termId=', live: false }),
+    forStudent: def<NoBody, StudentGrades, GradesQuery>()({ method: 'GET', path: '/students/{studentId}/grades?termId=', live: true }),
     // #40 SPT
-    subject: def<NoBody, SubjectGrades, GradesQuery>()({ method: 'GET', path: '/students/{studentId}/grades/{subjectId}?termId=', live: false }),
+    subject: def<NoBody, SubjectGrades, GradesQuery>()({ method: 'GET', path: '/students/{studentId}/grades/{subjectId}?termId=', live: true }),
   },
 
   // §6i
@@ -336,11 +336,11 @@ export const endpoints = defineRegistry({
   // §6j
   reportCards: {
     // #49 SP
-    forStudent: def<NoBody, ReportCardList>()({ method: 'GET', path: '/students/{studentId}/report-cards', live: false }),
+    forStudent: def<NoBody, ReportCardList>()({ method: 'GET', path: '/students/{studentId}/report-cards', live: true }),
     // #50 SPT CHANGED (teachers get `edit` on the same snapshot, ADR-040)
-    detail: def<NoBody, ReportCard>()({ method: 'GET', path: '/report-cards/{reportCardId}', live: false }),
+    detail: def<NoBody, ReportCard>()({ method: 'GET', path: '/report-cards/{reportCardId}', live: true }),
     // #51 SPT CHANGED
-    pdf: def<NoBody, ReportCardPdf>()({ method: 'GET', path: '/report-cards/{reportCardId}/pdf', live: false }),
+    pdf: def<NoBody, ReportCardPdf>()({ method: 'GET', path: '/report-cards/{reportCardId}/pdf', live: true }),
     // #52 P · 409 already acknowledged, 422 not released
     acknowledge: def<AcknowledgeReportCardRequest, AcknowledgeReportCardResponse>()({
       method: 'POST',
@@ -362,7 +362,7 @@ export const endpoints = defineRegistry({
   // §6k
   exams: {
     // #56 SPT CHANGED · S/P session shape, T item list; Add to calendar / Remind me are local
-    timetable: def<NoBody, ExamTimetable, ExamTimetableQuery>()({ method: 'GET', path: '/exam-timetable?studentId=&termId=', live: false }),
+    timetable: def<NoBody, ExamTimetable, ExamTimetableQuery>()({ method: 'GET', path: '/exam-timetable?studentId=&termId=', live: true }),
     // #58 T(author) CHANGED · 409 already submitted
     uploadPaper: def<UploadPaperRequest, UploadPaperResponse>()({ method: 'POST', path: '/exam-timetable/{itemId}/paper', live: false }),
     // #62 T
@@ -404,7 +404,7 @@ export const endpoints = defineRegistry({
   // §6l
   attendance: {
     // #68 SPT · pendingAlerts for parents only
-    forStudent: def<NoBody, AttendanceSummary, AttendanceQuery>()({ method: 'GET', path: '/students/{studentId}/attendance?termId=', live: false }),
+    forStudent: def<NoBody, AttendanceSummary, AttendanceQuery>()({ method: 'GET', path: '/students/{studentId}/attendance?termId=', live: true }),
     // #69 T · 403 CLASS_NOT_ASSIGNED
     rollCall: def<NoBody, RollCallResponse, RollCallQuery>()({ method: 'GET', path: '/classes/{classId}/attendance?date=&period=', live: false }),
     // #70 T NEW · 422 future period, 403 CLASS_NOT_ASSIGNED; absent/late alert the parents
@@ -416,7 +416,7 @@ export const endpoints = defineRegistry({
   // §6m
   agenda: {
     // #72 SP · prefetch the previous week; students never get signature.note
-    forStudent: def<NoBody, AgendaWeek, AgendaQuery>()({ method: 'GET', path: '/students/{studentId}/agenda?weekOf=', live: false }),
+    forStudent: def<NoBody, AgendaWeek, AgendaQuery>()({ method: 'GET', path: '/students/{studentId}/agenda?weekOf=', live: true }),
     // #73 P CHANGED · 409 already signed, 422 future date or no entries
     sign: def<SignAgendaRequest, SignAgendaResponse>()({
       method: 'POST',
@@ -448,10 +448,10 @@ export const endpoints = defineRegistry({
     forStudent: def<NoBody, MaterialsResponse, MaterialsQuery>()({
       method: 'GET',
       path: '/students/{studentId}/materials?view=&subjectId=&before=',
-      live: false,
+      live: true,
     }),
     // #80 SPT · 204
-    markViewed: def<NoBody, void>()({ method: 'POST', path: '/materials/{materialId}/views', live: false }),
+    markViewed: def<NoBody, void>()({ method: 'POST', path: '/materials/{materialId}/views', live: true }),
     // #81 T · all three sections at once
     forClass: def<NoBody, ClassMaterialsResponse>()({ method: 'GET', path: '/classes/{classId}/materials', live: false }),
     // #82 T CHANGED · 201; JSON with a fileId (no multipart)
@@ -467,13 +467,13 @@ export const endpoints = defineRegistry({
   // §6n
   library: {
     // #86 S
-    forStudent: def<NoBody, Library>()({ method: 'GET', path: '/students/{studentId}/library', live: false }),
+    forStudent: def<NoBody, Library>()({ method: 'GET', path: '/students/{studentId}/library', live: true }),
   },
 
   // §6o
   conduct: {
     // #87 SP · summary covers the whole term; acknowledged/replySent for parents only
-    forStudent: def<NoBody, ConductNotes, ConductQuery>()({ method: 'GET', path: '/students/{studentId}/conduct-notes?termId=', live: false }),
+    forStudent: def<NoBody, ConductNotes, ConductQuery>()({ method: 'GET', path: '/students/{studentId}/conduct-notes?termId=', live: true }),
     // #88 T · own notes + all staff notes for homeroom students
     forClass: def<NoBody, ConductClassNotes, ConductForClassQuery>()({ method: 'GET', path: '/conduct-notes?classId=&termId=', live: false }),
     // #89 T · notifyParent defaults by type · 403 CLASS_NOT_ASSIGNED
@@ -487,7 +487,7 @@ export const endpoints = defineRegistry({
   // §6p
   fees: {
     // #92 SP
-    forStudent: def<NoBody, StudentFees>()({ method: 'GET', path: '/students/{studentId}/fees', live: false }),
+    forStudent: def<NoBody, StudentFees>()({ method: 'GET', path: '/students/{studentId}/fees', live: true }),
     // #93 P NEW · 201 (the gateway's token only, never the card number)
     saveCard: def<SaveCardRequest, SaveCardResponse>()({ method: 'POST', path: '/me/cards', live: false }),
     // GET /me/cards: direct API only, no gateway route (API-DRIFT §3, ADR-054). The cards also come in #92 `savedCards`.
@@ -531,7 +531,7 @@ export const endpoints = defineRegistry({
   // §6r
   profiles: {
     // #103 SP CHANGED (health and pickups for parents only)
-    student: def<NoBody, StudentProfile>()({ method: 'GET', path: '/students/{studentId}/profile', live: false }),
+    student: def<NoBody, StudentProfile>()({ method: 'GET', path: '/students/{studentId}/profile', live: true }),
     // #104 P · 201 · 409 MEDICAL_REVIEW_OPEN
     requestMedicalUpdate: def<RequestMedicalUpdate, MedicalUpdateCreated>()({ method: 'POST', path: '/students/{studentId}/medical-update-requests', live: false }),
     // #105 P · 201 · 400 fields · 409 PICKUP_DUPLICATE

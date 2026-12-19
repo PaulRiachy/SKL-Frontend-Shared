@@ -34,7 +34,7 @@ it('student: the parent-only sections are null', async () => {
     authorizedPickups: null,
     medicalUpdateRequest: null,
   });
-  expect(data!.contacts[0]).toEqual({ fullName: expect.any(String), relationship: 'Father', phone: '+9613445908' });
+  expect(data!.contacts![0]).toEqual({ fullName: expect.any(String), relationship: 'Father', phone: '+9613445908' });
 });
 
 it('parent: health, emergency contacts and pickups', async () => {

@@ -731,6 +731,7 @@
     "subtitle": "Notes sur 20",
     "currentTitle": "Bulletin · {{term}}",
     "releasedOn": "Publication le {{date}}",
+    "releaseDateTbd": "Date de publication non fixée",
     "releasedState": "Disponible depuis le {{date}}",
     "daysUnit_one": "jour",
     "daysUnit_other": "jours",

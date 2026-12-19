@@ -19,10 +19,10 @@ export const RELEASE_LEAD_DAYS = 60;
 
 export interface LockedCountdownCardProps {
   title: string;
-  /** School date 'YYYY-MM-DD'. */
-  releaseDate: string;
+  /** School date 'YYYY-MM-DD'. Missing: the school has not set one (no countdown, no reminder). */
+  releaseDate?: string | null;
   /** Whole days from today to the release (computed by the screen). */
-  daysLeft: number;
+  daysLeft?: number;
   /** 0–1; default from daysLeft. */
   progress?: number;
   /** false = released (no countdown, no button). */
@@ -46,10 +46,11 @@ export function LockedCountdownCard({
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const days = Math.max(0, daysLeft);
+  const hasDate = !!releaseDate;
+  const days = Math.max(0, daysLeft ?? 0);
   const pct = progress ?? 1 - Math.min(days, RELEASE_LEAD_DAYS) / RELEASE_LEAD_DAYS;
-  const date = formatDay(releaseDate, language, 'medium');
-  const sub = locked ? t('reportCards.releasedOn', { date }) : t('reportCards.releasedState', { date });
+  const date = releaseDate ? formatDay(releaseDate, language, 'medium') : '';
+  const sub = !hasDate ? t('reportCards.releaseDateTbd') : locked ? t('reportCards.releasedOn', { date }) : t('reportCards.releasedState', { date });
 
   return (
     <View
@@ -65,7 +66,7 @@ export function LockedCountdownCard({
     >
       <View
         accessible
-        accessibilityLabel={[title, sub, locked ? t('reportCards.daysLeft', { count: days }) : undefined].filter(Boolean).join(', ')}
+        accessibilityLabel={[title, sub, locked && hasDate ? t('reportCards.daysLeft', { count: days }) : undefined].filter(Boolean).join(', ')}
         style={[styles.row, { gap: theme.space[3] }]}
       >
         <View
@@ -84,7 +85,7 @@ export function LockedCountdownCard({
             {sub}
           </Text>
         </View>
-        {locked ? (
+        {locked && hasDate ? (
           <View style={styles.count}>
             <Text variant="display" color="accent" testID={`${testID}.days`}>
               {formatNumber(days, language)}
@@ -95,7 +96,7 @@ export function LockedCountdownCard({
           </View>
         ) : null}
       </View>
-      {locked ? (
+      {locked && hasDate ? (
         <>
           <ProgressBar value={pct} />
           {onNotify ? (

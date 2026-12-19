@@ -11,6 +11,9 @@ export interface CalendarQuery {
   studentId?: Uuid;
 }
 
+/** What the backend sends in `type` (GetCalendarQuery). `normalizeCalendarItem` turns it into a `CalendarItemType`. */
+export type CalendarWireType = 'event' | 'homework' | 'exam' | 'invigilation' | 'booking' | 'fee' | 'permission_slip';
+
 export type CalendarItemType =
   | 'deadline'
   | 'exam'
@@ -51,4 +54,13 @@ export interface CalendarItem {
 
 export interface CalendarRange {
   items: CalendarItem[];
+}
+
+/** What GET /calendar answers: `type` is the backend's name (or ours, from the mocks). `normalizeCalendarRange` makes it a `CalendarRange`. */
+export interface CalendarWireItem extends Omit<CalendarItem, 'type'> {
+  type: CalendarItemType | CalendarWireType;
+}
+
+export interface CalendarWireRange {
+  items: CalendarWireItem[];
 }

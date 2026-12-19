@@ -411,7 +411,7 @@ Detox stays on mock data: live data changes.
 - **Do:** gateway URL per environment (HTTPS for release), login, refresh, logout, forgot/reset/change password, devices, CMS config, profile, preferences, children. Try a wrong role, a locked and a disabled account, an expired token, a killed app and a second device.
 - **Tracker:** P69; confirms P10–P12, P14–P16.
 
-### C48: Live Student app `[ ]`
+### C48: Live Student app `[x]`
 - **Do:** every student endpoint and screen, including a real hand-in with files and a report-card PDF.
 - **Tracker:** P71.
 

@@ -81,7 +81,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Details({ d }: { d: StudentProfile }) {
+export function Details({ d }: { d: StudentProfile }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -97,8 +97,10 @@ function Details({ d }: { d: StudentProfile }) {
   const personal: KeyValueRow[] = [
     { key: 'class', label: t('profile.class'), value: d.class },
     { key: 'homeroom', label: t('profile.homeroom'), value: d.homeroom },
-    { key: 'attendance', label: t('profile.attendance'), value: ltr(`${formatNumber(d.attendanceRate, language)}%`), tabular: true },
   ];
+  if (d.attendanceRate != null) {
+    personal.push({ key: 'attendance', label: t('profile.attendance'), value: ltr(`${formatNumber(d.attendanceRate, language)}%`), tabular: true });
+  }
   if (d.officialExam) {
     personal.push({ key: 'exam', label: t('profile.officialExam'), value: d.officialExam });
   }
@@ -107,7 +109,8 @@ function Details({ d }: { d: StudentProfile }) {
     personal.push({ key: 'phone', label: t('profile.phone'), value: ltr(formatPhone(d.phone)), tabular: true });
   }
 
-  const contacts: KeyValueRow[] = d.contacts.flatMap((c, i) => [
+  const contactList = d.contacts ?? [];
+  const contacts: KeyValueRow[] = contactList.flatMap((c, i) => [
     { key: `contact.${i}`, label: c.relationship, value: c.fullName },
     {
       key: `contact.${i}.phone`,
@@ -154,7 +157,7 @@ function Details({ d }: { d: StudentProfile }) {
       </Group>
       <Group label={t('profile.contacts')}>
         {contacts.length > 0 ? <KeyValueCard rows={contacts} testID="profile.contacts" /> : null}
-        {d.contacts.length === 0 ? (
+        {contactList.length === 0 ? (
           <Text variant="bodySmall" color="textMuted" testID="profile.noContacts">
             {t('profile.noContacts')}
           </Text>

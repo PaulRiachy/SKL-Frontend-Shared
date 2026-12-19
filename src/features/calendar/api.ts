@@ -6,13 +6,14 @@ import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 import { addMonths, monthRange, type MonthKey } from './month';
+import { normalizeCalendarRange } from './normalize';
 
 function monthQuery(studentId: string | null | undefined, month: MonthKey) {
   const { from, to } = monthRange(month);
   return {
     queryKey: qk.calendar.range(studentId ?? undefined, from, to),
-    queryFn: ({ signal }: { signal: AbortSignal }) =>
-      api.call(endpoints.calendar.range, { query: { from, to, studentId: studentId ?? undefined }, signal }),
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
+      normalizeCalendarRange(await api.call(endpoints.calendar.range, { query: { from, to, studentId: studentId ?? undefined }, signal })),
   };
 }
 

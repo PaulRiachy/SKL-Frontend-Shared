@@ -949,3 +949,9 @@ Consequences: swap responses carry ids and both duties, **no names**: the cards 
 **Reset.** The backend email holds a token and no link, and no email is sent yet. The sent confirmation gets "I have a code": the reset form then asks for the code next to the new password. The deep link still works.
 **Errors.** The backend's wrong current password is `INVALID_CURRENT_PASSWORD` (we had `WRONG_PASSWORD`, renamed). Backend wins (ADR-047).
 **Env.** `API_BASE_URL=http://localhost:5000` for emulator and phone, with `adb reverse tcp:5000 tcp:5000`. Debug builds allow cleartext (RN Gradle plugin), release does not.
+
+## ADR-065: Backend wire shapes are adapted in the feature `api.ts`; the screens keep our types (C48, 2026-12-19)
+**Problem.** The real backend differs from our mock shapes in small ways: calendar `type` names, revision `groups` with `items: null`, `notRecorded` attendance days, missing `lessonId`/`period`, null profile fields.
+**Decision.** Where the wire shape differs, the feature's `api.ts` maps it (`normalizeCalendarRange`, `flattenRevision`) or the type becomes optional/nullable and the screen copes (`recordedDays`, `lessonKey`, `contacts ?? []`). Wire-only types sit next to ours (`CalendarWireRange`) so Parent and Teacher keep their strict types. Backend wins (ADR-047); each case is in API-DRIFT §9.
+**Hub.** `react-native-url-polyfill` is imported first in `api/signalr.ts` (SignalR sets `url.pathname`, which React Native's `URL` forbids). Realtime itself is C51.
+**Seed.** For full tests we add rows to the local backend's data (report card snapshot, files, exam session, textbook), never its code or config.

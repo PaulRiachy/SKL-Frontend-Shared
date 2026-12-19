@@ -11,7 +11,8 @@ export interface CurrentReportCardTerm {
   /** Server label, e.g. "1st term 2026–2027". */
   term: string;
   locked: boolean;
-  releaseOn: IsoDate;
+  /** Omitted when the school has not set a release date. */
+  releaseOn?: IsoDate | null;
 }
 
 export interface ReportCardSummary {

@@ -787,6 +787,7 @@
     "subtitle": "العلامات من 20",
     "currentTitle": "الشهادة · {{term}}",
     "releasedOn": "تصدر في {{date}}",
+    "releaseDateTbd": "لم يُحدَّد تاريخ الإصدار بعد",
     "releasedState": "متاحة منذ {{date}}",
     "daysUnit_zero": "يوم",
     "daysUnit_one": "يوم",

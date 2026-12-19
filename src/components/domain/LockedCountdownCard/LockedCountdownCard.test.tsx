@@ -24,3 +24,10 @@ it('released: no countdown, no button', async () => {
   expect(screen.queryByTestId('lockedCard.days')).toBeNull();
   expect(screen.queryByTestId('lockedCard.notify')).toBeNull();
 });
+
+it('locked without a release date (the server omits it): no countdown, no button, says so', async () => {
+  await renderWithProviders(<LockedCountdownCard title="T" onNotify={jest.fn()} />);
+  expect(screen.getByText('Release date not set yet')).toBeOnTheScreen();
+  expect(screen.queryByTestId('lockedCard.days')).toBeNull();
+  expect(screen.queryByTestId('lockedCard.notify')).toBeNull();
+});

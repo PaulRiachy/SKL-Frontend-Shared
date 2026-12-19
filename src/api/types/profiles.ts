@@ -72,12 +72,14 @@ export interface StudentProfile {
   homeroom: string;
   /** null before the first published mark. */
   termAverage?: number | null;
-  attendanceRate: number;
+  /** Left out before the first school day. */
+  attendanceRate?: number | null;
   /** Server label: "Brevet · June 2027". null for classes without an official exam. */
   officialExam?: string | null;
   email: string;
   phone?: string | null;
-  contacts: ProfileContact[];
+  /** Sent as null (or left out) when the school has none on file. */
+  contacts?: ProfileContact[] | null;
   address?: string | null;
   /** Parents only. */
   health?: StudentHealth | null;

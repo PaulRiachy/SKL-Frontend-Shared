@@ -23,9 +23,12 @@ export interface AttendanceAlert {
   excuseStatus: ExcuseStatus;
 }
 
+/** A day in the list. `notRecorded`: no roll call was taken that day (the backend sends it; the app leaves such days out). */
+export type AttendanceDayStatus = AttendanceStatus | 'notRecorded';
+
 export interface AttendanceDay {
   date: IsoDate;
-  status: AttendanceStatus;
+  status: AttendanceDayStatus;
   note?: string | null;
 }
 

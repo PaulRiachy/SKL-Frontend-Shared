@@ -64,9 +64,12 @@ export function ReportCardsScreen() {
                 testID="reportCards.locked"
                 title={t('reportCards.currentTitle', { term: cur.term })}
                 releaseDate={cur.releaseOn}
-                daysLeft={daysBetween(today, cur.releaseOn)}
+                daysLeft={cur.releaseOn ? daysBetween(today, cur.releaseOn) : undefined}
                 notifySet={hasReleaseReminder(reminderId)}
                 onNotify={() => {
+                  if (!cur.releaseOn) {
+                    return;
+                  }
                   const date = formatDay(cur.releaseOn, language, 'medium');
                   scheduleReleaseReminder({ id: reminderId, title: t('reportCards.currentTitle', { term: cur.term }), date: cur.releaseOn, studentId })
                     .then(result => {

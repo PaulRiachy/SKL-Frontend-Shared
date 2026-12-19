@@ -248,3 +248,19 @@ Feed rows (#05) carry `target {screen, params?}` for the first six and for exams
 - `ReceiveMessage` = `{conversationId, id, from:{userId,name}, text, at}`: flat, **no `message` wrapper, no `isMine`** (compare `from.userId` with ours).
 - `ConversationRead` = `{conversationId, readerUserId, readAt}` (ours: `userId`, `at`). `BadgesChanged` = `{reason, conversationId? | notificationId?}`.
 - Call `JoinConversation` per open thread; catch up by REST. WebSockets work through the gateway over HTTP/1.1.
+
+### C48: student (checked live, 2026-12-19)
+- **Calendar `type`** is `event | homework | exam | invigilation | booking | fee | permission_slip` (not our `deadline | feeDue | meetingBooked`); holidays are `event` with `category: holiday`. Mapped in `features/calendar/normalize.ts`.
+- **Attendance** `days[].status` also has `notRecorded` (no roll call that day); undocumented in `APIs_INFO/`, found in `AttendancePresentation.cs`. The app leaves those days out.
+- **Report cards** `current.releaseOn` is optional (`DateOnly?`). A card is listed only when `status = released`, `version > 0` and `snapshot` is set (the seed's card had `published`/`version 0`/no snapshot, so `items` was empty until the data was completed). The snapshot JSON uses PascalCase keys. `GET /report-cards/{id}/pdf` generates the PDF but refuses to sign a link on a `.invalid` host or without HTTPS: locally it answers 503 `REPORT_CARD_PDF_UNAVAILABLE`.
+- **Files** `GET /files/{id}` for a material needs `stored_files.owner_kind='Material'`, `owner_id` = the material, and `materials.s3_key` = the file's `object_key`; otherwise 403 `FORBIDDEN`.
+- **Materials** `groups[].lessonId`, `period` and `lesson` can be missing; items can have no `fileId` and no `url`.
+- **Homework** detail uses `maxMark` (list items `maxScore`), as our types already had. Hand-in: `POST /homework/{id}/submissions` with `{fileIds}` and `Idempotency-Key` answers 201 `{submissionId,status,late,submittedAt}`; upload `POST /files` (`purpose=submission`) answers 201 `{fileId,contentType,sizeKb}`; `GET /files/{id}` gives a signed link on `local-storage.invalid` (not fetchable locally).
+- **Not on the gateway (404):** `GET /students/{id}/home`, `GET /badges`, `GET /help`: the pending/parked ones, so Home shows "Not available yet".
+- **Calendar items** carry `end` as `HH:mm:ss.fffffff` on homework deadlines.
+- **Local backend:** the `api` container exited once (code 134) right after a conversation was created; `docker start` brought it back (it rebuilds under `dotnet watch`, about 1.5 minutes). Not reproduced.
+- `GET /conversations` for a student lists only threads that exist; `canStart` holds the teachers. A student can start a thread with their own `studentId`.
+- **Revision view** (`GET /materials?view=revision`) answers `groups` by subject with `items: null`; textbooks answer a flat `items`. The app flattens revision groups (`flattenRevision`). Library = materials with `section='textbook'` or `category='textbook'`.
+- **Exam timetable** needs `exam_schedule_items.visible=true` and an `exam_session_settings` row; `official[].month` must be `YYYY-MM`; the rules and official JSON use PascalCase keys.
+- **Student profile** (`GET /students/{id}/profile`) sends `contacts`, `phone`, `address`, `termAverage`, `attendanceRate` and `officialExam` as null when not recorded. The screen handles each.
+- **Localisation:** the app sends `Accept-Language`; the backend answers its own text in English. Ask the backend team if labels should follow it (not blocking).

@@ -3,6 +3,8 @@
 // (API_MODE live, or hybrid with every messaging entry `live`), otherwise the mock hub from mocks/realtime.ts.
 // The server puts a connection in the group of each of its user's threads, so the client joins nothing.
 // Listeners survive start/stop and reconnects; `onReconnected` lets callers catch up (refetch).
+// SignalR assigns `url.pathname`, which React Native's URL does not allow: the polyfill replaces it.
+import 'react-native-url-polyfill/auto';
 import { HubConnectionBuilder, HubConnectionState, LogLevel, type HubConnection } from '@microsoft/signalr';
 import { userIdOfAccessToken } from '../mocks/auth';
 import { mockHub } from '../mocks/realtime';
