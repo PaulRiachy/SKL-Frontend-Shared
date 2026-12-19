@@ -35,6 +35,9 @@ import { useBadges, useCmsConfig } from '../../config/api';
 import { useTeacherClasses } from '../../teacherClasses/api';
 import { CLASS_DETAIL_ROUTE } from '../../teacherClasses/routes';
 import { useTeacherHome } from '../api';
+import { HomeUnavailable } from '../components/HomeUnavailable';
+import { useFeatureAvailable } from '../../../api/availability';
+import { endpoints } from '../../../api/endpoints';
 import { NeedsAttentionList } from '../components/NeedsAttentionList';
 
 export function TeacherHomeScreen() {
@@ -46,6 +49,7 @@ export function TeacherHomeScreen() {
   const knownKeys = useDrawerKeys();
   const now = useNow();
 
+  const homeAvailable = useFeatureAvailable(endpoints.home.teacher);
   const home = useTeacherHome();
   // The full list (cached for My classes) gives the subject codes and the homeroom class: #16 has neither.
   const classes = useTeacherClasses('all');
@@ -125,7 +129,7 @@ export function TeacherHomeScreen() {
             ]
           : []
       }
-      loading={home.isPending && !noTerm}
+      loading={home.isPending && !noTerm && homeAvailable}
       loadingKpiCount={4}
       onLanguage={() => setLanguageOpen(true)}
       languageLabel={language.toUpperCase()}
@@ -135,7 +139,7 @@ export function TeacherHomeScreen() {
     />
   );
 
-  const refresh = () => Promise.all([home.refetch(), classes.refetch(), badges.refetch(), cms.refetch()]);
+  const refresh = () => Promise.all([...(homeAvailable ? [home.refetch()] : []), classes.refetch(), badges.refetch(), cms.refetch()]);
 
   return (
     <>
@@ -163,11 +167,13 @@ export function TeacherHomeScreen() {
             },
           ],
         }}
-        query={noTerm ? undefined : home}
+        query={noTerm || !homeAvailable ? undefined : home}
         onRefresh={refresh}
         skeleton={{ variant: 'card', count: 3 }}
       >
-        {noTerm ? (
+        {!homeAvailable ? (
+          <HomeUnavailable quick={quick} cms={cms} onOpen={open} />
+        ) : noTerm ? (
           <EmptyState icon="calendar" title={t('home.noTerm.title')} message={t('home.noTerm.body')} testID="home.noTerm" />
         ) : data ? (
           <TeacherHomeBody

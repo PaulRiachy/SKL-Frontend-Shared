@@ -2,6 +2,7 @@
 // Screens use these; they never import `api`.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
+import { isEndpointAvailable } from '../../api/availability';
 import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 import type { Locale } from '../../api/types/common';
@@ -40,7 +41,7 @@ export function useBadges(studentId?: string | null, opts: { enabled?: boolean }
   return useQuery({
     queryKey: qk.config.badges(studentId ?? undefined),
     queryFn: ({ signal }) => api.call(endpoints.config.badges, { query: { studentId: studentId ?? undefined }, signal }),
-    enabled: opts.enabled ?? true,
+    enabled: (opts.enabled ?? true) && isEndpointAvailable(endpoints.config.badges),
   });
 }
 

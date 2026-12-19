@@ -34,6 +34,9 @@ import { beirutDay, formatDay } from '../../../utils/dates';
 import { formatAverage, formatNumber, formatUSD } from '../../../utils/format';
 import { useBadges, useCmsConfig, useProfile } from '../../config/api';
 import { useStudentHome } from '../api';
+import { HomeUnavailable } from '../components/HomeUnavailable';
+import { useFeatureAvailable } from '../../../api/availability';
+import { endpoints } from '../../../api/endpoints';
 import { ForChildList } from '../components/ForChildList';
 import { RecentActivityList } from '../components/RecentActivityList';
 
@@ -47,6 +50,7 @@ export function ParentHomeScreen() {
   const now = useNow();
   const { studentId, child, children, query: childrenQuery, openSwitcher } = useActiveChild();
 
+  const homeAvailable = useFeatureAvailable(endpoints.home.student);
   const home = useStudentHome(studentId);
   const cms = useCmsConfig(role, language);
   const badges = useBadges(studentId, { enabled: !!studentId });
@@ -75,9 +79,9 @@ export function ParentHomeScreen() {
   const languageName = t(`common.language.${language}`);
 
   // No child known yet: the list of children is what Home waits for (or failed on).
-  const query: ScreenQuery<unknown> | undefined = studentId ? home : childrenQuery;
+  const query: ScreenQuery<unknown> | undefined = studentId && homeAvailable ? home : childrenQuery;
   const refresh = () =>
-    Promise.all([childrenQuery?.refetch(), cms.refetch(), ...(studentId ? [home.refetch(), badges.refetch()] : [])]);
+    Promise.all([childrenQuery?.refetch(), cms.refetch(), ...(studentId ? [...(homeAvailable ? [home.refetch()] : []), badges.refetch()] : [])]);
 
   let body: React.ReactNode = null;
   if (noChildren) {
@@ -89,6 +93,8 @@ export function ParentHomeScreen() {
         testID="home.noChildren"
       />
     );
+  } else if (!homeAvailable) {
+    body = <HomeUnavailable quick={quick} cms={cms} onOpen={open} />;
   } else if (noTerm) {
     body = <EmptyState icon="calendar" title={t('home.noTerm.title')} message={t('home.noTerm.body')} testID="home.noTerm" />;
   } else if (home.data) {

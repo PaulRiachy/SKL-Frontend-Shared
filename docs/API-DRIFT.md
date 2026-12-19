@@ -25,7 +25,7 @@ read the endpoint section, or ask for the Swagger JSON, before changing types. N
 Paths match ADR-026: we call the gateway without `/api`.
 
 ## 2. Endpoints we use that the backend does not have
-Live builds never call them and never show mock data in their place (ADR-049, ADR-051). Mock builds keep everything. C45 switches them off.
+Live builds never call them and never show mock data in their place (ADR-049, ADR-051). Mock builds keep everything. C45 switched them off (2026-12-19): `available: false` in the registry, see PROGRESS.
 
 ### 2a. Pending: the backend will build these 7 later
 Sent to the backend in `Frontend Repos/BACKEND-MISSING-APIS.md`; confirmed 2026-12-18, no date. **Skipped until they ship**, with no replacement built. Then C56 aligns and tests them.

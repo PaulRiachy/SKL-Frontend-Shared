@@ -370,7 +370,7 @@ backend's real shapes. No server is needed.
 - **Drift:** §5 "C44" and the exam and swap rows of §3.
 - **Do:** duty-for-duty swaps, an incoming/outgoing list, accept / refuse / cancel with `revision`, edit a draft exam, the CMS review result, a rejected paper.
 
-### C45: Switch off the missing endpoints `[ ]`
+### C45: Switch off the missing endpoints `[x]`
 - **Drift:** §2a and §2b. Small card.
 - **Do:** mark the 13 entries as not available (flag from C40), and give each screen the "in live builds" behaviour of those tables. Links from other screens, notifications and pushes to a hidden screen fall back to a screen that exists.
 - **Not in this card:** no replacement screens built from other endpoints (ADR-051).

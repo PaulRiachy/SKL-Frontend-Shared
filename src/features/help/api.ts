@@ -2,6 +2,7 @@
 // language change refetches).
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/client';
+import { isEndpointAvailable } from '../../api/availability';
 import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 import type { Locale } from '../../api/types/common';
@@ -12,6 +13,7 @@ export function useHelp(locale: Locale) {
     queryKey: qk.help.get(locale),
     queryFn: ({ signal }) => api.call(endpoints.help.get, { signal }),
     staleTime: 24 * 60 * 60_000,
+    enabled: isEndpointAvailable(endpoints.help.get),
   });
 }
 

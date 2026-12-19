@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query';
 import { useAttemptKey } from '../../api/idempotency';
 import { api } from '../../api/client';
+import { isEndpointAvailable } from '../../api/availability';
 import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 import { refreshAfterAction } from '../../api/refresh';
@@ -39,7 +40,7 @@ function weekQuery(classId: string, weekOf: string) {
 export function useClassAgenda(classId: string | undefined, day: string) {
   const client = useQueryClient();
   const weekOf = day ? weekContaining(day).start : day;
-  const enabled = !!classId && !!weekOf;
+  const enabled = !!classId && !!weekOf && isEndpointAvailable(endpoints.agenda.forClass);
   const query = useQuery<ClassAgendaWeek>({
     ...weekQuery(classId ?? '', weekOf),
     enabled,

@@ -24,6 +24,7 @@ import { useActiveChild } from '../hooks/useActiveChild';
 import { useTheme } from '../theme';
 import { ChildGate } from './ChildGate';
 import { CHILDREN_KEY, DrawerKeysContext } from './drawerKeys';
+import { isDrawerKeyAvailable } from './unavailableKeys';
 import { rootRouteFor } from './openDrawerKey';
 import { RoleDrawerContent } from './RoleDrawerContent';
 
@@ -85,7 +86,8 @@ export function createRoleDrawer<K extends string>({
   const Drawer = createDrawerNavigator();
   const Stack = createNativeStackNavigator();
   const keys = Object.keys(screens) as K[];
-  const knownKeys: ReadonlySet<string> = new Set(childSwitcher ? [...keys, CHILDREN_KEY] : keys);
+  const shown = keys.filter(isDrawerKeyAvailable);
+  const knownKeys: ReadonlySet<string> = new Set(childSwitcher ? [...shown, CHILDREN_KEY] : shown);
 
   const stacks = keys.map(key => {
     const entry = screens[key];

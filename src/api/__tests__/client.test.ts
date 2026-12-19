@@ -26,7 +26,7 @@ afterEach(() => {
 describe('mode routing', () => {
   function routed(mode: string) {
     setEnv({ API_MODE: mode });
-    return [transportKind(endpoints.help.get), transportKind(extra.test.liveOne)];
+    return [transportKind(endpoints.config.profile), transportKind(extra.test.liveOne)];
   }
 
   it('mock sends everything to the mock transport', () => {
@@ -48,7 +48,7 @@ describe('mode routing', () => {
     configureApi({ transports: { http: http.transport, mock: mock.transport } });
     setEnv({ API_MODE: 'hybrid' });
     await expect(api.call(extra.test.liveOne)).resolves.toEqual({ via: 'http' });
-    await expect(api.call(endpoints.help.get)).resolves.toEqual({ via: 'mock' });
+    await expect(api.call(endpoints.config.profile)).resolves.toEqual({ via: 'mock' });
   });
 });
 

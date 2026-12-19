@@ -3,6 +3,7 @@
 // (services/deviceCalendar.ts, services/localReminders.ts): no request.
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
+import { isEndpointAvailable } from '../../api/availability';
 import { endpoints } from '../../api/endpoints';
 import { uploadFile, type LocalFile } from '../../api/files';
 import { qk } from '../../api/queryKeys';
@@ -55,7 +56,7 @@ export function useExamSubmissions(id: string | undefined) {
   return useQuery({
     queryKey: qk.exams.submissions(id ?? ''),
     queryFn: ({ signal }) => api.call(endpoints.exams.submissions, { path: { id: id ?? '' }, signal }),
-    enabled: !!id,
+    enabled: !!id && isEndpointAvailable(endpoints.exams.submissions),
   });
 }
 

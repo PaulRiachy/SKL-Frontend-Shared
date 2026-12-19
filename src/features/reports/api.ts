@@ -1,6 +1,7 @@
 // §6s teacher reports hooks (spec #109 #110, screen #79; C37). `classId` omitted = every class the teacher teaches.
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/client';
+import { isEndpointAvailable } from '../../api/availability';
 import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
 import type { ReportExport } from '../../api/types/reports';
@@ -11,6 +12,7 @@ export function useTeacherReports(classId?: string, termId?: string) {
     placeholderData: keepPreviousData,
     queryKey: qk.reports.teacher(termId, classId),
     queryFn: ({ signal }) => api.call(endpoints.reports.teacher, { query: { classId, termId }, signal }),
+    enabled: isEndpointAvailable(endpoints.reports.teacher),
   });
 }
 

@@ -36,6 +36,9 @@ import { PROFILE_ROUTE } from '../../profile/routes';
 import { useTimetableWeek } from '../../timetable/api';
 import { splitTodayAt, type TodaySplit } from '../../timetable/today';
 import { useStudentHome } from '../api';
+import { HomeUnavailable } from '../components/HomeUnavailable';
+import { useFeatureAvailable } from '../../../api/availability';
+import { endpoints } from '../../../api/endpoints';
 import { HomeInfoCard, useHomeCardModel } from '../components/HomeInfoCard';
 
 export function StudentHomeScreen() {
@@ -49,6 +52,7 @@ export function StudentHomeScreen() {
   const today = beirutDay(now);
   const studentId = user?.studentId;
 
+  const homeAvailable = useFeatureAvailable(endpoints.home.student);
   const home = useStudentHome(studentId);
   const cms = useCmsConfig(role, language);
   const badges = useBadges();
@@ -104,7 +108,7 @@ export function StudentHomeScreen() {
             ]
           : []
       }
-      loading={home.isPending && !noTerm}
+      loading={home.isPending && !noTerm && homeAvailable}
       loadingKpiCount={2}
       onLanguage={() => setLanguageOpen(true)}
       languageLabel={language.toUpperCase()}
@@ -114,7 +118,7 @@ export function StudentHomeScreen() {
     />
   );
 
-  const refresh = () => Promise.all([home.refetch(), timetable.refetch(), badges.refetch(), cms.refetch()]);
+  const refresh = () => Promise.all([...(homeAvailable ? [home.refetch()] : []), timetable.refetch(), badges.refetch(), cms.refetch()]);
 
   return (
     <>
@@ -142,11 +146,13 @@ export function StudentHomeScreen() {
             },
           ],
         }}
-        query={noTerm ? undefined : home}
+        query={noTerm || !homeAvailable ? undefined : home}
         onRefresh={refresh}
         skeleton={{ variant: 'card', count: 3 }}
       >
-        {noTerm ? (
+        {!homeAvailable ? (
+          <HomeUnavailable quick={quick} cms={cms} onOpen={open} />
+        ) : noTerm ? (
           <EmptyState icon="calendar" title={t('home.noTerm.title')} message={t('home.noTerm.body')} testID="home.noTerm" />
         ) : (
           (d: StudentHome) => (

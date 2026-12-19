@@ -207,7 +207,7 @@ export const endpoints = defineRegistry({
     // No token: school name, logo and languages for the sign-in screen (C40)
     cmsPublic: def<NoBody, PublicConfig>()({ method: 'GET', path: '/cms/config/public', live: false, auth: false }),
     // #9 SPT CHANGED
-    badges: def<NoBody, Badges, BadgesQuery>()({ method: 'GET', path: '/badges?studentId=', live: false }),
+    badges: def<NoBody, Badges, BadgesQuery>()({ method: 'GET', path: '/badges?studentId=', live: false, available: false }),
     // #10 SPT
     profile: def<NoBody, Profile>()({ method: 'GET', path: '/me/profile', live: false }),
     // #11 SPT
@@ -223,9 +223,9 @@ export const endpoints = defineRegistry({
   // §6c
   home: {
     // #15 SP CHANGED (parent-only keys omitted for students)
-    student: def<NoBody, StudentHomeResponse>()({ method: 'GET', path: '/students/{studentId}/home', live: false }),
+    student: def<NoBody, StudentHomeResponse>()({ method: 'GET', path: '/students/{studentId}/home', live: false, available: false }),
     // #16 T
-    teacher: def<NoBody, TeacherHome>()({ method: 'GET', path: '/teachers/me/home?date=', live: false }),
+    teacher: def<NoBody, TeacherHome>()({ method: 'GET', path: '/teachers/me/home?date=', live: false, available: false }),
   },
 
   // §6d
@@ -321,9 +321,9 @@ export const endpoints = defineRegistry({
     // #43 T
     assessment: def<NoBody, AssessmentDetail>()({ method: 'GET', path: '/assessments/{id}', live: false }),
     // #44 T · 422 MAX_BELOW_SCORE / ASSESSMENT_WEIGHT_BUDGET_EXCEEDED, 409 TERM_LOCKED
-    updateAssessment: def<UpdateAssessmentRequest, UpdatedAssessment>()({ method: 'PATCH', path: '/assessments/{id}', live: false }),
+    updateAssessment: def<UpdateAssessmentRequest, UpdatedAssessment>()({ method: 'PATCH', path: '/assessments/{id}', live: false, available: false }),
     // #45 T · 204, drafts only (409 NOT_A_DRAFT)
-    deleteAssessment: def<NoBody, void>()({ method: 'DELETE', path: '/assessments/{id}', live: false }),
+    deleteAssessment: def<NoBody, void>()({ method: 'DELETE', path: '/assessments/{id}', live: false, available: false }),
     // #46 T · 422 SCORE_OUT_OF_RANGE, 409 TERM_LOCKED / SCORE_CONFLICT
     setScore: def<SetScoreRequest, SetScoreResponse>()({ method: 'PUT', path: '/assessments/{id}/scores/{studentId}', live: false }),
     // #47 T · 422 ASSESSMENT_NO_SCORES, 409 REPORT_CARD_LOCKED
@@ -376,9 +376,9 @@ export const endpoints = defineRegistry({
     // #65 T · 409 not draft · 422 missing questions or answer key
     publish: def<NoBody, PublishExamResponse>()({ method: 'POST', path: '/exams/{id}/publish', live: false }),
     // #66 T · MCQ only · O-1
-    autoGrade: def<NoBody, AutoGradeResponse>()({ method: 'POST', path: '/exams/{id}/auto-grade', live: false }),
+    autoGrade: def<NoBody, AutoGradeResponse>()({ method: 'POST', path: '/exams/{id}/auto-grade', live: false, available: false }),
     // #67 T · O-1
-    submissions: def<NoBody, ExamSubmissionsResponse>()({ method: 'GET', path: '/exams/{id}/submissions', live: false }),
+    submissions: def<NoBody, ExamSubmissionsResponse>()({ method: 'GET', path: '/exams/{id}/submissions', live: false, available: false }),
   },
 
   // §6k
@@ -425,13 +425,13 @@ export const endpoints = defineRegistry({
       idempotent: true,
     }),
     // #74 T CHANGED · subject teachers see their subject only; `signatures` for the homeroom teacher
-    forClass: def<NoBody, ClassAgendaWeek, AgendaQuery>()({ method: 'GET', path: '/classes/{classId}/agenda?weekOf=', live: false }),
+    forClass: def<NoBody, ClassAgendaWeek, AgendaQuery>()({ method: 'GET', path: '/classes/{classId}/agenda?weekOf=', live: false, available: false }),
     // #75 T NEW · 201; the Add entry sheet calls only the parts that are filled in
     // #63 T NEW (C43) · 201; lesson + homework + parent note + remark in one call, idempotent
     createEntry: def<CreateAgendaEntryRequest, CreateAgendaEntryResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/entries', live: false, idempotent: true }),
     addNote: def<AddAgendaNoteRequest, AddAgendaNoteResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/notes', live: false, idempotent: true }),
     // #76 H · 202; past days only; 409 nothing to remind, 429
-    remind: def<RemindUnsignedRequest, RemindUnsignedResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/reminders', live: false }),
+    remind: def<RemindUnsignedRequest, RemindUnsignedResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/reminders', live: false, available: false }),
   },
 
   // §6m
@@ -551,17 +551,17 @@ export const endpoints = defineRegistry({
   // §6s
   reports: {
     // #109 T
-    teacher: def<NoBody, TeacherReports, ReportsQuery>()({ method: 'GET', path: '/teachers/me/reports?termId=&classId=', live: false }),
+    teacher: def<NoBody, TeacherReports, ReportsQuery>()({ method: 'GET', path: '/teachers/me/reports?termId=&classId=', live: false, available: false }),
     // #110 T CHANGED
-    export: def<NoBody, ReportExport, ReportsQuery>()({ method: 'GET', path: '/teachers/me/reports/export?termId=&classId=', live: false }),
+    export: def<NoBody, ReportExport, ReportsQuery>()({ method: 'GET', path: '/teachers/me/reports/export?termId=&classId=', live: false, available: false }),
   },
 
   // §6t
   help: {
     // #111 SPT CHANGED (Accept-Language)
-    get: def<NoBody, HelpContent>()({ method: 'GET', path: '/help', live: false }),
+    get: def<NoBody, HelpContent>()({ method: 'GET', path: '/help', live: false, available: false }),
     // #112 T · 429
-    contactSupport: def<SupportRequestBody, SupportRequestResponse>()({ method: 'POST', path: '/support-requests', live: false }),
+    contactSupport: def<SupportRequestBody, SupportRequestResponse>()({ method: 'POST', path: '/support-requests', live: false, available: false }),
   },
 });
 
