@@ -376,7 +376,7 @@ backend's real shapes. No server is needed.
 - **Not in this card:** no replacement screens built from other endpoints (ADR-051).
 - **Done when:** with the 13 switched off, every app opens, no request goes to them, no mock data shows, and no button leads nowhere. Mock builds are unchanged.
 
-### C46: Tracker gaps `[ ]`
+### C46: Tracker gaps `[x]`
 Features the tracker names that we have not built, or only partly. **Dropped (ADR-054), don't build:** P23 teacher excuse review, homework editing (P24).
 
 | Task | Build |
@@ -387,6 +387,8 @@ Features the tracker names that we have not built, or only partly. **Dropped (AD
 | P34 | Student lessons list and lesson detail, composed from materials (`view=lessons`), agenda and timetable |
 | P63 | Filters on the Notifications screen (All / Unread / category) |
 | P65 | Announcement detail screen |
+
+**Done 2026-12-19** (ADR-063): P63, P65 (all 3 apps), P34 (lesson detail from the Materials "By lesson" list, student), P16 (CMS accent per role, applied when valid), P09 (native + JS splash), P14 (already in place). **Left:** splash seen on a phone; AR/FR wording; design-auditor / contract-checker in the final pass.
 
 ---
 

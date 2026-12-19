@@ -225,6 +225,7 @@ Feed rows (#05) carry `target {screen, params?}` for the first six and for exams
 - Login: 401 `INVALID_CREDENTIALS`, 423 `ACCOUNT_LOCKED`, 403 `ACCOUNT_FORBIDDEN` (disabled **or** no role: replaces both `ACCOUNT_DISABLED` and `NO_ROLE`, one message).
 - 403 `CLASS_NOT_ASSIGNED`, 403 `NOT_LINKED`, 503 `ACADEMIC_CONFIGURATION_UNAVAILABLE`. `TERM_LOCKED` is 422, but 409 on assessment writes: branch on the code.
 - Errors raised by the gateway itself (401, 403, 404, upstream) may have no body: keep the status fallback.
+- **P16 (C46):** the CMS returns `theme.accentColor` per requested role; it is applied after sign-in when valid, otherwise the app keeps its role colour (ADR-063). Check at C47 that the content differs per role.
 - `GET /cms/config?role=&locale=`: both required. Same keys for every role; empty sections are `{}`, `sidebar` is `[]`. `quickAccess` = `{items:[{id, order, …}]}`, `sidebar` = `[{id, order, …}]` (**ours use `key`, `sortOrder`**). `academicConfig` = `{academicYear, activeTermId, terms[{termId,label,isLocked,startDate,endDate}], defaultDayStart, defaultDayEnd, bellSchedules}`. `theme` = `{accentToken: blue|violet|green|teal, accentColor: #hex}`. `school` = `{name, nameAr}`. Item labels and icons are written by the CMS editors, so fall back to our own menu when a section is empty.
 - No feature flags. If needed, agree on keys under `settings`.
 - Empty values: omitted, `null` and `[]` all happen. Accept the three.
