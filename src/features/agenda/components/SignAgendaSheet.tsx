@@ -86,7 +86,7 @@ function Form({ target, studentId, childLine, onClose }: SignAgendaSheetProps & 
         signedMeanwhile
           ? many
             ? 'agenda.sign.someSigned' // all or nothing: the other days are not signed
-            : 'errors.ALREADY_SIGNED'
+            : 'errors.AGENDA_ALREADY_SIGNED'
           : e instanceof SignatureExportError
             ? 'signature.exportFailed'
             : errorMessageKey(e),

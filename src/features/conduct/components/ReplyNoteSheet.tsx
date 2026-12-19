@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isAppError } from '../../../api/errors';
 import { CONDUCT_REPLY_MAX, type ConductNote } from '../../../api/types/conduct';
+import { categoryLabel } from '../../../components/domain/ConductNoteCard/ConductNoteCard';
 import { FeedbackBlock } from '../../../components/domain/FeedbackBlock';
 import { Callout } from '../../../components/feedback/Callout';
 import { BottomSheet } from '../../../components/overlays/BottomSheet';
@@ -56,7 +57,7 @@ function Form({ note, childName, onClose }: { note: ConductNote; childName: stri
   const mounted = useMounted();
   const [text, setText] = useState(() => t('conduct.answer.draft', { name: childName }));
   const [error, setError] = useState<string | undefined>();
-  const author = `${note.by.name} · ${formatDay(note.date, language, 'medium')} · ${note.category}`;
+  const author = `${note.by.name} · ${formatDay(note.date, language, 'medium')} · ${categoryLabel(note.category)}`;
 
   const reply = useReplyToNote(note.id, {
     onSuccess: () => {

@@ -146,7 +146,7 @@ export function ParentHomeScreen() {
               initials: initialsOf(cardName),
               name: cardName,
               line2: [child?.className ?? home.data?.student.class, number].filter(Boolean).join(' · ') || undefined,
-              avatarColor: child?.avatarColor,
+              avatarColor: child?.avatarColor ?? undefined,
               actionLabel: childName ? t('home.parent.switch') : undefined,
               actionIcon: 'arrow-left-right',
               onAction: openSwitcher,

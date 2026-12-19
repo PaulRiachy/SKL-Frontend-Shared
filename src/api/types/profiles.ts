@@ -12,9 +12,10 @@ export interface ProfileContact {
 }
 
 export interface StudentHealth {
-  dateOfBirth: IsoDate;
+  /** null when the school has not recorded it (the local backend sends null). */
+  dateOfBirth: IsoDate | null;
   bloodType?: string | null;
-  allergies: string[];
+  allergies: string[] | null;
   medicalNotes?: string | null;
 }
 

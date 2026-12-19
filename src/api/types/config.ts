@@ -286,7 +286,8 @@ export interface ChildSummary {
   firstName: string;
   className: string;
   studentNumber: string;
-  avatarColor: string;
+  /** null when the school has not set one (the local backend sends null). */
+  avatarColor: string | null;
   attendanceToday: AttendanceToday;
   termAverage: number | null;
   isPrimary: boolean;

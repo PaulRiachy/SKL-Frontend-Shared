@@ -61,7 +61,7 @@ export const DOCUMENT_REQUESTS: SeedDocumentRequest[] = [
     copies: 1,
     deliveryMethod: 'pickup',
     purpose: 'Ministry of Social Affairs file',
-    status: 'submitted',
+    status: 'pending',
     requestedDate: '2026-11-12',
   },
   {

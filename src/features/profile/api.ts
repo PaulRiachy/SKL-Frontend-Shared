@@ -29,7 +29,7 @@ export interface ProfileMutationCallbacks<T> {
  * meet (ADR-036).
  */
 export function profileErrorKey(e: unknown, action: 'medicalReview' | 'addPickup'): string {
-  if (isAppError(e) && e.kind === 'http' && e.status === 409 && !e.code) {
+  if (isAppError(e) && e.kind === 'http' && e.status === 409 && (!e.code || e.code === 'CONFLICT')) {
     return action === 'medicalReview' ? 'errors.MEDICAL_REVIEW_OPEN' : 'errors.PICKUP_DUPLICATE';
   }
   return errorMessageKey(e);

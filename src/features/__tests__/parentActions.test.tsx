@@ -105,7 +105,7 @@ describe('useSignAgenda (#73)', () => {
   it('409 already signed (nothing is stored), 422 future day, 400 without a name, 403 another family', async () => {
     await signInAs(DEMO_LOGINS.parent);
     const h = await renderHook(() => useSignAgenda(OMAR));
-    expect((await run(h, sign(['2026-11-12', '2026-11-13']))).error).toMatchObject({ status: 409, code: 'ALREADY_SIGNED' });
+    expect((await run(h, sign(['2026-11-12', '2026-11-13']))).error).toMatchObject({ status: 409, code: 'AGENDA_ALREADY_SIGNED' });
     expect((await agenda(OMAR, '2026-11-13')).unsignedDates).toEqual(['2026-11-13']);
     expect((await run(h, sign(['2026-11-17']))).error).toMatchObject({ status: 422, code: 'NOTHING_TO_SIGN' });
     expect((await run(h, sign(['2026-11-14']))).error).toMatchObject({ status: 422 });
@@ -121,7 +121,7 @@ describe('useSignAgenda (#73)', () => {
     upload.mockResolvedValueOnce({ fileId: 'file-x', contentType: 'image/png', sizeKb: 9 });
     setMockScenario('errors');
     await run(h, sign(['2026-11-13']));
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'ALREADY_SIGNED' }));
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'AGENDA_ALREADY_SIGNED' }));
   });
 });
 

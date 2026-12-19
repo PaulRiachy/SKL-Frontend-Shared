@@ -415,7 +415,7 @@ Detox stays on mock data: live data changes.
 - **Do:** every student endpoint and screen, including a real hand-in with files and a report-card PDF.
 - **Tracker:** P71.
 
-### C49: Live Parent app `[ ]`
+### C49: Live Parent app `[x]`
 - **Do:** every parent endpoint for two children: signing, excuses, slips, meetings, documents, pickups, fees. Skip card payment: it stays mocked until the school picks a provider (ADR-054). Record P55 as done up to the provider.
 - **Tracker:** P72.
 

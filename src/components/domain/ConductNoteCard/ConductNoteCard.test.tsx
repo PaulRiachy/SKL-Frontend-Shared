@@ -29,6 +29,12 @@ it('shows the category, type tag, text, author line and Parent notified, read as
   expect(screen.queryByTestId('conductNote.cn-802.acknowledge')).toBeNull();
 });
 
+it('shows a lower-case backend category as a title (checked live, C49)', async () => {
+  await renderWithProviders(<ConductNoteCard note={{ ...note, category: 'behaviour' }} />);
+  expect(screen.getByText('Behaviour')).toBeOnTheScreen();
+  expect(screen.queryByText('behaviour')).toBeNull();
+});
+
 it('puts the coloured bar on the start side (RTL-safe)', async () => {
   await renderWithProviders(<ConductNoteCard note={note} />);
   const style = StyleSheet.flatten(screen.getByTestId('conductNote.cn-802').props.style);

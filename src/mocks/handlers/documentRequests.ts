@@ -94,7 +94,7 @@ export function registerDocumentRequestsHandlers(): void {
         copies,
         deliveryMethod: delivery,
         purpose: body.purpose?.trim() || null,
-        status: 'submitted',
+        status: 'pending',
         requestedDate: beirutDate(),
       };
       db.documentRequests.unshift(row);

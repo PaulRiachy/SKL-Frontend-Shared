@@ -26,6 +26,11 @@ const TYPE_STYLE: Record<ConductNoteType, { tone: StatusTone; icon: IconName; ba
   detention: { tone: 'danger', icon: 'triangle-alert', bar: 'danger' },
 };
 
+/** The backend sends categories in lower case ("behaviour"); show them as a title. */
+export function categoryLabel(category: string): string {
+  return category.charAt(0).toUpperCase() + category.slice(1);
+}
+
 export interface ConductNoteCardProps {
   note: ConductNote;
   /** Parents only: acknowledge a concern, warning or detention (spec #90). */
@@ -53,7 +58,7 @@ export function ConductNoteCard({ note, onAcknowledge, onReply, acknowledging = 
   // `acknowledged` is null for students. With the action on the card, the button says it already.
   const toAcknowledge = note.acknowledged === false && note.type !== 'positive' && !canAcknowledge;
   const summary = [
-    note.category,
+    categoryLabel(note.category),
     typeLabel,
     note.text,
     byLine,
@@ -92,7 +97,7 @@ export function ConductNoteCard({ note, onAcknowledge, onReply, acknowledging = 
         <View style={[styles.fill, { gap: theme.space[1] }]}>
           <View style={[large ? styles.stacked : styles.head, { gap: large ? theme.space[1] : theme.space[2] }]}>
             <Text variant="body" weight={800} style={large ? null : styles.fill}>
-              {note.category}
+              {categoryLabel(note.category)}
             </Text>
             <StatusBadge label={typeLabel} tone={style.tone} size="S" testID={`${id}.type`} />
           </View>
@@ -139,7 +144,7 @@ export function ConductNoteCard({ note, onAcknowledge, onReply, acknowledging = 
                 label={t('conduct.acknowledge')}
                 loading={acknowledging}
                 onPress={() => onAcknowledge?.(note)}
-                accessibilityLabel={t('conduct.acknowledgeNote', { category: note.category })}
+                accessibilityLabel={t('conduct.acknowledgeNote', { category: categoryLabel(note.category) })}
                 testID={`${id}.acknowledge`}
               />
             </View>

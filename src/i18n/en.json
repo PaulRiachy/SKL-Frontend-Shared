@@ -121,7 +121,7 @@
     "NOT_A_TEACHER_OF_CLASS_parent": "You can only message your child's teachers.",
     "NOT_A_PARTICIPANT": "You're not part of this conversation.",
     "MESSAGE_TOO_LONG": "This message is too long (2000 characters at most).",
-    "ALREADY_SIGNED": "This page is already signed.",
+    "AGENDA_ALREADY_SIGNED": "This page is already signed.",
     "NOTHING_TO_SIGN": "This day can’t be signed yet.",
     "ALREADY_ACKNOWLEDGED": "This report card is already signed.",
     "NOTE_CLOSED": "This note can’t be answered any more.",
@@ -1458,9 +1458,11 @@
     "emptyTitle": "No requests yet",
     "emptyBody": "Ask the Registrar for a certificate, a transcript or a letter.",
     "status": {
-      "submitted": "Submitted",
+      "pending": "Submitted",
+      "processing": "In progress",
       "ready": "Ready",
-      "collected": "Collected"
+      "delivered": "Collected",
+      "rejected": "Declined"
     },
     "type": {
       "schoolCertificate": "School certificate",

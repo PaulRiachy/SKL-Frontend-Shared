@@ -71,8 +71,11 @@ export function ChildCard({ child, selected = false, onPress, testID }: ChildCar
     >
       <InitialsAvatar
         initials={initialsOf(child.fullName)}
-        bgColor={child.avatarColor}
-        fgColor={onSubjectFor(child.avatarColor)}
+        // The backend sends no colour yet (null): the avatar falls back to the accent.
+        bg="accentFill"
+        fg="onAccentFill"
+        bgColor={child.avatarColor ?? undefined}
+        fgColor={child.avatarColor ? onSubjectFor(child.avatarColor) : undefined}
       />
       <View style={[styles.grow, { gap: theme.space[1] }]}>
         <Text weight={800} numberOfLines={large ? undefined : 1}>

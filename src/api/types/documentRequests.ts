@@ -3,7 +3,7 @@ import type { IsoInstant, Locale, Uuid } from './common';
 
 /** The backend's short names. */
 export type DocumentType = 'cert' | 'transcript' | 'embassy' | 'transfer';
-export type DocumentRequestStatus = 'submitted' | 'ready' | 'collected';
+export type DocumentRequestStatus = 'pending' | 'processing' | 'ready' | 'delivered' | 'rejected';
 /** Pick it up at the office, get the PDF in the app, or both (the default). */
 export type DeliveryMethod = 'pickup' | 'pdf' | 'both';
 

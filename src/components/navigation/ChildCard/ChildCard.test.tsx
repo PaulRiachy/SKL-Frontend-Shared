@@ -44,3 +44,8 @@ it('handles no attendance yet and no average', async () => {
   expect(screen.queryByTestId('childCard.c1.average')).toBeNull();
   expect(screen.getByTestId('childCard.c1.attendance')).toBeOnTheScreen();
 });
+
+it('renders when the backend sends no avatar colour (checked live, C49)', async () => {
+  await renderWithProviders(<ChildCard child={{ ...omar, avatarColor: null }} onPress={() => {}} />);
+  expect(screen.getByRole('radio')).toBeOnTheScreen();
+});

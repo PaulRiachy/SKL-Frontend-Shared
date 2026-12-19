@@ -345,7 +345,7 @@ export const endpoints = defineRegistry({
     acknowledge: def<AcknowledgeReportCardRequest, AcknowledgeReportCardResponse>()({
       method: 'POST',
       path: '/report-cards/{reportCardId}/acknowledge',
-      live: false,
+      live: true,
     }),
     // #53 T · 403 CLASS_NOT_ASSIGNED (ADR-040)
     forClass: def<NoBody, ClassReportCards, ClassReportCardsQuery>()({ method: 'GET', path: '/classes/{classId}/report-cards?termId=', live: false }),
@@ -421,7 +421,7 @@ export const endpoints = defineRegistry({
     sign: def<SignAgendaRequest, SignAgendaResponse>()({
       method: 'POST',
       path: '/students/{studentId}/agenda/signatures',
-      live: false,
+      live: true,
       idempotent: true,
     }),
     // #74 T CHANGED · subject teachers see their subject only; `signatures` for the homeroom teacher
@@ -479,9 +479,9 @@ export const endpoints = defineRegistry({
     // #89 T · notifyParent defaults by type · 403 CLASS_NOT_ASSIGNED
     create: def<ConductCreateRequest, ConductCreateResponse>()({ method: 'POST', path: '/conduct-notes', live: false }),
     // #90 P · 204
-    acknowledge: def<NoBody, void>()({ method: 'POST', path: '/conduct-notes/{id}/acknowledge', live: false }),
+    acknowledge: def<NoBody, void>()({ method: 'POST', path: '/conduct-notes/{id}/acknowledge', live: true }),
     // #91 P · 201; teacher authors only · 409 positive or archived note · Idempotency-Key (spec §1.2: message sends)
-    reply: def<ConductReplyRequest, ConductReplyResponse>()({ method: 'POST', path: '/conduct-notes/{id}/reply', live: false, idempotent: true }),
+    reply: def<ConductReplyRequest, ConductReplyResponse>()({ method: 'POST', path: '/conduct-notes/{id}/reply', live: true, idempotent: true }),
   },
 
   // §6p
@@ -489,7 +489,7 @@ export const endpoints = defineRegistry({
     // #92 SP
     forStudent: def<NoBody, StudentFees>()({ method: 'GET', path: '/students/{studentId}/fees', live: true }),
     // #93 P NEW · 201 (the gateway's token only, never the card number)
-    saveCard: def<SaveCardRequest, SaveCardResponse>()({ method: 'POST', path: '/me/cards', live: false }),
+    saveCard: def<SaveCardRequest, SaveCardResponse>()({ method: 'POST', path: '/me/cards', live: true }),
     // GET /me/cards: direct API only, no gateway route (API-DRIFT §3, ADR-054). The cards also come in #92 `savedCards`.
     cards: def<NoBody, SavedCard[]>()({ method: 'GET', path: '/me/cards', live: false, available: false }),
     // DELETE /me/cards/{id}: direct API only (ADR-054). Mock builds can remove a card; live builds hide the button.
@@ -497,33 +497,33 @@ export const endpoints = defineRegistry({
     // #94 P CHANGED · 201 · 402 declined · 409 already paid
     pay: def<PayFeesRequest, PaymentResult>()({ method: 'POST', path: '/students/{studentId}/payments', live: false, idempotent: true }),
     // #95 SP CHANGED (short-lived PDF link)
-    receipt: def<NoBody, ReceiptLink>()({ method: 'GET', path: '/payments/{receiptId}/receipt', live: false }),
+    receipt: def<NoBody, ReceiptLink>()({ method: 'GET', path: '/payments/{receiptId}/receipt', live: true }),
   },
 
   // §6q
   slips: {
     // #96 P
-    forStudent: def<NoBody, StudentSlips>()({ method: 'GET', path: '/students/{studentId}/permission-slips', live: false }),
+    forStudent: def<NoBody, StudentSlips>()({ method: 'GET', path: '/students/{studentId}/permission-slips', live: true }),
     // #97 P · 409 already answered · 422 past the deadline
-    respond: def<SlipResponseRequest, SlipResponseResult, SlipResponseQuery>()({ method: 'POST', path: '/permission-slips/{slipId}/response?studentId=', live: false }),
+    respond: def<SlipResponseRequest, SlipResponseResult, SlipResponseQuery>()({ method: 'POST', path: '/permission-slips/{slipId}/response?studentId=', live: true }),
   },
 
   // §6q
   meetings: {
     // #98 P
-    forStudent: def<NoBody, StudentMeetings>()({ method: 'GET', path: '/students/{studentId}/meetings', live: false }),
+    forStudent: def<NoBody, StudentMeetings>()({ method: 'GET', path: '/students/{studentId}/meetings', live: true }),
     // #99 P · 201 · moves the booking with the same teacher and child · 409 taken, clash or booking closed
-    book: def<BookMeetingRequest, BookMeetingResponse>()({ method: 'POST', path: '/meetings/bookings', live: false }),
+    book: def<BookMeetingRequest, BookMeetingResponse>()({ method: 'POST', path: '/meetings/bookings', live: true }),
     // #100 P · 204 · 409 once the event has started
-    cancel: def<NoBody, void>()({ method: 'DELETE', path: '/meetings/bookings/{bookingId}', live: false }),
+    cancel: def<NoBody, void>()({ method: 'DELETE', path: '/meetings/bookings/{bookingId}', live: true }),
   },
 
   // §6q
   documentRequests: {
     // #101 P · all the parent's children
-    list: def<NoBody, DocumentRequests>()({ method: 'GET', path: '/document-requests', live: false }),
+    list: def<NoBody, DocumentRequests>()({ method: 'GET', path: '/document-requests', live: true }),
     // #102 P · 201 · 400 type, language or copies (1–10)
-    create: def<CreateDocumentRequest, CreateDocumentResponse>()({ method: 'POST', path: '/document-requests', live: false }),
+    create: def<CreateDocumentRequest, CreateDocumentResponse>()({ method: 'POST', path: '/document-requests', live: true }),
     // Ready PDF: direct API only, no gateway route (API-DRIFT §3, ADR-054). 409 DOCUMENT_NOT_READY
     download: def<NoBody, DocumentDownload>()({ method: 'GET', path: '/document-requests/{requestId}/download', live: false, available: false }),
   },
@@ -533,11 +533,11 @@ export const endpoints = defineRegistry({
     // #103 SP CHANGED (health and pickups for parents only)
     student: def<NoBody, StudentProfile>()({ method: 'GET', path: '/students/{studentId}/profile', live: true }),
     // #104 P · 201 · 409 MEDICAL_REVIEW_OPEN
-    requestMedicalUpdate: def<RequestMedicalUpdate, MedicalUpdateCreated>()({ method: 'POST', path: '/students/{studentId}/medical-update-requests', live: false }),
+    requestMedicalUpdate: def<RequestMedicalUpdate, MedicalUpdateCreated>()({ method: 'POST', path: '/students/{studentId}/medical-update-requests', live: true }),
     // #105 P · 201 · 400 fields · 409 PICKUP_DUPLICATE
-    addPickup: def<AddPickupRequest, PickupCreated>()({ method: 'POST', path: '/students/{studentId}/authorized-pickups', live: false }),
+    addPickup: def<AddPickupRequest, PickupCreated>()({ method: 'POST', path: '/students/{studentId}/authorized-pickups', live: true }),
     // #106 P · 204 · 404 → the app refetches the profile
-    removePickup: def<NoBody, void>()({ method: 'DELETE', path: '/students/{studentId}/authorized-pickups/{pickupId}', live: false }),
+    removePickup: def<NoBody, void>()({ method: 'DELETE', path: '/students/{studentId}/authorized-pickups/{pickupId}', live: true }),
   },
 
   // §6s

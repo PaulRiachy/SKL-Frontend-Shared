@@ -158,5 +158,9 @@ it('a bare 409 reads as the conflict the action can meet', () => {
   expect(profileErrorKey(new AppError({ kind: 'http', status: 409, code: 'PICKUP_DUPLICATE' }), 'medicalReview')).toBe(
     'errors.PICKUP_DUPLICATE',
   );
+  // The live backend sends the generic CONFLICT code (checked in C49).
+  const conflict = new AppError({ kind: 'http', status: 409, code: 'CONFLICT' });
+  expect(profileErrorKey(conflict, 'medicalReview')).toBe('errors.MEDICAL_REVIEW_OPEN');
+  expect(profileErrorKey(conflict, 'addPickup')).toBe('errors.PICKUP_DUPLICATE');
   expect(profileErrorKey(new AppError({ kind: 'offline' }), 'addPickup')).toBe('errors.NETWORK');
 });

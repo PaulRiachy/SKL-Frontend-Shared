@@ -6,7 +6,7 @@
 // - a day with a signature is `signed`, otherwise `unsigned` (today included: parents sign in the evening);
 // - `unsignedDates` = past school days of the term without a signature (not today), matching the badges;
 // - students never receive `signature.note` (spec: "left out for students"); parents do.
-// agenda.sign (#73, parents): one signature for one or more days, all or nothing. 409 ALREADY_SIGNED, 422
+// agenda.sign (#73, parents): one signature for one or more days, all or nothing. 409 AGENDA_ALREADY_SIGNED, 422
 // NOTHING_TO_SIGN (a future day, or a day with no lessons); both codes are ours (ADR-033). The uploaded PNG is then
 // open to the student and the guardians, and the Idempotency-Key replays the first answer.
 // `weekOf` may be any day: the answer is that day's Monday-to-Friday week (ADR-021; the spec has no 400 rule).
@@ -246,7 +246,7 @@ export function registerAgendaHandlers(): void {
           return problem(422, 'NOTHING_TO_SIGN', 'One of these days cannot be signed');
         }
         if (dates.some(d => signatureOn(student, d))) {
-          return problem(409, 'ALREADY_SIGNED', 'One of these days is already signed');
+          return problem(409, 'AGENDA_ALREADY_SIGNED', 'One of these days is already signed');
         }
         const signedAt = now.toISOString();
         const note = typeof req.body?.noteToTeacher === 'string' ? req.body.noteToTeacher.trim() : '';
@@ -265,6 +265,6 @@ export function registerAgendaHandlers(): void {
         }
         return { body };
       }),
-    { onErrorScenario: () => problem(409, 'ALREADY_SIGNED', 'One of these days is already signed') },
+    { onErrorScenario: () => problem(409, 'AGENDA_ALREADY_SIGNED', 'One of these days is already signed') },
   );
 }

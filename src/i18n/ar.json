@@ -121,7 +121,7 @@
     "NOT_A_TEACHER_OF_CLASS_parent": "يمكنكم مراسلة أساتذة ولدكم فقط.",
     "NOT_A_PARTICIPANT": "لست مشاركًا في هذه المحادثة.",
     "MESSAGE_TOO_LONG": "هذه الرسالة طويلة جدًا (2000 حرف كحدّ أقصى).",
-    "ALREADY_SIGNED": "تم توقيع هذه الصفحة مسبقًا.",
+    "AGENDA_ALREADY_SIGNED": "تم توقيع هذه الصفحة مسبقًا.",
     "NOTHING_TO_SIGN": "لا يمكن توقيع هذا اليوم بعد.",
     "ALREADY_ACKNOWLEDGED": "تم توقيع هذه الشهادة مسبقًا.",
     "NOTE_CLOSED": "لم يعد بالإمكان الردّ على هذه الملاحظة.",
@@ -1547,9 +1547,11 @@
     "emptyTitle": "لا طلبات بعد",
     "emptyBody": "اطلبوا من مكتب التسجيل إفادة أو كشف علامات.",
     "status": {
-      "submitted": "مُرسل",
+      "pending": "مُرسل",
+      "processing": "قيد المعالجة",
       "ready": "جاهز",
-      "collected": "تم الاستلام"
+      "delivered": "تم الاستلام",
+      "rejected": "مرفوض"
     },
     "type": {
       "schoolCertificate": "إفادة مدرسية",

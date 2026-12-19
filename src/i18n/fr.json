@@ -121,7 +121,7 @@
     "NOT_A_TEACHER_OF_CLASS_parent": "Vous pouvez seulement écrire aux professeurs de votre enfant.",
     "NOT_A_PARTICIPANT": "Cette conversation n’est pas accessible avec ce compte.",
     "MESSAGE_TOO_LONG": "Ce message est trop long (2000 caractères au maximum).",
-    "ALREADY_SIGNED": "Cette page est déjà signée.",
+    "AGENDA_ALREADY_SIGNED": "Cette page est déjà signée.",
     "NOTHING_TO_SIGN": "Ce jour ne peut pas encore être signé.",
     "ALREADY_ACKNOWLEDGED": "Ce bulletin est déjà signé.",
     "NOTE_CLOSED": "Il n’est plus possible de répondre à cette note.",
@@ -1459,9 +1459,11 @@
     "emptyTitle": "Aucune demande",
     "emptyBody": "Demandez au secrétariat un certificat, un relevé ou une attestation.",
     "status": {
-      "submitted": "Envoyé",
+      "pending": "Envoyé",
+      "processing": "En cours",
       "ready": "Prêt",
-      "collected": "Retiré"
+      "delivered": "Retiré",
+      "rejected": "Refusé"
     },
     "type": {
       "schoolCertificate": "Certificat de scolarité",

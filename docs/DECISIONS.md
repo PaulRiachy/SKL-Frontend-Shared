@@ -955,3 +955,9 @@ Consequences: swap responses carry ids and both duties, **no names**: the cards 
 **Decision.** Where the wire shape differs, the feature's `api.ts` maps it (`normalizeCalendarRange`, `flattenRevision`) or the type becomes optional/nullable and the screen copes (`recordedDays`, `lessonKey`, `contacts ?? []`). Wire-only types sit next to ours (`CalendarWireRange`) so Parent and Teacher keep their strict types. Backend wins (ADR-047); each case is in API-DRIFT §9.
 **Hub.** `react-native-url-polyfill` is imported first in `api/signalr.ts` (SignalR sets `url.pathname`, which React Native's `URL` forbids). Realtime itself is C51.
 **Seed.** For full tests we add rows to the local backend's data (report card snapshot, files, exam session, textbook), never its code or config.
+
+## ADR-066: A hybrid Detox flow for live checks; once-only actions are checked once (C49, 2026-12-19)
+**Problem.** The Detox flows run on the in-process mock. Live checks need the hybrid build, a real account and a backend whose state changes (a slip can be answered once, a report card signed once).
+**Decision.** `.detoxrc.js` has a hybrid app/config (`npm.cmd run e2e:build:live`, `npm.cmd run e2e:live`), which bakes in `.env.hybrid`. `e2e/live.e2e.ts` holds only actions that undo themselves (book/move/cancel a meeting, a document request, add/remove a pickup, read slips and fees). The password comes from `SKL_LIVE_PASSWORD`, never from the repo. Once-only actions are walked once in a throw-away file and recorded in PROGRESS. The hybrid build overwrites the staged mock APKs: `e2e:build` again before the next mock run.
+**Also decided.** (1) A bare `CONFLICT` 409 reads as the one conflict a pickup or medical request can meet. (2) Document request status is the backend's five values. (3) A lower-case backend category is shown capitalised (`categoryLabel`); other labels stay as the server sends them.
+

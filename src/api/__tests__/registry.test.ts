@@ -27,9 +27,10 @@ describe('endpoint registry', () => {
     expect(new Set(own.map(e => `${e.method} ${splitPath(e.path).basePath}`)).size).toBe(own.length);
   });
 
-  it('goes live module by module: only the foundation and the C48 student entries are live (the rest goes live in C49/C50)', () => {
+  it('goes live module by module: the foundation, the C48 student entries and the C49 parent entries are live (teacher goes live in C50)', () => {
     expect(all.filter(e => e.live).map(e => e.id).sort()).toEqual([
 'agenda.forStudent',
+'agenda.sign',
 'announcements.list',
 'attendance.forStudent',
 'auth.changePassword',
@@ -40,7 +41,9 @@ describe('endpoint registry', () => {
 'auth.registerDevice',
 'auth.resetPassword',
 'calendar.range',
+'conduct.acknowledge',
 'conduct.forStudent',
+'conduct.reply',
 'config.children',
 'config.cms',
 'config.cmsPublic',
@@ -48,8 +51,12 @@ describe('endpoint registry', () => {
 'config.profile',
 'config.updatePreferences',
 'config.updateProfile',
+'documentRequests.create',
+'documentRequests.list',
 'exams.timetable',
 'fees.forStudent',
+'fees.receipt',
+'fees.saveCard',
 'files.get',
 'files.upload',
 'grades.forStudent',
@@ -60,6 +67,9 @@ describe('endpoint registry', () => {
 'library.forStudent',
 'materials.forStudent',
 'materials.markViewed',
+'meetings.book',
+'meetings.cancel',
+'meetings.forStudent',
 'messaging.conversations',
 'messaging.messages',
 'messaging.send',
@@ -67,12 +77,18 @@ describe('endpoint registry', () => {
 'notifications.list',
 'notifications.markAllRead',
 'notifications.markRead',
+'profiles.addPickup',
+'profiles.removePickup',
+'profiles.requestMedicalUpdate',
 'profiles.student',
+'reportCards.acknowledge',
 'reportCards.detail',
 'reportCards.forStudent',
 'reportCards.pdf',
+'slips.forStudent',
+'slips.respond',
 'timetable.week',
-    ].sort());
+].sort());
   });
 
   it('has well-formed spec paths', () => {
