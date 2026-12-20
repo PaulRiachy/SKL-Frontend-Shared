@@ -18,7 +18,7 @@ read the endpoint section, or ask for the Swagger JSON, before changing types. N
 |---|---|
 | Registry entries | 113 (112 spec endpoints + `homework.teacherDetail`) |
 | Method + path exists in the backend | 100 |
-| **Not implemented** | **13**: 7 pending (§2a), 6 parked (§2b) |
+| **Not implemented** | **6** parked (§2b). The 7 pending (§2a) shipped 2026-12-20 (C56) |
 | Mobile endpoints the backend has and we don't | 11 (§3) |
 | Of those, reachable only by calling the API directly, not through the gateway | 3 |
 
@@ -27,18 +27,18 @@ Paths match ADR-026: we call the gateway without `/api`.
 ## 2. Endpoints we use that the backend does not have
 Live builds never call them and never show mock data in their place (ADR-049, ADR-051). Mock builds keep everything. C45 switched them off (2026-12-19): `available: false` in the registry, see PROGRESS.
 
-### 2a. Pending: the backend will build these 7 later
-Sent to the backend in `Frontend Repos/BACKEND-MISSING-APIS.md`; confirmed 2026-12-18, no date. **Skipped until they ship**, with no replacement built. Then C56 aligns and tests them.
+### 2a. Shipped 2026-12-20 (C56): the 7 former pending endpoints
+Backend `dev` @ 4cf7d27. All 7 are `live: true` now (no `available: false`). Shapes checked against the controllers and live on Render (answers in §9, C56).
 
-| Registry key | Route | Screens hit | In live builds until then |
-|---|---|---|---|
-| `home.student` | `GET /students/{id}/home` | #04 student and parent Home | Home opens with its quick-access tiles (CMS config) and a "not available yet" note instead of the data cards |
-| `home.teacher` | `GET /teachers/me/home` | #04 teacher Home | Same |
-| `config.badges` | `GET /badges` | Drawer and quick-access badges | No badge numbers |
-| `agenda.forClass` | `GET /classes/{id}/agenda` | #62 Class agenda, #64 Signature detail | "Not available yet" state. Add entry (#63) stays reachable: its endpoint exists |
-| `agenda.remind` | `POST /classes/{id}/agenda/reminders` | #62 Remind | Hidden with #62 |
-| `gradebook.updateAssessment` | `PATCH /assessments/{id}` | #53 Edit assessment | Edit hidden |
-| `gradebook.deleteAssessment` | `DELETE /assessments/{id}` | #53/#54 Delete | Delete hidden |
+| Registry key | Route | Note |
+|---|---|---|
+| `home.student` | `GET /students/{id}/home` | Parent keys (`kpis`, `forChild`, `recentActivity`, `feesSummary`) only for parents. `kpis.attendancePct` can be null |
+| `home.teacher` | `GET /teachers/me/home` | `termLabel`, `subject`, `room` can be null; `needsAttention[].classId` is left out for `toGrade` |
+| `config.badges` | `GET /badges` | One shape per role, unused keys left out (types in `config.ts`) |
+| `agenda.forClass` | `GET /classes/{id}/agenda` | Different shape: see §9 C56. Converted by `toClassAgendaWeek` |
+| `agenda.remind` | `POST /classes/{id}/agenda/reminders` | Body `{date, studentIds?}`; 200 `{queuedCount}` (0 = nothing to send); homeroom only (403 `CLASS_NOT_ASSIGNED`). No 409/429/past-day rule |
+| `gradebook.updateAssessment` | `PATCH /assessments/{id}` | Response is the whole row |
+| `gradebook.deleteAssessment` | `DELETE /assessments/{id}` | 204 |
 
 ### 2b. Parked: ignored, noted for a possible later version
 No card works on these 6. The screens, types and mocks stay in the code, so they can come back if the backend ever adds the endpoints.
@@ -291,3 +291,13 @@ Feed rows (#05) carry `target {screen, params?}` for the first six and for exams
 - **Files:** `POST /files` answers 201 `{fileId, contentType, sizeKb}`; a file over 10 MB and a wrong type are **400 with no code** and a `detail` ("File size exceeds the 10 MB limit." / "Only JPG, PNG, PDF, and MP4 files are accepted."): `errorMessageKey` reads the `detail` (MP4 is accepted by the server). `GET /files/{id}` answers 200 `{url, expiresAt (20 min), contentType, name, sizeBytes}` for the owner and a student of the class; another user's upload is 403 `FORBIDDEN`; unknown id 404. The signed link is on `local-storage.invalid`, so the viewer ends in its error state with Try again (Detox `viewer.error`). Real PDF, photo and video decoding and expiry refetch (`getFileUrl(force)`) are Jest-only; check by eye on the phone against a deployed backend.
 - **Push (no console access):** routing is tested with the §9 payloads (Jest): flat data, `category`/`locale` are not params, `type` stays a param (documentRequests), Teacher `homework`/`grades`/`exams` → `homeworkReview`/`gradebook`/`exams` (`routeForTarget(target, role)`). A real push from the backend team stays open under C39.
 - **Not checked live:** the parent and teacher apps' chat (same shared code; typechecked, Jest), a read tick (no UI), typing/online (none).
+
+### C56: the 7 shipped endpoints (checked live, 2026-12-20, teacher@skl.test; code read in Apex-School-Backend)
+- **Backend pull `9a58525` (2026-12-20, after the checks below): `POST /homework` now takes `{classCourseId, title, instructions, dueDate, maxMark, attachmentFileIds?}`** (no `classId`/`subjectId`; the `classCourseId` comes from `GET /teachers/me/classes?filter=all`). `CreateHomeworkRequest`, the Teacher sheets (New homework, Log lesson), the mock and tests follow. Nothing else changed in that pull (docs + `classId`/`subjectId` examples only). Not called live yet (Step 7).
+- **`subjectId`** is on every `GET /teachers/me/classes` item and **`classId`** on `GET /exams/{id}`. Live homework creation (`POST /homework`) is possible (Q3 closed); the Teacher app only switches it off if a row lacks `subjectId`.
+- **Home (student/parent):** probed as student@ and parent@ (Maya): as the types had it (the parent keys `kpis`, `forChild`, `recentActivity`, `feesSummary` are left out for students, not null); `kpis.attendancePct` nullable. **Home (teacher):** `termLabel`, `todaysClasses[].subject` and `.room` nullable, `needsAttention[].classId` absent for `toGrade`/`reportCardsPending` (types now nullable).
+- **Badges:** student `{notifications, messages, agenda}`; parent adds `agendaUnsigned, missingHomework, newMaterials, pendingSlips, unackedReportCards, unackedConductNotes` (takes `?studentId=`); teacher `{notifications, messages, agendaUnsigned, reportCardsPending, lessonLogMissing, toGrade}`. Same as our types.
+- **Class agenda** differs from what we built. Days are Monday to **Sunday** (we show Mon to Fri). Per day: `lessons[{period, lessonId, subject, teacher, topic, logged}]` (no `status`, `subjectCode`, "mine", bell times), `homework[{id, title, dateGiven, dueDate, subject}]`, `notes[{id, body, studentId, studentName}]`, `remarks[{id, studentId, studentName, type, body, author}]`, `signatures{signedCount, total, students[{id, name, signed, signedAt, parentNote, signatureImageFileId}]}` (homeroom only, also for future days). The app converts it in `features/agenda/classAgendaWire.ts`; "mine" is the subject name match, a lesson of today not yet logged reads "Later today" (no bell times).
+- **Reminders:** body `{date, studentIds?}`; 200 `{queuedCount}`, **0** when everyone signed (our 409 `NOTHING_TO_REMIND`, 429 and past-days-only rule do not exist); 403 `CLASS_NOT_ASSIGNED` unless the teacher is the class's homeroom. **Not called live** (it notifies real parents); tested on the mock only.
+- **Assessment PATCH/DELETE:** PATCH body `{title?, type?, maxScore?, weightPct?}` (400 `INVALID_FIELDS` if empty) answers `{id, title, type, maxScore, weightPct, status, date}`. Both 404 `ASSESSMENT_NOT_FOUND`. On the test classes (EB9 B and EB6 A have released report cards) both answered **409 `REPORT_CARD_LOCKED`**, so a successful edit/delete was **not seen live**. The draft "C56 throwaway" created in EB9 B (id 01a2946f-e9c4-730c-a606-d71f53280404) could not be deleted: please remove it, or tell us a class where drafts are editable.
+

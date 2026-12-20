@@ -431,7 +431,7 @@ Detox stays on mock data: live data changes.
 
 ## Phase 8: Testing and release (Android only)
 
-### C52: Final audit, languages and RTL `[ ]`
+### C52: Final audit, languages and RTL `[~]`
 - **Do:** one design-auditor per app in parallel: RTL, dark mode, TalkBack, 200% font, performance, Storybook coverage. Check every screen in EN, AR and FR, and review all AR/FR wording listed in PROGRESS "Blockers". Fix, run `/code-review`, then one full Detox run per app.
 - **Tracker:** P73, part of P77.
 
@@ -456,7 +456,7 @@ Detox stays on mock data: live data changes.
 
 ## Waiting on the backend (not in the sequence)
 
-### C56: The 7 pending endpoints `[ ]` (skipped for now)
+### C56: The 7 pending endpoints `[x]` (done 2026-12-20)
 - **Opens when** the backend ships some or all of API-DRIFT §2a. Can be split (`C56a`, `C56b`) if they arrive in parts. **Nothing else waits for it.**
 - **Needs:** the updated `APIs_INFO/`, or the final shapes.
 - **Do:** align types, mocks and screens with what they built, switch the entries on, then test live: both Homes, badges, class agenda with signatures, reminders, assessment edit and delete. Run the affected Detox flows on mock data.
