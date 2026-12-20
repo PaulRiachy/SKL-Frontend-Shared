@@ -132,7 +132,12 @@ export function registerTeacherHomeworkHandlers(): void {
   registerMockHandler(endpoints.homework.create, req =>
     withCaller<CreateHomeworkResponse>(req, user => {
       const body = req.body ?? {};
-      const classId = String(body.classId ?? '');
+      // `cc-<classId>-<subjectCode>` (courseIdFor): the class and the subject in one id.
+      const course = /^cc-(.+)-([^-]+)$/.exec(String(body.classCourseId ?? ''));
+      if (!course) {
+        return problem(422, 'INVALID_FIELDS', 'Check the form', { classCourseId: ['Pick the class and subject'] });
+      }
+      const classId = course[1];
       const own = ownClass(user, classId);
       if ('error' in own) {
         return own.error;
@@ -142,10 +147,8 @@ export function registerTeacherHomeworkHandlers(): void {
       const dueDate = String(body.dueDate ?? '');
       const maxMark = Number(body.maxMark);
       const errors: Record<string, string[]> = {};
-      const subjectCode = own.subjectCodes.find(c => subjectIdFor(c) === body.subjectId);
-      if (!body.subjectId) {
-        errors.subjectId = ['Pick the subject'];
-      } else if (!subjectCode) {
+      const subjectCode = own.subjectCodes.find(c => c === course[2]);
+      if (!subjectCode) {
         return problem(403, 'CLASS_NOT_ASSIGNED', 'You do not teach this subject in this class');
       }
       if (!title || title.length > HOMEWORK_TITLE_MAX) {

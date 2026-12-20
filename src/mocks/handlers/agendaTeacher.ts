@@ -26,6 +26,7 @@ import {
   type ClassAgendaHomework,
   type ClassAgendaRemark,
   type ClassAgendaWeek,
+  type ClassAgendaWeekWire,
   type ClassSignatureItem,
   type RemindUnsignedResponse,
 } from '../../api/types/agenda';
@@ -52,7 +53,6 @@ import {
 } from './timetable';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const REMIND_LIMIT = 3;
 
 function ownClass(
   user: SeedUser,
@@ -225,9 +225,57 @@ function dayOf(
   return day;
 }
 
+/** The live backend's shape (C56, API-DRIFT §9): `lessons`, `notes[]` with bodies, `signatures.students`. */
+function toWire(week: ClassAgendaWeek): ClassAgendaWeekWire {
+  return {
+    isHomeroom: week.isHomeroom,
+    days: week.days.map(d => ({
+      date: d.date,
+      lessons: d.entries.map(e => ({
+        period: e.period,
+        lessonId: e.lessonId ?? null,
+        subject: e.subject,
+        teacher: e.teacher,
+        topic: e.topic ?? null,
+        logged: e.status === 'logged',
+      })),
+      homework: d.homework.map(h => ({
+        id: h.homeworkId,
+        title: h.title,
+        dateGiven: h.givenOn,
+        dueDate: h.due,
+        subject: h.subject ?? null,
+      })),
+      notes: d.notes.map((body, i) => ({ id: `note-${d.date}-${i}`, body, studentId: null, studentName: null })),
+      remarks: d.remarks.map((r, i) => ({
+        id: `remark-${d.date}-${i}`,
+        studentId: '',
+        studentName: r.studentName,
+        type: r.type,
+        body: r.text,
+        author: r.by,
+      })),
+      signatures: d.signatures
+        ? {
+            signedCount: d.signatures.signedCount,
+            total: d.signatures.total,
+            students: d.signatures.items.map(i => ({
+              id: i.studentId,
+              name: i.studentName,
+              signed: i.signed,
+              signedAt: i.signedAt ?? null,
+              parentNote: i.note ?? null,
+              signatureImageFileId: i.imageFileId ?? null,
+            })),
+          }
+        : null,
+    })),
+  };
+}
+
 export function registerTeacherAgendaHandlers(): void {
   registerMockHandler(endpoints.agenda.forClass, req =>
-    withCaller<ClassAgendaWeek>(req, user => {
+    withCaller<ClassAgendaWeekWire>(req, user => {
       const own = ownClass(user, String(req.path.classId ?? ''));
       if ('error' in own) {
         return own.error;
@@ -254,7 +302,7 @@ export function registerTeacherAgendaHandlers(): void {
             remarks: [],
             signatures: null,
           }));
-        return { body: { isHomeroom: own.homeroom, days } };
+        return { body: toWire({ isHomeroom: own.homeroom, days }) };
       }
       const days = [0, 1, 2, 3, 4].map(i =>
         dayOf(
@@ -266,7 +314,7 @@ export function registerTeacherAgendaHandlers(): void {
           today,
         ),
       );
-      return { body: { isHomeroom: own.homeroom, days } };
+      return { body: toWire({ isHomeroom: own.homeroom, days }) };
     }),
   );
 
@@ -416,6 +464,7 @@ export function registerTeacherAgendaHandlers(): void {
     }),
   );
 
+  // Live (C56): 200 {queuedCount}; 0 when everyone asked has signed; 403 CLASS_NOT_ASSIGNED unless homeroom.
   registerMockHandler(endpoints.agenda.remind, req =>
     withCaller<RemindUnsignedResponse>(req, user => {
       const own = ownClass(user, String(req.path.classId ?? ''));
@@ -423,42 +472,20 @@ export function registerTeacherAgendaHandlers(): void {
         return own.error;
       }
       if (!own.homeroom) {
-        return problem(
-          403,
-          'NOT_HOMEROOM',
-          'Only the homeroom teacher reminds parents',
-        );
+        return problem(403, 'CLASS_NOT_ASSIGNED', 'Only the homeroom teacher reminds parents');
       }
       const classId = String(req.path.classId);
       const date = String(req.body?.date ?? '');
-      const today = beirutDate(mockClock.now());
-      if (!ISO_DATE.test(date) || date >= today || isoWeekday(date) > 5) {
-        return problem(
-          422,
-          'INVALID_FIELDS',
-          'Reminders are for past school days',
-          { date: ['Pick a past school day.'] },
-        );
+      if (!ISO_DATE.test(date)) {
+        return problem(422, 'INVALID_FIELDS', 'Pick a day', { date: ['Pick a past school day.'] });
       }
-      const ask = Array.isArray(req.body?.studentIds)
-        ? new Set(req.body.studentIds.map(String))
-        : null;
-      const targets = unsignedOf(classId, date).filter(
-        id => !ask || ask.has(id),
-      );
-      if (targets.length === 0) {
-        return problem(409, 'NOTHING_TO_REMIND', 'Every parent has signed');
+      const ask = Array.isArray(req.body?.studentIds) ? new Set(req.body.studentIds.map(String)) : null;
+      const targets = unsignedOf(classId, date).filter(id => !ask || ask.has(id));
+      if (targets.length > 0) {
+        const key = `${classId}|${date}`;
+        db.agendaReminders[key] = (db.agendaReminders[key] ?? 0) + 1;
       }
-      const key = `${classId}|${date}`;
-      if ((db.agendaReminders[key] ?? 0) >= REMIND_LIMIT) {
-        return problem(
-          429,
-          'TOO_MANY_REMINDERS',
-          'Reminders for this day were sent already',
-        );
-      }
-      db.agendaReminders[key] = (db.agendaReminders[key] ?? 0) + 1;
-      return { status: 202, body: { queuedCount: targets.length } };
+      return { status: 200, body: { queuedCount: targets.length } };
     }),
   );
 }

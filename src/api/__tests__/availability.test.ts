@@ -40,15 +40,8 @@ it('mock keeps the feature (the mock answers)', async () => {
   await expect(api.call(reg.test.gone)).resolves.toEqual({ mock: true });
 });
 
-// C45: the 13 endpoints the backend does not have (API-DRIFT §2a pending 7, §2b parked 6).
+// C45/C56: the 6 parked endpoints the backend does not have (API-DRIFT §2b). The 7 pending ones shipped (C56).
 const MISSING = [
-  endpoints.home.student,
-  endpoints.home.teacher,
-  endpoints.config.badges,
-  endpoints.agenda.forClass,
-  endpoints.agenda.remind,
-  endpoints.gradebook.updateAssessment,
-  endpoints.gradebook.deleteAssessment,
   endpoints.help.get,
   endpoints.help.contactSupport,
   endpoints.reports.teacher,
@@ -57,7 +50,7 @@ const MISSING = [
   endpoints.exams.submissions,
 ];
 
-it('the 13 missing endpoints are switched off in live builds and kept in mock builds', async () => {
+it('the 6 parked endpoints are switched off in live builds and kept in mock builds', async () => {
   expect(MISSING.every(e => !e.available)).toBe(true);
   setEnv({ API_MODE: 'live' });
   expect(MISSING.some(isEndpointAvailable)).toBe(false);

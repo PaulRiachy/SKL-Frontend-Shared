@@ -182,7 +182,7 @@ export function TeacherHomeScreen() {
             canOpen={canOpen}
             onOpen={open}
             onOpenClass={openClass}
-            onOpenWithClass={(key, classId) => openDrawerKey(navigation, key, { classId })}
+            onOpenWithClass={(key, classId) => (classId ? openDrawerKey(navigation, key, { classId }) : open(key))}
             quick={
               cms.isError && !cms.data ? (
                 <ErrorState
@@ -221,7 +221,7 @@ interface TeacherHomeBodyProps {
   canOpen: (key: string) => boolean;
   onOpen: (key: string) => void;
   onOpenClass: (classId: string) => void;
-  onOpenWithClass: (key: string, classId: string) => void;
+  onOpenWithClass: (key: string, classId: string | null) => void;
 }
 
 function TeacherHomeBody({ data, classes, quick, canOpen, onOpen, onOpenClass, onOpenWithClass }: TeacherHomeBodyProps) {
@@ -256,7 +256,7 @@ function TeacherHomeBody({ data, classes, quick, canOpen, onOpen, onOpenClass, o
           rows={data.todaysClasses.map(c => {
             // #16 has no subject code: it comes from #107; until then, no chip (never derived from the name).
             const code = classes.find(r => r.classId === c.classId)?.subjectCode;
-            const meta = t('home.teacher.classMeta', { room: ltr(c.room), time: ltr(formatTime(c.time)), period: ltr(c.period) });
+            const meta = t('home.teacher.classMeta', { room: ltr(c.room ?? '–'), time: ltr(formatTime(c.time)), period: ltr(c.period) });
             return {
               key: `${c.classId}-${c.period}`,
               testID: `home.today.${c.classId}`,

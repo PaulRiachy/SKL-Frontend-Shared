@@ -1,6 +1,6 @@
 // §6m teacher agenda hooks (spec-agenda-lessons.md #74–#76; spec-screens #62–#64; C34). Teachers only.
 // A change refreshes every agenda (parents see the note, the topic and the homework), the lesson log and Home.
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import {
   keepPreviousData,
   useMutation,
@@ -19,10 +19,14 @@ import type {
   CreateAgendaEntryRequest,
   CreateAgendaEntryResponse,
   ClassAgendaWeek,
+  ClassAgendaWeekWire,
   RemindUnsignedRequest,
   RemindUnsignedResponse,
 } from '../../api/types/agenda';
-import { addSchoolDays, weekOf as weekContaining } from '../../utils/dates';
+import { addSchoolDays, beirutDay, weekOf as weekContaining } from '../../utils/dates';
+import { useNow } from '../../hooks/useNow';
+import { useCourse } from '../teacherClasses/api';
+import { toClassAgendaWeek } from './classAgendaWire';
 
 function weekQuery(classId: string, weekOf: string) {
   return {
@@ -41,10 +45,22 @@ export function useClassAgenda(classId: string | undefined, day: string) {
   const client = useQueryClient();
   const weekOf = day ? weekContaining(day).start : day;
   const enabled = !!classId && !!weekOf && isEndpointAvailable(endpoints.agenda.forClass);
-  const query = useQuery<ClassAgendaWeek>({
+  const { courses } = useCourse(classId);
+  const today = beirutDay(useNow());
+  // The cache holds the wire shape (so prefetching stays cheap); the screens get `ClassAgendaWeek`.
+  const select = useCallback(
+    (wire: ClassAgendaWeekWire): ClassAgendaWeek =>
+      toClassAgendaWeek(wire, {
+        today,
+        mine: courses.map(c => ({ subjectName: c.subjectName, subjectCode: c.subjectCode })),
+      }),
+    [courses, today],
+  );
+  const query = useQuery({
     ...weekQuery(classId ?? '', weekOf),
     enabled,
     placeholderData: keepPreviousData,
+    select,
   });
 
   useEffect(() => {

@@ -64,7 +64,7 @@ const SAMPLE_BODIES: Record<string, unknown> = {
   },
   'conduct.reply': { text: 'Thank you, noted. We will talk to Omar about it.' },
   'profiles.requestMedicalUpdate': { requestType: 'profileReview' },
-  'homework.create': { classId: 'cls-eb9b', title: 'Quadratic equations', instructions: 'Exercises 1–6 p.90', dueDate: '2026-11-25', maxMark: 10 },
+  'homework.create': { classCourseId: 'cc-cls-eb9b-M', title: 'Quadratic equations', instructions: 'Exercises 1–6 p.90', dueDate: '2026-11-25', maxMark: 10 },
   'homework.review': { mark: 8, feedback: 'Show all your steps.' },
   'homework.requestRedo': { reason: 'Only problems 1–3 were in the photo.' },
   'homework.remind': { notifyStudent: true, notifyParent: true },

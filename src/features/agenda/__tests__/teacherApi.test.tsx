@@ -3,6 +3,7 @@
 import { api } from '../../../api/client';
 import { isAppError } from '../../../api/errors';
 import { endpoints } from '../../../api/endpoints';
+import { toClassAgendaWeek } from '../classAgendaWire';
 import { DEMO_LOGINS } from '../../../mocks/seed/people';
 import {
   setupMockBackend,
@@ -23,8 +24,12 @@ async function failure(p: Promise<unknown>) {
   throw new Error('expected an error');
 }
 
-const week = (classId: string, weekOf: string) =>
-  api.call(endpoints.agenda.forClass, { path: { classId }, query: { weekOf } });
+/** The mock sends the wire shape; the screens see it through `toClassAgendaWeek` (the hook does the same). */
+const week = async (classId: string, weekOf: string) =>
+  toClassAgendaWeek(await api.call(endpoints.agenda.forClass, { path: { classId }, query: { weekOf } }), {
+    today: '2026-11-16',
+    mine: [{ subjectName: 'Mathematics', subjectCode: 'M' }],
+  });
 
 describe('teacher agenda', () => {
   beforeEach(async () => {
@@ -162,7 +167,7 @@ describe('teacher agenda', () => {
     expect([e.status, e.code]).toEqual([422, 'INVALID_FIELDS']);
   });
 
-  it('#76 reminds the unsigned parents of a past day (202), homeroom only, past days only, 429 after three', async () => {
+  it('#76 reminds the unsigned parents of a day (200 {queuedCount}), homeroom only, 0 when everyone signed', async () => {
     const first = await api.call(endpoints.agenda.remind, {
       path: { classId: 'cls-eb9b' },
       body: { date: '2026-11-13' },
@@ -173,41 +178,18 @@ describe('teacher agenda', () => {
       body: { date: '2026-11-13', studentIds: ['stu-1041'] },
     });
     expect(one.queuedCount).toBe(1); // Omar is unsigned on 13 Nov
-    await api.call(endpoints.agenda.remind, {
+    const none = await api.call(endpoints.agenda.remind, {
       path: { classId: 'cls-eb9b' },
-      body: { date: '2026-11-13' },
+      body: { date: '2026-11-10', studentIds: ['stu-1041'] },
     });
-    const limit = await failure(
-      api.call(endpoints.agenda.remind, {
-        path: { classId: 'cls-eb9b' },
-        body: { date: '2026-11-13' },
-      }),
-    );
-    expect(limit.status).toBe(429);
-    const today = await failure(
-      api.call(endpoints.agenda.remind, {
-        path: { classId: 'cls-eb9b' },
-        body: { date: '2026-11-16' },
-      }),
-    );
-    expect(today.status).toBe(422);
+    expect(none.queuedCount).toBe(0);
     const other = await failure(
       api.call(endpoints.agenda.remind, {
         path: { classId: 'cls-eb9a' },
         body: { date: '2026-11-13' },
       }),
     );
-    expect([other.status, other.code]).toEqual([403, 'NOT_HOMEROOM']);
-  });
-
-  it('#76 409 NOTHING_TO_REMIND when everyone asked has signed', async () => {
-    const e = await failure(
-      api.call(endpoints.agenda.remind, {
-        path: { classId: 'cls-eb9b' },
-        body: { date: '2026-11-10', studentIds: ['stu-1041'] },
-      }),
-    );
-    expect([e.status, e.code]).toEqual([409, 'NOTHING_TO_REMIND']);
+    expect([other.status, other.code]).toEqual([403, 'CLASS_NOT_ASSIGNED']);
   });
 });
 

@@ -63,7 +63,7 @@ export interface FeesSummary {
 
 /** What a parent receives: the student shape plus these keys (null for students, ADR-027). */
 export interface ParentHome extends StudentHome {
-  kpis: { attendancePct: number; termAverage: number | null };
+  kpis: { attendancePct: number | null; termAverage: number | null };
   forChild: ForChildItem[];
   recentActivity: RecentActivityItem[];
   feesSummary: FeesSummary;
@@ -76,11 +76,12 @@ export type StudentHomeResponse = StudentHome & { [K in Exclude<keyof ParentHome
 
 export interface TeacherHomeClass {
   classId: Uuid;
-  subject: string;
+  /** Null when the slot has no course name (live, C56). */
+  subject: string | null;
   group: string;
   period: string;
   time: IsoTime;
-  room: string;
+  room: string | null;
   studentsCount: number;
   attendanceSubmitted: boolean;
 }
@@ -90,11 +91,12 @@ export type NeedsAttentionType = 'lessonLogMissing' | 'agendaUnsigned' | 'toGrad
 export interface NeedsAttentionItem {
   type: NeedsAttentionType;
   title: string;
-  classId: Uuid;
+  classId: Uuid | null;
 }
 
 export interface TeacherHome {
-  termLabel: string;
+  /** Null outside a term (live, C56). */
+  termLabel: string | null;
   teacher: { id: Uuid; fullName: string; displayName: string };
   kpis: { classesToday: number; totalStudents: number; toGrade: number; newMessages: number };
   todaysClasses: TeacherHomeClass[];

@@ -153,8 +153,8 @@ export interface CreatedAssessment {
 /** #44 body: any of the fields. */
 export type UpdateAssessmentRequest = Partial<Omit<CreateAssessmentRequest, 'classCourseId'>>;
 
-/** #44 response: the id plus the fields that changed (spec example). */
-export type UpdatedAssessment = { id: Uuid } & UpdateAssessmentRequest;
+/** #44 response: the id plus the fields that changed (spec example). Live (C56) it is the whole row: also `status` and `date`. */
+export type UpdatedAssessment = { id: Uuid; status?: AssessmentStatus; date?: string } & UpdateAssessmentRequest;
 
 export interface AssessmentScore {
   studentId: Uuid;

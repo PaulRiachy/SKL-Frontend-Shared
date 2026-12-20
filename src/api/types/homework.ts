@@ -147,10 +147,9 @@ export interface ClassHomeworkList {
   items: ClassHomeworkItem[];
 }
 
-/** #33 body. `subjectId` says which subject, when the teacher gives two to one class (C43; mocked source, ADR-052). */
+/** #33 body. Since backend 9a58525 (C56) it names the class and subject through one `classCourseId` (from GET /teachers/me/classes). */
 export interface CreateHomeworkRequest {
-  classId: Uuid;
-  subjectId: Uuid;
+  classCourseId: Uuid;
   title: string;
   instructions: string;
   /** YYYY-MM-DD. */

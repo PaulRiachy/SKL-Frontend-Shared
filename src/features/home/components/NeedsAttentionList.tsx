@@ -22,7 +22,7 @@ export interface NeedsAttentionListProps {
   items: NeedsAttentionItem[];
   canOpen: (key: string) => boolean;
   /** Opens a drawer key with the row's class. */
-  onOpen: (key: string, classId: string) => void;
+  onOpen: (key: string, classId: string | null) => void;
   testID?: string;
 }
 

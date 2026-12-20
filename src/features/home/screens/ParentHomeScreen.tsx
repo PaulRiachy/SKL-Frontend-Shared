@@ -215,7 +215,7 @@ function ParentHomeBody({ data, firstName, now, quick, canOpen, onOpen }: Parent
         <View style={[stacked ? null : styles.row, { gap: theme.space[3] }]}>
           <KpiTile
             tone="surface"
-            value={formatNumber(kpis.attendancePct, language)}
+            value={kpis.attendancePct == null ? '–' : formatNumber(kpis.attendancePct, language)}
             unit="%"
             label={t('home.parent.attendance')}
             onPress={canOpen('attendance') ? () => onOpen('attendance') : undefined}

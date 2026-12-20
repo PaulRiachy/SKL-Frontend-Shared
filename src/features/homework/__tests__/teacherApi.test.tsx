@@ -52,23 +52,23 @@ describe('teacher homework', () => {
 
   it('#33 creates a homework (201, shown to the class); 422 with field errors', async () => {
     const created = await api.call(endpoints.homework.create, {
-      body: { classId: 'cls-eb9b', subjectId: 'subj-M', title: ' Quadratics ', instructions: 'p. 90', dueDate: '2026-11-25', maxMark: 20 },
+      body: { classCourseId: 'cc-cls-eb9b-M', title: ' Quadratics ', instructions: 'p. 90', dueDate: '2026-11-25', maxMark: 20 },
     });
     expect(created).toMatchObject({ title: 'Quadratics', dueDate: '2026-11-25', maxMark: 20, subjectId: 'subj-M', attachments: [], status: 'todo' });
     const list = await api.call(endpoints.homework.forClass, { path: { classId: 'cls-eb9b' } });
     expect(list.items.some(i => i.id === created.homeworkId)).toBe(true);
-    const e = await failure(api.call(endpoints.homework.create, { body: { classId: 'cls-eb9b', subjectId: 'subj-M', title: '', instructions: '', dueDate: 'x', maxMark: 0 } }));
+    const e = await failure(api.call(endpoints.homework.create, { body: { classCourseId: 'cc-cls-eb9b-M', title: '', instructions: '', dueDate: 'x', maxMark: 0 } }));
     expect(e.status).toBe(422);
     expect(Object.keys(e.errors ?? {}).sort()).toEqual(['dueDate', 'maxMark', 'title']);
-    const noSubject = await failure(api.call(endpoints.homework.create, { body: { classId: 'cls-eb9b', title: 'x', instructions: '', dueDate: '2026-11-25', maxMark: 5 } as never }));
-    expect([noSubject.status, Object.keys(noSubject.errors ?? {})]).toEqual([422, ['subjectId']]);
-    const other = await failure(api.call(endpoints.homework.create, { body: { classId: 'cls-eb9b', subjectId: 'subj-Ph', title: 'x', instructions: '', dueDate: '2026-11-25', maxMark: 5 } }));
+    const noSubject = await failure(api.call(endpoints.homework.create, { body: { title: 'x', instructions: '', dueDate: '2026-11-25', maxMark: 5 } as never }));
+    expect([noSubject.status, Object.keys(noSubject.errors ?? {})]).toEqual([422, ['classCourseId']]);
+    const other = await failure(api.call(endpoints.homework.create, { body: { classCourseId: 'cc-cls-eb9b-Ph', title: 'x', instructions: '', dueDate: '2026-11-25', maxMark: 5 } }));
     expect([other.status, other.code]).toEqual([403, 'CLASS_NOT_ASSIGNED']);
   });
 
   it('delete: a homework nobody handed in goes (204); one with hand-ins is refused (409)', async () => {
     const created = await api.call(endpoints.homework.create, {
-      body: { classId: 'cls-eb9b', subjectId: 'subj-M', title: 'Temp', instructions: '', dueDate: '2026-11-25', maxMark: 5 },
+      body: { classCourseId: 'cc-cls-eb9b-M', title: 'Temp', instructions: '', dueDate: '2026-11-25', maxMark: 5 },
     });
     await api.call(endpoints.homework.delete, { path: { homeworkId: created.homeworkId } });
     const list = await api.call(endpoints.homework.forClass, { path: { classId: 'cls-eb9b' } });

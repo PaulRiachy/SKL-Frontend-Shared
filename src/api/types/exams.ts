@@ -235,7 +235,7 @@ export interface ExamFile {
 }
 
 export interface TeacherExamDetail extends TeacherExamSummary {
-  /** Our addition (mock only): the live backend sends `classCourseId` and no `classId`; see `resolveExamClassId` in the Teacher app (C50). */
+  /** Live sends `classId` since C56 (before: only `classCourseId`); `resolveExamClassId` in the Teacher app still falls back to it. */
   classId?: Uuid;
   classCourseId?: Uuid;
   termId: Uuid;

@@ -18,8 +18,8 @@ export interface TeacherClassRow {
   classId: Uuid;
   /** The course (class + subject). Gradebook, assessments and student notes need it (API-DRIFT §5 C43). */
   classCourseId: Uuid;
-  /** OUR mocked addition (ADR-052, Q3): the backend does not send it yet. Homework creation needs it. */
-  subjectId?: Uuid;
+  /** The backend sends it since C56 (ADR-052, Q3 closed). Homework creation needs it. */
+  subjectId: Uuid;
   subjectCode: string;
   subjectName: string;
   /** Class name, e.g. "EB9 B". */

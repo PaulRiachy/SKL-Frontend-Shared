@@ -199,3 +199,64 @@ export interface RemindUnsignedRequest {
 export interface RemindUnsignedResponse {
   queuedCount: number;
 }
+
+// ---- GET /classes/{classId}/agenda?weekOf= as the backend sends it (C56, checked live 2026-12-20) ---------------
+// The screens use `ClassAgendaWeek` above; `toClassAgendaWeek` (features/agenda/classAgendaWire.ts) converts.
+
+export interface ClassAgendaLessonWire {
+  period: number;
+  lessonId?: Uuid | null;
+  subject?: string | null;
+  teacher?: string | null;
+  topic?: string | null;
+  logged: boolean;
+}
+
+export interface ClassAgendaHomeworkWire {
+  id: Uuid;
+  title: string;
+  dateGiven: IsoDate;
+  dueDate: IsoDate;
+  subject?: string | null;
+}
+
+export interface ClassAgendaNoteWire {
+  id: Uuid;
+  body: string;
+  studentId?: Uuid | null;
+  studentName?: string | null;
+}
+
+export interface ClassAgendaRemarkWire {
+  id: Uuid;
+  studentId: Uuid;
+  studentName?: string | null;
+  type: string;
+  body: string;
+  author?: string | null;
+}
+
+export interface ClassAgendaSignatureWire {
+  id: Uuid;
+  name: string;
+  signed: boolean;
+  signedAt?: IsoInstant | null;
+  parentNote?: string | null;
+  signatureImageFileId?: Uuid | null;
+}
+
+export interface ClassAgendaDayWire {
+  date: IsoDate;
+  lessons: ClassAgendaLessonWire[];
+  homework: ClassAgendaHomeworkWire[];
+  notes: ClassAgendaNoteWire[];
+  remarks: ClassAgendaRemarkWire[];
+  /** Homeroom teachers only (the key is left out otherwise). Sent for every day of the week, also future ones. */
+  signatures?: { signedCount: number; total: number; students: ClassAgendaSignatureWire[] } | null;
+}
+
+/** Seven days, Monday to Sunday. */
+export interface ClassAgendaWeekWire {
+  isHomeroom: boolean;
+  days: ClassAgendaDayWire[];
+}
