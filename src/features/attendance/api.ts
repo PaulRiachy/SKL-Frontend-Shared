@@ -23,6 +23,11 @@ export function useAttendance(studentId: string | null | undefined, termId?: str
     queryFn: ({ signal }) =>
       api.call(endpoints.attendance.forStudent, { path: { studentId: studentId ?? '' }, query: { termId }, signal }),
     enabled: !!studentId,
+    // The backend's pendingAlerts carry no excuseStatus: an alert without one has no excuse yet.
+    select: summary =>
+      summary.pendingAlerts
+        ? { ...summary, pendingAlerts: summary.pendingAlerts.map(a => ({ ...a, excuseStatus: a.excuseStatus ?? 'pending' })) }
+        : summary,
   });
 }
 

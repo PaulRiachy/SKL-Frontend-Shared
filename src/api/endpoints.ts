@@ -410,7 +410,7 @@ export const endpoints = defineRegistry({
     // #70 T NEW · 422 future period, 403 CLASS_NOT_ASSIGNED; absent/late alert the parents
     saveRollCall: def<SaveRollCallRequest, SaveRollCallResponse, RollCallQuery>()({ method: 'PUT', path: '/classes/{classId}/attendance?date=&period=', live: true }),
     // #71 P CHANGED · 409 EXCUSE_ALREADY_REVIEWED
-    excuse: def<ExcuseRequest, ExcuseResponse>()({ method: 'POST', path: '/attendance-records/{id}/excuse', live: false }),
+    excuse: def<ExcuseRequest, ExcuseResponse>()({ method: 'POST', path: '/attendance-records/{id}/excuse', live: true }),
   },
 
   // §6m

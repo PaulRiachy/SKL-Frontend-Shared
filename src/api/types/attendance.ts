@@ -20,7 +20,8 @@ export interface AttendanceAlert {
   period: number;
   subject: string;
   minutesLate?: number | null;
-  excuseStatus: ExcuseStatus;
+  /** The backend omits it on pendingAlerts: `useAttendance` fills in `pending`. */
+  excuseStatus?: ExcuseStatus;
 }
 
 /** A day in the list. `notRecorded`: no roll call was taken that day (the backend sends it; the app leaves such days out). */
