@@ -262,6 +262,16 @@ export function errorMessageKey(e: unknown): string {
   if (status === 415) {
     return 'errors.FILE_TYPE_NOT_ALLOWED';
   }
+  // The local backend answers a bad upload with 400 and no code (checked live, C51): "File size exceeds the
+  // 10 MB limit." / "Only JPG, PNG, PDF, and MP4 files are accepted." (title "Invalid file upload").
+  if (status === 400 && e.detail) {
+    if (/size exceeds/i.test(e.detail)) {
+      return 'errors.FILE_TOO_LARGE';
+    }
+    if (/files are accepted/i.test(e.detail)) {
+      return 'errors.FILE_TYPE_NOT_ALLOWED';
+    }
+  }
   if (e.kind === 'validation' || status === 400 || status === 422) {
     return 'errors.VALIDATION';
   }

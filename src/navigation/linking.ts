@@ -6,6 +6,7 @@
 //   caller stays put. For a parent's notification the caller switches the active child first (C24).
 import type { LinkingOptions, ParamListBase } from '@react-navigation/native';
 import type { NotificationTarget } from '../api/types/notifications';
+import type { Role } from '../theme/roleThemes';
 
 export type { NotificationTarget };
 
@@ -67,11 +68,19 @@ const TARGET_TO_DRAWER_KEY: Record<string, string> = {
   swaprequests: 'examTimetable',
 };
 
-export function routeForTarget(target: NotificationTarget | undefined | null): RouteTarget | null {
+/** Teachers open other keys for some screens (their drawer has no student Homework/Grades/Exams). */
+const TEACHER_OVERRIDES: Record<string, string> = {
+  homework: 'homeworkReview',
+  grades: 'gradebook',
+  exams: 'exams',
+};
+
+export function routeForTarget(target: NotificationTarget | undefined | null, role?: Role): RouteTarget | null {
   if (!target?.screen) {
     return null;
   }
-  const name = TARGET_TO_DRAWER_KEY[target.screen.replace(/[\s_-]/g, '').toLowerCase()];
+  const screen = target.screen.replace(/[\s_-]/g, '').toLowerCase();
+  const name = (role === 'teacher' ? TEACHER_OVERRIDES[screen] : undefined) ?? TARGET_TO_DRAWER_KEY[screen];
   if (!name) {
     return null;
   }

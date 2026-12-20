@@ -11,6 +11,7 @@ import { AccessibilityInfo, FlatList, KeyboardAvoidingView, StyleSheet, View } f
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
 import type { ChatMessage } from '../../../api/types/messaging';
+import { chatHub } from '../../../api/signalr';
 import { useAuth } from '../../../auth/AuthProvider';
 import { ChatBubble } from '../../../components/domain/ChatBubble';
 import { ChatAvatar } from '../../../components/domain/ConversationRow';
@@ -81,6 +82,17 @@ export function ChatScreen() {
 
   // A message from the other side arrived while open (hub): refetch so the server marks it read.
   const newest = messages[messages.length - 1];
+  useEffect(() => {
+    if (!conversationId) {
+      return undefined;
+    }
+    const hub = chatHub();
+    hub.join(conversationId).catch(() => undefined);
+    return () => {
+      hub.leave(conversationId).catch(() => undefined);
+    };
+  }, [conversationId]);
+
   const seen = useRef<string | undefined>(undefined);
   const { refetch } = thread;
   useEffect(() => {

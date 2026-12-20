@@ -19,7 +19,7 @@ export function useOpenTarget(
   const { children, setActiveChild } = useActiveChild();
   return useCallback(
     (target, studentId) => {
-      const route = routeForTarget(target);
+      const route = routeForTarget(target, role);
       const child = role === 'parent' ? studentId : null; // null: school-wide, or not a parent
       if (!route || !knownKeys.has(route.name) || (child && !children.some(c => c.studentId === child))) {
         return false;

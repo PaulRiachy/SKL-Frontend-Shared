@@ -152,13 +152,14 @@ function post(c: SeedConversation, fromUserId: string, text: string): SeedConver
   for (const uid of recipients) {
     const viewer = find.user(uid);
     if (viewer) {
-      mockHub.emitTo([uid], 'ReceiveMessage', { conversationId: c.id, message: toMessage(viewer, m) });
+      const msg = toMessage(viewer, m);
+      mockHub.emitTo([uid], 'ReceiveMessage', { conversationId: c.id, id: msg.id, from: msg.from, text: msg.text, at: msg.at });
     }
   }
   mockHub.emitTo(
     recipients.filter(u => u !== fromUserId),
     'BadgesChanged',
-    {},
+    { reason: 'message', conversationId: c.id },
   );
   return m;
 }
@@ -407,8 +408,8 @@ function markRead(user: SeedUser, c: SeedConversation): void {
     return;
   }
   c.readAt[user.id] = last.at;
-  mockHub.emitTo(membersOf(c), 'ConversationRead', { conversationId: c.id, userId: user.id, at: last.at });
+  mockHub.emitTo(membersOf(c), 'ConversationRead', { conversationId: c.id, readerUserId: user.id, readAt: last.at });
   if (hadUnread) {
-    mockHub.emitTo([user.id], 'BadgesChanged', {});
+    mockHub.emitTo([user.id], 'BadgesChanged', { reason: 'read', conversationId: c.id });
   }
 }

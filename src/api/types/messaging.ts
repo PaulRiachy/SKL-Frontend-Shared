@@ -92,7 +92,7 @@ export interface ChatMessage {
 
 /** GET /conversations/{id}/messages?before=&after=&limit= */
 export interface MessagesPage {
-  /** Oldest first within the page. */
+  /** Oldest first once through `oldestFirst()` (the backend sends newest first). */
   items: ChatMessage[];
   /** Cursor for older messages: null at the start of the thread. */
   nextBefore?: string | null;
@@ -124,19 +124,26 @@ export const MESSAGE_RATE_PER_MINUTE = 30;
 
 // ---- SignalR /hubs/chat payloads (assumed shapes, ADR-028) ----------------------------------------
 
+/** Flat, as the backend sends it (API-DRIFT §9 C51): no `message` wrapper and no `isMine`. */
 export interface ReceiveMessageEvent {
   conversationId: Uuid;
-  message: ChatMessage;
+  id: Uuid;
+  from: ChatMessageSender;
+  text: string;
+  at: IsoInstant;
 }
 
 export interface ConversationReadEvent {
   conversationId: Uuid;
-  userId: Uuid;
-  at: IsoInstant;
+  readerUserId: Uuid;
+  readAt: IsoInstant;
 }
 
-/** No payload: the client refetches /badges. */
-export type BadgesChangedEvent = Record<string, never>;
+export interface BadgesChangedEvent {
+  reason?: string;
+  conversationId?: Uuid;
+  notificationId?: Uuid;
+}
 
 export interface ChatHubEvents {
   ReceiveMessage: ReceiveMessageEvent;

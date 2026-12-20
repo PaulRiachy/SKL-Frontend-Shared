@@ -423,7 +423,7 @@ Detox stays on mock data: live data changes.
 - **Do:** every teacher endpoint. Check each write from the other side: homework, marks, notes and attendance must reach the student and parent apps.
 - **Tracker:** P70.
 
-### C51: Live messaging, push and files `[ ]`
+### C51: Live messaging, push and files `[x]`
 - **Do:** chat between two devices through the real hub (reconnect, background, the gateway's missing CONNECT), pushes sent by the backend to the right screen, upload, download and signed-link expiry, badges. Match `features/push/payload.ts` and `navigation/linking.ts` to the backend's real payload and screen names; in Teacher, `Homework` and `Grades` open Notifications today (keys `homeworkReview`, `gradebook`).
 - **Tracker:** P60, P61, P62, P65, P66, P68; confirms P64.
 

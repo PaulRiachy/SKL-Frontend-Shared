@@ -12,7 +12,7 @@ import { DEMO_LOGINS } from '../../../mocks/seed/people';
 import { MOCK_REPLY_TEXT } from '../../../mocks/seed/messaging';
 import { renderHook, setupMockBackend, signInAs, waitFor } from '../../../mocks/__testutils__/mockApi';
 import { setMockScenario } from '../../../mocks/scenarios';
-import { threadMessages, useChatOutbox, useConversations, useMessages } from '../api';
+import { oldestFirst, threadMessages, useChatOutbox, useConversations, useMessages } from '../api';
 import { useChatRealtime } from '../realtime';
 
 setupMockBackend();
@@ -216,5 +216,14 @@ describe('outbox + SignalR mock', () => {
     await act(async () => h.current().send('Hello Ms. Zein'));
     await waitFor(() => expect(started).toHaveBeenCalledTimes(1));
     expect(db.conversations.find(c => c.id === started.mock.calls[0][0])!.messages[0].text).toBe('Hello Ms. Zein');
+  });
+});
+
+describe('a page from the backend (newest first)', () => {
+  const msg = (id: string, at: string) => ({ id, at, text: id, isMine: false, from: { userId: 'u', name: 'T' } });
+  it('oldestFirst puts it oldest first and drops a repeated message', () => {
+    const page = [msg('c', '2026-12-20T09:03:00Z'), msg('b', '2026-12-20T09:02:00Z'), msg('b', '2026-12-20T09:02:00Z'), msg('a', '2026-12-20T09:01:00Z')];
+    expect(oldestFirst(page).map(m => m.id)).toEqual(['a', 'b', 'c']);
+    expect(oldestFirst(oldestFirst(page)).map(m => m.id)).toEqual(['a', 'b', 'c']);
   });
 });

@@ -1,5 +1,6 @@
-// What a push asks the app to open (C39). The backend has not documented its data payload (API-DRIFT Q5), so this
-// accepts the likely shapes; C51 narrows it. FCM data values are always strings. Never throws.
+// What a push asks the app to open (C39). The backend's real payload (API-DRIFT §9, C51) is flat strings:
+// `category`, `screen`, `locale` plus ids (`homeworkId`, `conversationId`, …); `studentId` only for some screens.
+// The nested shapes below stay accepted. FCM data values are always strings. Never throws.
 //   { screen: 'Homework', homeworkId: 'hw-1', studentId: '…' }      loose params
 //   { screen: 'Homework', params: '{"homeworkId":"hw-1"}' }
 //   { target: '{"screen":"Homework","params":{…}}', notificationId: '…' }
@@ -16,7 +17,7 @@ export interface ParsedPush {
 
 /** Keys of the payload itself. Anything else next to `screen` is a param. */
 const RESERVED: ReadonlySet<string> = new Set([
-  'screen', 'target', 'params', 'studentId', 'notificationId', 'title', 'body', 'text', 'type',
+  'screen', 'target', 'params', 'studentId', 'notificationId', 'title', 'body', 'text', 'category', 'locale',
 ]);
 
 function asObject(v: unknown): Record<string, unknown> | null {

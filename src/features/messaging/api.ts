@@ -21,6 +21,15 @@ export type Thread = InfiniteData<MessagesPage, string | undefined>;
 /** Back off this long after a 429 (spec #27: 30 per minute). */
 export const RATE_LIMIT_COOLDOWN_MS = 60_000;
 
+/**
+ * The backend answers a page newest first (checked live, C51); the screen and the cache keep a page oldest first.
+ * Sorting by time (id as the tie-break) works for both orders and drops a repeated message.
+ */
+export function oldestFirst(items: ChatMessage[]): ChatMessage[] {
+  const unique = [...new Map(items.map(m => [m.id, m])).values()];
+  return unique.sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || a.id.localeCompare(b.id));
+}
+
 /** #08 conversations. */
 export function useConversations(studentId?: string | null, opts: { enabled?: boolean } = {}) {
   return useQuery<ConversationsPage>({
@@ -49,7 +58,7 @@ export function useMessages(conversationId: string | null | undefined) {
       if (!pageParam) {
         refreshAfterRead(client);
       }
-      return page;
+      return { ...page, items: oldestFirst(page.items) };
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: last => last.nextBefore ?? undefined,

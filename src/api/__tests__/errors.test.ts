@@ -58,6 +58,8 @@ describe('errorMessageKey', () => {
     [http(413), 'errors.FILE_TOO_LARGE'],
     [http(415), 'errors.FILE_TYPE_NOT_ALLOWED'],
     [new AppError({ kind: 'validation', status: 413, code: 'FILE_TOO_LARGE' }), 'errors.FILE_TOO_LARGE'],
+    [new AppError({ kind: 'http', status: 400, detail: 'File size exceeds the 10 MB limit.' }), 'errors.FILE_TOO_LARGE'],
+    [new AppError({ kind: 'http', status: 400, detail: 'Only JPG, PNG, PDF, and MP4 files are accepted.' }), 'errors.FILE_TYPE_NOT_ALLOWED'],
     [new Error('plain'), 'errors.UNKNOWN'],
     ['string', 'errors.UNKNOWN'],
   ])('%o → %s', (err, key) => {

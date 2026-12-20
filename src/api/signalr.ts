@@ -1,7 +1,7 @@
 // SignalR hub /hubs/chat (spec §6f, ARCHITECTURE §5, ADR-028): ReceiveMessage, ConversationRead,
 // BadgesChanged. One ChatHub per app: the real @microsoft/signalr client when messaging is live
 // (API_MODE live, or hybrid with every messaging entry `live`), otherwise the mock hub from mocks/realtime.ts.
-// The server puts a connection in the group of each of its user's threads, so the client joins nothing.
+// The client joins each open thread with JoinConversation (API-DRIFT §9); joins are re-sent after a reconnect.
 // Listeners survive start/stop and reconnects; `onReconnected` lets callers catch up (refetch).
 // SignalR assigns `url.pathname`, which React Native's URL does not allow: the polyfill replaces it.
 import 'react-native-url-polyfill/auto';
@@ -23,6 +23,9 @@ export interface ChatHub {
   start(): Promise<void>;
   stop(): Promise<void>;
   on<E extends ChatHubEventName>(event: E, fn: Listener<E>): () => void;
+  /** Join a thread's group so its events arrive (server hub `JoinConversation`); kept across reconnects. */
+  join(conversationId: string): Promise<void>;
+  leave(conversationId: string): Promise<void>;
   /** After the connection came back (live) — refetch what may have been missed. */
   onReconnected(fn: () => void): () => void;
 }
@@ -61,6 +64,23 @@ class Listeners {
 class LiveChatHub extends Listeners implements ChatHub {
   readonly kind = 'live' as const;
   private conn: HubConnection | null = null;
+  private readonly joined = new Set<string>();
+
+  private async invokeJoin(method: 'JoinConversation' | 'LeaveConversation', id: string): Promise<void> {
+    if (this.conn?.state === HubConnectionState.Connected) {
+      await this.conn.invoke(method, id).catch(() => undefined);
+    }
+  }
+
+  async join(id: string): Promise<void> {
+    this.joined.add(id);
+    await this.invokeJoin('JoinConversation', id);
+  }
+
+  async leave(id: string): Promise<void> {
+    this.joined.delete(id);
+    await this.invokeJoin('LeaveConversation', id);
+  }
 
   async start(): Promise<void> {
     if (!this.conn) {
@@ -72,11 +92,15 @@ class LiveChatHub extends Listeners implements ChatHub {
       for (const event of EVENTS) {
         conn.on(event, (payload: unknown) => this.dispatch(event, payload ?? {}));
       }
-      conn.onreconnected(() => this.fireReconnected());
+      conn.onreconnected(async () => {
+        await Promise.all([...this.joined].map(id => this.invokeJoin('JoinConversation', id)));
+        this.fireReconnected();
+      });
       this.conn = conn;
     }
     if (this.conn.state === HubConnectionState.Disconnected) {
       await this.conn.start();
+      await Promise.all([...this.joined].map(id => this.invokeJoin('JoinConversation', id)));
     }
   }
 
@@ -99,6 +123,10 @@ class MockChatHub extends Listeners implements ChatHub {
       );
     }
   }
+
+  async join(): Promise<void> {}
+
+  async leave(): Promise<void> {}
 
   async stop(): Promise<void> {
     this.disconnect?.();

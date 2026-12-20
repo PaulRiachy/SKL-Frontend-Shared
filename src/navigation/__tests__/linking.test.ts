@@ -21,6 +21,22 @@ describe('routeForTarget', () => {
     });
   });
 
+  it.each([
+    ['homework', 'homeworkReview'],
+    ['grades', 'gradebook'],
+    ['exams', 'exams'],
+    ['invigilations', 'examTimetable'],
+    ['swap-requests', 'examTimetable'],
+  ])('teacher: %s → %s', (screen, name) => {
+    expect(routeForTarget({ screen, params: null }, 'teacher')).toEqual({ name });
+  });
+
+  it('parent: documentRequests → documents, permissionSlips → slips; students keep exams → examTimetable', () => {
+    expect(routeForTarget({ screen: 'documentRequests', params: null }, 'parent')).toEqual({ name: 'documents' });
+    expect(routeForTarget({ screen: 'permissionSlips', params: null }, 'parent')).toEqual({ name: 'slips' });
+    expect(routeForTarget({ screen: 'exams', params: null }, 'student')).toEqual({ name: 'examTimetable' });
+  });
+
   it('unknown or missing → null', () => {
     expect(routeForTarget({ screen: 'Nowhere', params: null })).toBeNull();
     expect(routeForTarget(undefined)).toBeNull();
