@@ -14,6 +14,11 @@ import { getAccessToken } from './session';
 import type { ChatHubEventName, ChatHubEvents } from './types/messaging';
 
 export const CHAT_HUB_PATH = '/hubs/chat';
+
+/** The hub sits at the host root: the gateway serves `/hubs/chat` without `/api`. A base ending in `/api` (direct API URL, RELEASE-ROADMAP Step 1) is trimmed. */
+export function chatHubUrl(base: string = apiBaseUrl()): string {
+  return `${base.replace(/\/api\/?$/, '')}${CHAT_HUB_PATH}`;
+}
 const EVENTS: readonly ChatHubEventName[] = ['ReceiveMessage', 'ConversationRead', 'BadgesChanged'];
 
 type Listener<E extends ChatHubEventName> = (payload: ChatHubEvents[E]) => void;
@@ -85,7 +90,7 @@ class LiveChatHub extends Listeners implements ChatHub {
   async start(): Promise<void> {
     if (!this.conn) {
       const conn = new HubConnectionBuilder()
-        .withUrl(`${apiBaseUrl()}${CHAT_HUB_PATH}`, { accessTokenFactory: () => getAccessToken() ?? '' })
+        .withUrl(chatHubUrl(), { accessTokenFactory: () => getAccessToken() ?? '' })
         .withAutomaticReconnect()
         .configureLogging(LogLevel.Warning)
         .build();
