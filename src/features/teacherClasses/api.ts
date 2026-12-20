@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '../../api/client';
 import { endpoints } from '../../api/endpoints';
 import { qk } from '../../api/queryKeys';
+import { parseMention } from '../../utils/format';
 import type { TeacherClassesFilter } from '../../api/types/teacherClasses';
 
 /** Switching the filter keeps the previous list on screen until the new one arrives (the chips stay put). */
@@ -10,7 +11,11 @@ export function useTeacherClasses(filter: TeacherClassesFilter = 'today', termId
   return useQuery({
     placeholderData: keepPreviousData,
     queryKey: qk.teacherClasses.list(filter, termId),
-    queryFn: ({ signal }) => api.call(endpoints.teacherClasses.list, { query: { filter, termId }, signal }),
+    // The server writes mentions as labels ("Very good"); screens use the enum.
+    queryFn: async ({ signal }) => {
+      const data = await api.call(endpoints.teacherClasses.list, { query: { filter, termId }, signal });
+      return { ...data, classes: data.classes.map(c => ({ ...c, mention: parseMention(c.mention) })) };
+    },
   });
 }
 

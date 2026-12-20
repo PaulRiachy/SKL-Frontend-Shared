@@ -5,7 +5,7 @@ import { endpoints } from '../../../api/endpoints';
 import { DEMO_LOGINS } from '../../../mocks/seed/people';
 import { renderHook, setupMockBackend, signInAs, waitFor } from '../../../mocks/__testutils__/mockApi';
 import { setMockScenario } from '../../../mocks/scenarios';
-import { useReportCard, useReportCardPdf, useReportCards } from '../api';
+import { foldReleased, useReportCard, useReportCardPdf, useReportCards } from '../api';
 
 setupMockBackend();
 
@@ -137,5 +137,13 @@ describe('useReportCardPdf', () => {
     await waitFor(() => expect(h.current().isSuccess).toBe(true), 5000);
     expect(h.current().data?.url).toContain('rc-1041-eb8-t1_v1_norank.pdf');
     expect(h.current().failureCount).toBe(0); // reset after the successful retry
+  });
+});
+
+describe('foldReleased', () => {
+  it("shows the backend's released status as approved and leaves the others alone", () => {
+    expect(foldReleased('released')).toBe('approved');
+    expect(foldReleased('draft')).toBe('draft');
+    expect(foldReleased(undefined)).toBeUndefined();
   });
 });

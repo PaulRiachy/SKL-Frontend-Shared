@@ -7,6 +7,7 @@ import { endpoints } from '../../api/endpoints';
 import { isAppError } from '../../api/errors';
 import { qk } from '../../api/queryKeys';
 import { refreshAfterAction } from '../../api/refresh';
+import { parseMention } from '../../utils/format';
 import type {
   AssessmentDetail,
   CreateAssessmentRequest,
@@ -32,8 +33,19 @@ function refetchOnConflict(client: ReturnType<typeof useQueryClient>, e: unknown
 export function useClassGradebook(classId: string | undefined, classCourseId: string | undefined, termId?: string) {
   return useQuery({
     queryKey: qk.gradebook.forClass(classId ?? '', classCourseId ?? '', termId),
-    queryFn: ({ signal }) =>
-      api.call(endpoints.gradebook.forClass, { path: { classId: classId ?? '' }, query: { classCourseId: classCourseId ?? '', termId }, signal }),
+    // The server writes mentions as labels ("Very good"); screens use the enum.
+    queryFn: async ({ signal }) => {
+      const data = await api.call(endpoints.gradebook.forClass, {
+        path: { classId: classId ?? '' },
+        query: { classCourseId: classCourseId ?? '', termId },
+        signal,
+      });
+      return {
+        ...data,
+        mention: parseMention(data.mention),
+        students: data.students.map(s => ({ ...s, mention: parseMention(s.mention) })),
+      };
+    },
     enabled: !!classId && !!classCourseId,
   });
 }

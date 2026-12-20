@@ -19,6 +19,15 @@ import type {
 
 export const PDF_RETRY_DELAY_MS = 1500;
 
+/**
+ * The backend reports a card the coordinator released as `status: 'released'` (class list rows and the teacher
+ * fields of #50). For the teacher it is the same locked stage as `approved`, and a status we do not map would crash
+ * the status badge, so it is folded into `approved` here.
+ */
+export function foldReleased<S extends string | null | undefined>(status: S): S {
+  return (status === ('released' as string) ? ('approved' as S) : status) as S;
+}
+
 /** #16: the locked current term + released cards. */
 export function useReportCards(studentId: string | null | undefined) {
   return useQuery({
@@ -37,7 +46,7 @@ export function useReportCard(reportCardId: string | undefined) {
     queryKey: qk.reportCards.detail(reportCardId ?? ''),
     queryFn: async ({ signal }) => {
       const card = await api.call(endpoints.reportCards.detail, { path: { reportCardId: reportCardId ?? '' }, signal });
-      return { ...card, mention: parseMention(card.mention) };
+      return { ...card, mention: parseMention(card.mention), status: foldReleased(card.status) };
     },
     enabled: !!reportCardId,
   });
@@ -87,6 +96,7 @@ export function useClassReportCards(classId: string | undefined, termId?: string
     queryKey: qk.reportCards.forClass(classId ?? '', termId),
     queryFn: ({ signal }) =>
       api.call(endpoints.reportCards.forClass, { path: { classId: classId ?? '' }, query: { termId }, signal }),
+    select: data => ({ ...data, students: data.students.map(r => ({ ...r, status: foldReleased(r.status), mention: parseMention(r.mention) })) }),
     enabled: !!classId,
   });
 }

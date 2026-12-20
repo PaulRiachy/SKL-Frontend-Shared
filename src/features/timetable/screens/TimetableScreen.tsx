@@ -141,7 +141,7 @@ export function TimetableScreen() {
                     />
                   ) : (
                     <LessonRow
-                      key={`p${p.period}`}
+                      key={`p${p.period}${p.className ? `-${p.className}` : ''}`}
                       lesson={p}
                       status={isToday ? lessonStatusAt(p, nowHHmm) : 'upcoming'}
                       onJoin={join}
@@ -174,7 +174,8 @@ function LessonRow({
   const canJoin = useRole() !== 'parent';
   return (
     <TimelineRow
-      testID={`timetable.row.P${lesson.period}`}
+      // A teacher can have two classes in one period: the class name keeps the testID unique.
+      testID={`timetable.row.P${lesson.period}${lesson.className ? `.${lesson.className}` : ''}`}
       start={lesson.start}
       end={lesson.end}
       period={lesson.period}
