@@ -235,8 +235,9 @@ export interface ExamFile {
 }
 
 export interface TeacherExamDetail extends TeacherExamSummary {
-  /** Our addition: for the screen subtitle and the gradebook link. */
-  classId: Uuid;
+  /** Our addition (mock only): the live backend sends `classCourseId` and no `classId`; see `resolveExamClassId` in the Teacher app (C50). */
+  classId?: Uuid;
+  classCourseId?: Uuid;
   termId: Uuid;
   gradingMode: GradingMode;
   files: ExamFile[];

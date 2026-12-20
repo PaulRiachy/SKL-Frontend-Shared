@@ -27,68 +27,11 @@ describe('endpoint registry', () => {
     expect(new Set(own.map(e => `${e.method} ${splitPath(e.path).basePath}`)).size).toBe(own.length);
   });
 
-  it('goes live module by module: the foundation, the C48 student entries and the C49 parent entries are live (teacher goes live in C50)', () => {
-    expect(all.filter(e => e.live).map(e => e.id).sort()).toEqual([
-'agenda.forStudent',
-'agenda.sign',
-'announcements.list',
-'attendance.forStudent',
-'auth.changePassword',
-'auth.forgotPassword',
-'auth.login',
-'auth.logout',
-'auth.refresh',
-'auth.registerDevice',
-'auth.resetPassword',
-'calendar.range',
-'conduct.acknowledge',
-'conduct.forStudent',
-'conduct.reply',
-'config.children',
-'config.cms',
-'config.cmsPublic',
-'config.preferences',
-'config.profile',
-'config.updatePreferences',
-'config.updateProfile',
-'documentRequests.create',
-'documentRequests.list',
-'exams.timetable',
-'fees.forStudent',
-'fees.receipt',
-'fees.saveCard',
-'files.get',
-'files.upload',
-'grades.forStudent',
-'grades.subject',
-'homework.detail',
-'homework.forStudent',
-'homework.handIn',
-'library.forStudent',
-'materials.forStudent',
-'materials.markViewed',
-'meetings.book',
-'meetings.cancel',
-'meetings.forStudent',
-'messaging.conversations',
-'messaging.messages',
-'messaging.send',
-'messaging.startConversation',
-'notifications.list',
-'notifications.markAllRead',
-'notifications.markRead',
-'profiles.addPickup',
-'profiles.removePickup',
-'profiles.requestMedicalUpdate',
-'profiles.student',
-'reportCards.acknowledge',
-'reportCards.detail',
-'reportCards.forStudent',
-'reportCards.pdf',
-'slips.forStudent',
-'slips.respond',
-'timetable.week',
-].sort());
+  it('goes live module by module: after C50 every endpoint the backend has is live, except card payment (ADR-054) and the parent excuse (not flipped in C49)', () => {
+    const mocked = all.filter(e => !e.live && e.available !== false).map(e => e.id).sort();
+    expect(mocked).toEqual(['attendance.excuse', 'fees.pay']);
+    // The endpoints the backend does not have never go live (ADR-049, ADR-051).
+    expect(all.filter(e => e.live && e.available === false)).toEqual([]);
   });
 
   it('has well-formed spec paths', () => {

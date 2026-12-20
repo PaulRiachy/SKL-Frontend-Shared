@@ -245,7 +245,7 @@ export const endpoints = defineRegistry({
     // #19 SPT CHANGED · S: school + own class; P: union over children; T: mine=true incl. scheduled
     list: def<NoBody, AnnouncementsPage, AnnouncementsQuery>()({ method: 'GET', path: '/announcements?studentId=&mine=&page=&pageSize=', live: true }),
     // #20 T CHANGED · 403 when the audience has a class not assigned
-    create: def<AnnouncementCreateRequest, AnnouncementCreateResponse>()({ method: 'POST', path: '/announcements', live: false }),
+    create: def<AnnouncementCreateRequest, AnnouncementCreateResponse>()({ method: 'POST', path: '/announcements', live: true }),
   },
 
   // §6e
@@ -285,23 +285,23 @@ export const endpoints = defineRegistry({
     // #31 SPT CHANGED · S/P typed (C16); the teacher variant is `teacherDetail` (same path, other shape, ADR-041)
     detail: def<NoBody, HomeworkDetail, HomeworkDetailQuery>()({ method: 'GET', path: '/homework/{homeworkId}?studentId=', live: true }),
     // #31 T (ADR-041): the teacher's summary of one homework
-    teacherDetail: def<NoBody, TeacherHomeworkDetail>()({ method: 'GET', path: '/homework/{homeworkId}', live: false }),
+    teacherDetail: def<NoBody, TeacherHomeworkDetail>()({ method: 'GET', path: '/homework/{homeworkId}', live: true }),
     // NEW (C43) T · 204 · 409 HOMEWORK_HAS_SUBMISSIONS: only homework nobody handed in. There is no edit endpoint (ADR-054)
-    delete: def<NoBody, void>()({ method: 'DELETE', path: '/homework/{homeworkId}', live: false }),
+    delete: def<NoBody, void>()({ method: 'DELETE', path: '/homework/{homeworkId}', live: true }),
     // #32 T · 403 CLASS_NOT_ASSIGNED
-    forClass: def<NoBody, ClassHomeworkList>()({ method: 'GET', path: '/classes/{classId}/homework', live: false }),
+    forClass: def<NoBody, ClassHomeworkList>()({ method: 'GET', path: '/classes/{classId}/homework', live: true }),
     // #33 T · 201 · 422 field errors
-    create: def<CreateHomeworkRequest, CreateHomeworkResponse>()({ method: 'POST', path: '/homework', live: false, idempotent: true }),
+    create: def<CreateHomeworkRequest, CreateHomeworkResponse>()({ method: 'POST', path: '/homework', live: true, idempotent: true }),
     // #34 S
     handIn: def<HandInRequest, HandInResponse>()({ method: 'POST', path: '/homework/{homeworkId}/submissions', live: true, idempotent: true }),
     // #35 T
-    studentSubmission: def<NoBody, StudentSubmission>()({ method: 'GET', path: '/homework/{homeworkId}/students/{studentId}', live: false }),
+    studentSubmission: def<NoBody, StudentSubmission>()({ method: 'GET', path: '/homework/{homeworkId}/students/{studentId}', live: true }),
     // #36 T · 422 mark out of range
-    review: def<ReviewSubmissionRequest, ReviewSubmissionResponse>()({ method: 'PUT', path: '/submissions/{submissionId}/review', live: false }),
+    review: def<ReviewSubmissionRequest, ReviewSubmissionResponse>()({ method: 'PUT', path: '/submissions/{submissionId}/review', live: true }),
     // #37 T NEW · 404 when that hand-in is not active (ADR-041)
-    requestRedo: def<RequestRedoRequest>()({ method: 'POST', path: '/submissions/{submissionId}/redo', live: false }),
+    requestRedo: def<RequestRedoRequest>()({ method: 'POST', path: '/submissions/{submissionId}/redo', live: true }),
     // #38 T · 202 · 409 none pending · 429 limit
-    remind: def<RemindRequest, RemindResponse>()({ method: 'POST', path: '/homework/{homeworkId}/reminders', live: false }),
+    remind: def<RemindRequest, RemindResponse>()({ method: 'POST', path: '/homework/{homeworkId}/reminders', live: true }),
   },
 
   // §6i
@@ -315,21 +315,21 @@ export const endpoints = defineRegistry({
   // §6i
   gradebook: {
     // #41 T
-    forClass: def<NoBody, ClassGradebook, GradebookQuery>()({ method: 'GET', path: '/classes/{classId}/gradebook?classCourseId=&termId=', live: false }),
+    forClass: def<NoBody, ClassGradebook, GradebookQuery>()({ method: 'GET', path: '/classes/{classId}/gradebook?classCourseId=&termId=', live: true }),
     // #42 T · 201 draft; 409 TERM_LOCKED / ASSESSMENT_TITLE_EXISTS, 422 ASSESSMENT_WEIGHT_BUDGET_EXCEEDED (ADR-039)
-    createAssessment: def<CreateAssessmentRequest, CreatedAssessment>()({ method: 'POST', path: '/classes/{classId}/assessments', live: false }),
+    createAssessment: def<CreateAssessmentRequest, CreatedAssessment>()({ method: 'POST', path: '/classes/{classId}/assessments', live: true }),
     // #43 T
-    assessment: def<NoBody, AssessmentDetail>()({ method: 'GET', path: '/assessments/{id}', live: false }),
+    assessment: def<NoBody, AssessmentDetail>()({ method: 'GET', path: '/assessments/{id}', live: true }),
     // #44 T · 422 MAX_BELOW_SCORE / ASSESSMENT_WEIGHT_BUDGET_EXCEEDED, 409 TERM_LOCKED
     updateAssessment: def<UpdateAssessmentRequest, UpdatedAssessment>()({ method: 'PATCH', path: '/assessments/{id}', live: false, available: false }),
     // #45 T · 204, drafts only (409 NOT_A_DRAFT)
     deleteAssessment: def<NoBody, void>()({ method: 'DELETE', path: '/assessments/{id}', live: false, available: false }),
     // #46 T · 422 SCORE_OUT_OF_RANGE, 409 TERM_LOCKED / SCORE_CONFLICT
-    setScore: def<SetScoreRequest, SetScoreResponse>()({ method: 'PUT', path: '/assessments/{id}/scores/{studentId}', live: false }),
+    setScore: def<SetScoreRequest, SetScoreResponse>()({ method: 'PUT', path: '/assessments/{id}/scores/{studentId}', live: true }),
     // #47 T · 422 ASSESSMENT_NO_SCORES, 409 REPORT_CARD_LOCKED
-    publish: def<PublishAssessmentRequest, PublishAssessmentResponse>()({ method: 'POST', path: '/assessments/{id}/publish', live: false }),
+    publish: def<PublishAssessmentRequest, PublishAssessmentResponse>()({ method: 'POST', path: '/assessments/{id}/publish', live: true }),
     // #48 T CHANGED (C43) · the response IS the CSV file (text/csv); the app saves it and shares it
-    export: def<NoBody, string, ExportQuery>()({ method: 'GET', path: '/assessments/{id}/export?format=csv', live: false, text: true }),
+    export: def<NoBody, string, ExportQuery>()({ method: 'GET', path: '/assessments/{id}/export?format=csv', live: true, text: true }),
   },
 
 
@@ -348,15 +348,15 @@ export const endpoints = defineRegistry({
       live: true,
     }),
     // #53 T · 403 CLASS_NOT_ASSIGNED (ADR-040)
-    forClass: def<NoBody, ClassReportCards, ClassReportCardsQuery>()({ method: 'GET', path: '/classes/{classId}/report-cards?termId=', live: false }),
+    forClass: def<NoBody, ClassReportCards, ClassReportCardsQuery>()({ method: 'GET', path: '/classes/{classId}/report-cards?termId=', live: true }),
     // #54 TH CHANGED · 403 homeroom fields from a subject teacher, 409 submitted/approved
     updateComments: def<UpdateCommentsRequest, UpdateCommentsResponse>()({
       method: 'PATCH',
       path: '/report-cards/{reportCardId}/comments',
-      live: false,
+      live: true,
     }),
     // #55 TH CHANGED · 422 blank comment / unpublished marks, 409 already submitted
-    submit: def<NoBody, SubmitReportCardResponse>()({ method: 'POST', path: '/report-cards/{reportCardId}/submit', live: false }),
+    submit: def<NoBody, SubmitReportCardResponse>()({ method: 'POST', path: '/report-cards/{reportCardId}/submit', live: true }),
   },
 
   // §6k
@@ -364,17 +364,17 @@ export const endpoints = defineRegistry({
     // #56 SPT CHANGED · S/P session shape, T item list; Add to calendar / Remind me are local
     timetable: def<NoBody, ExamTimetable, ExamTimetableQuery>()({ method: 'GET', path: '/exam-timetable?studentId=&termId=', live: true }),
     // #58 T(author) CHANGED · 409 already submitted
-    uploadPaper: def<UploadPaperRequest, UploadPaperResponse>()({ method: 'POST', path: '/exam-timetable/{itemId}/paper', live: false }),
+    uploadPaper: def<UploadPaperRequest, UploadPaperResponse>()({ method: 'POST', path: '/exam-timetable/{itemId}/paper', live: true }),
     // #62 T
-    list: def<NoBody, TeacherExamsResponse, TeacherExamsQuery>()({ method: 'GET', path: '/exams?termId=', live: false }),
+    list: def<NoBody, TeacherExamsResponse, TeacherExamsQuery>()({ method: 'GET', path: '/exams?termId=', live: true }),
     // #63 T · 201 draft · 422 field errors · 403 CLASS_NOT_ASSIGNED
-    create: def<CreateExamRequest, SaveExamResponse>()({ method: 'POST', path: '/exams', live: false }),
+    create: def<CreateExamRequest, SaveExamResponse>()({ method: 'POST', path: '/exams', live: true }),
     // C44 · draft only (409), term and course fixed, 200 {id,status}
-    update: def<UpdateExamRequest, SaveExamResponse>()({ method: 'PUT', path: '/exams/{id}', live: false }),
+    update: def<UpdateExamRequest, SaveExamResponse>()({ method: 'PUT', path: '/exams/{id}', live: true }),
     // #64 T
-    detail: def<NoBody, TeacherExamDetail>()({ method: 'GET', path: '/exams/{id}', live: false }),
+    detail: def<NoBody, TeacherExamDetail>()({ method: 'GET', path: '/exams/{id}', live: true }),
     // #65 T · 409 not draft · 422 missing questions or answer key
-    publish: def<NoBody, PublishExamResponse>()({ method: 'POST', path: '/exams/{id}/publish', live: false }),
+    publish: def<NoBody, PublishExamResponse>()({ method: 'POST', path: '/exams/{id}/publish', live: true }),
     // #66 T · MCQ only · O-1
     autoGrade: def<NoBody, AutoGradeResponse>()({ method: 'POST', path: '/exams/{id}/auto-grade', live: false, available: false }),
     // #67 T · O-1
@@ -384,21 +384,21 @@ export const endpoints = defineRegistry({
   // §6k
   invigilation: {
     // #57 T
-    mine: def<NoBody, InvigilationsResponse, InvigilationsQuery>()({ method: 'GET', path: '/teachers/me/invigilations?termId=', live: false }),
+    mine: def<NoBody, InvigilationsResponse, InvigilationsQuery>()({ method: 'GET', path: '/teachers/me/invigilations?termId=', live: true }),
     // #59 T
-    swapCandidates: def<NoBody, SwapCandidatesResponse>()({ method: 'GET', path: '/invigilations/{dutyId}/swap-candidates', live: false }),
+    swapCandidates: def<NoBody, SwapCandidatesResponse>()({ method: 'GET', path: '/invigilations/{dutyId}/swap-candidates', live: true }),
     // #60 T · 201 pending
-    requestSwap: def<SwapRequestBody, SwapRequest>()({ method: 'POST', path: '/invigilations/{dutyId}/swap-requests', live: false }),
+    requestSwap: def<SwapRequestBody, SwapRequest>()({ method: 'POST', path: '/invigilations/{dutyId}/swap-requests', live: true }),
     // #61 T(owner) · pending only
-    updateSwap: def<SwapRequestBody, SwapRequest>()({ method: 'PUT', path: '/swap-requests/{id}', live: false }),
+    updateSwap: def<SwapRequestBody, SwapRequest>()({ method: 'PUT', path: '/swap-requests/{id}', live: true }),
     // C44 T · {incoming, outgoing}
-    mySwaps: def<NoBody, SwapRequestsResponse>()({ method: 'GET', path: '/teachers/me/swap-requests', live: false }),
+    mySwaps: def<NoBody, SwapRequestsResponse>()({ method: 'GET', path: '/teachers/me/swap-requests', live: true }),
     // C44 T · a participant only (404 otherwise)
-    swapDetail: def<NoBody, SwapRequest>()({ method: 'GET', path: '/swap-requests/{id}', live: false }),
+    swapDetail: def<NoBody, SwapRequest>()({ method: 'GET', path: '/swap-requests/{id}', live: true }),
     // C44 T · the requested colleague only; 409 on a stale revision or a closed request
-    decideSwap: def<SwapDecisionBody, SwapRequest>()({ method: 'POST', path: '/swap-requests/{id}/colleague-decision', live: false }),
+    decideSwap: def<SwapDecisionBody, SwapRequest>()({ method: 'POST', path: '/swap-requests/{id}/colleague-decision', live: true }),
     // C44 T · the owner, pending only
-    cancelSwap: def<NoBody, SwapRequest>()({ method: 'POST', path: '/swap-requests/{id}/cancel', live: false }),
+    cancelSwap: def<NoBody, SwapRequest>()({ method: 'POST', path: '/swap-requests/{id}/cancel', live: true }),
   },
 
   // §6l
@@ -406,9 +406,9 @@ export const endpoints = defineRegistry({
     // #68 SPT · pendingAlerts for parents only
     forStudent: def<NoBody, AttendanceSummary, AttendanceQuery>()({ method: 'GET', path: '/students/{studentId}/attendance?termId=', live: true }),
     // #69 T · 403 CLASS_NOT_ASSIGNED
-    rollCall: def<NoBody, RollCallResponse, RollCallQuery>()({ method: 'GET', path: '/classes/{classId}/attendance?date=&period=', live: false }),
+    rollCall: def<NoBody, RollCallResponse, RollCallQuery>()({ method: 'GET', path: '/classes/{classId}/attendance?date=&period=', live: true }),
     // #70 T NEW · 422 future period, 403 CLASS_NOT_ASSIGNED; absent/late alert the parents
-    saveRollCall: def<SaveRollCallRequest, SaveRollCallResponse, RollCallQuery>()({ method: 'PUT', path: '/classes/{classId}/attendance?date=&period=', live: false }),
+    saveRollCall: def<SaveRollCallRequest, SaveRollCallResponse, RollCallQuery>()({ method: 'PUT', path: '/classes/{classId}/attendance?date=&period=', live: true }),
     // #71 P CHANGED · 409 EXCUSE_ALREADY_REVIEWED
     excuse: def<ExcuseRequest, ExcuseResponse>()({ method: 'POST', path: '/attendance-records/{id}/excuse', live: false }),
   },
@@ -428,8 +428,8 @@ export const endpoints = defineRegistry({
     forClass: def<NoBody, ClassAgendaWeek, AgendaQuery>()({ method: 'GET', path: '/classes/{classId}/agenda?weekOf=', live: false, available: false }),
     // #75 T NEW · 201; the Add entry sheet calls only the parts that are filled in
     // #63 T NEW (C43) · 201; lesson + homework + parent note + remark in one call, idempotent
-    createEntry: def<CreateAgendaEntryRequest, CreateAgendaEntryResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/entries', live: false, idempotent: true }),
-    addNote: def<AddAgendaNoteRequest, AddAgendaNoteResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/notes', live: false, idempotent: true }),
+    createEntry: def<CreateAgendaEntryRequest, CreateAgendaEntryResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/entries', live: true, idempotent: true }),
+    addNote: def<AddAgendaNoteRequest, AddAgendaNoteResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/notes', live: true, idempotent: true }),
     // #76 H · 202; past days only; 409 nothing to remind, 429
     remind: def<RemindUnsignedRequest, RemindUnsignedResponse>()({ method: 'POST', path: '/classes/{classId}/agenda/reminders', live: false, available: false }),
   },
@@ -437,9 +437,9 @@ export const endpoints = defineRegistry({
   // §6m
   lessonLog: {
     // #77 T
-    list: def<NoBody, LessonLogResponse, LessonLogQuery>()({ method: 'GET', path: '/teachers/me/lesson-log?from=&to=', live: false }),
+    list: def<NoBody, LessonLogResponse, LessonLogQuery>()({ method: 'GET', path: '/teachers/me/lesson-log?from=&to=', live: true }),
     // #78 T CHANGED · upsert; 422 lesson not finished or term locked
-    save: def<SaveLessonRequest, SaveLessonResponse>()({ method: 'PUT', path: '/classes/{classId}/lessons/{date}/{period}', live: false }),
+    save: def<SaveLessonRequest, SaveLessonResponse>()({ method: 'PUT', path: '/classes/{classId}/lessons/{date}/{period}', live: true }),
   },
 
   // §6n
@@ -453,15 +453,15 @@ export const endpoints = defineRegistry({
     // #80 SPT · 204
     markViewed: def<NoBody, void>()({ method: 'POST', path: '/materials/{materialId}/views', live: true }),
     // #81 T · all three sections at once
-    forClass: def<NoBody, ClassMaterialsResponse>()({ method: 'GET', path: '/classes/{classId}/materials', live: false }),
+    forClass: def<NoBody, ClassMaterialsResponse>()({ method: 'GET', path: '/classes/{classId}/materials', live: true }),
     // #82 T CHANGED · 201; JSON with a fileId (no multipart)
-    create: def<CreateMaterialRequest, CreateMaterialResponse>()({ method: 'POST', path: '/materials', live: false }),
+    create: def<CreateMaterialRequest, CreateMaterialResponse>()({ method: 'POST', path: '/materials', live: true }),
     // #83 T · any of {title, section, hidden}
-    update: def<UpdateMaterialRequest, UpdateMaterialResponse>()({ method: 'PATCH', path: '/materials/{materialId}', live: false }),
+    update: def<UpdateMaterialRequest, UpdateMaterialResponse>()({ method: 'PATCH', path: '/materials/{materialId}', live: true }),
     // #84 T · 204
-    remove: def<NoBody, void>()({ method: 'DELETE', path: '/materials/{materialId}', live: false }),
+    remove: def<NoBody, void>()({ method: 'DELETE', path: '/materials/{materialId}', live: true }),
     // #85 T CHANGED · Seen by
-    views: def<NoBody, MaterialViewsResponse>()({ method: 'GET', path: '/materials/{materialId}/views', live: false }),
+    views: def<NoBody, MaterialViewsResponse>()({ method: 'GET', path: '/materials/{materialId}/views', live: true }),
   },
 
   // §6n
@@ -475,9 +475,9 @@ export const endpoints = defineRegistry({
     // #87 SP · summary covers the whole term; acknowledged/replySent for parents only
     forStudent: def<NoBody, ConductNotes, ConductQuery>()({ method: 'GET', path: '/students/{studentId}/conduct-notes?termId=', live: true }),
     // #88 T · own notes + all staff notes for homeroom students
-    forClass: def<NoBody, ConductClassNotes, ConductForClassQuery>()({ method: 'GET', path: '/conduct-notes?classId=&termId=', live: false }),
+    forClass: def<NoBody, ConductClassNotes, ConductForClassQuery>()({ method: 'GET', path: '/conduct-notes?classId=&termId=', live: true }),
     // #89 T · notifyParent defaults by type · 403 CLASS_NOT_ASSIGNED
-    create: def<ConductCreateRequest, ConductCreateResponse>()({ method: 'POST', path: '/conduct-notes', live: false }),
+    create: def<ConductCreateRequest, ConductCreateResponse>()({ method: 'POST', path: '/conduct-notes', live: true }),
     // #90 P · 204
     acknowledge: def<NoBody, void>()({ method: 'POST', path: '/conduct-notes/{id}/acknowledge', live: true }),
     // #91 P · 201; teacher authors only · 409 positive or archived note · Idempotency-Key (spec §1.2: message sends)
@@ -543,9 +543,9 @@ export const endpoints = defineRegistry({
   // §6s
   teacherClasses: {
     // #107 T CHANGED · filter = today | all | {gradeCode} · 400 unknown filter
-    list: def<NoBody, TeacherClassesResponse, TeacherClassesQuery>()({ method: 'GET', path: '/teachers/me/classes?filter=&termId=', live: false }),
+    list: def<NoBody, TeacherClassesResponse, TeacherClassesQuery>()({ method: 'GET', path: '/teachers/me/classes?filter=&termId=', live: true }),
     // #108 T · 403 CLASS_NOT_ASSIGNED · 404 unknown class
-    detail: def<NoBody, ClassDetail, ClassDetailQuery>()({ method: 'GET', path: '/classes/{classId}?date=&classCourseId=', live: false }),
+    detail: def<NoBody, ClassDetail, ClassDetailQuery>()({ method: 'GET', path: '/classes/{classId}?date=&classCourseId=', live: true }),
   },
 
   // §6s

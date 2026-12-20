@@ -419,7 +419,7 @@ Detox stays on mock data: live data changes.
 - **Do:** every parent endpoint for two children: signing, excuses, slips, meetings, documents, pickups, fees. Skip card payment: it stays mocked until the school picks a provider (ADR-054). Record P55 as done up to the provider.
 - **Tracker:** P72.
 
-### C50: Live Teacher app `[ ]`
+### C50: Live Teacher app `[x]` (2026-12-20; not tested in the UI: roll call on a day with no lesson, homework creation (Q3): see API-DRIFT "C50")
 - **Do:** every teacher endpoint. Check each write from the other side: homework, marks, notes and attendance must reach the student and parent apps.
 - **Tracker:** P70.
 
