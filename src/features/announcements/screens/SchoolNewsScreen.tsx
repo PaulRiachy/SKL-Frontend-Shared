@@ -155,6 +155,8 @@ export function SchoolNewsScreen() {
       >
         {(d) => (
           <FlatList
+            initialNumToRender={10}
+            windowSize={7}
             testID="news.list"
             data={announcementItems(d)}
             keyExtractor={(a) => a.id}

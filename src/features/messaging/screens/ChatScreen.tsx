@@ -170,6 +170,8 @@ export function ChatScreen() {
 
   const list = (
     <FlatList
+      initialNumToRender={10}
+      windowSize={7}
       testID="chat.list"
       inverted
       data={rows}

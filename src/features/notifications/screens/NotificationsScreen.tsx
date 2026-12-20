@@ -122,6 +122,8 @@ export function NotificationsScreen() {
     >
       {d => (
         <FlatList
+          initialNumToRender={10}
+          windowSize={7}
           testID="notifications.list"
           data={filterNotifications(feedItems(d), filter)}
           keyExtractor={n => n.id}
