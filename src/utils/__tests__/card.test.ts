@@ -26,10 +26,11 @@ it('number (Luhn) and CVC', () => {
 });
 
 describe('cardGateway stub', () => {
-  const env = Config as { API_MODE?: string };
+  const env = Config as { API_MODE?: string; PAYMENT_GATEWAY?: string };
   const mode = env.API_MODE;
   afterEach(() => {
     env.API_MODE = mode;
+    delete env.PAYMENT_GATEWAY;
   });
   const card = { number: TEST_CARDS.works, expiry: '08/28', cvc: '123' };
 
@@ -38,9 +39,23 @@ describe('cardGateway stub', () => {
     await expect(tokenizeCard(card)).resolves.toBe('tok_mock_visa_4242_202808');
   });
 
-  it.each(['live', 'hybrid'])('refuses in %s mode: no real gateway yet', async m => {
+  it.each(['live', 'hybrid'])('refuses in %s mode: without PAYMENT_GATEWAY', async m => {
     env.API_MODE = m;
     expect(isCardGatewayReady()).toBe(false);
     await expect(tokenizeCard(card)).rejects.toBeInstanceOf(CardGatewayError);
+  });
+
+  // ADR-071: tokens the backend's SandboxPaymentGateway reads. Only the brand and the last 4 digits.
+  it.each([
+    [TEST_CARDS.works, 'tok_visa_4242'],
+    ['5555 5555 5555 4444', 'tok_mastercard_4444'],
+    [TEST_CARDS.declined, 'tok_decline_visa_0002'],
+    [TEST_CARDS.threeDsFails, 'tok_3ds_fail_visa_3220'],
+    [TEST_CARDS.gatewayDown, 'tok_unavailable_visa_0119'],
+  ])('sandbox: %s → %s', async (number, token) => {
+    env.API_MODE = 'live';
+    env.PAYMENT_GATEWAY = 'sandbox';
+    expect(isCardGatewayReady()).toBe(true);
+    await expect(tokenizeCard({ ...card, number })).resolves.toBe(token);
   });
 });

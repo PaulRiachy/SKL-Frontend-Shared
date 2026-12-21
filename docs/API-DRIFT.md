@@ -189,7 +189,7 @@ Keep `loginErrorKey()` and the status-based fallback until they are confirmed.
 | Q8 | Error codes: ✅ Main codes in §9. A Development API also serves its OpenAPI file at `/openapi/v1.json` (**verify** that it lists codes) | – |
 | Q9 | Teacher excuse review: ✅ **No.** Office only. They say to hide the screen unless the school decides otherwise | – (P23 dropped, ADR-054) |
 | Q10 | Homework edit, profile photo: ✅ Neither exists or is being built. Delete works only without hand-ins (409 `HOMEWORK_HAS_SUBMISSIONS`). Initials only | P14, P24 |
-| Q11 | Payment provider and test keys: left for later, card payment stays mocked (ADR-054). The code has a `Sandbox` provider (default) and Telr | – |
+| Q11 | Payment provider and test keys: left for later. The apps use the backend's `Sandbox` provider (ADR-071); a backend bug answers 409 `PAYMENT_IN_PROGRESS` to every payment | – |
 | Q12 | ✅ Done 2026-12-18: our 3 package names are in `apex-school-app` (`google-services (6).json`, ADR-048) | – |
 | Q13 | Small confirmations: ✅ §9. Reset link: none exists yet, the email only holds a token | Reset link in C47 |
 | Q14 | `pushToken` at login: ✅ Optional: login takes `device:{platform,locale,pushToken?}`. Confirmed in the code (`AuthenticationService.LoginAsync`, `allowMissingPushToken: true`); `PUT /me/devices` does require it | – |

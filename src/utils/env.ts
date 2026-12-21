@@ -19,6 +19,14 @@ export function isMockMode(): boolean {
   return apiMode() === 'mock';
 }
 
+/**
+ * The card gateway outside mock mode (`PAYMENT_GATEWAY`): `sandbox` = the backend's SandboxPaymentGateway, which takes
+ * test tokens and charges nothing (ADR-071). Unset: no card form.
+ */
+export function paymentGateway(): 'sandbox' | undefined {
+  return Config.PAYMENT_GATEWAY === 'sandbox' ? 'sandbox' : undefined;
+}
+
 /** Gateway root, no /api or /v1 (ADR-026): the gateway adds /api. Emulator: http://10.0.2.2:5000 · phone: http://localhost:5000 + adb reverse (API-LAYER §3). */
 export const DEFAULT_API_BASE_URL = 'http://localhost:5000';
 

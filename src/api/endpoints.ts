@@ -495,7 +495,7 @@ export const endpoints = defineRegistry({
     // DELETE /me/cards/{id}: direct API only (ADR-054). Mock builds can remove a card; live builds hide the button.
     deleteCard: def<NoBody, void>()({ method: 'DELETE', path: '/me/cards/{savedCardId}', live: false, available: false }),
     // #94 P CHANGED · 201 · 402 declined · 409 already paid
-    pay: def<PayFeesRequest, PaymentResult>()({ method: 'POST', path: '/students/{studentId}/payments', live: false, idempotent: true }),
+    pay: def<PayFeesRequest, PaymentResult>()({ method: 'POST', path: '/students/{studentId}/payments', live: true, idempotent: true }),
     // #95 SP CHANGED (short-lived PDF link)
     receipt: def<NoBody, ReceiptLink>()({ method: 'GET', path: '/payments/{receiptId}/receipt', live: true }),
   },

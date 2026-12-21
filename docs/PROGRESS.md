@@ -112,6 +112,11 @@ Follow `../RELEASE-ROADMAP.md` (Steps 5–8). Before it: C48–C51 live (local b
 
 ## Log (newest first)
 
+### 2026-12-21: Card payment through the backend sandbox (ADR-071)
+- `fees.pay` live; Parent `PAYMENT_GATEWAY=sandbox` makes sandbox tokens. Saving a card works on Render.
+- **Blocked:** the backend answers 409 `PAYMENT_IN_PROGRESS` to every payment (idempotency state names vs the table's check constraint, ADR-071). Ask the backend team.
+- Launcher icons: the cedar on each app's accent (adaptive + PNGs), in the three app repos.
+
 ### 2026-12-21: CMS changes reach the apps (ADR-070)
 - Texts, drawer names/visibility, Home tiles, colours, school name and Help & support now come from `GET /cms/config` in all 3 apps. New: `features/config/labelMap.ts`, `cmsTexts.ts`, `i18n/cmsOverlay.ts`, `navigation/CmsSync.tsx`.
 - `SKL-Admin`: saving a drawer screen also writes `ui.drawerVisibility` (the backend drops `sidebar` objects).

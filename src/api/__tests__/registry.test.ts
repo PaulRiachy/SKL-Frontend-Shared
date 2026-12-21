@@ -27,9 +27,9 @@ describe('endpoint registry', () => {
     expect(new Set(own.map(e => `${e.method} ${splitPath(e.path).basePath}`)).size).toBe(own.length);
   });
 
-  it('goes live module by module: every endpoint the backend has is live (the parent excuse since Release Step 6), except card payment (ADR-054)', () => {
+  it('goes live module by module: every endpoint the backend has is live (card payment through the backend sandbox since ADR-071)', () => {
     const mocked = all.filter(e => !e.live && e.available !== false).map(e => e.id).sort();
-    expect(mocked).toEqual(['fees.pay']);
+    expect(mocked).toEqual([]);
     // The endpoints the backend does not have never go live (ADR-049, ADR-051).
     expect(all.filter(e => e.live && e.available === false)).toEqual([]);
   });
