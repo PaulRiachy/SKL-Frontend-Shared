@@ -63,6 +63,7 @@ export function initI18n(lang: Language = resolveLanguage()): I18n {
     supportedLngs: ['en', 'ar', 'fr'],
     initAsync: false,
     interpolation: { escapeValue: false }, // React escapes already.
+    react: { bindI18nStore: 'added' }, // Texts from the CMS (cmsOverlay.ts) reach mounted screens.
   });
   return i18n;
 }

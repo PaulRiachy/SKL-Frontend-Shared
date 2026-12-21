@@ -45,7 +45,7 @@ No card works on these 6. The screens, types and mocks stay in the code, so they
 
 | Registry key | Route | Screens hit | In live builds |
 |---|---|---|---|
-| `help.get` | `GET /help` | #37 Help | Drawer entry hidden |
+| `help.get` | `GET /help` | #37 Help | Contacts and FAQs from `/cms/config` (ADR-070) |
 | `help.contactSupport` | `POST /support-requests` | #38 Contact support | Hidden with #37 |
 | `reports.teacher` | `GET /teachers/me/reports` | #79 Reports | Drawer entry hidden |
 | `reports.export` | `GET /teachers/me/reports/export` | #79 Export | Hidden with #79 |

@@ -50,6 +50,8 @@ export interface AcademicConfig {
 
 /** `GET /cms/config/public`, no token: what the sign-in screen may show. */
 export interface PublicConfig {
+  /** The backend sends the name flat. */
+  schoolName?: string | null;
   school?: SchoolInfo | null;
   /** Locales the school offers. */
   languages?: Locale[] | null;
@@ -60,11 +62,34 @@ export interface SchoolInfo {
   name?: string | null;
   nameAr?: string | null;
   logoUrl?: string | null;
+  /** What the CMS "Branding" and "Contacts & FAQs" screens save. */
+  schoolName?: string | null;
+  tagline?: string | null;
+  accentColor?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  hours?: string | null;
+  location?: string | null;
+}
+
+/** `help` of the config: the FAQs the CMS saves per language. */
+export interface HelpWire {
+  faqs?: { id?: string | null; question?: string | null; answer?: string | null }[] | null;
+}
+
+/** `labels` of the config: what the CMS saves per role and language, screen → label → text. */
+export interface CmsLabels {
+  screens?: Record<string, Record<string, string>> | null;
 }
 
 export interface CmsTheme {
   accentToken?: 'blue' | 'violet' | 'green' | 'teal' | null;
   accentColor?: string | null;
+  /** What the CMS saves (light mode): #RRGGBB each. */
+  accent?: string | null;
+  background?: string | null;
+  surface?: string | null;
+  text?: string | null;
 }
 
 /** Which counter of GET /badges a tile or drawer item shows. */
@@ -122,12 +147,12 @@ export interface CmsConfigWire {
   settings?: Record<string, unknown> | null;
   theme?: CmsTheme | null;
   school?: SchoolInfo | null;
-  labels?: Record<string, string> | null;
+  labels?: CmsLabels | null;
   /** Server-side UI strings, icon names and section copy: free JSON. */
   ui?: Record<string, unknown> | null;
   icons?: Record<string, unknown> | null;
   sections?: Record<string, unknown> | null;
-  help?: Record<string, unknown> | null;
+  help?: HelpWire | null;
   quickAccess?: QuickAccessWire | null;
   /** A flat list of items or a list of groups. */
   sidebar?: (SidebarGroupWire | CmsNavItemWire)[] | null;
@@ -156,8 +181,9 @@ export interface CmsConfig {
   settings: { rankVisibleToStudents?: boolean } & Record<string, unknown>;
   theme: CmsTheme;
   school: SchoolInfo;
-  /** Server-side label overrides, key → text in the requested locale. */
-  labels: Record<string, string>;
+  /** Texts edited in the CMS (ADR-070): the app shows them through i18n and the menus below, not from here. */
+  labels: CmsLabels;
+  help: HelpWire;
   quickAccess: QuickAccessConfig;
   sidebar: SidebarGroup[];
   links: { privacyPolicy?: string };

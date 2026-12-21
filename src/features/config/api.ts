@@ -15,6 +15,7 @@ import type {
   UpdateProfileRequest,
 } from '../../api/types/config';
 import type { Role } from '../../theme/roleThemes';
+import { helpFromConfig } from './cmsTexts';
 import { normalizeCmsConfig } from './normalize';
 
 /**
@@ -22,15 +23,31 @@ import { normalizeCmsConfig } from './normalize';
  * The body saved by the last run (MMKV ETag store) is shown at once and treated as stale, so a cold
  * start, offline too, shows the real drawer while it revalidates.
  */
-export function useCmsConfig(role: Role, locale: Locale, opts: { enabled?: boolean } = {}) {
-  return useQuery({
-    enabled: opts.enabled ?? true,
+function cmsQuery(role: Role, locale: Locale) {
+  return {
     queryKey: qk.config.cms(role, locale),
-    queryFn: ({ signal }) => api.call(endpoints.config.cms, { query: { role, locale }, signal }),
+    queryFn: ({ signal }: { signal: AbortSignal }) => api.call(endpoints.config.cms, { query: { role, locale }, signal }),
     initialData: () => api.cached(endpoints.config.cms, { query: { role, locale } }),
     initialDataUpdatedAt: 0,
+    // Edits in the CMS should show soon; an unchanged config is a small 304 (ADR-070).
+    staleTime: 5 * 60_000,
+  };
+}
+
+export function useCmsConfig(role: Role, locale: Locale, opts: { enabled?: boolean } = {}) {
+  return useQuery({
+    ...cmsQuery(role, locale),
+    enabled: opts.enabled ?? true,
     select: (wire: CmsConfigWire) => normalizeCmsConfig(wire, role, locale),
-    staleTime: 60 * 60_000,
+  });
+}
+
+/** Help & support content out of the same config: contacts and FAQs from the CMS. */
+export function useCmsHelp(role: Role, locale: Locale, opts: { enabled?: boolean } = {}) {
+  return useQuery({
+    ...cmsQuery(role, locale),
+    enabled: opts.enabled ?? true,
+    select: (wire: CmsConfigWire) => helpFromConfig(wire.school, wire.help, locale),
   });
 }
 
@@ -145,8 +162,9 @@ export function useChildren(opts: { enabled?: boolean } = {}) {
 }
 
 /** School name, logo and languages before sign-in (no token). Reloaded rarely: it hardly ever changes. */
-export function usePublicConfig() {
+export function usePublicConfig(opts: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled: opts.enabled ?? true,
     queryKey: qk.config.cmsPublic(),
     queryFn: ({ signal }) => api.call(endpoints.config.cmsPublic, { signal }),
     staleTime: 24 * 60 * 60_000,

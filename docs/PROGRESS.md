@@ -112,6 +112,11 @@ Follow `../RELEASE-ROADMAP.md` (Steps 5–8). Before it: C48–C51 live (local b
 
 ## Log (newest first)
 
+### 2026-12-21: CMS changes reach the apps (ADR-070)
+- Texts, drawer names/visibility, Home tiles, colours, school name and Help & support now come from `GET /cms/config` in all 3 apps. New: `features/config/labelMap.ts`, `cmsTexts.ts`, `i18n/cmsOverlay.ts`, `navigation/CmsSync.tsx`.
+- `SKL-Admin`: saving a drawer screen also writes `ui.drawerVisibility` (the backend drops `sidebar` objects).
+- Ask the backend: pass the `sidebar` object on. Ask the CMS team: an Arabic school name (`nameAr`).
+
 ### 2026-12-21: RELEASE-ROADMAP Step 8 (final checks)
 - Auditors (3 design, 1 contract): no blockers. Jest/lint/typecheck green in all 3 apps. Full Detox on the mock env: Teacher, Parent, Student all pass (stale fees-receipt spec fixed; a post-boot SystemUI ANR caused false failures, cold restart fixed it). Teacher homework attachment touch target fixed. AR/FR key parity checked. No secrets tracked, no cleartext in release.
 - Rebuilt the 3 live APKs in `releases/` (2026-12-21). Details and open items: `RELEASE-ROADMAP.md` Step 8 result.

@@ -12,6 +12,7 @@ import { DrawerMenu } from '../components/navigation/DrawerMenu';
 import { personInitials } from '../components/navigation/InitialsAvatar';
 import { useToast } from '../components/overlays/Toast';
 import { useBadges, useCmsConfig, useProfile } from '../features/config/api';
+import { schoolNameOf } from '../features/config/cmsTexts';
 import { useStudentHome } from '../features/home/api';
 import { useActiveChild } from '../hooks/useActiveChild';
 import { useRole } from '../hooks/useRole';
@@ -48,10 +49,11 @@ export function RoleDrawerContent({ knownKeys, state, navigation }: RoleDrawerCo
   // Line 2 (C13): students "class · school" (class from their home, school from /me/profile; both
   // cached by Home); parents "Parent · 2 children · school" (blueprint C09). Teachers: the portal name until C29.
   const home = useStudentHome(role === 'student' ? user?.studentId : undefined);
-  const studentLine = [home.data?.student.class, profile.data?.schoolName].filter(Boolean).join(' · ');
+  const school = schoolNameOf(cms.data?.school, language) || profile.data?.schoolName;
+  const studentLine = [home.data?.student.class, school].filter(Boolean).join(' · ');
   const parentLine =
     role === 'parent' && children.length > 0
-      ? [t('drawer.parentLine', { count: children.length }), profile.data?.schoolName].filter(Boolean).join(' · ')
+      ? [t('drawer.parentLine', { count: children.length }), school].filter(Boolean).join(' · ')
       : '';
   const line2 = (role === 'student' && studentLine) || parentLine || t(`auth.portal.${role}`);
   // Offline on a cold start with no cached config, TanStack pauses the query: show the error + retry

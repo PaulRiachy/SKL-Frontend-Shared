@@ -15,6 +15,7 @@ import type {
 import type { Locale } from '../../api/types/common';
 import { quickAccessFor, sidebarFor } from '../../mocks/seed/cms';
 import type { Role } from '../../theme/roleThemes';
+import { applyToQuickAccess, applyToSidebar } from './cmsTexts';
 
 function navItem(w: CmsNavItemWire, index: number): CmsNavItem | null {
   const key = w.key ?? w.id;
@@ -40,7 +41,8 @@ function isGroup(e: SidebarGroupWire | CmsNavItemWire): e is SidebarGroupWire {
 }
 
 function sidebarGroups(list: (SidebarGroupWire | CmsNavItemWire)[] | null | undefined): SidebarGroup[] {
-  const entries = list ?? [];
+  // The CMS saves an object here ({visibility}): not a menu.
+  const entries = Array.isArray(list) ? list : [];
   if (entries.length === 0) {
     return [];
   }
@@ -56,7 +58,11 @@ function sidebarGroups(list: (SidebarGroupWire | CmsNavItemWire)[] | null | unde
 }
 
 export function normalizeCmsConfig(wire: CmsConfigWire, role: Role, locale: Locale): CmsConfig {
-  const sidebar = sidebarGroups(wire.sidebar);
+  const wireSidebar = sidebarGroups(wire.sidebar);
+  const labels = wire.labels ?? {};
+  // The backend drops the `{visibility}` object the CMS saves under `sidebar`; the CMS repeats it in `ui` (ADR-070).
+  const visibility = (wire.ui?.drawerVisibility ?? {}) as Record<string, unknown>;
+  const sidebar = applyToSidebar(wireSidebar.length > 0 ? wireSidebar : sidebarFor(role, locale), role, labels, visibility);
   const quickItems = navItems(wire.quickAccess?.items);
   const fallbackQuick: QuickAccessConfig = quickAccessFor(role, locale);
   return {
@@ -66,8 +72,9 @@ export function normalizeCmsConfig(wire: CmsConfigWire, role: Role, locale: Loca
     settings: wire.settings ?? {},
     theme: wire.theme ?? {},
     school: wire.school ?? {},
-    labels: wire.labels ?? {},
-    quickAccess:
+    labels,
+    help: wire.help ?? {},
+    quickAccess: applyToQuickAccess(
       quickItems.length > 0
         ? {
             columns: wire.quickAccess?.columns ?? fallbackQuick.columns,
@@ -76,7 +83,11 @@ export function normalizeCmsConfig(wire: CmsConfigWire, role: Role, locale: Loca
             items: quickItems,
           }
         : fallbackQuick,
-    sidebar: sidebar.length > 0 ? sidebar : sidebarFor(role, locale),
+      sidebar,
+      role,
+      labels,
+    ),
+    sidebar,
     links: { privacyPolicy: wire.links?.privacyPolicy ?? undefined },
   };
 }

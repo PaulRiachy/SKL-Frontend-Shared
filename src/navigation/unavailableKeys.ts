@@ -5,8 +5,8 @@ import { isEndpointAvailable } from '../api/availability';
 import type { AnyEndpoint } from '../api/def';
 import { endpoints } from '../api/endpoints';
 
+// Help stays without its endpoint: its contacts and FAQs come with the CMS config (ADR-070).
 const GATED: Record<string, readonly AnyEndpoint[]> = {
-  help: [endpoints.help.get],
   reports: [endpoints.reports.teacher],
 };
 

@@ -24,6 +24,23 @@ function mix(a: string, b: string, weightOfB: number): string {
   return `#${part(1)}${part(3)}${part(5)}`.toUpperCase();
 }
 
+/** The light-mode colours the CMS theme editor sets next to the accent (ADR-070). */
+export interface BaseColors {
+  bg: string;
+  surface: string;
+  text: string;
+}
+
+/** The three together, or null: all must be #RRGGBB and both our text colours must stay readable on the two fills. */
+export function validBaseColors(colors: { [K in keyof BaseColors]?: string | null } | null | undefined, muted: string): BaseColors | null {
+  const { bg, surface, text } = colors ?? {};
+  if (!isValidAccent(bg) || !isValidAccent(surface) || !isValidAccent(text)) {
+    return null;
+  }
+  const readable = [bg, surface].every(fill => contrastRatio(text, fill) >= 4.5 && contrastRatio(muted, fill) >= 3.5);
+  return readable ? { bg, surface, text } : null;
+}
+
 const onColor = (bg: string) => (contrastRatio(bg, WHITE) >= 3 ? WHITE : INK);
 
 export function accentColors(hex: string, mode: Appearance): RoleColors {

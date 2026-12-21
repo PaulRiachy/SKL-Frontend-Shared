@@ -20,6 +20,8 @@ export interface PrefValues {
   biometrics: 'on';
   /** The push token of the last session could not be deleted yet (C39, services/push.ts). */
   pushTokenStale: 'on';
+  /** Sign-in texts from the CMS, JSON per language: the config itself needs a session (ADR-070). */
+  cmsSignInTexts: string;
   /** Id of the last opened push, so it never opens twice (C39, features/push/tapInbox.ts). */
   lastPushTap: string;
 }

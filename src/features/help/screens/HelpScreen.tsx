@@ -19,14 +19,15 @@ import { useLanguage } from '../../../i18n/I18nProvider';
 import { openExternal } from '../../../services/openExternal';
 import { useTheme } from '../../../theme';
 import { formatPhone } from '../../../utils/phone';
-import { useHelp } from '../api';
+import { useRole } from '../../../hooks/useRole';
+import { useHelpContent } from '../api';
 import { ContactSupportSheet } from '../components/ContactSupportSheet';
 import { FaqRow } from '../components/FaqRow';
 
 export function HelpScreen() {
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const help = useHelp(language);
+  const help = useHelpContent(useRole(), language);
   return (
     <Screen testID="help" header={{ title: t('help.title') }} query={help} skeleton={{ variant: 'card', count: 3 }}>
       {(d: HelpContent) => <Body d={d} />}
@@ -50,7 +51,7 @@ function Body({ d }: { d: HelpContent }) {
   const rows = [
     { key: 'phone', label: t('help.phone'), value: formatPhone(school.phone) },
     { key: 'email', label: t('help.email'), value: school.email },
-  ];
+  ].filter(r => r.value); // The CMS may leave a contact empty.
   return (
     <View style={{ gap: theme.space[4] }}>
       <Card testID="help.school">
@@ -73,7 +74,7 @@ function Body({ d }: { d: HelpContent }) {
               {school.name}
             </Text>
             <Text variant="bodySmall" color="textMuted">
-              {[school.location, ...school.officeHours.map(h => (language === 'ar' ? isoRanges(h) : h))].join(' · ')}
+              {[school.location, ...school.officeHours.map(h => (language === 'ar' ? isoRanges(h) : h))].filter(Boolean).join(' · ')}
             </Text>
           </View>
         </View>
@@ -105,25 +106,29 @@ function Body({ d }: { d: HelpContent }) {
           ))}
         </View>
         <View style={[large ? null : styles.row, { gap: theme.space[3], marginTop: theme.space[2] }]}>
-          <View style={large ? null : styles.grow}>
-            <Button
-              label={t('help.call')}
-              icon="phone"
-              onPress={() => open(`tel:${school.phone}`)}
-              accessibilityLabel={t('help.callA11y', { name: school.name })}
-              testID="help.call"
-            />
-          </View>
-          <View style={large ? null : styles.grow}>
-            <Button
-              label={t('help.email')}
-              icon="mail"
-              variant="secondary"
-              onPress={() => open(`mailto:${school.email}`)}
-              accessibilityLabel={t('help.emailA11y', { name: school.name })}
-              testID="help.mail"
-            />
-          </View>
+          {school.phone ? (
+            <View style={large ? null : styles.grow}>
+              <Button
+                label={t('help.call')}
+                icon="phone"
+                onPress={() => open(`tel:${school.phone}`)}
+                accessibilityLabel={t('help.callA11y', { name: school.name })}
+                testID="help.call"
+              />
+            </View>
+          ) : null}
+          {school.email ? (
+            <View style={large ? null : styles.grow}>
+              <Button
+                label={t('help.email')}
+                icon="mail"
+                variant="secondary"
+                onPress={() => open(`mailto:${school.email}`)}
+                accessibilityLabel={t('help.emailA11y', { name: school.name })}
+                testID="help.mail"
+              />
+            </View>
+          ) : null}
         </View>
       </Card>
 
